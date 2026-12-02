@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="module-version" content="v2.0.0" />
+  <meta name="module-version" content="v2.0.1" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://render.guildwars2.com https://wiki.guildwars2.com https://tiles.guildwars2.com; connect-src https://api.guildwars2.com https://wiki.guildwars2.com https://api.datawars2.ie https://api.gw2efficiency.com https://gw2efficiency.com https://gw2timer.com https://script.google.com https://script.googleusercontent.com; frame-src 'self' blob: data: https://ko-fi.com; object-src 'none'; base-uri 'self';" />
-  <title>Tylex' GW2 App Depository — Shell &amp; Google Sites Packager (v2.0.0)</title>
+  <title>Tylex' GW2 App Depository — Shell &amp; Google Sites Packager (v2.0.1)</title>
   <style>
     /* Design tokens: obsidian/gold Guild Wars 2 theme */
     :root {
@@ -1285,7 +1285,20 @@
       }
       th, td { padding: 8px 9px; font-size: 0.78rem; }
     }
-  </style>
+  
+/* v2.0.1 Option A: High-Contrast Crisp White Text & Darker Theme Scrims */
+.vault-card, .dir-card, .api-explorer-shell, .audit-strip-card,
+.et-shell, .psna-shell, .fest-shell, .todo-shell, .app-page-shell {
+  background: rgba(10, 12, 18, 0.88) !important;
+}
+.tele-val, .gold-amt, .daily-cond-title, .todo-item-title,
+.fest-disclaimer, code, .et-seg-time, .badge, .badge-pin, .btn-amber {
+  color: #f8fafc !important;
+}
+.suite-title, .et-cat-head, .et-ruler-label, .inv-cat-title-wrap, th {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+}
+</style>
 </head>
 <body>
   <div id="gw2ScenicBackdrop"></div>
@@ -1296,7 +1309,7 @@
         <div class="suite-kicker">GUILD WARS 2 ACCOUNT VAULT &amp; MODULAR COMPANION SUITE</div>
         <h1 class="suite-title">
           <span>Tylex' GW2 App Depository</span>
-          <button type="button" class="badge badge-btn hidden" id="shellVerBadge" data-action="open-audit-modal" title="View Module File Versions & Live Resource Fact-Check">Shell: v2.0.0</button>
+          <button type="button" class="badge badge-btn hidden" id="shellVerBadge" data-action="open-audit-modal" title="View Module File Versions & Live Resource Fact-Check">Shell: v2.0.1</button>
           <span class="badge hidden" id="buildBadge">Build: Syncing...</span>
           <span class="badge badge-lock" id="acctHeaderBadge">Account: Unsynced</span>
           <select id="acctSwitcherSelect" class="select hidden" style="min-height:26px;height:26px;padding:1px 8px;font-size:0.72rem;min-width:140px;border-radius:999px;border-color:var(--emerald-bright);color:var(--emerald-bright);background:#0f172a;" title="Switch Saved GW2 Account (Stored Locally in Your Browser)"></select>
@@ -1391,7 +1404,7 @@
     <div id="mainStage"></div>
 
     <footer class="dep-footer" id="depFooter">
-      <div>Tylex' GW2 App Depository • Shell v2.0.0 • API-Confirmed Account Vault, Hashed Guild PINs &amp; IndexedDB Companion Suite • Co-Built with Gemini</div>
+      <div>Tylex' GW2 App Depository • Shell v2.0.1 • API-Confirmed Account Vault, Hashed Guild PINs &amp; IndexedDB Companion Suite • Co-Built with Gemini</div>
       <div style="margin-top:4px;font-size:0.72rem;opacity:0.88;">
         Sources: ArenaNet GW2 API • GW2 Wiki • DataWars2 • GW2Efficiency • GW2Timer • GW2 Forums •
         <button type="button" data-action="open-legal-credits-modal" style="background:none;border:none;padding:0;margin:0;color:var(--sky);font-size:0.72rem;font-weight:700;text-decoration:underline;cursor:pointer;">Legal, Privacy &amp; Credits</button>
@@ -1427,7 +1440,7 @@
   (function () {
     "use strict";
 
-    var SHELL_VERSION = "v2.0.0";
+    var SHELL_VERSION = "v2.0.1";
     var OWNER_ACCOUNT = "tylex.3457";
     var API_BASE = "https://api.guildwars2.com/v2";
     var WIKI_API = "https://wiki.guildwars2.com/api.php";
