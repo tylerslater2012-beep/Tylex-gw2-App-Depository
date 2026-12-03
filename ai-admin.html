@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.guildwars2.com https://wiki.guildwars2.com https://api.datawars2.ie https://script.google.com https://script.googleusercontent.com; img-src 'self' data: https:; object-src 'none'; base-uri 'self';">
-  <meta name="module-version" content="v2.2.1">
-  <title>Tylex GW2 Depository — Central AI Brain &amp; Admin Suite (v2.2.1)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.guildwars2.com https://wiki.guildwars2.com https://api.datawars2.ie https://script.google.com https://script.googleusercontent.com; img-src 'self' https://render.guildwars2.com data:; object-src 'none'; base-uri 'self';">
+  <meta name="module-version" content="v2.2.3">
+  <title>Tylex GW2 Depository — Central AI Brain &amp; Admin Control Suite (v2.2.3)</title>
   <style>
     /* =========================================================================
-       Tylex GW2 Depository — Central AI Brain & Admin Suite (v2.2.1)
-       Self-Contained Obsidian & Gold Guild Wars 2 Theme
+       Tylex GW2 Depository — Central AI Brain & Admin Control Suite (v2.2.3)
+       Self-Contained Dark Guild Wars 2 Slate-and-Gold Theme
        ========================================================================= */
     :root {
       --bg-base: #090b10;
@@ -251,6 +251,25 @@
     .input:focus, .select:focus, .textarea:focus {
       outline: none;
       border-color: var(--gold);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      margin-top: 2px;
+    }
+    .check-row input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--gold);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      cursor: pointer;
     }
 
     .row {
@@ -581,13 +600,13 @@
       <div class="brand-wrap">
         <div class="brand-badge" aria-hidden="true">AI</div>
         <div>
-          <h1 class="app-title">Tylex GW2 Depository — Central AI Brain &amp; Admin Suite (v2.2.1)</h1>
-          <p class="app-sub">Standalone &amp; Sandboxed Module Ready • Multi-Layer Proxy Persistence • Live GW2 API v2</p>
+          <h1 class="app-title">Tylex GW2 Depository — Central AI Brain &amp; Admin Control Suite</h1>
+          <p class="app-sub">Reload-Persistent Parent Relay • Auto-Reconnect Handshake • Live GW2 API v2</p>
         </div>
       </div>
 
       <div class="status-controls">
-        <span class="pill pill-gold">v2.2.1</span>
+        <span class="pill pill-gold">v2.2.3</span>
         <span class="pill" id="buildPill">
           <span class="dot" id="buildDot"></span>
           <span id="buildPillText">GW2 Build: Checking...</span>
@@ -597,7 +616,7 @@
           <span id="proxyPillText">AI Proxy: STANDBY</span>
         </span>
         <span class="pill pill-danger" id="adminStatePill">ADMIN LOCKED</span>
-        <button type="button" class="btn btn-gold btn-sm" data-action="toggle-admin" id="topAdminBtn">Unlock Admin Mode</button>
+        <button type="button" class="btn btn-gold btn-sm" data-action="toggle-admin" id="topAdminBtn">Unlock as Admin</button>
         <button type="button" class="btn btn-sky btn-sm" data-action="popout-window">Pop Out Window</button>
       </div>
     </header>
@@ -605,12 +624,12 @@
     <!-- Admin Lock Gate (Default Locked State) -->
     <section class="lock-gate" id="adminLockGate" aria-label="Admin Lock Gate">
       <span class="pill pill-danger">ADMIN GATE — LOCKED BY DEFAULT</span>
-      <h2 class="card-title" style="font-size:1.2rem;">Admin Suite Is Currently Locked</h2>
+      <h2 class="card-title" style="font-size:1.2rem;">Admin Control Suite Is Locked</h2>
       <p class="card-desc" style="max-width:520px;">
-        Unlock Admin Mode to configure your Apps Script Proxy URL, review AI Reports, generate &amp; audit validated builds, inspect live recipes/TP/collections, watch sources, and manage module scripts.
+        Unlock Admin Mode to configure your Apps Script Proxy URL, persist your Admin session across <code>Ctrl + Shift + R</code> reloads, review AI Reports, generate &amp; audit validated builds, inspect live recipes/TP/collections, watch sources, and manage module scripts.
       </p>
       <div class="row" style="justify-content:center;margin-top:6px;">
-        <button type="button" class="btn btn-gold" data-action="toggle-admin">Unlock Admin Mode</button>
+        <button type="button" class="btn btn-gold" data-action="toggle-admin">Unlock as Admin</button>
         <button type="button" class="btn btn-sky" data-action="open-pin-modal" id="gatePinBtn">Set / Verify Local PIN</button>
       </div>
       <div class="muted" id="gateStatusNote">Optional PIN check: None configured yet.</div>
@@ -634,7 +653,7 @@
           <span class="badge" id="badge-sources">10</span>
         </button>
         <button type="button" class="tab-btn" data-action="switch-tab" data-tab="tab-scripts" id="nav-tab-scripts">
-          <span>5. Script Manager</span>
+          <span>5. Script Manager (2-Step Delete)</span>
           <span class="badge" id="badge-modules">5</span>
         </button>
       </nav>
@@ -644,41 +663,58 @@
         <div class="card card-gold">
           <div class="card-head">
             <div>
-              <h2 class="card-title">Central AI Brain Proxy Configuration (Multi-Layer Persistent)</h2>
-              <p class="card-desc">Auto-strips trailing query strings (such as <code>?action=health</code>), validates HTTPS Apps Script hosts, and syncs across <code>localStorage</code>, <code>BroadcastChannel</code>, and <code>window.parent</code> for sandboxed iframes.</p>
+              <h2 class="card-title">Central AI Brain Proxy Configuration</h2>
+              <p class="card-desc">Auto-strips trailing query strings (such as <code>?action=health</code>), syncs across browser storage &amp; parent shell, and auto-reconnects after <code>Ctrl + Shift + R</code> reloads when enabled below.</p>
             </div>
             <span class="pill pill-gold" id="panelProxyPill">STANDBY</span>
           </div>
 
+          <div class="callout callout-emerald">
+            <strong>Public AI Tools vs. Admin Secret:</strong> Whenever status is <strong>CONFIGURED</strong> (or <strong>CONNECTED</strong>), all public AI tools—including the floating <strong>AI Help</strong> search, <strong>WvW Mists Bible</strong> build search, <strong>TP/Recipe</strong> checks, and <strong>Collection</strong> checks—are already <strong>100% active without needing the Admin Secret</strong>. The Admin Secret only unlocks privileged Admin write/scan actions (<code>admin_ping</code>, remote <code>AI_Reports</code> sync, OP meta scanning, and YouTube scans).
+          </div>
+
           <div class="grid-2">
             <div class="field">
-              <label class="label" for="proxyUrlInput">Apps Script Web App URL (<code>https://script.google.com/macros/s/.../exec</code>)</label>
+              <label class="label" for="proxyUrlInput">Apps Script Proxy URL (<code>https://script.google.com/macros/s/.../exec</code>)</label>
               <input type="url" class="input" id="proxyUrlInput" placeholder="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec" autocomplete="off">
             </div>
             <div class="field">
-              <label class="label" for="proxySecretInput">Admin Proxy Secret (Session / Memory RAM Only — Never Logged or Sent to Parent)</label>
+              <label class="label" for="proxySecretInput">Admin Proxy Secret (<code>TYLEX_PROXY_SECRET</code>)</label>
               <input type="password" class="input" id="proxySecretInput" placeholder="Enter TYLEX_PROXY_SECRET" autocomplete="new-password">
+              <label class="check-row" for="keepSessionSecretChk">
+                <input type="checkbox" id="keepSessionSecretChk" checked>
+                <span>Keep Admin Secret across page reloads (this browser session — stored in parent <code>sessionStorage</code>)</span>
+              </label>
+              <label class="check-row" for="rememberPersistentSecretChk">
+                <input type="checkbox" id="rememberPersistentSecretChk">
+                <span>Remember Admin Secret after closing browser (Trusted PC only — stored in parent <code>localStorage</code> until Wipe Secrets &amp; Cache)</span>
+              </label>
             </div>
           </div>
 
           <div class="row">
-            <button type="button" class="btn btn-gold" data-action="save-and-handshake">Save &amp; Test Handshake</button>
-            <button type="button" class="btn btn-emerald btn-sm" data-action="save-proxy-only">Save URL Only</button>
+            <button type="button" class="btn btn-emerald" data-action="save-proxy-url">Save URL</button>
+            <button type="button" class="btn btn-sky" data-action="save-admin-secret">Save Secret</button>
+            <button type="button" class="btn btn-gold" data-action="test-proxy-handshake">Test Proxy Handshake</button>
+            <button type="button" class="btn btn-sky btn-sm" data-action="download-prelinked-html">Download Pre-Linked Module HTML</button>
             <span class="pill pill-sky" id="persistenceStatusPill">Persistence: Checking...</span>
-            <button type="button" class="btn btn-sky btn-sm" data-action="open-pin-modal">Manage Local PIN</button>
+          </div>
+
+          <div class="row">
+            <button type="button" class="btn btn-sm" data-action="open-pin-modal">Manage Local PIN</button>
             <button type="button" class="btn btn-danger btn-sm" data-action="wipe-secrets">Wipe Secrets &amp; Cache</button>
           </div>
-          <div class="muted" id="proxyStatusDetail">STANDBY — Paste your deployed Apps Script /exec URL and click Save &amp; Test Handshake.</div>
+          <div class="muted" id="proxyStatusDetail">STANDBY — Paste your deployed Apps Script /exec URL and Admin Secret, then click Test Proxy Handshake.</div>
         </div>
 
         <div class="card card-sky">
           <div class="card-head">
             <div>
               <h2 class="card-title">AI Reporting Inbox</h2>
-              <p class="card-desc">Combines local audit/error reports with remote proxy reports from Google Sheets. Flagged items stay visible until resolved.</p>
+              <p class="card-desc">Combines local audit/error reports with remote Google Sheet reports from your Central AI Proxy. Flagged items remain visible until resolved.</p>
             </div>
             <div class="row">
-              <button type="button" class="btn btn-sky btn-sm" data-action="sync-proxy-reports">Sync Proxy Reports</button>
+              <button type="button" class="btn btn-sky btn-sm" data-action="sync-proxy-reports">Refresh Remote Reports</button>
               <button type="button" class="btn btn-sm" data-action="clear-resolved-reports">Clear Resolved</button>
             </div>
           </div>
@@ -701,9 +737,9 @@
           <div class="card-head">
             <div>
               <h2 class="card-title">Customizable Working Build Generator &amp; Validator</h2>
-              <p class="card-desc">Sends build requests to your Apps Script Central AI Brain (<code>generate_build</code>) with live ArenaNet API legality checks and <code>0x0D</code> chat-link encoding.</p>
+              <p class="card-desc">Calls proxy action <code>generate_build</code> with live ArenaNet API legality checks and <code>0x0D</code> chat-link encoding across all 5 modes.</p>
             </div>
-            <span class="pill pill-sky" id="buildBridgePill">Direct + Bridge Ready</span>
+            <span class="pill pill-sky">Live API Legality Gate</span>
           </div>
 
           <div class="grid-2">
@@ -736,24 +772,25 @@
 
           <div class="field">
             <label class="label" for="buildPromptInput">Playstyle, Role &amp; Customization Notes</label>
-            <textarea class="textarea" id="buildPromptInput" placeholder="e.g. High-cleanse WvW roaming setup with mobility, stability/stunbreak access, and custom weapon/trait notes..."></textarea>
+            <textarea class="textarea" id="buildPromptInput" placeholder="e.g. High-cleanse WvW roaming build with mobility, stability/stunbreak access, and custom weapon/trait notes..."></textarea>
           </div>
 
           <div class="row">
-            <button type="button" class="btn btn-gold" data-action="generate-custom-build">Generate Validated Build</button>
-            <button type="button" class="btn btn-emerald" data-action="discover-op-builds">Scan OP / Meta Synergies</button>
+            <button type="button" class="btn btn-gold" data-action="generate-custom-build">Generate &amp; Validate Build</button>
+            <button type="button" class="btn btn-emerald" data-action="discover-op-builds">Scan OP &amp; Meta Builds</button>
+            <button type="button" class="btn btn-sky btn-sm hidden" id="copyChatLinkBtn" data-action="copy-chat-link">Copy [&amp;...] Chat Link</button>
           </div>
 
           <div class="sub-card" id="buildResultBox">
             <strong id="buildResultTitle">Build Generator Readiness &amp; Legality Checklist</strong>
-            <div class="mono-out" id="buildResultBody">Ready. Enter a prompt and click Generate Validated Build. Zero fabricated build IDs or stats will be emitted.</div>
+            <div class="mono-out" id="buildResultBody">Ready. Enter a prompt and click Generate &amp; Validate Build. Zero fabricated build IDs or stats will be emitted.</div>
           </div>
         </div>
 
         <div class="card card-sky">
           <div class="card-head">
             <div>
-              <h2 class="card-title">Local &amp; Proxy Build JSON Auditor</h2>
+              <h2 class="card-title">Build JSON Auditor</h2>
               <p class="card-desc">Validates build JSON structure locally and sends to proxy action <code>audit_build</code> when connected.</p>
             </div>
             <button type="button" class="btn btn-sky btn-sm" data-action="audit-build-json">Audit Build JSON</button>
@@ -775,8 +812,8 @@
           </div>
 
           <div class="row">
-            <input type="number" class="input" id="recipeItemIdInput" min="1" step="1" value="46738" placeholder="GW2 Item ID" style="max-width:200px;">
-            <button type="button" class="btn btn-emerald" id="runRecipeAuditBtn" data-action="run-recipe-audit">Audit Item &amp; Refinements</button>
+            <input type="text" class="input" id="recipeItemIdInput" value="46738" placeholder="GW2 Item ID(s), e.g. 46738 or 46738,46742" style="max-width:260px;">
+            <button type="button" class="btn btn-emerald" id="runRecipeAuditBtn" data-action="run-recipe-audit">Run Live TP &amp; Recipe Audit</button>
             <button type="button" class="btn btn-gold" id="aiAuditRecipeBtn" data-action="ai-audit-recipe" disabled>AI Proxy Audit (audit_recipe_tp)</button>
           </div>
 
@@ -827,10 +864,10 @@
           </div>
 
           <div class="row">
-            <input type="number" class="input" id="achIdInput" min="1" step="1" placeholder="Achievement / Collection ID (e.g. 2892)" style="max-width:260px;">
-            <button type="button" class="btn btn-sky" data-action="audit-achievement">Inspect &amp; AI Audit Achievement</button>
+            <input type="text" class="input" id="achIdInput" placeholder="Achievement / Collection ID(s), e.g. 2892" style="max-width:280px;">
+            <button type="button" class="btn btn-sky" data-action="audit-achievement">Run Collection &amp; Wiki Audit</button>
           </div>
-          <div class="muted" id="achStatusNote">Enter a live ArenaNet achievement ID to inspect bits and run AI verification.</div>
+          <div class="muted" id="achStatusNote">Enter one or more live ArenaNet achievement IDs to inspect bits and run AI verification.</div>
           <div class="mono-out" id="achAuditOutput"></div>
         </div>
       </section>
@@ -845,7 +882,7 @@
             </div>
             <div class="row">
               <button type="button" class="btn btn-sky btn-sm" data-action="check-wiki-revs">Check Live Wiki Revisions</button>
-              <button type="button" class="btn btn-emerald btn-sm" data-action="run-proxy-source-scan">Proxy Source Scan</button>
+              <button type="button" class="btn btn-emerald btn-sm" data-action="run-proxy-source-scan">Scan Community Sources &amp; Wiki</button>
             </div>
           </div>
 
@@ -892,7 +929,7 @@
           <div class="card-head">
             <div>
               <h2 class="card-title">Module Script Manager (2-Step Confirmed Delete)</h2>
-              <p class="card-desc">Export a Backup JSON before deleting any module script. Deleting requires opening the 2-step modal and typing <code>DELETE</code> or the exact module key before clearing matching <code>localStorage</code> keys.</p>
+              <p class="card-desc">Export a Backup JSON before deleting any module script. Deleting requires opening the 2-step modal and typing <code>DELETE</code> or the exact module key before clearing matching storage keys.</p>
             </div>
             <span class="pill pill-danger">2-Step Protected</span>
           </div>
@@ -911,7 +948,7 @@
       </div>
       <div class="callout callout-danger" id="delModalDesc"></div>
       <div class="row">
-        <button type="button" class="btn btn-gold btn-sm" data-action="modal-download-backup">Download Backup JSON First</button>
+        <button type="button" class="btn btn-gold btn-sm" data-action="modal-download-backup">Export Backup JSON First</button>
       </div>
       <div class="field">
         <label class="label" for="delConfirmInput" id="delConfirmPrompt">Type DELETE or the module key to enable deletion:</label>
@@ -945,19 +982,20 @@
 
   <script>
     /* =========================================================================
-       Tylex GW2 Depository — Central AI Brain & Admin Suite (v2.2.1)
-       - ZERO raw less-than characters in inline script (uses '>' / '>=' and fromCharCode)
-       - Multi-Layer Proxy URL Persistence (localStorage + BroadcastChannel + window.parent)
-       - Auto-strips '?action=health' and trailing query params on Proxy URL save/input
-       - TYLEX_PROXY_SECRET kept strictly in sessionStorage / RAM (never localStorage/parent)
-       - Event delegation only; DOM built via createElement + textContent
+       Tylex GW2 Depository — Central AI Brain & Admin Control Suite (v2.2.3)
+       - OPTIONAL PRE-LINKED URL: You may paste your non-secret /exec URL below,
+         or use "Download Pre-Linked Module HTML" in Tab 1 so sandboxed srcdoc
+         reloads always retain your /exec URL automatically.
+       - ZERO raw less-than characters in inline script.
        ========================================================================= */
+    var DEFAULT_PROXY_URL = "";
+
     (function () {
       "use strict";
 
-      var VERSION = "v2.2.1";
+      var VERSION = "v2.2.3";
       var TIMEOUT_FAST_MS = 8000;
-      var TIMEOUT_AI_MS = 28000;
+      var TIMEOUT_AI_MS = 26000;
       var MAX_BATCH = 180;
       var ALLOWED_PROXY_HOSTS = ["script.google.com", "script.googleusercontent.com"];
       var ALLOWED_ICON_HOSTS = ["render.guildwars2.com"];
@@ -977,1552 +1015,1701 @@
       );
 
       var KEYS = {
-        adminUnlocked: "tylex_admin_suite_unlocked_v22",
-        pinHash: "tylex_admin_suite_pin_hash_v22",
         proxyUrl: "tylex_ai_proxy_url",
-        proxySecretSession: "tylex_ai_admin_secret_session",
-        localReports: "tylex_ai_local_reports",
-        lastBuild: "tylex_gw2_last_build_v22",
-        modules: "tylex_admin_modules_v22"
+        adminSecret: "tylex_ai_admin_secret",
+        secretKeepSession: "tylex_ai_secret_keep_session",
+        secretRememberPersist: "tylex_ai_secret_remember_persist",
+        adminUnlocked: "tylex_admin_unlocked",
+        adminPinHash: "tylex_admin_pin_hash",
+        reports: "tylex_ai_reports_v2"
       };
 
       var COMMUNITY_SOURCES = [
-        { name: "GW2Mists", url: "https://gw2mists.com", scope: "WvW Zerg & Squad Meta" },
-        { name: "GuildJen", url: "https://guildjen.com", scope: "WvW Roaming, sPvP, Open World & Guides" },
-        { name: "MetaBattle", url: "https://metabattle.com", scope: "Cross-Mode Meta & Non-Meta Builds" },
-        { name: "Snow Crows", url: "https://snowcrows.com", scope: "Raid & Strike Benchmarks" },
-        { name: "Hardstuck", url: "https://hardstuck.gg", scope: "PvE, sPvP & WvW Guides" },
-        { name: "Discretize", url: "https://discretize.eu", scope: "Fractal Meta & Instabilities" },
-        { name: "fast.farming-community", url: "https://fast.farming-community.eu", scope: "Gold/Hour & Reward Tracks" },
-        { name: "GW2Efficiency", url: "https://gw2efficiency.com", scope: "Crafting & Account Economy" },
-        { name: "GW2BLTC", url: "https://www.gw2bltc.com", scope: "Trading Post Market History" }
+        { name: "Guild Wars 2 Official API v2", scope: "Live builds, traits, skills, items, recipes, TP, achievements", status: "Active Live" },
+        { name: "Guild Wars 2 Wiki (CC BY-NC-SA 3.0)", scope: "Patch notes, mechanics, collection steps, map updates", status: "Active Live" },
+        { name: "GW2Mists", scope: "WvW Zerg & Squad builds, matchups, guild ladders", status: "Watched" },
+        { name: "GuildJen", scope: "WvW Roaming, Open World, event & achievement guides", status: "Watched" },
+        { name: "MetaBattle", scope: "WvW, sPvP, Fractals, Raids, Open World builds", status: "Watched" },
+        { name: "Snow Crows", scope: "Raid & Strike instanced PvE benchmarks", status: "Watched" },
+        { name: "Hardstuck", scope: "Multi-mode builds & beginner-to-endgame guides", status: "Watched" },
+        { name: "Discretize", scope: "Fractal builds, agony & mobility optimizations", status: "Watched" },
+        { name: "fast.farming-community", scope: "Profitability, salvage & currency conversion", status: "Watched" },
+        { name: "GW2Efficiency / GW2BLTC / DataWars2", scope: "Crafting trees, historical TP volume & market depth", status: "Watched" }
       ];
 
-      function createDefaultModules() {
-        var now = new Date().toISOString();
-        return [
-          {
-            key: "mod-wvw-mists-bible",
-            name: "WvW Mists Bible & Build Generator",
-            version: "v2.2.1",
-            script: "/* WvW Mists Bible Module Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-wvw-mists-bible'] = true;",
-            updatedAt: now
-          },
-          {
-            key: "mod-tp-refinement",
-            name: "Trading Post, Recipes & Refinements",
-            version: "v2.2.1",
-            script: "/* Trading Post & Refinement Auditor Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-tp-refinement'] = true;",
-            updatedAt: now
-          },
-          {
-            key: "mod-collections-ach",
-            name: "Collections & Achievements Hunter",
-            version: "v2.2.1",
-            script: "/* Collections & Achievements Hunter Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-collections-ach'] = true;",
-            updatedAt: now
-          },
-          {
-            key: "mod-fishing-tracker",
-            name: "Tyria Fishing Map Tracker",
-            version: "v2.2.1",
-            script: "/* Fishing Map Tracker Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-fishing-tracker'] = true;",
-            updatedAt: now
-          },
-          {
-            key: "mod-source-watcher",
-            name: "Site-Wide Source & YouTube Watcher",
-            version: "v2.2.1",
-            script: "/* Source & YouTube Watcher Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-source-watcher'] = true;",
-            updatedAt: now
-          }
-        ];
+      var MODULES = [
+        { key: "module-1-depository-shell", name: "Module 1 — Tylex GW2 Depository Shell (index.html)", desc: "Main portal, 27 themes, Admin Gate, cross-screen pop-out & error bus." },
+        { key: "module-2-fishing-tracker", name: "Module 2 — Fishing & Catch Profitability", desc: "Fishing holes, bait efficiency, expansion dailies & Avid collections." },
+        { key: "module-3-wvw-mists-bible", name: "Module 3 — WvW Mists Bible & Build Engine", desc: "Zerg/roaming builds, 0x0D chat links & squad composition notes." },
+        { key: "module-4-tp-crafting-legendary", name: "Module 4 — TP, Refinement & Legendary Planner", desc: "15% TP tax net math, refinement chains & legendary material lists." },
+        { key: "module-5-achievements-collections", name: "Module 5 — Achievements & Collections Hunter", desc: "Achievement bit tracking, mastery checklists & prerequisite chains." }
+      ];
+
+      var state = {
+        adminUnlocked: false,
+        pinMode: "set",
+        proxyUrl: "",
+        adminSecret: "",
+        keepSessionSecret: true,
+        rememberPersistentSecret: false,
+        proxyConnected: false,
+        proxyLastInfo: "",
+        persistenceSource: "none",
+        parentRelayResponded: false,
+        autoHandshakeAttempted: false,
+        reportFilter: "all",
+        reports: [],
+        lastBuildChatLink: "",
+        lastRecipeAuditPayload: null,
+        pendingDeleteKey: "",
+        bc: null
+      };
+
+      /* ---- Safe Storage & Sanitization Helpers ---- */
+      function storageGet(area, key) {
+        try {
+          var s = area === "session" ? window.sessionStorage : window.localStorage;
+          return s ? s.getItem(key) : null;
+        } catch (e) {
+          return null;
+        }
       }
 
-      /* Safe storage wrapper with in-memory fallback */
-      var mem = {};
-      function canUseLocalStorage() {
+      function storageSet(area, key, val) {
         try {
-          var probe = "__tylex_ls_probe__";
-          window.localStorage.setItem(probe, "1");
-          window.localStorage.removeItem(probe);
+          var s = area === "session" ? window.sessionStorage : window.localStorage;
+          if (!s) return false;
+          s.setItem(key, val);
+          return s.getItem(key) === val;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function storageRemove(area, key) {
+        try {
+          var s = area === "session" ? window.sessionStorage : window.localStorage;
+          if (s) s.removeItem(key);
+        } catch (e) {}
+      }
+
+      function escapeHtml(val) {
+        return String(val === null || val === undefined ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function isEmbeddedFrame() {
+        try {
+          return window.parent && window.parent !== window;
+        } catch (e) {
+          return true;
+        }
+      }
+
+      function normalizeProxyUrl(raw) {
+        var trimmed = String(raw || "").trim();
+        if (!trimmed) return "";
+        try {
+          var u = new URL(trimmed);
+          if (u.protocol !== "https:") return "";
+          if (ALLOWED_PROXY_HOSTS.indexOf(u.hostname.toLowerCase()) === -1) return "";
+          u.search = "";
+          u.hash = "";
+          return u.toString();
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function safeAssetUrl(raw) {
+        try {
+          var u = new URL(String(raw || "").trim());
+          if (u.protocol === "https:" && ALLOWED_ICON_HOSTS.indexOf(u.hostname.toLowerCase()) !== -1) {
+            return u.toString();
+          }
+        } catch (e) {}
+        return FALLBACK_ICON;
+      }
+
+      function isTrustedParentOrigin(origin) {
+        if (!origin) return false;
+        if (origin === window.location.origin) return true;
+        try {
+          var host = new URL(origin).hostname.toLowerCase();
+          return TRUSTED_PARENT_HOSTS.indexOf(host) !== -1;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function notify(msg, tone) {
+        var wrap = document.getElementById("toastWrap");
+        if (!wrap) return;
+        var el = document.createElement("div");
+        el.className = "toast" + (tone === "err" ? " toast-err" : tone === "ok" ? " toast-ok" : "");
+        el.textContent = String(msg || "");
+        wrap.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 4200);
+      }
+
+      /* ---- Multi-Layer Config & Secret Persistence (Reload & Tab-Switch Safe) ---- */
+      function postToParentSafe(payload) {
+        if (!isEmbeddedFrame()) return false;
+        try {
+          window.parent.postMessage(payload, "*");
           return true;
         } catch (e) {
           return false;
         }
       }
 
-      function storeGet(k, sessionOnly) {
-        try {
-          var s = sessionOnly ? window.sessionStorage : window.localStorage;
-          if (s) {
-            var v = s.getItem(k);
-            if (v !== null) return v;
-          }
-        } catch (e) {}
-        return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
-      }
+      function persistConfigMultiLayer(options) {
+        var opts = options || {};
+        var cleanUrl = normalizeProxyUrl(state.proxyUrl);
+        var cleanSecret = String(state.adminSecret || "").trim();
+        var keepSess = Boolean(state.keepSessionSecret);
+        var remPersist = Boolean(state.rememberPersistentSecret);
 
-      function storeSet(k, v, sessionOnly) {
-        var str = String(v);
-        mem[k] = str;
-        try {
-          var s = sessionOnly ? window.sessionStorage : window.localStorage;
-          if (s) {
-            s.setItem(k, str);
-            return true;
-          }
-        } catch (e) {}
-        return false;
-      }
-
-      function storeRemove(k, sessionOnly) {
-        delete mem[k];
-        try {
-          var s = sessionOnly ? window.sessionStorage : window.localStorage;
-          if (s) s.removeItem(k);
-        } catch (e) {}
-      }
-
-      function readJson(k, fallback, sessionOnly) {
-        var raw = storeGet(k, sessionOnly);
-        if (!raw) return fallback;
-        try { return JSON.parse(raw); } catch (e) { return fallback; }
-      }
-
-      function writeJson(k, obj, sessionOnly) {
-        try { return storeSet(k, JSON.stringify(obj), sessionOnly); } catch (e) { return false; }
-      }
-
-      var state = {
-        adminUnlocked: storeGet(KEYS.adminUnlocked, false) === "1",
-        activeTab: "tab-brain",
-        reportFilter: "all",
-        proxyUrl: "",
-        proxySecretMem: "",
-        localStorageAvailable: canUseLocalStorage(),
-        parentSynced: false,
-        proxyConnected: false,
-        gw2BuildId: null,
-        localReports: readJson(KEYS.localReports, [], false),
-        proxyReports: [],
-        modules: readJson(KEYS.modules, null, false) || createDefaultModules(),
-        pendingDeleteKey: null,
-        pinMode: "set",
-        lastRecipePayload: null,
-        bus: null
-      };
-
-      if (!Array.isArray(state.localReports)) state.localReports = [];
-      if (!Array.isArray(state.modules)) state.modules = createDefaultModules();
-
-      function byId(id) { return document.getElementById(id); }
-
-      function el(tag, cls, txt) {
-        var n = document.createElement(tag);
-        if (cls) n.className = cls;
-        if (txt !== undefined && txt !== null) n.textContent = String(txt);
-        return n;
-      }
-
-      function clearEl(node) {
-        if (!node) return;
-        while (node.firstChild) node.removeChild(node.firstChild);
-      }
-
-      function toast(msg, kind) {
-        var wrap = byId("toastWrap");
-        if (!wrap) return;
-        var t = el("div", "toast" + (kind ? " toast-" + kind : ""), msg);
-        wrap.appendChild(t);
-        window.setTimeout(function () {
-          if (t.parentNode) t.parentNode.removeChild(t);
-        }, 4200);
-      }
-
-      function fmtTime(iso) {
-        try { return new Date(iso).toLocaleString(); } catch (e) { return String(iso || ""); }
-      }
-
-      function byteSize(str) {
-        if (!str) return 0;
-        try {
-          if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str).length;
-        } catch (e) {}
-        return String(str).length;
-      }
-
-      /* =======================================================================
-         NORMALIZE & VALIDATE APPS SCRIPT PROXY URL
-         - Trims whitespace
-         - Strips trailing '?action=health' or any query/hash fragment
-         - Enforces HTTPS + script.google.com / script.googleusercontent.com
-         ======================================================================= */
-      function normalizeAndValidateProxyUrl(raw) {
-        var trimmed = String(raw || "").trim();
-        if (!trimmed) return "";
-        try {
-          var u = new URL(trimmed);
-          if (u.protocol !== "https:") return "";
-          var host = u.hostname.toLowerCase();
-          if (ALLOWED_PROXY_HOSTS.indexOf(host) === -1) return "";
-          u.search = "";
-          u.hash = "";
-          return u.href;
-        } catch (e) {
-          return "";
-        }
-      }
-
-      function isTrustedOrigin(origin) {
-        if (!origin || origin === "null") return false;
-        if (window.location && window.location.origin && origin === window.location.origin) return true;
-        try {
-          var u = new URL(origin);
-          if (u.protocol !== "https:") return false;
-          var host = u.hostname.toLowerCase();
-          if (TRUSTED_PARENT_HOSTS.indexOf(host) !== -1) return true;
-          if (host.slice(-22) === ".googleusercontent.com") return true;
-          return false;
-        } catch (e) {
-          return false;
-        }
-      }
-
-      function safeIcon(raw) {
-        try {
-          var u = new URL(String(raw || "").trim());
-          if (u.protocol === "https:" && ALLOWED_ICON_HOSTS.indexOf(u.hostname.toLowerCase()) !== -1) {
-            return u.href;
-          }
-        } catch (e) {}
-        return FALLBACK_ICON;
-      }
-
-      function fetchWithTimeout(url, opts, timeoutMs) {
-        var ctrl = typeof AbortController === "function" ? new AbortController() : null;
-        var cfg = Object.assign({ method: "GET" }, opts || {});
-        if (ctrl) cfg.signal = ctrl.signal;
-        var tid = window.setTimeout(function () {
-          if (ctrl) ctrl.abort();
-        }, timeoutMs || TIMEOUT_FAST_MS);
-        return fetch(url, cfg).finally(function () {
-          window.clearTimeout(tid);
-        });
-      }
-
-      function chunk(arr, n) {
-        var out = [];
-        for (var i = 0; arr.length > i; i += n) out.push(arr.slice(i, i + n));
-        return out;
-      }
-
-      function coinNodes(copper) {
-        var f = document.createDocumentFragment();
-        if (copper === null || copper === undefined || !isFinite(copper)) {
-          f.appendChild(el("span", "muted", "--"));
-          return f;
-        }
-        var abs = Math.round(Math.abs(copper));
-        var g = Math.floor(abs / 10000);
-        var s = Math.floor((abs % 10000) / 100);
-        var c = abs % 100;
-        if (0 > copper) f.appendChild(document.createTextNode("-"));
-        if (g > 0) f.appendChild(el("span", "coin-g", g + "g "));
-        if (s > 0 || g > 0) f.appendChild(el("span", "coin-s", s + "s "));
-        f.appendChild(el("span", "coin-c", c + "c"));
-        return f;
-      }
-
-      function coinText(copper) {
-        if (copper === null || copper === undefined || !isFinite(copper)) return "--";
-        var abs = Math.round(Math.abs(copper));
-        var g = Math.floor(abs / 10000);
-        var s = Math.floor((abs % 10000) / 100);
-        var c = abs % 100;
-        var p = [];
-        if (g > 0) p.push(g + "g");
-        if (s > 0 || g > 0) p.push(s + "s");
-        p.push(c + "c");
-        return (0 > copper ? "-" : "") + p.join(" ");
-      }
-
-      function hashPin(pin) {
-        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
-          return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin)).then(function (buf) {
-            var bytes = new Uint8Array(buf);
-            var hex = "";
-            for (var i = 0; bytes.length > i; i += 1) {
-              var b = bytes[i].toString(16);
-              hex += (2 > b.length ? "0" : "") + b;
-            }
-            return hex;
-          });
-        }
-        var h = 2166136261;
-        for (var j = 0; pin.length > j; j += 1) {
-          h ^= pin.charCodeAt(j);
-          h = Math.imul(h, 16777619);
-        }
-        return Promise.resolve("fnv_" + (h >>> 0).toString(16));
-      }
-
-      function saveBlob(name, text, mime) {
-        var blob = new Blob([text], { type: mime || "application/json;charset=utf-8" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      }
-
-      /* =======================================================================
-         MULTI-LAYER PROXY URL PERSISTENCE & PARENT SHELL RELAY
-         - Never sends TYLEX_PROXY_SECRET to parent or localStorage
-         ======================================================================= */
-      function updatePersistencePill() {
-        var pill = byId("persistenceStatusPill");
-        if (!pill) return;
-        if (state.localStorageAvailable) {
-          pill.className = "pill pill-emerald";
-          pill.textContent = "Saved: Browser + Parent Shell";
-        } else if (state.parentSynced) {
-          pill.className = "pill pill-emerald";
-          pill.textContent = "Synced via Parent Shell (Sandboxed Iframe)";
-        } else {
-          pill.className = "pill pill-gold";
-          pill.textContent = "Session Memory Only (Add Piece 4 Shell Relay to Persist Across Reloads)";
-        }
-      }
-
-      function broadcastChannelMsg(msgObj) {
-        if (state.bus) {
-          try { state.bus.postMessage(msgObj); } catch (e) {}
-        }
-      }
-
-      function postToParentShell(msgObj) {
-        try {
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage(msgObj, "*");
-          }
-        } catch (e) {}
-      }
-
-      function persistProxyUrlMultiLayer(cleanUrl) {
-        state.proxyUrl = cleanUrl;
-        var inp = byId("proxyUrlInput");
-        if (inp && inp.value.trim() !== cleanUrl) {
-          inp.value = cleanUrl;
-        }
+        var localSaved = false;
+        var parentRelayed = false;
 
         if (cleanUrl) {
-          var lsOk = storeSet(KEYS.proxyUrl, cleanUrl, false);
-          state.localStorageAvailable = lsOk || canUseLocalStorage();
-          broadcastChannelMsg({ type: "TYLEX_AI_CONFIG", proxyUrl: cleanUrl });
-          postToParentShell({ type: "TYLEX_SAVE_AI_CONFIG", proxyUrl: cleanUrl });
-          postToParentShell({ type: "TYLEX_AI_CONFIG", proxyUrl: cleanUrl });
+          localSaved = storageSet("local", KEYS.proxyUrl, cleanUrl);
+          storageSet("session", KEYS.proxyUrl, cleanUrl);
+        }
+
+        storageSet("local", KEYS.secretKeepSession, keepSess ? "1" : "0");
+        storageSet("session", KEYS.secretKeepSession, keepSess ? "1" : "0");
+        storageSet("local", KEYS.secretRememberPersist, remPersist ? "1" : "0");
+        storageSet("session", KEYS.secretRememberPersist, remPersist ? "1" : "0");
+
+        if (cleanSecret && (keepSess || remPersist)) {
+          storageSet("session", KEYS.adminSecret, cleanSecret);
+          if (remPersist) {
+            storageSet("local", KEYS.adminSecret, cleanSecret);
+          } else {
+            storageRemove("local", KEYS.adminSecret);
+          }
         } else {
-          storeRemove(KEYS.proxyUrl, false);
-          broadcastChannelMsg({ type: "TYLEX_AI_CONFIG", proxyUrl: "" });
-          postToParentShell({ type: "TYLEX_SAVE_AI_CONFIG", proxyUrl: "" });
+          storageRemove("session", KEYS.adminSecret);
+          storageRemove("local", KEYS.adminSecret);
+        }
+
+        if (state.bc) {
+          try {
+            state.bc.postMessage({
+              type: "TYLEX_AI_CONFIG",
+              proxyUrl: cleanUrl,
+              sessionSecret: (keepSess || remPersist) ? cleanSecret : "",
+              keepSession: keepSess,
+              rememberPersistent: remPersist,
+              adminUnlocked: state.adminUnlocked,
+              source: "ai-admin-v2.2.3"
+            });
+          } catch (e) {}
+        }
+
+        parentRelayed = postToParentSafe({
+          type: "TYLEX_SAVE_AI_CONFIG",
+          proxyUrl: cleanUrl,
+          sessionSecret: (keepSess || remPersist) ? cleanSecret : "",
+          secret: (keepSess || remPersist) ? cleanSecret : "",
+          keepSession: keepSess,
+          rememberPersistent: remPersist,
+          clearSecret: Boolean(opts.clearSecret) || (!keepSess && !remPersist),
+          adminUnlocked: state.adminUnlocked,
+          source: "ai-admin-v2.2.3"
+        });
+
+        if (localSaved && parentRelayed) {
+          state.persistenceSource = "both";
+        } else if (state.parentRelayResponded || parentRelayed) {
+          state.persistenceSource = "parent";
+        } else if (localSaved) {
+          state.persistenceSource = "local";
+        } else if (cleanUrl || cleanSecret) {
+          state.persistenceSource = "memory";
+        } else {
+          state.persistenceSource = "none";
         }
         updatePersistencePill();
       }
 
-      function getActiveProxyUrl() {
-        var fromInput = normalizeAndValidateProxyUrl(byId("proxyUrlInput").value);
-        if (fromInput) {
-          if (fromInput !== state.proxyUrl) persistProxyUrlMultiLayer(fromInput);
-          return fromInput;
+      function updatePersistencePill() {
+        var pill = document.getElementById("persistenceStatusPill");
+        if (!pill) return;
+        pill.className = "pill";
+        var hasSecretStored = Boolean(state.adminSecret && (state.keepSessionSecret || state.rememberPersistentSecret));
+        var secretModeLabel = state.rememberPersistentSecret
+          ? " + Persistent Secret"
+          : (state.keepSessionSecret && hasSecretStored ? " + Session Secret" : "");
+
+        if (state.persistenceSource === "both") {
+          pill.classList.add("pill-emerald");
+          pill.textContent = "Saved: Browser + Parent Shell" + secretModeLabel;
+        } else if (state.persistenceSource === "parent" && state.parentRelayResponded) {
+          pill.classList.add("pill-emerald");
+          pill.textContent = "Synced via Parent Shell (Reload-Safe)" + secretModeLabel;
+        } else if (state.persistenceSource === "local") {
+          pill.classList.add("pill-emerald");
+          pill.textContent = "Saved in Browser Storage" + secretModeLabel;
+        } else if (normalizeProxyUrl(DEFAULT_PROXY_URL)) {
+          pill.classList.add("pill-sky");
+          pill.textContent = "Pre-Linked in Module HTML" + secretModeLabel;
+        } else if (isEmbeddedFrame()) {
+          pill.classList.add("pill-gold");
+          pill.textContent = "Awaiting Parent Relay / Export Pre-Linked HTML";
+        } else {
+          pill.classList.add("pill-sky");
+          pill.textContent = "Ready — Enter URL & Secret";
         }
-        if (state.proxyUrl) return state.proxyUrl;
-        var fromLs = normalizeAndValidateProxyUrl(storeGet(KEYS.proxyUrl, false));
-        if (fromLs) {
-          state.proxyUrl = fromLs;
-          return fromLs;
-        }
-        return "";
       }
 
-      function getActiveAdminSecret() {
-        var fromInput = String(byId("proxySecretInput").value || "").replace(/[\r\n\t\s]+/g, "").trim();
-        if (fromInput) {
-          state.proxySecretMem = fromInput;
-          storeSet(KEYS.proxySecretSession, fromInput, true);
-          return fromInput;
+      function applyIncomingConfig(msg, sourceLabel) {
+        if (!msg || typeof msg !== "object") return;
+        var changed = false;
+
+        if (typeof msg.keepSession === "boolean") {
+          state.keepSessionSecret = msg.keepSession;
+          var keepChk = document.getElementById("keepSessionSecretChk");
+          if (keepChk) keepChk.checked = state.keepSessionSecret;
         }
-        if (state.proxySecretMem) return state.proxySecretMem;
-        var fromSess = String(storeGet(KEYS.proxySecretSession, true) || "").trim();
-        if (fromSess) {
-          state.proxySecretMem = fromSess;
-          return fromSess;
+        if (typeof msg.rememberPersistent === "boolean") {
+          state.rememberPersistentSecret = msg.rememberPersistent;
+          var remChk = document.getElementById("rememberPersistentSecretChk");
+          if (remChk) remChk.checked = state.rememberPersistentSecret;
         }
-        return "";
+
+        if (msg.proxyUrl) {
+          var valid = normalizeProxyUrl(msg.proxyUrl);
+          if (valid && valid !== state.proxyUrl) {
+            state.proxyUrl = valid;
+            storageSet("local", KEYS.proxyUrl, valid);
+            storageSet("session", KEYS.proxyUrl, valid);
+            var urlInput = document.getElementById("proxyUrlInput");
+            if (urlInput && !urlInput.value.trim()) {
+              urlInput.value = valid;
+            }
+            changed = true;
+          }
+        }
+
+        var incomingSecret = typeof msg.sessionSecret === "string"
+          ? msg.sessionSecret.trim()
+          : (typeof msg.secret === "string" ? msg.secret.trim() : "");
+
+        if (incomingSecret && incomingSecret !== state.adminSecret) {
+          state.adminSecret = incomingSecret;
+          storageSet("session", KEYS.adminSecret, incomingSecret);
+          if (state.rememberPersistentSecret) {
+            storageSet("local", KEYS.adminSecret, incomingSecret);
+          }
+          var secInput = document.getElementById("proxySecretInput");
+          if (secInput && !secInput.value.trim()) {
+            secInput.value = incomingSecret;
+          }
+          changed = true;
+        }
+
+        if (sourceLabel === "parent") {
+          state.parentRelayResponded = true;
+          state.persistenceSource = "parent";
+        }
+
+        if ((msg.adminActive || state.adminSecret) && !state.adminUnlocked) {
+          setAdminUnlocked(true, true);
+        }
+
+        if (changed) {
+          updateProxyUi();
+          updatePersistencePill();
+        }
+
+        if (state.proxyUrl && state.adminSecret && !state.proxyConnected && !state.autoHandshakeAttempted) {
+          state.autoHandshakeAttempted = true;
+          runProxyHandshake(true);
+        }
       }
 
       function setupMultiLayerSync() {
         try {
-          if (typeof window.BroadcastChannel === "function") {
-            state.bus = new window.BroadcastChannel("tylex_depository_bus");
-            state.bus.onmessage = function (ev) {
-              var d = ev && ev.data ? ev.data : null;
-              if (!d || typeof d !== "object") return;
-              if (d.type === "TYLEX_AI_CONFIG" && typeof d.proxyUrl === "string") {
-                var clean = normalizeAndValidateProxyUrl(d.proxyUrl);
-                if (clean && clean !== state.proxyUrl) {
-                  state.proxyUrl = clean;
-                  storeSet(KEYS.proxyUrl, clean, false);
-                  byId("proxyUrlInput").value = clean;
-                  setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Synced Proxy URL across depository tabs.");
-                  updatePersistencePill();
-                }
-              }
-              if (d.type === "TYLEX_SECRETS_WIPED") {
-                state.proxySecretMem = "";
-                storeRemove(KEYS.proxySecretSession, true);
-                byId("proxySecretInput").value = "";
+          if ("BroadcastChannel" in window) {
+            state.bc = new BroadcastChannel("tylex_depository_bus");
+            state.bc.onmessage = function (evt) {
+              var data = evt && evt.data;
+              if (!data || typeof data !== "object") return;
+              if (data.type === "TYLEX_AI_CONFIG") {
+                applyIncomingConfig(data, "broadcast");
+              } else if (data.type === "TYLEX_SECRETS_WIPED") {
+                wipeSecretsAndCache(true);
               }
             };
           }
         } catch (e) {}
 
-        window.addEventListener("message", function (ev) {
-          if (!ev) return;
-          var fromParent = Boolean(window.parent && window.parent !== window && ev.source === window.parent);
-          if (!fromParent && !isTrustedOrigin(ev.origin)) return;
-          var d = ev.data;
-          if (!d || typeof d !== "object") return;
-
-          if ((d.type === "TYLEX_AI_CONFIG" || d.type === "TYLEX_SAVE_AI_CONFIG_ACK") && typeof d.proxyUrl === "string") {
-            if (fromParent) state.parentSynced = true;
-            var clean = normalizeAndValidateProxyUrl(d.proxyUrl);
-            if (clean) {
-              state.proxyUrl = clean;
-              storeSet(KEYS.proxyUrl, clean, false);
-              if (byId("proxyUrlInput").value.trim() !== clean) {
-                byId("proxyUrlInput").value = clean;
-              }
-              if (!state.proxyConnected) {
-                setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Loaded Proxy URL from parent shell. Click Save & Test Handshake.");
-              }
-            }
-            updatePersistencePill();
-          }
-
-          if (d.type === "TYLEX_AI_REPORT" && d.payload) {
-            pushLocalReport(
-              d.payload.category,
-              d.payload.severity,
-              d.payload.module || "Module",
-              d.payload.title,
-              d.payload.details
-            );
+        window.addEventListener("message", function (evt) {
+          if (!isTrustedParentOrigin(evt.origin)) return;
+          var data = evt.data;
+          if (!data || typeof data !== "object") return;
+          if (data.type === "TYLEX_AI_CONFIG") {
+            applyIncomingConfig(data, "parent");
+          } else if (data.type === "TYLEX_SECRETS_WIPED") {
+            wipeSecretsAndCache(true);
           }
         });
 
-        /* Request saved proxy config from parent shell at startup and staggered intervals */
-        var requestDelays = [0, 250, 900, 2200];
-        for (var i = 0; requestDelays.length > i; i += 1) {
-          window.setTimeout(function () {
-            if (!getActiveProxyUrl() || !state.parentSynced) {
-              postToParentShell({ type: "TYLEX_REQUEST_AI_CONFIG", version: VERSION });
-            }
-          }, requestDelays[i]);
+        window.addEventListener("storage", function (evt) {
+          if (!evt) return;
+          if (evt.key === KEYS.proxyUrl && evt.newValue) {
+            applyIncomingConfig({ proxyUrl: evt.newValue }, "local");
+          } else if (evt.key === KEYS.adminSecret && evt.newValue) {
+            applyIncomingConfig({ sessionSecret: evt.newValue, rememberPersistent: true }, "local");
+          }
+        });
+
+        if (isEmbeddedFrame()) {
+          var req = { type: "TYLEX_REQUEST_AI_CONFIG", module: "ai-admin", version: VERSION };
+          postToParentSafe(req);
+          setTimeout(function () { if (!state.proxyUrl || !state.adminSecret) postToParentSafe(req); }, 200);
+          setTimeout(function () { if (!state.proxyUrl || !state.adminSecret) postToParentSafe(req); }, 800);
+          setTimeout(function () { if (!state.proxyUrl || !state.adminSecret) postToParentSafe(req); }, 2000);
         }
       }
 
-      /* =======================================================================
-         DIRECT PROXY CALLER (Works Standalone & in Sandboxed Module Iframes)
-         ======================================================================= */
-      function callProxyDirect(action, payload, requireAdmin, timeoutMs) {
-        var proxyUrl = getActiveProxyUrl();
-        if (!proxyUrl) {
-          return Promise.resolve({
-            ok: false,
-            status: "STANDBY",
-            error: "Central AI Proxy is in STANDBY. Paste your deployed Apps Script /exec URL in Tab 1 first."
-          });
+      /* ---- SHA-256 Helper for Optional Local PIN ---- */
+      function sha256Hex(text) {
+        if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) {
+          return Promise.reject(new Error("Web Crypto unavailable"));
         }
-
-        var bodyObj = {
-          action: String(action || ""),
-          payload: payload && typeof payload === "object" ? payload : {}
-        };
-
-        if (requireAdmin) {
-          var secret = getActiveAdminSecret();
-          if (!secret) {
-            return Promise.resolve({
-              ok: false,
-              status: "UNAUTHORIZED",
-              error: "Admin Proxy Secret is required for action: " + bodyObj.action
-            });
+        var data = new TextEncoder().encode(String(text || ""));
+        return window.crypto.subtle.digest("SHA-256", data).then(function (buf) {
+          var bytes = new Uint8Array(buf);
+          var hex = "";
+          for (var i = 0; bytes.length > i; i += 1) {
+            hex += bytes[i].toString(16).padStart(2, "0");
           }
-          bodyObj.secret = secret;
-        }
-
-        var ms = typeof timeoutMs === "number" ? timeoutMs : TIMEOUT_FAST_MS;
-        return fetchWithTimeout(proxyUrl, {
-          method: "POST",
-          mode: "cors",
-          credentials: "omit",
-          referrerPolicy: "no-referrer",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(bodyObj)
-        }, ms).then(function (res) {
-          if (200 > res.status || res.status >= 300) {
-            return { ok: false, error: "Proxy HTTP " + res.status };
-          }
-          return res.text().then(function (txt) {
-            try {
-              var parsed = JSON.parse(txt);
-              return parsed && typeof parsed === "object" ? parsed : { ok: false, error: "Malformed JSON from proxy." };
-            } catch (err) {
-              return { ok: false, error: "Proxy returned non-JSON output." };
-            }
-          });
-        }).catch(function (err) {
-          var msg = (err && err.name === "AbortError")
-            ? "Proxy request timed out after " + Math.round(ms / 1000) + "s."
-            : "Proxy network error: " + String(err && err.message ? err.message : err);
-          return { ok: false, error: msg };
+          return hex;
         });
       }
 
-      /* =======================================================================
-         ADMIN GATE & TAB NAVIGATION
-         ======================================================================= */
-      function renderAdminGate() {
-        var locked = !state.adminUnlocked;
-        var hasPin = Boolean(storeGet(KEYS.pinHash, false));
-
-        byId("adminLockGate").classList.toggle("hidden", !locked);
-        byId("adminWorkspace").classList.toggle("hidden", locked);
-
-        var pill = byId("adminStatePill");
-        pill.className = "pill " + (locked ? "pill-danger" : "pill-emerald");
-        pill.textContent = locked ? "ADMIN LOCKED" : "ADMIN UNLOCKED";
-
-        byId("topAdminBtn").textContent = locked ? "Unlock Admin Mode" : "Lock";
-        byId("gateStatusNote").textContent = hasPin
-          ? "Optional SHA-256 PIN is active. Click 'Unlock Admin Mode' to verify your PIN."
-          : "Optional PIN check: None configured yet.";
-
-        storeSet(KEYS.adminUnlocked, locked ? "0" : "1", false);
-        postToParentShell({ type: "TYLEX_ADMIN_STATE", unlocked: !locked });
-      }
-
-      function switchTab(tabId) {
-        var tabs = ["tab-brain", "tab-builds", "tab-auditors", "tab-sources", "tab-scripts"];
-        if (tabs.indexOf(tabId) === -1) return;
-        state.activeTab = tabId;
-        for (var i = 0; tabs.length > i; i += 1) {
-          var id = tabs[i];
-          byId(id).classList.toggle("active", id === tabId);
-          byId("nav-" + id).classList.toggle("active", id === tabId);
-        }
-      }
-
-      function setProxyStatus(label, mode, detail) {
-        state.proxyConnected = mode === "connected";
-        var dot = byId("proxyDot");
-        var topPill = byId("proxyPill");
-        var panelPill = byId("panelProxyPill");
-        var ytPill = byId("ytStatusPill");
-
-        byId("proxyPillText").textContent = "AI Proxy: " + label;
-        panelPill.textContent = label;
-        ytPill.textContent = state.proxyConnected ? "READY" : "STANDBY";
-
-        var cls = mode === "connected" ? "pill-emerald" : (mode === "error" ? "pill-danger" : "pill-gold");
-        topPill.className = "pill " + cls;
-        panelPill.className = "pill " + cls;
-        ytPill.className = "pill " + (state.proxyConnected ? "pill-emerald" : "pill-gold");
-        dot.className = "dot " + (mode === "connected" ? "dot-live" : (mode === "error" ? "dot-err" : "dot-standby"));
-
-        if (detail) byId("proxyStatusDetail").textContent = detail;
-      }
-
-      /* Live ArenaNet /v2/build check (8s AbortController timeout) */
-      function checkGw2Build() {
-        var dot = byId("buildDot");
-        var pill = byId("buildPill");
-        var txt = byId("buildPillText");
-
-        return fetchWithTimeout("https://api.guildwars2.com/v2/build", {}, TIMEOUT_FAST_MS)
-          .then(function (r) {
-            if (!r.ok) throw new Error("HTTP " + r.status);
-            return r.json();
-          })
-          .then(function (d) {
-            if (!d || typeof d.id !== "number") throw new Error("Invalid /v2/build schema");
-            var prev = storeGet(KEYS.lastBuild, false);
-            state.gw2BuildId = d.id;
-            storeSet(KEYS.lastBuild, String(d.id), false);
-
-            dot.className = "dot dot-live";
-            pill.className = "pill pill-emerald";
-            txt.textContent = "GW2 Build: " + d.id;
-
-            if (prev && String(prev) !== String(d.id)) {
-              pushLocalReport("outdated", "HIGH", "ArenaNet /v2/build", "Game Build Updated (" + prev + " -> " + d.id + ")", "Check builds, recipes, and Wiki notes for patch changes.");
+      /* ---- Fetch with AbortController Timeout ---- */
+      function fetchJsonWithTimeout(url, options, timeoutMs) {
+        var ctrl = new AbortController();
+        var timer = setTimeout(function () {
+          ctrl.abort();
+        }, timeoutMs || TIMEOUT_FAST_MS);
+        var opts = Object.assign({}, options || {}, { signal: ctrl.signal });
+        return fetch(url, opts)
+          .then(function (res) {
+            clearTimeout(timer);
+            if (!res.ok) {
+              throw new Error("HTTP " + res.status);
             }
-            return d.id;
+            return res.json();
           })
           .catch(function (err) {
-            dot.className = "dot dot-err";
-            pill.className = "pill pill-danger";
-            txt.textContent = "GW2 Build: Offline";
-            pushLocalReport("bug", "WARN", "ArenaNet /v2/build", "Build Check Timed Out or Failed", err.message);
-            return null;
+            clearTimeout(timer);
+            throw err;
           });
       }
 
-      /* =======================================================================
-         AI REPORTING INBOX
-         ======================================================================= */
+      /* ---- Live ArenaNet /v2/build Check ---- */
+      function checkLiveGw2Build() {
+        var textEl = document.getElementById("buildPillText");
+        var dotEl = document.getElementById("buildDot");
+        if (!textEl || !dotEl) return;
+        fetchJsonWithTimeout("https://api.guildwars2.com/v2/build", { cache: "no-store" }, TIMEOUT_FAST_MS)
+          .then(function (data) {
+            var id = data && data.id ? String(data.id) : "Unknown";
+            textEl.textContent = "GW2 Build: #" + id;
+            dotEl.className = "dot dot-live";
+          })
+          .catch(function () {
+            textEl.textContent = "GW2 Build: Offline / Unreachable";
+            dotEl.className = "dot dot-err";
+          });
+      }
+
+      /* ---- Admin Gate & PIN ---- */
+      function setAdminUnlocked(unlocked, silent) {
+        state.adminUnlocked = Boolean(unlocked);
+        storageSet("session", KEYS.adminUnlocked, state.adminUnlocked ? "1" : "0");
+        var gate = document.getElementById("adminLockGate");
+        var ws = document.getElementById("adminWorkspace");
+        var pill = document.getElementById("adminStatePill");
+        var topBtn = document.getElementById("topAdminBtn");
+
+        if (state.adminUnlocked) {
+          gate.classList.add("hidden");
+          ws.classList.remove("hidden");
+          pill.className = "pill pill-emerald";
+          pill.textContent = "ADMIN UNLOCKED";
+          topBtn.textContent = "Lock Admin";
+          if (!silent) notify("Admin Control Suite unlocked.", "ok");
+        } else {
+          ws.classList.add("hidden");
+          gate.classList.remove("hidden");
+          pill.className = "pill pill-danger";
+          pill.textContent = "ADMIN LOCKED";
+          topBtn.textContent = "Unlock as Admin";
+          if (!silent) notify("Admin Control Suite locked.", "ok");
+        }
+        updateGateNote();
+      }
+
+      function updateGateNote() {
+        var note = document.getElementById("gateStatusNote");
+        var hasPin = Boolean(storageGet("local", KEYS.adminPinHash));
+        if (note) {
+          note.textContent = hasPin
+            ? "Optional PIN check: Active (SHA-256 hash stored locally)."
+            : "Optional PIN check: None configured (quick unlock enabled).";
+        }
+      }
+
+      function handleToggleAdmin() {
+        if (state.adminUnlocked) {
+          setAdminUnlocked(false, false);
+          return;
+        }
+        var storedHash = storageGet("local", KEYS.adminPinHash);
+        if (storedHash) {
+          openPinModal("verify");
+        } else {
+          setAdminUnlocked(true, false);
+        }
+      }
+
+      function openPinModal(mode) {
+        var hasPin = Boolean(storageGet("local", KEYS.adminPinHash));
+        state.pinMode = mode || (hasPin ? "verify" : "set");
+        var modal = document.getElementById("pinModal");
+        var title = document.getElementById("pinModalTitle");
+        var sub = document.getElementById("pinModalSub");
+        var input = document.getElementById("pinInput");
+        var removeBtn = document.getElementById("removePinBtn");
+        var saveBtn = document.getElementById("savePinBtn");
+
+        input.value = "";
+        if (state.pinMode === "verify") {
+          title.textContent = "Verify Local Admin PIN";
+          sub.textContent = "Enter your local PIN to unlock the Admin Control Suite.";
+          saveBtn.textContent = "Verify & Unlock";
+          removeBtn.classList.add("hidden");
+        } else {
+          title.textContent = hasPin ? "Update or Remove Local PIN" : "Set Optional Local Admin PIN";
+          sub.textContent = "Stored strictly as a SHA-256 hash in browser storage.";
+          saveBtn.textContent = "Save PIN";
+          if (hasPin) removeBtn.classList.remove("hidden");
+          else removeBtn.classList.add("hidden");
+        }
+        modal.classList.add("open");
+        input.focus();
+      }
+
+      function handleSaveOrVerifyPin() {
+        var raw = String(document.getElementById("pinInput").value || "").trim();
+        if (4 > raw.length || raw.length > 16) {
+          notify("PIN must be between 4 and 16 characters.", "err");
+          return;
+        }
+        sha256Hex(raw)
+          .then(function (hex) {
+            if (state.pinMode === "verify") {
+              var expected = storageGet("local", KEYS.adminPinHash);
+              if (hex === expected) {
+                closeAllModals();
+                setAdminUnlocked(true, false);
+              } else {
+                notify("Incorrect PIN.", "err");
+              }
+            } else {
+              storageSet("local", KEYS.adminPinHash, hex);
+              closeAllModals();
+              updateGateNote();
+              notify("Local Admin PIN hash saved.", "ok");
+            }
+          })
+          .catch(function (err) {
+            notify("PIN hashing error: " + err.message, "err");
+          });
+      }
+
+      function handleRemovePin() {
+        storageRemove("local", KEYS.adminPinHash);
+        closeAllModals();
+        updateGateNote();
+        notify("Local Admin PIN removed.", "ok");
+      }
+
+      /* ---- Proxy Configuration & Handshake ---- */
+      function updateProxyUi() {
+        var topPill = document.getElementById("proxyPill");
+        var topDot = document.getElementById("proxyDot");
+        var topText = document.getElementById("proxyPillText");
+        var panelPill = document.getElementById("panelProxyPill");
+        var detail = document.getElementById("proxyStatusDetail");
+        var aiRecBtn = document.getElementById("aiAuditRecipeBtn");
+        var ytPill = document.getElementById("ytStatusPill");
+
+        var hasUrl = Boolean(state.proxyUrl);
+        if (state.proxyConnected && hasUrl) {
+          topPill.className = "pill pill-emerald";
+          topDot.className = "dot dot-live";
+          topText.textContent = "AI Proxy: CONNECTED";
+          panelPill.className = "pill pill-emerald";
+          panelPill.textContent = "CONNECTED";
+          detail.textContent = state.proxyLastInfo || "Connected and verified with Central AI Brain Proxy.";
+          if (aiRecBtn) aiRecBtn.disabled = false;
+          if (ytPill) {
+            ytPill.className = "pill pill-emerald";
+            ytPill.textContent = "PROXY READY";
+          }
+        } else if (hasUrl) {
+          topPill.className = "pill pill-sky";
+          topDot.className = "dot dot-live";
+          topText.textContent = "AI Proxy: CONFIGURED";
+          panelPill.className = "pill pill-sky";
+          panelPill.textContent = "CONFIGURED";
+          detail.textContent = "CONFIGURED — Public AI tools (AI Help, Mists Bible search, TP/Recipe & Collection checks) are active. Enter Admin Secret & click Test Proxy Handshake for Admin write/scan actions.";
+          if (aiRecBtn) aiRecBtn.disabled = false;
+          if (ytPill) {
+            ytPill.className = "pill pill-sky";
+            ytPill.textContent = "CONFIGURED";
+          }
+        } else {
+          topPill.className = "pill pill-gold";
+          topDot.className = "dot dot-standby";
+          topText.textContent = "AI Proxy: STANDBY";
+          panelPill.className = "pill pill-gold";
+          panelPill.textContent = "STANDBY";
+          detail.textContent = "STANDBY — Paste your deployed Apps Script /exec URL and Admin Secret, then click Test Proxy Handshake.";
+          if (aiRecBtn) aiRecBtn.disabled = true;
+          if (ytPill) {
+            ytPill.className = "pill pill-gold";
+            ytPill.textContent = "STANDBY";
+          }
+        }
+        updatePersistencePill();
+      }
+
+      function saveProxyUrl() {
+        var raw = document.getElementById("proxyUrlInput").value;
+        var clean = normalizeProxyUrl(raw);
+        if (!clean) {
+          notify("Enter a valid HTTPS script.google.com or script.googleusercontent.com /exec URL.", "err");
+          return false;
+        }
+        document.getElementById("proxyUrlInput").value = clean;
+        state.proxyUrl = clean;
+        state.proxyConnected = false;
+        state.proxyLastInfo = "";
+        persistConfigMultiLayer();
+        updateProxyUi();
+        notify("Proxy URL saved & synced (" + clean + ").", "ok");
+        return true;
+      }
+
+      function syncSecretFlagsFromUi() {
+        var keepChk = document.getElementById("keepSessionSecretChk");
+        var remChk = document.getElementById("rememberPersistentSecretChk");
+        state.keepSessionSecret = keepChk ? Boolean(keepChk.checked) : true;
+        state.rememberPersistentSecret = remChk ? Boolean(remChk.checked) : false;
+        if (state.rememberPersistentSecret && !state.keepSessionSecret) {
+          state.keepSessionSecret = true;
+          if (keepChk) keepChk.checked = true;
+        }
+      }
+
+      function saveAdminSecret(silent) {
+        syncSecretFlagsFromUi();
+        var sec = String(document.getElementById("proxySecretInput").value || "").trim();
+        if (!sec) {
+          if (!silent) notify("Admin Proxy Secret cannot be empty.", "err");
+          return false;
+        }
+        state.adminSecret = sec;
+        persistConfigMultiLayer();
+        if (!silent) {
+          var modeText = state.rememberPersistentSecret
+            ? "saved for session + persistent reload storage"
+            : (state.keepSessionSecret ? "saved for this browser session (survives reloads)" : "loaded in active RAM only");
+          notify("Admin Secret " + modeText + ".", "ok");
+        }
+        return true;
+      }
+
+      function callCentralProxy(action, payload, requireSecret) {
+        if (!state.proxyUrl) {
+          return Promise.reject(new Error("STANDBY: Configure Apps Script Proxy URL first."));
+        }
+        if (requireSecret && !state.adminSecret) {
+          return Promise.reject(new Error("Admin Proxy Secret required for action: " + action));
+        }
+        var bodyObj = Object.assign({}, payload || {}, { action: action });
+        if (requireSecret) {
+          bodyObj.secret = state.adminSecret;
+        }
+        return fetchJsonWithTimeout(
+          state.proxyUrl,
+          {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(bodyObj)
+          },
+          TIMEOUT_AI_MS
+        );
+      }
+
+      function runProxyHandshake(silent) {
+        var inputUrl = normalizeProxyUrl(document.getElementById("proxyUrlInput").value);
+        if (inputUrl && inputUrl !== state.proxyUrl) {
+          state.proxyUrl = inputUrl;
+          document.getElementById("proxyUrlInput").value = inputUrl;
+        }
+        syncSecretFlagsFromUi();
+        var inputSecret = String(document.getElementById("proxySecretInput").value || "").trim();
+        if (inputSecret && inputSecret !== state.adminSecret) {
+          state.adminSecret = inputSecret;
+        }
+        if (state.proxyUrl || state.adminSecret) {
+          persistConfigMultiLayer();
+        }
+        updateProxyUi();
+
+        if (!state.proxyUrl) {
+          if (!silent) notify("Save a valid Apps Script Proxy URL first.", "err");
+          return;
+        }
+        if (!state.adminSecret) {
+          if (!silent) notify("Enter your Admin Proxy Secret to run admin_ping handshake.", "err");
+          return;
+        }
+
+        if (!silent) notify("Testing proxy handshake (admin_ping)...", "ok");
+        callCentralProxy("admin_ping", { clientVersion: VERSION }, true)
+          .then(function (res) {
+            if (res && res.ok === false) {
+              throw new Error(res.error || "Proxy rejected handshake.");
+            }
+            state.proxyConnected = true;
+            var modelInfo = res && res.models ? " • Models: " + Object.values(res.models).join(", ") : "";
+            state.proxyLastInfo = "CONNECTED (" + VERSION + ")" + modelInfo + " • Verified " + new Date().toLocaleTimeString();
+            updateProxyUi();
+            if (!silent) notify("Connected to Central AI Brain Proxy!", "ok");
+            syncReportsFromProxy(true);
+          })
+          .catch(function (err) {
+            state.proxyConnected = false;
+            state.proxyLastInfo = "Handshake failed: " + err.message;
+            updateProxyUi();
+            if (!silent) notify("Handshake failed: " + err.message, "err");
+          });
+      }
+
+      /* ---- Download Pre-Linked Module HTML (Non-Secret URL Only) ---- */
+      function downloadPrelinkedHtml() {
+        var cleanUrl = normalizeProxyUrl(document.getElementById("proxyUrlInput").value) || state.proxyUrl;
+        if (!cleanUrl) {
+          notify("Enter and save a valid Apps Script Proxy URL first.", "err");
+          return;
+        }
+        var docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        var updatedHtml = docHtml.replace(
+          /var DEFAULT_PROXY_URL = "[^"]*";/,
+          'var DEFAULT_PROXY_URL = ' + JSON.stringify(cleanUrl) + ';'
+        );
+        var blob = new Blob([updatedHtml], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "ai-admin-prelinked-" + VERSION + ".html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        notify("Downloaded pre-linked module HTML (Proxy URL embedded; zero secrets included).", "ok");
+      }
+
+      /* ---- Wipe Secrets & Cache (RAM, localStorage, sessionStorage, IndexedDB, Parent) ---- */
+      function wipeSecretsAndCache(fromExternal) {
+        state.proxyUrl = "";
+        state.adminSecret = "";
+        state.keepSessionSecret = true;
+        state.rememberPersistentSecret = false;
+        state.proxyConnected = false;
+        state.proxyLastInfo = "";
+        state.lastBuildChatLink = "";
+        state.lastRecipeAuditPayload = null;
+        state.persistenceSource = "none";
+        state.autoHandshakeAttempted = false;
+
+        var urlInput = document.getElementById("proxyUrlInput");
+        var secInput = document.getElementById("proxySecretInput");
+        var pinInput = document.getElementById("pinInput");
+        var keepChk = document.getElementById("keepSessionSecretChk");
+        var remChk = document.getElementById("rememberPersistentSecretChk");
+        if (urlInput) urlInput.value = "";
+        if (secInput) secInput.value = "";
+        if (pinInput) pinInput.value = "";
+        if (keepChk) keepChk.checked = true;
+        if (remChk) remChk.checked = false;
+
+        try { window.localStorage.clear(); } catch (e) {}
+        try { window.sessionStorage.clear(); } catch (e) {}
+
+        if (window.indexedDB && typeof window.indexedDB.databases === "function") {
+          window.indexedDB.databases()
+            .then(function (dbs) {
+              for (var i = 0; dbs.length > i; i += 1) {
+                if (dbs[i] && dbs[i].name) {
+                  try { window.indexedDB.deleteDatabase(dbs[i].name); } catch (e) {}
+                }
+              }
+            })
+            .catch(function () {});
+        }
+
+        if (!fromExternal) {
+          postToParentSafe({ type: "TYLEX_SECRETS_WIPED", source: "ai-admin-v2.2.3" });
+          if (state.bc) {
+            try { state.bc.postMessage({ type: "TYLEX_SECRETS_WIPED", source: "ai-admin-v2.2.3" }); } catch (e) {}
+          }
+        }
+
+        state.reports = [];
+        renderReports();
+        updateGateNote();
+        updateProxyUi();
+        if (!fromExternal) {
+          notify("Wiped RAM, localStorage, sessionStorage, IndexedDB, and notified parent shell.", "ok");
+        }
+      }
+
+      /* ---- Pop Out to New Window ---- */
+      function popOutWindow() {
+        var win = window.open(window.location.href, "_blank", "noopener,noreferrer");
+        if (!win) {
+          notify("Popup blocked by browser. Allow popups for this site to open in a new window.", "err");
+        }
+      }
+
+      /* ---- Tabs ---- */
+      function switchTab(tabId) {
+        var panels = document.querySelectorAll(".tab-panel");
+        var buttons = document.querySelectorAll(".tab-btn");
+        for (var i = 0; panels.length > i; i += 1) {
+          panels[i].classList.toggle("active", panels[i].id === tabId);
+        }
+        for (var j = 0; buttons.length > j; j += 1) {
+          buttons[j].classList.toggle("active", buttons[j].getAttribute("data-tab") === tabId);
+        }
+      }
+
+      /* ---- AI Reporting Inbox ---- */
+      function saveLocalReports() {
+        storageSet("local", KEYS.reports, JSON.stringify(state.reports.slice(0, 120)));
+      }
+
       function normalizeCategory(raw) {
         var s = String(raw || "").toLowerCase();
-        if (s.indexOf("outdated") !== -1) return "outdated";
-        if (s.indexOf("bug") !== -1 || s.indexOf("error") !== -1) return "bug";
-        if (s.indexOf("sync") !== -1) return "sync";
         if (s.indexOf("youtube") !== -1) return "youtube";
+        if (s.indexOf("outdated") !== -1 || s.indexOf("stale") !== -1) return "outdated";
+        if (s.indexOf("sync") !== -1) return "sync";
         return "bug";
       }
 
-      function pushLocalReport(cat, sev, src, title, details) {
-        var entry = {
-          id: "rep_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
-          category: normalizeCategory(cat),
-          severity: sev || "INFO",
-          source: src || "Admin Suite",
-          title: String(title || "Report"),
-          details: String(details || ""),
-          createdAt: new Date().toISOString(),
-          resolved: false,
-          origin: "local"
+      function categoryLabel(cat) {
+        if (cat === "youtube") return "YouTube Fact-Check Queue";
+        if (cat === "outdated") return "Outdated Info";
+        if (cat === "sync") return "Sync Changes";
+        return "Bugs & Errors";
+      }
+
+      function addReport(item) {
+        var rep = {
+          id: item.id || ("rep-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)),
+          category: normalizeCategory(item.category),
+          module: String(item.module || "Central AI Brain"),
+          title: String(item.title || "Flagged item"),
+          detail: String(item.detail || ""),
+          ts: item.ts || new Date().toISOString(),
+          resolved: Boolean(item.resolved),
+          remote: Boolean(item.remote)
         };
-        state.localReports.unshift(entry);
-        if (state.localReports.length > 200) state.localReports = state.localReports.slice(0, 200);
-        writeJson(KEYS.localReports, state.localReports, false);
+        for (var i = 0; state.reports.length > i; i += 1) {
+          if (state.reports[i].id === rep.id) return;
+        }
+        state.reports.unshift(rep);
+        saveLocalReports();
         renderReports();
       }
 
-      function getMergedReports() {
-        var seen = {};
-        var merged = [];
-        var combined = state.localReports.concat(state.proxyReports);
-        for (var i = 0; combined.length > i; i += 1) {
-          var r = combined[i];
-          if (!r || !r.id || seen[r.id]) continue;
-          seen[r.id] = true;
-          merged.push({
-            id: r.id,
-            category: normalizeCategory(r.category),
-            severity: r.severity || "INFO",
-            source: r.source || r.module || "Central AI",
-            title: r.title || "Report",
-            details: r.details || "",
-            createdAt: r.createdAt || r.timestamp || new Date().toISOString(),
-            resolved: Boolean(r.resolved) || String(r.status || "").toUpperCase() === "RESOLVED",
-            origin: r.origin || "proxy"
-          });
+      function syncReportsFromProxy(silent) {
+        if (!state.proxyUrl || !state.adminSecret) {
+          if (!silent) notify("Connect Proxy URL & Admin Secret first to sync remote reports.", "err");
+          return;
         }
-        return merged;
+        callCentralProxy("list_reports", { limit: 60 }, true)
+          .then(function (res) {
+            var rows = Array.isArray(res && res.reports) ? res.reports : [];
+            for (var i = 0; rows.length > i; i += 1) {
+              var r = rows[i];
+              addReport({
+                id: r.id || ("sheet-" + i + "-" + (r.timestamp || "")),
+                category: r.category || r.type || "sync",
+                module: r.module || "Remote Proxy",
+                title: r.title || r.summary || "Proxy Report",
+                detail: r.detail || r.message || "",
+                ts: r.timestamp || new Date().toISOString(),
+                resolved: Boolean(r.resolved),
+                remote: true
+              });
+            }
+            if (!silent) notify("Synced " + rows.length + " report(s) from Central AI Proxy.", "ok");
+          })
+          .catch(function (err) {
+            if (!silent) notify("Remote report sync failed: " + err.message, "err");
+          });
+      }
+
+      function resolveReport(id) {
+        for (var i = 0; state.reports.length > i; i += 1) {
+          if (state.reports[i].id === id) {
+            state.reports[i].resolved = true;
+            if (state.reports[i].remote && state.proxyUrl && state.adminSecret) {
+              callCentralProxy("resolve_report", { reportId: id }, true).catch(function () {});
+            }
+            break;
+          }
+        }
+        saveLocalReports();
+        renderReports();
+      }
+
+      function clearResolvedReports() {
+        state.reports = state.reports.filter(function (r) {
+          return !r.resolved;
+        });
+        saveLocalReports();
+        renderReports();
+        notify("Cleared resolved reports from local inbox.", "ok");
       }
 
       function renderReports() {
-        var all = getMergedReports();
-        var counts = { all: 0, outdated: 0, bug: 0, sync: 0, youtube: 0, open: 0 };
-        for (var i = 0; all.length > i; i += 1) {
-          var item = all[i];
+        var counts = { all: 0, outdated: 0, bug: 0, sync: 0, youtube: 0 };
+        var unresolvedTotal = 0;
+        for (var i = 0; state.reports.length > i; i += 1) {
+          var r = state.reports[i];
           counts.all += 1;
-          if (!item.resolved) counts.open += 1;
-          if (Object.prototype.hasOwnProperty.call(counts, item.category)) counts[item.category] += 1;
+          if (counts[r.category] !== undefined) counts[r.category] += 1;
+          if (!r.resolved) unresolvedTotal += 1;
         }
 
-        byId("cnt-all").textContent = String(counts.all);
-        byId("cnt-outdated").textContent = String(counts.outdated);
-        byId("cnt-bug").textContent = String(counts.bug);
-        byId("cnt-sync").textContent = String(counts.sync);
-        byId("cnt-youtube").textContent = String(counts.youtube);
-        byId("badge-reports").textContent = String(counts.open);
+        document.getElementById("badge-reports").textContent = String(unresolvedTotal);
+        document.getElementById("cnt-all").textContent = String(counts.all);
+        document.getElementById("cnt-outdated").textContent = String(counts.outdated);
+        document.getElementById("cnt-bug").textContent = String(counts.bug);
+        document.getElementById("cnt-sync").textContent = String(counts.sync);
+        document.getElementById("cnt-youtube").textContent = String(counts.youtube);
 
-        var shown = all.filter(function (x) {
-          return state.reportFilter === "all" || x.category === state.reportFilter;
+        var filterBtns = document.querySelectorAll("#reportFilterBar .filter-btn");
+        for (var f = 0; filterBtns.length > f; f += 1) {
+          filterBtns[f].classList.toggle("active", filterBtns[f].getAttribute("data-filter") === state.reportFilter);
+        }
+
+        var visible = state.reports.filter(function (item) {
+          return state.reportFilter === "all" || item.category === state.reportFilter;
         });
 
-        var list = byId("reportsList");
-        clearEl(list);
-        if (shown.length === 0) {
-          list.appendChild(el("div", "empty-box", "No reports in this category yet."));
+        var list = document.getElementById("reportsList");
+        if (visible.length === 0) {
+          list.innerHTML = '<div class="empty-box">No reports in this category.</div>';
           return;
         }
 
-        for (var j = 0; shown.length > j; j += 1) {
-          var rep = shown[j];
-          var card = el("div", "report-card cat-" + rep.category + (rep.resolved ? " resolved" : ""));
-          var top = el("div", "row");
-          top.style.justifyContent = "space-between";
-
-          var meta = el("div", "row");
-          meta.appendChild(el("span", "pill pill-gold", rep.severity));
-          meta.appendChild(el("span", "pill pill-sky", rep.category.toUpperCase()));
-          meta.appendChild(el("span", "muted", rep.source + " • " + fmtTime(rep.createdAt)));
-          if (rep.resolved) meta.appendChild(el("span", "pill pill-emerald", "RESOLVED"));
-
-          var btns = el("div", "row");
-          if (!rep.resolved) {
-            var resBtn = el("button", "btn btn-emerald btn-sm", "Resolve");
-            resBtn.type = "button";
-            resBtn.setAttribute("data-action", "resolve-report");
-            resBtn.setAttribute("data-id", rep.id);
-            btns.appendChild(resBtn);
-          }
-          top.appendChild(meta);
-          top.appendChild(btns);
-
-          card.appendChild(top);
-          card.appendChild(el("strong", "", rep.title));
-          if (rep.details) card.appendChild(el("div", "mono-out", rep.details));
-          list.appendChild(card);
+        var html = "";
+        for (var j = 0; visible.length > j; j += 1) {
+          var rep = visible[j];
+          html +=
+            '<div class="report-card cat-' + escapeHtml(rep.category) + (rep.resolved ? ' resolved' : '') + '">' +
+              '<div class="row" style="justify-content:space-between;">' +
+                '<div class="row">' +
+                  '<span class="pill pill-sky">' + escapeHtml(categoryLabel(rep.category)) + '</span>' +
+                  '<span class="pill">' + escapeHtml(rep.module) + '</span>' +
+                  (rep.remote ? '<span class="pill pill-gold">Remote Sheet</span>' : '') +
+                '</div>' +
+                '<div class="row">' +
+                  '<span class="muted">' + escapeHtml(rep.ts) + '</span>' +
+                  (rep.resolved
+                    ? '<span class="pill pill-emerald">Resolved</span>'
+                    : '<button type="button" class="btn btn-emerald btn-sm" data-action="resolve-report" data-id="' + escapeHtml(rep.id) + '">Resolve</button>') +
+                '</div>' +
+              '</div>' +
+              '<strong>' + escapeHtml(rep.title) + '</strong>' +
+              (rep.detail ? '<div class="muted">' + escapeHtml(rep.detail) + '</div>' : '') +
+            '</div>';
         }
+        list.innerHTML = html;
       }
 
-      /* =======================================================================
-         TAB 2: BUILD GENERATOR & OP AUDIT
-         ======================================================================= */
-      function handleGenerateBuild() {
-        var prof = byId("buildProfSelect").value;
-        var mode = byId("buildModeSelect").value;
-        var notes = byId("buildPromptInput").value.trim();
+      /* ---- Tab 2: Build Generator & OP Audit ---- */
+      function handleGenerateCustomBuild() {
+        var prof = document.getElementById("buildProfSelect").value;
+        var mode = document.getElementById("buildModeSelect").value;
+        var prompt = String(document.getElementById("buildPromptInput").value || "").trim();
+        var titleEl = document.getElementById("buildResultTitle");
+        var bodyEl = document.getElementById("buildResultBody");
+        var copyBtn = document.getElementById("copyChatLinkBtn");
 
-        if (!notes) {
-          toast("Enter a build prompt or playstyle notes first.", "err");
+        copyBtn.classList.add("hidden");
+        state.lastBuildChatLink = "";
+
+        if (!state.proxyUrl) {
+          titleEl.textContent = "Standby Mode — Build Generator Legality Checklist (" + prof + " • " + mode + ")";
+          bodyEl.textContent =
+            "Proxy is currently in STANDBY (no Apps Script URL configured).\n" +
+            "Zero fabricated trait IDs, skill IDs, or [&...] chat links are generated offline.\n\n" +
+            "Checklist once connected:\n" +
+            "1. Validate profession (" + prof + ") & elite specialization against live /v2/professions & /v2/specializations.\n" +
+            "2. Verify mode-specific weapon, utility, elite, and legend/pet legality for " + mode + ".\n" +
+            "3. Encode valid 0x0D ArenaNet build template chat link.";
+          notify("Proxy in STANDBY — showing non-fabricating legality checklist.", "ok");
           return;
         }
 
-        var boxTitle = byId("buildResultTitle");
-        var boxBody = byId("buildResultBody");
-        boxTitle.textContent = prof + " (" + mode + ") — Validated Build Output";
+        titleEl.textContent = "Generating & Validating " + prof + " (" + mode + ") Build...";
+        bodyEl.textContent = "Querying Central AI Proxy (generate_build) with live ArenaNet API validation...";
 
-        var proxyUrl = getActiveProxyUrl();
-        if (proxyUrl) {
-          boxBody.textContent = "Generating & validating build via Central AI Brain (" + prof + " / " + mode + ")...";
-          callProxyDirect("generate_build", { profession: prof, mode: mode, prompt: notes }, false, TIMEOUT_AI_MS).then(function (res) {
-            if (res && res.ok) {
-              boxBody.textContent = JSON.stringify(res.build || res, null, 2);
-              toast("Validated build generated!", "ok");
-            } else {
-              boxBody.textContent = "Proxy response: " + (res && res.error ? res.error : "Unable to verify build.");
-              if (res && Array.isArray(res.validationErrors) && res.validationErrors.length) {
-                boxBody.textContent += "\nValidation Issues:\n- " + res.validationErrors.join("\n- ");
-              }
+        callCentralProxy("generate_build", { profession: prof, mode: mode, prompt: prompt }, false)
+          .then(function (res) {
+            if (res && res.ok === false) {
+              throw new Error(res.error || "Build generation failed.");
             }
+            var build = (res && res.build) || res || {};
+            titleEl.textContent = build.title || (prof + " — " + mode + " Validated Build");
+            if (build.chatLink && build.chatLink.indexOf("[&") === 0) {
+              state.lastBuildChatLink = build.chatLink;
+              copyBtn.classList.remove("hidden");
+            }
+            bodyEl.textContent = JSON.stringify(build, null, 2);
+            notify("Validated build received from Central AI Proxy.", "ok");
+          })
+          .catch(function (err) {
+            titleEl.textContent = "Build Generation Error";
+            bodyEl.textContent = err.message;
+            notify("Build generation failed: " + err.message, "err");
           });
-          return;
-        }
-
-        var isPvp = mode === "sPvP";
-        boxBody.textContent = [
-          "Status: STANDBY (Save your Apps Script Proxy URL in Tab 1 to generate live builds)",
-          "Target: " + prof + " | Mode: " + mode + " | Live GW2 Build: " + (state.gw2BuildId || "Unchecked"),
-          "Prompt: " + notes,
-          "",
-          "Pre-Flight Legality Rules (No fabricated build IDs emitted):",
-          "1. Maximum 1 Elite Specialization + 2 Core Specializations.",
-          "2. Exactly 1 Adept (Tier 1), 1 Master (Tier 2), and 1 Grandmaster (Tier 3) trait per line.",
-          "3. Legal profession skills & weapons for " + prof + ".",
-          isPvp
-            ? "4. sPvP Mode: Must use PvP Amulet + Rune + Relic (no PvE armor stat prefixes)."
-            : "4. " + mode + " Mode: Use mode-appropriate gear stats, rune, relic, sigils, and food."
-        ].join("\n");
       }
 
       function handleDiscoverOpBuilds() {
-        var prof = byId("buildProfSelect").value;
-        var mode = byId("buildModeSelect").value;
-        var boxBody = byId("buildResultBody");
+        var mode = document.getElementById("buildModeSelect").value;
+        var titleEl = document.getElementById("buildResultTitle");
+        var bodyEl = document.getElementById("buildResultBody");
 
-        if (!getActiveProxyUrl()) {
-          boxBody.textContent = "OP / Meta Synergies Scan is in STANDBY until a valid Apps Script proxy URL is saved in Tab 1.";
-          toast("Save proxy URL in Tab 1 first.", "err");
+        if (!state.proxyUrl) {
+          titleEl.textContent = "Standby Mode — OP & Meta Build Scanner";
+          bodyEl.textContent = "Configure Apps Script Proxy URL in Tab 1 to run discover_op_builds across live API & community sources.";
           return;
         }
 
-        boxBody.textContent = "Scanning OP / Meta synergies via Central AI Brain (" + prof + " / " + mode + ")...";
-        callProxyDirect("discover_op_builds", { mode: mode, profession: prof }, true, TIMEOUT_AI_MS).then(function (res) {
-          if (res && res.ok) {
-            boxBody.textContent = JSON.stringify(res.builds || res.rawFallback || res, null, 2);
-            pushLocalReport("sync", "INFO", "OP Build Scanner", "OP & Meta Scan Completed (" + mode + ")", "Scanned " + prof + " for " + mode + ".");
-            toast("OP & meta scan finished.", "ok");
-          } else {
-            boxBody.textContent = "Scan note: " + (res && res.error ? res.error : "Requires Admin Proxy Secret in Tab 1.");
-          }
-        });
+        titleEl.textContent = "Scanning OP & Meta Builds (" + mode + ")...";
+        bodyEl.textContent = "Running proxy action discover_op_builds...";
+        callCentralProxy("discover_op_builds", { mode: mode }, Boolean(state.adminSecret))
+          .then(function (res) {
+            if (res && res.ok === false) throw new Error(res.error || "OP scan failed.");
+            titleEl.textContent = "OP & Meta Scan Results (" + mode + ")";
+            bodyEl.textContent = JSON.stringify(res, null, 2);
+            notify("OP & Meta build scan completed.", "ok");
+          })
+          .catch(function (err) {
+            titleEl.textContent = "OP Scan Error";
+            bodyEl.textContent = err.message;
+            notify("OP scan failed: " + err.message, "err");
+          });
       }
 
       function handleAuditBuildJson() {
-        var raw = byId("buildAuditJsonInput").value.trim();
-        var out = byId("buildAuditOutput");
+        var raw = String(document.getElementById("buildAuditJsonInput").value || "").trim();
+        var out = document.getElementById("buildAuditOutput");
         if (!raw) {
-          out.textContent = "Paste a build JSON object first.";
+          notify("Paste a build JSON object first.", "err");
           return;
         }
         var parsed;
         try {
           parsed = JSON.parse(raw);
-        } catch (err) {
-          out.textContent = "Invalid JSON: " + err.message;
-          pushLocalReport("bug", "WARN", "Build JSON Auditor", "Malformed Build JSON", err.message);
+        } catch (e) {
+          out.textContent = "Invalid JSON: " + e.message;
+          notify("Invalid JSON syntax.", "err");
           return;
         }
 
-        var issues = [];
-        if (!parsed.profession) issues.push("Missing 'profession'.");
-        if (!parsed.mode) issues.push("Missing 'mode'.");
-        if (!Array.isArray(parsed.specializations) || parsed.specializations.length !== 3) {
-          issues.push("'specializations' should be an array of 3 lines.");
+        if (!state.proxyUrl) {
+          out.textContent = "Local JSON structure valid (keys: " + Object.keys(parsed).join(", ") + "). Connect Proxy URL for live ArenaNet ID & trait verification.";
+          return;
         }
 
-        if (getActiveProxyUrl()) {
-          out.textContent = "Auditing build via Central AI Brain (audit_build)...";
-          callProxyDirect("audit_build", { build: parsed }, true, TIMEOUT_AI_MS).then(function (res) {
+        out.textContent = "Auditing build JSON via proxy (audit_build)...";
+        callCentralProxy("audit_build", { build: parsed }, false)
+          .then(function (res) {
             out.textContent = JSON.stringify(res, null, 2);
-          });
-        } else {
-          out.textContent = "Local Structural Check (" + (issues.length ? "Issues Found" : "Structure OK") + "):\n" +
-            (issues.length ? "- " + issues.join("\n- ") : "Basic schema fields present. Save Proxy URL in Tab 1 for patch & synergy audit.");
-        }
-      }
-
-      /* =======================================================================
-         TAB 3: LIVE RECIPE, REFINEMENT & TP AUDITOR (MAX 180 IDS PER CHUNK)
-         ======================================================================= */
-      function fetchPricesChunked(ids) {
-        var uniq = Array.from(new Set(ids)).filter(function (x) { return typeof x === "number" && x > 0; });
-        var map = {};
-        if (uniq.length === 0) return Promise.resolve(map);
-        var batches = chunk(uniq, MAX_BATCH);
-        return Promise.all(batches.map(function (b) {
-          return fetchWithTimeout("https://api.guildwars2.com/v2/commerce/prices?ids=" + b.join(","), {}, TIMEOUT_FAST_MS)
-            .then(function (r) {
-              if (r.status === 404) return [];
-              if (!r.ok) throw new Error("Prices HTTP " + r.status);
-              return r.json();
-            })
-            .then(function (rows) {
-              if (!Array.isArray(rows)) return;
-              for (var i = 0; rows.length > i; i += 1) {
-                if (rows[i] && typeof rows[i].id === "number") map[rows[i].id] = rows[i];
-              }
-            })
-            .catch(function () {});
-        })).then(function () { return map; });
-      }
-
-      function auditRecipeItem(itemId) {
-        var id = parseInt(itemId, 10);
-        if (!isFinite(id) || 1 > id) {
-          toast("Enter a valid positive item ID.", "err");
-          return;
-        }
-        var btn = byId("runRecipeAuditBtn");
-        var aiBtn = byId("aiAuditRecipeBtn");
-        btn.disabled = true;
-        aiBtn.disabled = true;
-        byId("recipeStatusNote").textContent = "Fetching live item, recipe & TP prices for #" + id + "...";
-
-        fetchWithTimeout("https://api.guildwars2.com/v2/recipes/search?output=" + id, {}, TIMEOUT_FAST_MS)
-          .then(function (r) { return r.ok ? r.json() : []; })
-          .then(function (recIds) {
-            var firstRecId = Array.isArray(recIds) && recIds.length > 0 ? recIds[0] : null;
-            var recPromise = firstRecId
-              ? fetchWithTimeout("https://api.guildwars2.com/v2/recipes/" + firstRecId, {}, TIMEOUT_FAST_MS).then(function (r2) { return r2.ok ? r2.json() : null; })
-              : Promise.resolve(null);
-
-            return recPromise.then(function (rec) {
-              var ingIds = [];
-              if (rec && Array.isArray(rec.ingredients)) {
-                for (var i = 0; rec.ingredients.length > i; i += 1) ingIds.push(rec.ingredients[i].item_id);
-              }
-              var allIds = [id].concat(ingIds);
-              return Promise.all([
-                fetchWithTimeout("https://api.guildwars2.com/v2/items?ids=" + Array.from(new Set(allIds)).join(","), {}, TIMEOUT_FAST_MS).then(function (r3) { return r3.ok ? r3.json() : []; }),
-                fetchPricesChunked(allIds)
-              ]).then(function (pair) {
-                var itemsMap = {};
-                (Array.isArray(pair[0]) ? pair[0] : []).forEach(function (it) { itemsMap[it.id] = it; });
-                var pricesMap = pair[1];
-                renderRecipeAudit(id, itemsMap, pricesMap, rec);
-                btn.disabled = false;
-                aiBtn.disabled = false;
+            if (res && Array.isArray(res.issues) && res.issues.length > 0) {
+              addReport({
+                category: "outdated",
+                module: "Build Auditor",
+                title: "Flagged build issues (" + res.issues.length + ")",
+                detail: res.issues.join("; ")
               });
-            });
+            }
           })
           .catch(function (err) {
-            byId("recipeStatusNote").textContent = "Audit error: " + err.message;
-            pushLocalReport("bug", "WARN", "Recipe & TP Auditor", "Item #" + id + " Audit Failed", err.message);
+            out.textContent = "Audit error: " + err.message;
+          });
+      }
+
+      /* ---- Tab 3: Live Recipe, TP & Collections Auditor ---- */
+      function formatCoins(copper) {
+        if (copper === null || copper === undefined || isNaN(Number(copper))) {
+          return '<span class="muted">Bound / --</span>';
+        }
+        var n = Math.round(Number(copper));
+        if (n === 0) return '<span class="muted">0c</span>';
+        var sign = 0 > n ? "-" : "";
+        var abs = Math.abs(n);
+        var g = Math.floor(abs / 10000);
+        var s = Math.floor((abs % 10000) / 100);
+        var c = abs % 100;
+        var out = sign;
+        if (g > 0) out += '<span class="coin-g">' + g + 'g</span> ';
+        if (s > 0 || g > 0) out += '<span class="coin-s">' + s + 's</span> ';
+        out += '<span class="coin-c">' + c + 'c</span>';
+        return out;
+      }
+
+      function chunkIds(ids) {
+        var unique = [];
+        for (var i = 0; ids.length > i; i += 1) {
+          var n = Number(ids[i]);
+          if (Number.isInteger(n) && n > 0 && unique.indexOf(n) === -1) {
+            unique.push(n);
+          }
+        }
+        var chunks = [];
+        for (var j = 0; unique.length > j; j += MAX_BATCH) {
+          chunks.push(unique.slice(j, j + MAX_BATCH));
+        }
+        return chunks;
+      }
+
+      function fetchBatchedEndpoint(endpoint, ids) {
+        var chunks = chunkIds(ids);
+        if (chunks.length === 0) return Promise.resolve({});
+        var map = {};
+        return Promise.all(
+          chunks.map(function (group) {
+            var url = "https://api.guildwars2.com/v2/" + endpoint + "?ids=" + group.join(",");
+            return fetchJsonWithTimeout(url, {}, TIMEOUT_FAST_MS)
+              .then(function (arr) {
+                if (Array.isArray(arr)) {
+                  for (var i = 0; arr.length > i; i += 1) {
+                    if (arr[i] && arr[i].id) map[arr[i].id] = arr[i];
+                  }
+                }
+              })
+              .catch(function () {});
+          })
+        ).then(function () {
+          return map;
+        });
+      }
+
+      function runLiveRecipeAndTpAudit() {
+        var raw = String(document.getElementById("recipeItemIdInput").value || "");
+        var ids = raw.split(/[\s,]+/).map(Number).filter(function (n) {
+          return Number.isInteger(n) && n > 0;
+        });
+        if (ids.length === 0) {
+          notify("Enter at least one valid numeric GW2 Item ID.", "err");
+          return;
+        }
+
+        var primaryId = ids[0];
+        var note = document.getElementById("recipeStatusNote");
+        var grid = document.getElementById("recipeSummaryGrid");
+        var refBox = document.getElementById("recRefinementCallout");
+        var ingList = document.getElementById("recipeIngredientsList");
+        var btn = document.getElementById("runRecipeAuditBtn");
+
+        btn.disabled = true;
+        note.textContent = "Querying live ArenaNet /v2/items, /v2/recipes/search & /v2/commerce/prices for ID " + primaryId + "...";
+        grid.classList.add("hidden");
+        refBox.classList.add("hidden");
+        ingList.innerHTML = "";
+
+        fetchJsonWithTimeout("https://api.guildwars2.com/v2/recipes/search?output=" + primaryId, {}, TIMEOUT_FAST_MS)
+          .catch(function () {
+            return [];
+          })
+          .then(function (recipeIds) {
+            if (!Array.isArray(recipeIds) || recipeIds.length === 0) {
+              return null;
+            }
+            return fetchJsonWithTimeout("https://api.guildwars2.com/v2/recipes/" + recipeIds[0], {}, TIMEOUT_FAST_MS).catch(function () {
+              return null;
+            });
+          })
+          .then(function (recipe) {
+            var allIds = [primaryId];
+            var ingredients = recipe && Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
+            for (var i = 0; ingredients.length > i; i += 1) {
+              if (ingredients[i].id && ingredients[i].id !== primaryId) {
+                allIds.push(ingredients[i].id);
+              }
+            }
+            return Promise.all([
+              Promise.resolve(recipe),
+              fetchBatchedEndpoint("items", allIds),
+              fetchBatchedEndpoint("commerce/prices", allIds)
+            ]);
+          })
+          .then(function (tuple) {
+            var recipe = tuple[0];
+            var itemsMap = tuple[1];
+            var pricesMap = tuple[2];
+            var mainItem = itemsMap[primaryId];
+
+            if (!mainItem) {
+              throw new Error("Item ID " + primaryId + " was not found on /v2/items.");
+            }
+
+            var mainPrice = pricesMap[primaryId];
+            var sellUnit = mainPrice && mainPrice.sells ? mainPrice.sells.unit_price : null;
+            var buyUnit = mainPrice && mainPrice.buys ? mainPrice.buys.unit_price : null;
+            var netSell = sellUnit !== null ? Math.floor(sellUnit * 0.85) : null;
+
+            document.getElementById("recInstantSell").innerHTML = formatCoins(sellUnit);
+            document.getElementById("recBuyOrder").innerHTML = "Buy Order: " + formatCoins(buyUnit);
+            document.getElementById("recNetSell").innerHTML = formatCoins(netSell);
+            document.getElementById("recTypeVal").textContent = recipe ? (recipe.type || "Craftable") : "No Crafting Recipe";
+            document.getElementById("recDiscVal").textContent = recipe && Array.isArray(recipe.disciplines)
+              ? "Disciplines: " + recipe.disciplines.join(", ")
+              : "Direct Drop / Vendor / Bound";
+
+            var ingredients = recipe && Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
+            var totalIngCost = 0;
+            var missingTpCount = 0;
+            var rowsHtml = "";
+
+            for (var i = 0; ingredients.length > i; i += 1) {
+              var ing = ingredients[i];
+              var ingItem = itemsMap[ing.id] || { id: ing.id, name: "Item #" + ing.id, icon: FALLBACK_ICON };
+              var ingPrice = pricesMap[ing.id];
+              var unitCost = ingPrice && ingPrice.sells ? ingPrice.sells.unit_price : null;
+              var subCost = unitCost !== null ? unitCost * ing.count : null;
+              if (subCost !== null) totalIngCost += subCost;
+              else missingTpCount += 1;
+
+              rowsHtml +=
+                '<div class="item-row">' +
+                  '<div class="item-left">' +
+                    '<img class="item-icon" src="' + escapeHtml(safeAssetUrl(ingItem.icon)) + '" alt="">' +
+                    '<div>' +
+                      '<strong>' + escapeHtml(ingItem.name) + ' <span class="muted">(x' + escapeHtml(ing.count) + ')</span></strong>' +
+                      '<div class="muted">ID: ' + escapeHtml(ing.id) + (unitCost === null ? " • Account-Bound / No TP Listing" : "") + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div>' + formatCoins(subCost) + '</div>' +
+                '</div>';
+            }
+
+            document.getElementById("recIngCost").innerHTML = ingredients.length > 0
+              ? formatCoins(totalIngCost)
+              : '<span class="muted">N/A</span>';
+
+            refBox.classList.remove("hidden");
+            if (ingredients.length === 0) {
+              refBox.className = "callout callout-sky";
+              refBox.innerHTML = "<strong>" + escapeHtml(mainItem.name) + " (#" + primaryId + "):</strong> No crafting recipe returned by /v2/recipes/search.";
+            } else if (sellUnit !== null && totalIngCost > 0) {
+              var diff = sellUnit - totalIngCost;
+              refBox.className = diff > 0 ? "callout callout-emerald" : "callout callout-gold";
+              refBox.innerHTML =
+                "<strong>Refinement vs. Direct Buy (" + escapeHtml(mainItem.name) + "):</strong> " +
+                (diff > 0
+                  ? "Crafting saves " + formatCoins(diff) + " vs. instant TP buy."
+                  : "Buying directly on TP saves " + formatCoins(Math.abs(diff)) + " vs. crafting ingredients.") +
+                (missingTpCount > 0 ? " (" + missingTpCount + " bound/unlisted ingredient(s) excluded from copper sum.)" : "");
+            } else {
+              refBox.className = "callout callout-gold";
+              refBox.innerHTML = "<strong>" + escapeHtml(mainItem.name) + ":</strong> Output is account-bound or unlisted on TP; direct ingredient cost is " + formatCoins(totalIngCost) + ".";
+            }
+
+            ingList.innerHTML = rowsHtml;
+            grid.classList.remove("hidden");
+            note.textContent = "Verified live data for " + mainItem.name + " (#" + primaryId + ") at " + new Date().toLocaleTimeString() + ".";
+
+            state.lastRecipeAuditPayload = {
+              itemId: primaryId,
+              itemName: mainItem.name,
+              sellUnit: sellUnit,
+              buyUnit: buyUnit,
+              netSell: netSell,
+              recipe: recipe,
+              totalIngCost: totalIngCost
+            };
+          })
+          .catch(function (err) {
+            note.textContent = "Audit error: " + err.message;
+            notify("Recipe/TP audit error: " + err.message, "err");
+          })
+          .finally(function () {
             btn.disabled = false;
           });
       }
 
-      function renderRecipeAudit(rootId, itemsMap, pricesMap, rec) {
-        var rootItem = itemsMap[rootId] || { id: rootId, name: "Item #" + rootId };
-        var rootPrice = pricesMap[rootId] || {};
-        var sellUnit = rootPrice.sells && rootPrice.sells.quantity > 0 ? rootPrice.sells.unit_price : null;
-        var buyUnit = rootPrice.buys && rootPrice.buys.quantity > 0 ? rootPrice.buys.unit_price : null;
-        var netSell = sellUnit !== null ? Math.floor(sellUnit * 0.85) : null;
-
-        byId("recipeSummaryGrid").classList.remove("hidden");
-        var instEl = byId("recInstantSell");
-        clearEl(instEl);
-        instEl.appendChild(coinNodes(sellUnit));
-        byId("recBuyOrder").textContent = "Buy Order: " + coinText(buyUnit);
-
-        var netEl = byId("recNetSell");
-        clearEl(netEl);
-        netEl.appendChild(coinNodes(netSell));
-
-        var list = byId("recipeIngredientsList");
-        clearEl(list);
-
-        var ingCostSum = 0;
-        var completeIngCost = true;
-        var ings = (rec && Array.isArray(rec.ingredients)) ? rec.ingredients : [];
-
-        if (ings.length === 0) {
-          completeIngCost = false;
-          list.appendChild(el("div", "empty-box", rootItem.name + " (#" + rootId + ") has no standard crafting recipe in /v2/recipes."));
-        } else {
-          for (var i = 0; ings.length > i; i += 1) {
-            var ing = ings[i];
-            var meta = itemsMap[ing.item_id] || { id: ing.item_id, name: "Item #" + ing.item_id };
-            var p = pricesMap[ing.item_id] || {};
-            var uSell = p.sells && p.sells.quantity > 0 ? p.sells.unit_price : null;
-            var lineCost = uSell !== null ? uSell * ing.count : null;
-            if (lineCost !== null) ingCostSum += lineCost;
-            else completeIngCost = false;
-
-            var row = el("div", "item-row");
-            var left = el("div", "item-left");
-            var img = document.createElement("img");
-            img.className = "item-icon";
-            img.alt = meta.name;
-            img.src = safeIcon(meta.icon);
-            (function (imageEl) {
-              imageEl.addEventListener("error", function () {
-                if (imageEl.src !== FALLBACK_ICON) imageEl.src = FALLBACK_ICON;
-              });
-            })(img);
-
-            var info = el("div", "");
-            info.appendChild(el("div", "", ing.count + "x " + meta.name));
-            info.appendChild(el("div", "muted", "ID #" + ing.item_id));
-            left.appendChild(img);
-            left.appendChild(info);
-
-            var right = el("div", "row");
-            right.appendChild(el("span", "muted", "TP Buy:"));
-            right.appendChild(coinNodes(lineCost));
-            row.appendChild(left);
-            row.appendChild(right);
-            list.appendChild(row);
-          }
-        }
-
-        var ingEl = byId("recIngCost");
-        clearEl(ingEl);
-        ingEl.appendChild(coinNodes(completeIngCost ? ingCostSum : null));
-        byId("recRefNote").textContent = completeIngCost ? "Sum of listed ingredient TP sell prices" : "Includes bound/unlisted mats";
-
-        byId("recTypeVal").textContent = rec ? (rec.type || "Recipe") : "None";
-        byId("recDiscVal").textContent = rec && Array.isArray(rec.disciplines) ? rec.disciplines.join(", ") : "N/A";
-
-        var refBox = byId("recRefinementCallout");
-        refBox.classList.remove("hidden");
-        var isRef = rec && String(rec.type || "").indexOf("Refinement") !== -1;
-        refBox.textContent = isRef
-          ? "Refinement Note: This is a material refinement step (" + rec.type + "). Compare refining base materials vs buying refined materials directly on the TP, accounting for 15% TP tax if selling."
-          : "Refinement & Buy Note: Compare crafting/ingredient cost (" + coinText(completeIngCost ? ingCostSum : null) + ") against 15% net TP sell (" + coinText(netSell) + ") and verify any sub-refinements.";
-
-        state.lastRecipePayload = {
-          module: "Recipe, TP & Collections Audit",
-          itemIds: [rootId].concat(ings.map(function (x) { return x.item_id; })),
-          recipeTree: { item: rootItem, recipe: rec, netSell: netSell, ingredientsTotal: completeIngCost ? ingCostSum : null }
-        };
-        byId("recipeStatusNote").textContent = "Audited " + rootItem.name + " (#" + rootId + ") live.";
-      }
-
       function handleAiAuditRecipe() {
-        if (!state.lastRecipePayload) return;
-        var out = byId("aiRecipeAuditOut");
-        out.classList.remove("hidden");
-        out.textContent = "Sending recipe & TP data through Central AI Brain (audit_recipe_tp)...";
-        callProxyDirect("audit_recipe_tp", state.lastRecipePayload, true, TIMEOUT_AI_MS).then(function (res) {
-          out.textContent = JSON.stringify(res, null, 2);
-        });
-      }
-
-      function handleAuditAchievement() {
-        var achId = parseInt(byId("achIdInput").value, 10);
-        var out = byId("achAuditOutput");
-        if (!isFinite(achId) || 1 > achId) {
-          toast("Enter a valid positive Achievement ID.", "err");
+        var box = document.getElementById("aiRecipeAuditOut");
+        if (!state.proxyUrl) {
+          notify("Configure Apps Script Proxy URL first.", "err");
           return;
         }
-        byId("achStatusNote").textContent = "Querying live /v2/achievements/" + achId + "...";
-        fetchWithTimeout("https://api.guildwars2.com/v2/achievements/" + achId, {}, TIMEOUT_FAST_MS)
-          .then(function (r) {
-            if (!r.ok) throw new Error("HTTP " + r.status);
-            return r.json();
-          })
-          .then(function (ach) {
-            byId("achStatusNote").textContent = "Loaded live achievement: " + (ach.name || ("#" + achId));
-            if (getActiveProxyUrl()) {
-              out.textContent = "Running Central AI Brain (audit_collection_achievement) for #" + achId + "...";
-              callProxyDirect("audit_collection_achievement", {
-                module: "Collections & Achievements Hunter",
-                achievementIds: [achId],
-                data: ach
-              }, true, TIMEOUT_AI_MS).then(function (res) {
-                out.textContent = JSON.stringify(res, null, 2);
-              });
-            } else {
-              out.textContent = JSON.stringify({
-                id: ach.id,
-                name: ach.name,
-                requirement: ach.requirement,
-                flags: ach.flags,
-                bitsCount: Array.isArray(ach.bits) ? ach.bits.length : 0,
-                aiProxy: "STANDBY (Save Proxy URL in Tab 1 for AI walkthrough/correction audit)"
-              }, null, 2);
-            }
+        if (!state.lastRecipeAuditPayload) {
+          notify("Run Live TP & Recipe Audit first.", "err");
+          return;
+        }
+        box.classList.remove("hidden");
+        box.textContent = "Running Central AI Proxy audit (audit_recipe_tp)...";
+        callCentralProxy("audit_recipe_tp", state.lastRecipeAuditPayload, false)
+          .then(function (res) {
+            box.textContent = JSON.stringify(res, null, 2);
           })
           .catch(function (err) {
-            out.textContent = "Achievement lookup failed: " + err.message;
-            pushLocalReport("bug", "WARN", "Collections Auditor", "Achievement #" + achId + " Fetch Error", err.message);
+            box.textContent = "Proxy audit error: " + err.message;
           });
       }
 
-      /* =======================================================================
-         TAB 4: LIVE GW2 WIKI REVISIONS, SOURCES & YOUTUBE WATCHER
-         ======================================================================= */
-      function renderCommunitySources() {
-        var tbody = byId("communitySourcesBody");
-        clearEl(tbody);
-        byId("badge-sources").textContent = String(COMMUNITY_SOURCES.length + 1);
+      function handleAuditAchievement() {
+        var raw = String(document.getElementById("achIdInput").value || "");
+        var ids = raw.split(/[\s,]+/).map(Number).filter(function (n) {
+          return Number.isInteger(n) && n > 0;
+        });
+        var note = document.getElementById("achStatusNote");
+        var out = document.getElementById("achAuditOutput");
 
-        for (var i = 0; COMMUNITY_SOURCES.length > i; i += 1) {
-          var s = COMMUNITY_SOURCES[i];
-          var tr = document.createElement("tr");
-          var nameTd = document.createElement("td");
-          var a = document.createElement("a");
-          a.href = s.url;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.textContent = s.name;
-          nameTd.appendChild(a);
-
-          tr.appendChild(nameTd);
-          tr.appendChild(el("td", "", s.scope));
-          tr.appendChild(el("td", "", "Proxy / External"));
-          tbody.appendChild(tr);
+        if (ids.length === 0) {
+          notify("Enter one or more numeric GW2 Achievement IDs.", "err");
+          return;
         }
+        note.textContent = "Querying live /v2/achievements?ids=" + ids.slice(0, MAX_BATCH).join(",") + "...";
+        out.textContent = "";
+
+        fetchJsonWithTimeout("https://api.guildwars2.com/v2/achievements?ids=" + ids.slice(0, MAX_BATCH).join(","), {}, TIMEOUT_FAST_MS)
+          .then(function (achs) {
+            note.textContent = "Loaded " + achs.length + " live achievement record(s).";
+            if (!state.proxyUrl) {
+              out.textContent = JSON.stringify(achs, null, 2);
+              return;
+            }
+            out.textContent = "Verifying with Central AI Proxy (audit_collection_achievement)...\n" + JSON.stringify(achs, null, 2);
+            return callCentralProxy("audit_collection_achievement", { achievements: achs }, false).then(function (res) {
+              out.textContent = JSON.stringify({ liveAchievements: achs, aiAudit: res }, null, 2);
+            });
+          })
+          .catch(function (err) {
+            note.textContent = "Achievement lookup failed: " + err.message;
+            notify("Achievement lookup failed: " + err.message, "err");
+          });
       }
 
-      function checkWikiRevisions() {
-        var box = byId("wikiRevsBox");
-        box.textContent = "Querying live GW2 Wiki MediaWiki API...";
-        var url = "https://wiki.guildwars2.com/api.php?action=query&prop=revisions&titles=Game_updates|World_versus_World&rvprop=timestamp|comment&format=json&origin=*";
-        fetchWithTimeout(url, {}, TIMEOUT_FAST_MS)
-          .then(function (r) {
-            if (!r.ok) throw new Error("Wiki HTTP " + r.status);
-            return r.json();
-          })
-          .then(function (d) {
-            var pages = (d && d.query && d.query.pages) ? d.query.pages : {};
+      /* ---- Tab 4: Source & YouTube Watcher ---- */
+      function renderCommunitySources() {
+        var tbody = document.getElementById("communitySourcesBody");
+        var html = "";
+        for (var i = 0; COMMUNITY_SOURCES.length > i; i += 1) {
+          var s = COMMUNITY_SOURCES[i];
+          html +=
+            "<tr>" +
+              "<td><strong>" + escapeHtml(s.name) + "</strong></td>" +
+              "<td>" + escapeHtml(s.scope) + "</td>" +
+              '<td><span class="pill pill-emerald">' + escapeHtml(s.status) + "</span></td>" +
+            "</tr>";
+        }
+        tbody.innerHTML = html;
+      }
+
+      function checkLiveWikiRevisions() {
+        var box = document.getElementById("wikiRevsBox");
+        box.textContent = "Querying wiki.guildwars2.com MediaWiki API...";
+        var url = "https://wiki.guildwars2.com/api.php?action=query&prop=revisions&titles=Game_updates|World_versus_World&rvprop=timestamp|user|comment&format=json&origin=*";
+        fetchJsonWithTimeout(url, {}, TIMEOUT_FAST_MS)
+          .then(function (data) {
+            var pages = (data && data.query && data.query.pages) || {};
             var lines = [];
             Object.keys(pages).forEach(function (pid) {
               var p = pages[pid];
-              var rev = Array.isArray(p.revisions) && p.revisions[0] ? p.revisions[0] : {};
-              lines.push(p.title + " -> " + fmtTime(rev.timestamp || "") + (rev.comment ? (" (" + rev.comment + ")") : ""));
+              var rev = p.revisions && p.revisions[0];
+              if (rev) {
+                lines.push(p.title + " — " + rev.timestamp + " by " + rev.user + (rev.comment ? " (" + rev.comment + ")" : ""));
+              }
             });
-            box.textContent = lines.length ? lines.join("\n") : "No revision rows returned.";
-            pushLocalReport("sync", "INFO", "GW2 Wiki Watcher", "Checked Live Wiki Revisions", box.textContent);
-            toast("Live GW2 Wiki revisions updated.", "ok");
+            box.textContent = lines.length > 0 ? lines.join("\n") : "No revision details returned.";
+            notify("Live GW2 Wiki revisions updated.", "ok");
           })
           .catch(function (err) {
-            box.textContent = "Wiki check failed: " + err.message;
-            pushLocalReport("bug", "WARN", "GW2 Wiki Watcher", "Wiki Check Failed", err.message);
+            box.textContent = "Wiki query failed: " + err.message;
+            notify("Wiki query failed: " + err.message, "err");
+          });
+      }
+
+      function handleProxySourceScan() {
+        if (!state.proxyUrl || !state.adminSecret) {
+          notify("Connect Proxy URL & Admin Secret first to run scan_sources.", "err");
+          return;
+        }
+        var box = document.getElementById("wikiRevsBox");
+        box.textContent = "Running Central AI Proxy source scan (scan_sources)...";
+        callCentralProxy("scan_sources", { sources: COMMUNITY_SOURCES.map(function (s) { return s.name; }) }, true)
+          .then(function (res) {
+            box.textContent = JSON.stringify(res, null, 2);
+            notify("Community source scan completed.", "ok");
+          })
+          .catch(function (err) {
+            box.textContent = "Proxy source scan error: " + err.message;
+            notify("Source scan failed: " + err.message, "err");
           });
       }
 
       function handleYouTubeScan() {
-        var q = byId("ytQueryInput").value.trim() || "Guild Wars 2 WvW build patch";
-        var list = byId("ytResultsList");
-        clearEl(list);
-
-        if (!getActiveProxyUrl()) {
-          list.appendChild(el("div", "empty-box", "STANDBY — Save your Apps Script Proxy URL in Tab 1 to run YouTube scans."));
-          toast("YouTube scanner in STANDBY.", "err");
+        var query = String(document.getElementById("ytQueryInput").value || "").trim();
+        var list = document.getElementById("ytResultsList");
+        if (!state.proxyUrl || !state.adminSecret) {
+          list.innerHTML = '<div class="empty-box">STANDBY — Configure Apps Script Proxy URL and Admin Secret in Tab 1 to run scan_youtube.</div>';
           return;
         }
-
-        list.appendChild(el("div", "muted", "Scanning YouTube via proxy (unverified until cross-checked against live GW2 API/Wiki)..."));
-        callProxyDirect("scan_youtube", { query: q, maxResults: 5 }, true, TIMEOUT_AI_MS).then(function (res) {
-          clearEl(list);
-          if (!res || !res.ok) {
-            list.appendChild(el("div", "empty-box", res && res.error ? res.error : "YouTube scan returned standby/error."));
-            return;
-          }
-          if (res.status === "STANDBY") {
-            list.appendChild(el("div", "empty-box", res.message || "YOUTUBE_API_KEY not set in Apps Script Properties (STANDBY)."));
-            return;
-          }
-          var vids = Array.isArray(res.videos) ? res.videos : [];
-          if (vids.length === 0) {
-            list.appendChild(el("div", "empty-box", "No recent videos returned for query."));
-            return;
-          }
-          for (var i = 0; vids.length > i; i += 1) {
-            var v = vids[i];
-            var row = el("div", "item-row");
-            var left = el("div", "");
-            left.appendChild(el("strong", "", v.title || "Untitled Video"));
-            left.appendChild(el("div", "muted", (v.channel || "Unknown") + " • " + (v.publishedAt || "")));
-            row.appendChild(left);
-            row.appendChild(el("span", "pill pill-gold", "UNVERIFIED — CHECK API/WIKI"));
-            list.appendChild(row);
-          }
-          renderReports();
-        });
-      }
-
-      /* =======================================================================
-         TAB 5: SCRIPT MANAGER + 2-STEP CONFIRMED DELETE MODAL
-         ======================================================================= */
-      function renderModules() {
-        var list = byId("modulesList");
-        clearEl(list);
-        byId("badge-modules").textContent = String(state.modules.length);
-
-        for (var i = 0; state.modules.length > i; i += 1) {
-          var m = state.modules[i];
-          var bytes = byteSize(m.script);
-          var cleared = bytes === 0;
-
-          var row = el("div", "item-row");
-          var left = el("div", "");
-          left.appendChild(el("strong", "", m.name));
-          left.appendChild(el("div", "muted", "Key: " + m.key + " • " + m.version + " • " + bytes + " bytes • Updated: " + fmtTime(m.updatedAt)));
-
-          var right = el("div", "row");
-          right.appendChild(el("span", "pill " + (cleared ? "pill-danger" : "pill-emerald"), cleared ? "Empty / Deleted" : "Active"));
-
-          var bkBtn = el("button", "btn btn-sm", "Backup JSON");
-          bkBtn.type = "button";
-          bkBtn.setAttribute("data-action", "backup-module");
-          bkBtn.setAttribute("data-id", m.key);
-
-          var delBtn = el("button", "btn btn-danger btn-sm", "Delete Script");
-          delBtn.type = "button";
-          delBtn.setAttribute("data-action", "open-delete-modal");
-          delBtn.setAttribute("data-id", m.key);
-          delBtn.disabled = cleared;
-
-          right.appendChild(bkBtn);
-          right.appendChild(delBtn);
-
-          row.appendChild(left);
-          row.appendChild(right);
-          list.appendChild(row);
-        }
-      }
-
-      function findModule(key) {
-        for (var i = 0; state.modules.length > i; i += 1) {
-          if (state.modules[i].key === key) return state.modules[i];
-        }
-        return null;
-      }
-
-      function backupModule(key) {
-        var m = findModule(key);
-        if (!m) return;
-        saveBlob(m.key + "-backup.json", JSON.stringify({
-          exportedAt: new Date().toISOString(),
-          key: m.key,
-          name: m.name,
-          version: m.version,
-          script: m.script
-        }, null, 2));
-        toast("Exported backup JSON for " + m.key, "ok");
-      }
-
-      function openDeleteModal(key) {
-        var m = findModule(key);
-        if (!m) return;
-        state.pendingDeleteKey = key;
-        byId("delModalDesc").textContent =
-          "You are about to permanently clear the script payload (" + byteSize(m.script) + " bytes) for '" + m.name + "' (" + m.key + ").";
-        byId("delConfirmPrompt").textContent = "Type DELETE or " + m.key + " to enable permanent deletion:";
-        var inp = byId("delConfirmInput");
-        inp.value = "";
-        byId("confirmDeleteBtn").disabled = true;
-        byId("deleteModal").classList.add("open");
-        inp.focus();
-      }
-
-      function confirmDeleteScript() {
-        var key = state.pendingDeleteKey;
-        var m = findModule(key);
-        if (!m) return;
-        var typed = byId("delConfirmInput").value.trim();
-        if (typed !== "DELETE" && typed !== m.key) {
-          toast("Type DELETE or " + m.key + " to confirm.", "err");
-          return;
-        }
-        var oldBytes = byteSize(m.script);
-        m.script = "";
-        m.updatedAt = new Date().toISOString();
-        writeJson(KEYS.modules, state.modules, false);
-        try {
-          window.localStorage.removeItem("tylex_module_script_" + key);
-          window.localStorage.removeItem("tylex_custom_script_" + key);
-        } catch (e) {}
-        pushLocalReport("sync", "HIGH", "Script Manager", "Deleted Script Payload: " + m.key, "Cleared " + oldBytes + " bytes after 2-step confirmation.");
-        closeModals();
-        renderModules();
-        toast("Deleted script for " + m.key, "err");
-      }
-
-      function closeModals() {
-        byId("deleteModal").classList.remove("open");
-        byId("pinModal").classList.remove("open");
-        state.pendingDeleteKey = null;
-      }
-
-      /* =======================================================================
-         HANDSHAKE & SAVE HANDLERS
-         ======================================================================= */
-      function runSaveAndHandshake(testAfterSave) {
-        var rawUrl = byId("proxyUrlInput").value;
-        var cleanUrl = normalizeAndValidateProxyUrl(rawUrl);
-
-        if (!String(rawUrl || "").trim()) {
-          persistProxyUrlMultiLayer("");
-          setProxyStatus("STANDBY", "standby", "STANDBY — Proxy URL cleared.");
-          toast("Proxy URL cleared (STANDBY).", "ok");
-          return;
-        }
-
-        if (!cleanUrl) {
-          toast("URL must be https://script.google.com or https://script.googleusercontent.com", "err");
-          return;
-        }
-
-        persistProxyUrlMultiLayer(cleanUrl);
-        getActiveAdminSecret();
-
-        if (!testAfterSave) {
-          setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Normalized & persisted: " + cleanUrl);
-          toast("Proxy URL saved & synced!", "ok");
-          return;
-        }
-
-        setProxyStatus("TESTING", "standby", "Testing handshake with " + cleanUrl + " ...");
-        callProxyDirect("admin_ping", {}, true, TIMEOUT_FAST_MS).then(function (res) {
-          if (res && res.ok) {
-            setProxyStatus(
-              "CONNECTED",
-              "connected",
-              "CONNECTED — Verified at " + fmtTime(new Date().toISOString()) + " (GW2 Build: " + (res.gw2BuildId || "N/A") + ")"
-            );
-            toast("Central AI Proxy connected!", "ok");
-          } else {
-            setProxyStatus("ERROR", "error", "Handshake failed: " + (res && res.error ? res.error : "Unexpected response"));
-            toast(res && res.error ? res.error : "Handshake failed.", "err");
-          }
-        });
-      }
-
-      /* =======================================================================
-         DELEGATED EVENT LISTENERS
-         ======================================================================= */
-      document.addEventListener("click", function (ev) {
-        var target = ev.target.closest("[data-action]");
-        if (!target) return;
-        var act = target.getAttribute("data-action");
-        var id = target.getAttribute("data-id") || "";
-
-        if (act === "toggle-admin") {
-          if (state.adminUnlocked) {
-            state.adminUnlocked = false;
-            renderAdminGate();
-            toast("Admin Mode locked.", "ok");
-          } else {
-            var savedHash = storeGet(KEYS.pinHash, false);
-            if (savedHash) {
-              state.pinMode = "verify";
-              byId("pinModalTitle").textContent = "Enter Admin PIN";
-              byId("pinModalSub").textContent = "Verify your local PIN to unlock Admin Mode.";
-              byId("savePinBtn").textContent = "Unlock";
-              byId("removePinBtn").classList.add("hidden");
-              byId("pinInput").value = "";
-              byId("pinModal").classList.add("open");
-              byId("pinInput").focus();
-            } else {
-              state.adminUnlocked = true;
-              renderAdminGate();
-              toast("Admin Mode unlocked.", "ok");
+        list.innerHTML = '<div class="empty-box">Scanning YouTube via Central AI Proxy (scan_youtube)...</div>';
+        callCentralProxy("scan_youtube", { query: query }, true)
+          .then(function (res) {
+            if (res && res.standby) {
+              list.innerHTML = '<div class="empty-box">YouTube scanner is in STANDBY on the server (YOUTUBE_API_KEY not configured in Apps Script).</div>';
+              return;
             }
-          }
-          return;
-        }
-
-        if (act === "open-pin-modal") {
-          var existing = Boolean(storeGet(KEYS.pinHash, false));
-          state.pinMode = "set";
-          byId("pinModalTitle").textContent = existing ? "Update or Remove Admin PIN" : "Set Optional Local PIN";
-          byId("pinModalSub").textContent = "Stored strictly as a SHA-256 hash in browser storage.";
-          byId("savePinBtn").textContent = "Save PIN";
-          byId("removePinBtn").classList.toggle("hidden", !existing);
-          byId("pinInput").value = "";
-          byId("pinModal").classList.add("open");
-          byId("pinInput").focus();
-          return;
-        }
-
-        if (act === "save-pin") {
-          var rawPin = byId("pinInput").value.trim();
-          if (4 > rawPin.length) {
-            toast("PIN must be at least 4 characters.", "err");
-            return;
-          }
-          hashPin(rawPin).then(function (digest) {
-            if (state.pinMode === "verify") {
-              if (digest === storeGet(KEYS.pinHash, false)) {
-                state.adminUnlocked = true;
-                renderAdminGate();
-                closeModals();
-                toast("Admin Mode unlocked.", "ok");
-              } else {
-                toast("Incorrect PIN.", "err");
-              }
-            } else {
-              storeSet(KEYS.pinHash, digest, false);
-              closeModals();
-              renderAdminGate();
-              toast("Local PIN saved (SHA-256).", "ok");
+            var videos = Array.isArray(res && res.videos) ? res.videos : [];
+            if (videos.length === 0) {
+              list.innerHTML = '<div class="empty-box">No YouTube items returned for "' + escapeHtml(query) + '".</div>';
+              return;
             }
+            var html = "";
+            for (var i = 0; videos.length > i; i += 1) {
+              var v = videos[i];
+              html +=
+                '<div class="report-card cat-youtube">' +
+                  '<div class="row" style="justify-content:space-between;">' +
+                    '<span class="pill pill-gold">UNVERIFIED — REQUIRES API/WIKI FACT-CHECK</span>' +
+                    '<span class="muted">' + escapeHtml(v.channel || "YouTube Creator") + "</span>" +
+                  "</div>" +
+                  "<strong>" + escapeHtml(v.title || "Untitled Video") + "</strong>" +
+                  (v.url ? '<a href="' + escapeHtml(v.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(v.url) + "</a>" : "") +
+                "</div>";
+              addReport({
+                id: "yt-" + (v.videoId || v.url || i),
+                category: "youtube",
+                module: "YouTube Watcher",
+                title: "Fact-check video: " + (v.title || "Untitled"),
+                detail: (v.channel || "") + (v.url ? " • " + v.url : "")
+              });
+            }
+            list.innerHTML = html;
+          })
+          .catch(function (err) {
+            list.innerHTML = '<div class="empty-box">YouTube scan error: ' + escapeHtml(err.message) + "</div>";
           });
+      }
+
+      /* ---- Tab 5: Script Manager (2-Step Confirmed Delete) ---- */
+      function renderModulesList() {
+        var container = document.getElementById("modulesList");
+        document.getElementById("badge-modules").textContent = String(MODULES.length);
+        var html = "";
+        for (var i = 0; MODULES.length > i; i += 1) {
+          var m = MODULES[i];
+          html +=
+            '<div class="item-row">' +
+              "<div>" +
+                "<strong>" + escapeHtml(m.name) + "</strong>" +
+                '<div class="muted">' + escapeHtml(m.desc) + " • Key: <code>" + escapeHtml(m.key) + "</code></div>" +
+              "</div>" +
+              '<div class="row">' +
+                '<button type="button" class="btn btn-gold btn-sm" data-action="export-module-backup" data-key="' + escapeHtml(m.key) + '">Export Backup JSON</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-action="open-delete-modal" data-key="' + escapeHtml(m.key) + '">Delete Script (2-Step)</button>' +
+              "</div>" +
+            "</div>";
+        }
+        container.innerHTML = html;
+      }
+
+      function collectModuleStorage(moduleKey) {
+        var dump = { exportedAt: new Date().toISOString(), moduleKey: moduleKey, local: {}, session: {} };
+        try {
+          for (var i = 0; window.localStorage.length > i; i += 1) {
+            var lk = window.localStorage.key(i);
+            if (lk && lk.indexOf(moduleKey) !== -1) dump.local[lk] = window.localStorage.getItem(lk);
+          }
+        } catch (e) {}
+        try {
+          for (var j = 0; window.sessionStorage.length > j; j += 1) {
+            var sk = window.sessionStorage.key(j);
+            if (sk && sk.indexOf(moduleKey) !== -1) dump.session[sk] = window.sessionStorage.getItem(sk);
+          }
+        } catch (e) {}
+        return dump;
+      }
+
+      function exportModuleBackup(moduleKey) {
+        var data = collectModuleStorage(moduleKey);
+        var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = moduleKey + "-backup.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+        notify("Exported backup JSON for " + moduleKey + ".", "ok");
+      }
+
+      function openDeleteModal(moduleKey) {
+        state.pendingDeleteKey = moduleKey;
+        var modal = document.getElementById("deleteModal");
+        var desc = document.getElementById("delModalDesc");
+        var prompt = document.getElementById("delConfirmPrompt");
+        var input = document.getElementById("delConfirmInput");
+        var btn = document.getElementById("confirmDeleteBtn");
+
+        desc.innerHTML =
+          "You are about to clear all stored script data matching <strong>" + escapeHtml(moduleKey) + "</strong>. " +
+          "Export a Backup JSON first if you may need to restore custom settings.";
+        prompt.textContent = "Type DELETE or " + moduleKey + " to confirm:";
+        input.value = "";
+        btn.disabled = true;
+        modal.classList.add("open");
+        input.focus();
+      }
+
+      function executeConfirmedDelete() {
+        var key = state.pendingDeleteKey;
+        var typed = String(document.getElementById("delConfirmInput").value || "").trim();
+        if (!key || (typed !== "DELETE" && typed !== key)) {
+          notify("Confirmation text did not match DELETE or module key.", "err");
           return;
         }
+        var removedCount = 0;
+        try {
+          var lKeys = [];
+          for (var i = 0; window.localStorage.length > i; i += 1) {
+            var k = window.localStorage.key(i);
+            if (k && k.indexOf(key) !== -1) lKeys.push(k);
+          }
+          for (var x = 0; lKeys.length > x; x += 1) {
+            window.localStorage.removeItem(lKeys[x]);
+            removedCount += 1;
+          }
+        } catch (e) {}
+        try {
+          var sKeys = [];
+          for (var j = 0; window.sessionStorage.length > j; j += 1) {
+            var sk = window.sessionStorage.key(j);
+            if (sk && sk.indexOf(key) !== -1) sKeys.push(sk);
+          }
+          for (var y = 0; sKeys.length > y; y += 1) {
+            window.sessionStorage.removeItem(sKeys[y]);
+            removedCount += 1;
+          }
+        } catch (e) {}
 
-        if (act === "remove-pin") {
-          storeRemove(KEYS.pinHash, false);
-          closeModals();
-          renderAdminGate();
-          toast("Local PIN removed.", "ok");
-          return;
-        }
+        closeAllModals();
+        addReport({
+          category: "sync",
+          module: "Script Manager",
+          title: "Cleared module script storage: " + key,
+          detail: "Removed " + removedCount + " matching storage key(s) after 2-step confirmation."
+        });
+        notify("Deleted script storage for " + key + " (" + removedCount + " key(s)).", "ok");
+      }
 
-        if (act === "popout-window") {
-          var w = window.open(window.location.href, "_blank", "noopener,noreferrer,width=1320,height=860,resizable=yes,scrollbars=yes");
-          if (!w) toast("Popup blocked — allow popups or open in a new tab.", "err");
-          return;
-        }
+      function closeAllModals() {
+        document.getElementById("deleteModal").classList.remove("open");
+        document.getElementById("pinModal").classList.remove("open");
+        state.pendingDeleteKey = "";
+      }
 
-        if (act === "switch-tab") {
-          switchTab(target.getAttribute("data-tab"));
-          return;
-        }
+      /* ---- Delegated Event Listeners ---- */
+      function bindEvents() {
+        document.addEventListener("click", function (ev) {
+          var target = ev.target.closest("[data-action]");
+          if (!target) return;
+          var action = target.getAttribute("data-action");
 
-        if (act === "save-and-handshake") {
-          runSaveAndHandshake(true);
-          return;
-        }
-
-        if (act === "save-proxy-only") {
-          runSaveAndHandshake(false);
-          return;
-        }
-
-        if (act === "wipe-secrets") {
-          state.proxyUrl = "";
-          state.proxySecretMem = "";
-          mem = {};
-          persistProxyUrlMultiLayer("");
-          storeRemove(KEYS.proxySecretSession, true);
-          storeRemove(KEYS.localReports, false);
-          storeRemove(KEYS.pinHash, false);
-          try {
-            if (window.indexedDB && typeof window.indexedDB.databases === "function") {
-              window.indexedDB.databases().then(function (dbs) {
-                if (!Array.isArray(dbs)) return;
-                for (var idx = 0; dbs.length > idx; idx += 1) {
-                  var n = dbs[idx] && dbs[idx].name ? String(dbs[idx].name) : "";
-                  if (n && n.toLowerCase().indexOf("tylex") !== -1) {
-                    try { window.indexedDB.deleteDatabase(n); } catch (e) {}
-                  }
-                }
+          if (action === "toggle-admin") handleToggleAdmin();
+          else if (action === "popout-window") popOutWindow();
+          else if (action === "open-pin-modal") openPinModal("set");
+          else if (action === "save-pin") handleSaveOrVerifyPin();
+          else if (action === "remove-pin") handleRemovePin();
+          else if (action === "close-modals") closeAllModals();
+          else if (action === "switch-tab") switchTab(target.getAttribute("data-tab"));
+          else if (action === "save-proxy-url") saveProxyUrl();
+          else if (action === "save-admin-secret") saveAdminSecret(false);
+          else if (action === "test-proxy-handshake") runProxyHandshake(false);
+          else if (action === "download-prelinked-html") downloadPrelinkedHtml();
+          else if (action === "wipe-secrets") wipeSecretsAndCache(false);
+          else if (action === "sync-proxy-reports") syncReportsFromProxy(false);
+          else if (action === "clear-resolved-reports") clearResolvedReports();
+          else if (action === "filter-reports") {
+            state.reportFilter = target.getAttribute("data-filter") || "all";
+            renderReports();
+          }
+          else if (action === "resolve-report") resolveReport(target.getAttribute("data-id"));
+          else if (action === "generate-custom-build") handleGenerateCustomBuild();
+          else if (action === "discover-op-builds") handleDiscoverOpBuilds();
+          else if (action === "audit-build-json") handleAuditBuildJson();
+          else if (action === "copy-chat-link" && state.lastBuildChatLink) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(state.lastBuildChatLink).then(function () {
+                notify("Copied chat link: " + state.lastBuildChatLink, "ok");
               }).catch(function () {});
             }
-          } catch (e) {}
-          broadcastChannelMsg({ type: "TYLEX_SECRETS_WIPED", at: new Date().toISOString() });
-          state.localReports = [];
-          state.proxyReports = [];
-          byId("proxyUrlInput").value = "";
-          byId("proxySecretInput").value = "";
-          setProxyStatus("STANDBY", "standby", "STANDBY — Secrets and local caches wiped.");
-          renderReports();
-          renderAdminGate();
-          toast("Wiped secrets and caches.", "ok");
-          return;
-        }
-
-        if (act === "sync-proxy-reports") {
-          if (!getActiveProxyUrl()) {
-            toast("Proxy is in STANDBY — save Proxy URL first.", "err");
-            return;
           }
-          callProxyDirect("get_reports", {}, true, TIMEOUT_FAST_MS).then(function (res) {
-            if (res && res.ok && Array.isArray(res.reports)) {
-              state.proxyReports = res.reports;
-              renderReports();
-              toast("Synced " + res.reports.length + " proxy report(s).", "ok");
-            } else {
-              toast(res && res.error ? res.error : "Unable to sync proxy reports.", "err");
+          else if (action === "preset-item") {
+            document.getElementById("recipeItemIdInput").value = target.getAttribute("data-id") || "46738";
+            runLiveRecipeAndTpAudit();
+          }
+          else if (action === "run-recipe-audit") runLiveRecipeAndTpAudit();
+          else if (action === "ai-audit-recipe") handleAiAuditRecipe();
+          else if (action === "audit-achievement") handleAuditAchievement();
+          else if (action === "check-wiki-revs") checkLiveWikiRevisions();
+          else if (action === "run-proxy-source-scan") handleProxySourceScan();
+          else if (action === "scan-youtube") handleYouTubeScan();
+          else if (action === "export-module-backup") exportModuleBackup(target.getAttribute("data-key"));
+          else if (action === "open-delete-modal") openDeleteModal(target.getAttribute("data-key"));
+          else if (action === "modal-download-backup" && state.pendingDeleteKey) exportModuleBackup(state.pendingDeleteKey);
+          else if (action === "confirm-delete-script") executeConfirmedDelete();
+        });
+
+        var urlInput = document.getElementById("proxyUrlInput");
+        if (urlInput) {
+          urlInput.addEventListener("blur", function () {
+            var clean = normalizeProxyUrl(urlInput.value);
+            if (clean) {
+              urlInput.value = clean;
+              if (clean !== state.proxyUrl) {
+                state.proxyUrl = clean;
+                persistConfigMultiLayer();
+                updateProxyUi();
+              }
             }
           });
-          return;
         }
 
-        if (act === "filter-reports") {
-          state.reportFilter = target.getAttribute("data-filter") || "all";
-          var fBtns = byId("reportFilterBar").querySelectorAll(".filter-btn");
-          for (var i = 0; fBtns.length > i; i += 1) {
-            fBtns[i].classList.toggle("active", fBtns[i] === target);
-          }
-          renderReports();
-          return;
-        }
-
-        if (act === "resolve-report") {
-          for (var r = 0; state.localReports.length > r; r += 1) {
-            if (state.localReports[r].id === id) state.localReports[r].resolved = true;
-          }
-          for (var p = 0; state.proxyReports.length > p; p += 1) {
-            if (state.proxyReports[p].id === id) state.proxyReports[p].resolved = true;
-          }
-          writeJson(KEYS.localReports, state.localReports, false);
-          renderReports();
-          if (getActiveProxyUrl()) {
-            callProxyDirect("resolve_report", { id: id }, true, TIMEOUT_FAST_MS);
-          }
-          toast("Report marked resolved.", "ok");
-          return;
-        }
-
-        if (act === "clear-resolved-reports") {
-          state.localReports = state.localReports.filter(function (x) { return !x.resolved; });
-          state.proxyReports = state.proxyReports.filter(function (x) { return !x.resolved && String(x.status || "").toUpperCase() !== "RESOLVED"; });
-          writeJson(KEYS.localReports, state.localReports, false);
-          renderReports();
-          toast("Cleared resolved reports.", "ok");
-          return;
-        }
-
-        if (act === "generate-custom-build") { handleGenerateBuild(); return; }
-        if (act === "discover-op-builds") { handleDiscoverOpBuilds(); return; }
-        if (act === "audit-build-json") { handleAuditBuildJson(); return; }
-
-        if (act === "run-recipe-audit") { auditRecipeItem(byId("recipeItemIdInput").value); return; }
-        if (act === "preset-item") {
-          byId("recipeItemIdInput").value = id;
-          auditRecipeItem(id);
-          return;
-        }
-        if (act === "ai-audit-recipe") { handleAiAuditRecipe(); return; }
-        if (act === "audit-achievement") { handleAuditAchievement(); return; }
-
-        if (act === "check-wiki-revs") { checkWikiRevisions(); return; }
-        if (act === "run-proxy-source-scan") {
-          if (!getActiveProxyUrl()) {
-            toast("Proxy is in STANDBY.", "err");
-            return;
-          }
-          callProxyDirect("scan_sources", {}, true, TIMEOUT_AI_MS).then(function (res) {
-            toast(res && res.ok ? "Proxy source scan complete." : (res && res.error ? res.error : "Scan failed"), res && res.ok ? "ok" : "err");
-            renderReports();
+        var keepChk = document.getElementById("keepSessionSecretChk");
+        var remChk = document.getElementById("rememberPersistentSecretChk");
+        if (keepChk) {
+          keepChk.addEventListener("change", function () {
+            syncSecretFlagsFromUi();
+            persistConfigMultiLayer({ clearSecret: !state.keepSessionSecret && !state.rememberPersistentSecret });
           });
-          return;
         }
-        if (act === "scan-youtube") { handleYouTubeScan(); return; }
-
-        if (act === "backup-module") { backupModule(id); return; }
-        if (act === "open-delete-modal") { openDeleteModal(id); return; }
-        if (act === "modal-download-backup") {
-          if (state.pendingDeleteKey) backupModule(state.pendingDeleteKey);
-          return;
+        if (remChk) {
+          remChk.addEventListener("change", function () {
+            syncSecretFlagsFromUi();
+            persistConfigMultiLayer({ clearSecret: !state.keepSessionSecret && !state.rememberPersistentSecret });
+          });
         }
-        if (act === "confirm-delete-script") { confirmDeleteScript(); return; }
-        if (act === "close-modals") { closeModals(); return; }
-      });
 
-      /* Auto-normalize Proxy URL on blur or paste so '?action=health' is stripped immediately */
-      byId("proxyUrlInput").addEventListener("blur", function () {
-        var clean = normalizeAndValidateProxyUrl(byId("proxyUrlInput").value);
-        if (clean) persistProxyUrlMultiLayer(clean);
-      });
+        var delInput = document.getElementById("delConfirmInput");
+        if (delInput) {
+          delInput.addEventListener("input", function () {
+            var val = String(delInput.value || "").trim();
+            var ok = Boolean(state.pendingDeleteKey && (val === "DELETE" || val === state.pendingDeleteKey));
+            document.getElementById("confirmDeleteBtn").disabled = !ok;
+          });
+        }
 
-      byId("proxySecretInput").addEventListener("input", function () {
-        getActiveAdminSecret();
-      });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape") closeAllModals();
+        });
+      }
 
-      byId("delConfirmInput").addEventListener("input", function (e) {
-        var val = String(e.target.value || "").trim();
-        var key = state.pendingDeleteKey || "";
-        byId("confirmDeleteBtn").disabled = !(val === "DELETE" || (key && val === key));
-      });
+      /* ---- Boot ---- */
+      function init() {
+        var keepFlag = storageGet("local", KEYS.secretKeepSession) || storageGet("session", KEYS.secretKeepSession);
+        if (keepFlag === "0") state.keepSessionSecret = false;
+        var remFlag = storageGet("local", KEYS.secretRememberPersist) || storageGet("session", KEYS.secretRememberPersist);
+        if (remFlag === "1") state.rememberPersistentSecret = true;
 
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") closeModals();
-      });
+        var keepChk = document.getElementById("keepSessionSecretChk");
+        var remChk = document.getElementById("rememberPersistentSecretChk");
+        if (keepChk) keepChk.checked = state.keepSessionSecret;
+        if (remChk) remChk.checked = state.rememberPersistentSecret;
 
-      function initSuite() {
-        setupMultiLayerSync();
-
-        var savedUrl = normalizeAndValidateProxyUrl(storeGet(KEYS.proxyUrl, false));
+        var savedUrl = normalizeProxyUrl(
+          storageGet("local", KEYS.proxyUrl) ||
+          storageGet("session", KEYS.proxyUrl) ||
+          DEFAULT_PROXY_URL
+        );
         if (savedUrl) {
           state.proxyUrl = savedUrl;
-          byId("proxyUrlInput").value = savedUrl;
-          setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Restored saved Proxy URL. Click Save & Test Handshake.");
+          document.getElementById("proxyUrlInput").value = savedUrl;
+          state.persistenceSource = storageGet("local", KEYS.proxyUrl) ? "local" : "memory";
         }
 
-        var sessSec = storeGet(KEYS.proxySecretSession, true);
-        if (sessSec) {
-          state.proxySecretMem = sessSec;
-          byId("proxySecretInput").value = sessSec;
+        var savedSecret = String(
+          storageGet("session", KEYS.adminSecret) ||
+          storageGet("local", KEYS.adminSecret) ||
+          ""
+        ).trim();
+        if (savedSecret) {
+          state.adminSecret = savedSecret;
+          document.getElementById("proxySecretInput").value = savedSecret;
         }
 
-        updatePersistencePill();
-        renderAdminGate();
+        try {
+          var rawReports = storageGet("local", KEYS.reports);
+          if (rawReports) {
+            var parsed = JSON.parse(rawReports);
+            if (Array.isArray(parsed)) state.reports = parsed;
+          }
+        } catch (e) {}
+
+        var wasUnlocked = storageGet("session", KEYS.adminUnlocked) === "1" || Boolean(state.adminSecret);
+        setAdminUnlocked(wasUnlocked, true);
+
+        updateProxyUi();
         renderReports();
         renderCommunitySources();
-        renderModules();
-        checkGw2Build();
+        renderModulesList();
+        bindEvents();
+        setupMultiLayerSync();
+        checkLiveGw2Build();
+
+        if (state.proxyUrl && state.adminSecret && !state.autoHandshakeAttempted) {
+          state.autoHandshakeAttempted = true;
+          runProxyHandshake(true);
+        }
       }
 
       if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initSuite);
+        document.addEventListener("DOMContentLoaded", init);
       } else {
-        initSuite();
+        init();
       }
     })();
   </script>
