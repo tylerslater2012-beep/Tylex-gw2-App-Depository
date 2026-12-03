@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://render.guildwars2.com data:; connect-src 'self' https://api.guildwars2.com https://wiki.guildwars2.com https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self';">
+  <meta name="module-version" content="v2.2.0">
+  <title>Tylex GW2 Depository — Central AI Brain &amp; Admin Suite (v2.2.0)</title>
+  <style>
+    /* =========================================================================
+       Tylex GW2 Depository — Admin Control Suite (ai-admin.html v2.2.0)
+       100% Self-Contained High-Contrast Dark Theme (#0a0c12)
+       ========================================================================= */
+    :root {
+      --bg-base: #0a0c12;
+      --card-scrim: rgba(14, 18, 27, 0.92);
+      --card-elevated: rgba(20, 25, 38, 0.97);
+      --surface-subtle: rgba(255, 255, 255, 0.04);
+      --border-soft: rgba(255, 255, 255, 0.12);
+      --border-amber: rgba(245, 158, 11, 0.42);
+      --border-emerald: rgba(16, 185, 129, 0.45);
+      --border-sky: rgba(56, 189, 248, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.10), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.07), transparent 42%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--sky);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code, pre {
+      font-family: var(--font-mono);
+    }
+
+    .shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      background: var(--card-scrim);
+      border: 1px solid var(--border-amber);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(56, 189, 248, 0.16));
+      border: 1px solid var(--border-amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--amber-bright);
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .app-sub {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .status-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .pill-amber { border-color: var(--border-amber); background: var(--amber-soft); color: var(--amber-bright); }
+    .pill-emerald { border-color: var(--border-emerald); background: var(--emerald-soft); color: #a7f3d0; }
+    .pill-sky { border-color: var(--border-sky); background: var(--sky-soft); color: #bae6fd; }
+    .pill-danger { border-color: rgba(239, 68, 68, 0.55); background: var(--danger-soft); color: #fecaca; }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      display: inline-block;
+    }
+    .dot-live { background: var(--emerald); box-shadow: 0 0 8px rgba(16, 185, 129, 0.75); }
+    .dot-standby { background: var(--amber); }
+    .dot-err { background: var(--danger); }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      min-height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--border-amber);
+      color: #fef3c7;
+    }
+    .btn-amber:hover:not(:disabled) { background: rgba(245, 158, 11, 0.34); }
+    .btn-emerald {
+      background: var(--emerald-soft);
+      border-color: var(--border-emerald);
+      color: #d1fae5;
+    }
+    .btn-emerald:hover:not(:disabled) { background: rgba(16, 185, 129, 0.26); }
+    .btn-sky {
+      background: var(--sky-soft);
+      border-color: var(--border-sky);
+      color: #e0f2fe;
+    }
+    .btn-sky:hover:not(:disabled) { background: rgba(56, 189, 248, 0.26); }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.6);
+      color: #fee2e2;
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.28); }
+    .btn-sm { padding: 5px 10px; min-height: 31px; font-size: 0.76rem; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: rgba(8, 10, 16, 0.95);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      min-height: 38px;
+    }
+    .textarea {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      min-height: 82px;
+      resize: vertical;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--sky);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Admin Lock Gate */
+    .lock-gate {
+      background: var(--card-scrim);
+      border: 1px solid var(--border-amber);
+      border-radius: var(--radius-lg);
+      padding: 32px 22px;
+      box-shadow: var(--shadow);
+      max-width: 640px;
+      margin: 18px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--card-scrim);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      flex: 1 1 170px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 12px;
+      min-height: 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+    .tab-btn.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--border-amber);
+      color: var(--text-primary);
+    }
+    .badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .tab-btn.active .badge {
+      background: var(--amber);
+      color: #0a0c12;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card-scrim);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-amber { border-color: var(--border-amber); }
+    .card-emerald { border-color: var(--border-emerald); }
+    .card-sky { border-color: var(--border-sky); }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .card-desc {
+      margin: 2px 0 0;
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    .callout {
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+    .callout strong { color: var(--text-primary); }
+    .callout-amber { border-color: var(--border-amber); background: rgba(245, 158, 11, 0.08); }
+    .callout-emerald { border-color: var(--border-emerald); background: rgba(16, 185, 129, 0.08); }
+    .callout-sky { border-color: var(--border-sky); background: rgba(56, 189, 248, 0.08); }
+    .callout-danger { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.09); }
+
+    .sub-card {
+      background: rgba(8, 10, 16, 0.82);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .muted { font-size: 0.78rem; color: var(--text-muted); }
+    .mono-out {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text-secondary);
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 22px 14px;
+      border: 1px dashed var(--border-soft);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+    }
+
+    /* Filter Pills & Report Cards */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .filter-btn {
+      padding: 5px 11px;
+      min-height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: var(--text-primary);
+    }
+
+    .list-stack { display: flex; flex-direction: column; gap: 9px; }
+
+    .report-card {
+      background: rgba(8, 10, 16, 0.86);
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid var(--sky);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .report-card.cat-bug { border-left-color: var(--danger); }
+    .report-card.cat-outdated { border-left-color: var(--amber); }
+    .report-card.cat-sync { border-left-color: var(--emerald); }
+    .report-card.cat-youtube { border-left-color: var(--sky); }
+    .report-card.resolved { opacity: 0.58; }
+
+    /* Coins & Item Rows */
+    .coin-g { color: var(--amber-bright); font-weight: 700; }
+    .coin-s { color: #e2e8f0; font-weight: 700; }
+    .coin-c { color: #fb923c; font-weight: 700; }
+
+    .item-row {
+      background: rgba(8, 10, 16, 0.84);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 190px;
+      flex: 1 1 240px;
+    }
+    .item-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--border-amber);
+      background: #111622;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      background: rgba(8, 10, 16, 0.84);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td {
+      padding: 9px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    th {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Modal & Toast */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border-amber);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-box.danger { border-color: rgba(239, 68, 68, 0.65); }
+
+    .toast-wrap {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 1100;
+      max-width: 360px;
+      width: calc(100vw - 32px);
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--card-elevated);
+      border: 1px solid var(--border-sky);
+      color: var(--text-primary);
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      font-size: 0.82rem;
+    }
+    .toast-err { border-color: var(--danger); }
+    .toast-ok { border-color: var(--emerald); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 920px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 580px) {
+      .shell { padding: 10px 10px 36px; }
+      .top-bar, .card { padding: 13px; }
+      .tab-btn { flex: 1 1 135px; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="appShell">
+    <!-- Top Status Bar -->
+    <header class="top-bar">
+      <div class="brand-wrap">
+        <div class="brand-badge" aria-hidden="true">AI</div>
+        <div>
+          <h1 class="app-title">Tylex GW2 Depository — Central AI Brain &amp; Admin Suite</h1>
+          <p class="app-sub">Standalone Admin Control Suite • Zero-Fabrication Live API Auditing</p>
+        </div>
+      </div>
+
+      <div class="status-controls">
+        <span class="pill pill-amber">v2.2.0</span>
+        <span class="pill" id="buildPill">
+          <span class="dot" id="buildDot"></span>
+          <span id="buildPillText">GW2 Build: Checking...</span>
+        </span>
+        <span class="pill pill-amber" id="proxyPill">
+          <span class="dot dot-standby" id="proxyDot"></span>
+          <span id="proxyPillText">AI Proxy: STANDBY</span>
+        </span>
+        <span class="pill pill-danger" id="adminStatePill">ADMIN LOCKED</span>
+        <button type="button" class="btn btn-amber btn-sm" data-action="toggle-admin" id="topAdminBtn">Unlock Admin</button>
+        <button type="button" class="btn btn-sky btn-sm" data-action="popout-window">Pop Out to New Window</button>
+      </div>
+    </header>
+
+    <!-- Admin Lock Gate (Default Locked State) -->
+    <section class="lock-gate" id="adminLockGate" aria-label="Admin Lock Gate">
+      <span class="pill pill-danger">ADMIN GATE — LOCKED BY DEFAULT</span>
+      <h2 class="card-title" style="font-size:1.2rem;">Admin Suite Is Currently Locked</h2>
+      <p class="card-desc" style="max-width:500px;">
+        Unlock Admin Mode to access the AI Brain &amp; Reports inbox, customizable build generator &amp; validator, recipe/TP/collection auditors, source &amp; YouTube watcher, and 2-step module script manager.
+      </p>
+      <div class="row" style="justify-content:center;margin-top:6px;">
+        <button type="button" class="btn btn-amber" data-action="toggle-admin">Quick Unlock Admin Mode</button>
+        <button type="button" class="btn btn-sky" data-action="open-pin-modal" id="gatePinBtn">Unlock / Set Local PIN</button>
+      </div>
+      <div class="muted" id="gateStatusNote">Optional PIN check: None configured yet.</div>
+    </section>
+
+    <!-- Unlocked Admin Workspace -->
+    <main id="adminWorkspace" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <nav class="tab-bar" aria-label="Admin Suite Tabs">
+        <button type="button" class="tab-btn active" data-action="switch-tab" data-tab="tab-brain" id="nav-tab-brain">
+          <span>1. AI Brain &amp; Reports</span>
+          <span class="badge" id="badge-reports">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-action="switch-tab" data-tab="tab-builds" id="nav-tab-builds">
+          <span>2. Build Generator &amp; OP Audit</span>
+        </button>
+        <button type="button" class="tab-btn" data-action="switch-tab" data-tab="tab-auditors" id="nav-tab-auditors">
+          <span>3. Recipe, TP &amp; Collections</span>
+        </button>
+        <button type="button" class="tab-btn" data-action="switch-tab" data-tab="tab-sources" id="nav-tab-sources">
+          <span>4. Source &amp; YouTube Watcher</span>
+          <span class="badge" id="badge-sources">12</span>
+        </button>
+        <button type="button" class="tab-btn" data-action="switch-tab" data-tab="tab-scripts" id="nav-tab-scripts">
+          <span>5. Script Manager (2-Step Delete)</span>
+          <span class="badge" id="badge-modules">5</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: AI BRAIN & REPORTS -->
+      <section class="tab-panel active" id="tab-brain" aria-label="AI Brain and Reports">
+        <div class="card card-amber">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Central AI Brain Proxy Configuration</h2>
+              <p class="card-desc">Connects to your Google Apps Script Web App. Admin Secret stays strictly in sessionStorage/memory—never localStorage or console.</p>
+            </div>
+            <span class="pill pill-amber" id="panelProxyPill">STANDBY</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="label" for="proxyUrlInput">Apps Script Web App URL (script.google.com or script.googleusercontent.com)</label>
+              <input type="url" class="input" id="proxyUrlInput" placeholder="https://script.google.com/macros/s/YOUR_ID/exec" autocomplete="off">
+            </div>
+            <div class="field">
+              <label class="label" for="proxySecretInput">Admin Secret (Session / Memory Only — Never Logged)</label>
+              <input type="password" class="input" id="proxySecretInput" placeholder="Enter shared proxy secret" autocomplete="new-password">
+            </div>
+          </div>
+
+          <div class="row">
+            <button type="button" class="btn btn-amber" data-action="save-proxy">Save Config</button>
+            <button type="button" class="btn btn-emerald" data-action="test-handshake">Test Proxy Handshake</button>
+            <button type="button" class="btn btn-sky btn-sm" data-action="open-pin-modal">Manage Local PIN</button>
+            <button type="button" class="btn btn-danger" data-action="wipe-secrets">Wipe Secrets &amp; Cache</button>
+          </div>
+          <div class="muted" id="proxyStatusDetail">STANDBY — Save an HTTPS Apps Script proxy URL and click Test Proxy Handshake.</div>
+        </div>
+
+        <div class="card card-sky">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">AI Reporting Inbox</h2>
+              <p class="card-desc">Merges local audit/error reports with remote proxy reports. Flagged items remain visible until resolved.</p>
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-sky btn-sm" data-action="sync-proxy-reports">Sync Proxy Reports</button>
+              <button type="button" class="btn btn-sm" data-action="clear-resolved-reports">Clear Resolved</button>
+            </div>
+          </div>
+
+          <div class="filter-row" id="reportFilterBar">
+            <button type="button" class="filter-btn active" data-action="filter-reports" data-filter="all">All (<span id="cnt-all">0</span>)</button>
+            <button type="button" class="filter-btn" data-action="filter-reports" data-filter="outdated">Outdated Info (<span id="cnt-outdated">0</span>)</button>
+            <button type="button" class="filter-btn" data-action="filter-reports" data-filter="bug">Bugs &amp; Errors (<span id="cnt-bug">0</span>)</button>
+            <button type="button" class="filter-btn" data-action="filter-reports" data-filter="sync">Sync Changes (<span id="cnt-sync">0</span>)</button>
+            <button type="button" class="filter-btn" data-action="filter-reports" data-filter="youtube">YouTube Fact-Check Queue (<span id="cnt-youtube">0</span>)</button>
+          </div>
+
+          <div class="list-stack" id="reportsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BUILD GENERATOR & OP AUDIT -->
+      <section class="tab-panel" id="tab-builds" aria-label="Build Generator and OP Audit">
+        <div class="card card-amber">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Customizable Working Build Prompt &amp; Validator</h2>
+              <p class="card-desc">Calls <code>TylexAI.generateBuild</code> when bridge is active, or provides a live-API readiness check &amp; legality checklist without fabricating build IDs.</p>
+            </div>
+            <span class="pill pill-sky" id="bridgeStatePill">Bridge: Checking...</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="label" for="buildProfSelect">Profession</label>
+              <select class="select" id="buildProfSelect">
+                <option value="Guardian">Guardian</option>
+                <option value="Warrior">Warrior</option>
+                <option value="Engineer">Engineer</option>
+                <option value="Ranger">Ranger</option>
+                <option value="Thief">Thief</option>
+                <option value="Elementalist">Elementalist</option>
+                <option value="Mesmer">Mesmer</option>
+                <option value="Necromancer">Necromancer</option>
+                <option value="Revenant">Revenant</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="buildModeSelect">Game Mode</label>
+              <select class="select" id="buildModeSelect">
+                <option value="WvW Zerg">WvW Zerg</option>
+                <option value="WvW Roaming">WvW Roaming</option>
+                <option value="sPvP">sPvP</option>
+                <option value="Open World">Open World</option>
+                <option value="Fractals">Fractals</option>
+                <option value="Raids">Raids</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="buildPromptInput">Playstyle, Role &amp; Customization Notes</label>
+            <textarea class="textarea" id="buildPromptInput" placeholder="e.g. High-cleanse WvW roaming setup with mobility, stability/stunbreak access, and custom weapon/trait notes..."></textarea>
+          </div>
+
+          <div class="row">
+            <button type="button" class="btn btn-amber" data-action="generate-custom-build">Generate / Validate Build</button>
+            <button type="button" class="btn btn-emerald" data-action="discover-op-builds">Scan OP Builds &amp; Meta Audit</button>
+          </div>
+
+          <div class="sub-card" id="buildResultBox">
+            <strong id="buildResultTitle">Build Generator Readiness &amp; Legality Checklist</strong>
+            <div class="mono-out" id="buildResultBody">Ready. Enter a prompt and click Generate / Validate Build. No fake build IDs or fabricated stats will be invented.</div>
+          </div>
+        </div>
+
+        <div class="card card-sky">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Local Build JSON Auditor</h2>
+              <p class="card-desc">Paste a build JSON object to check structural fields and forward to <code>TylexAI.auditBuild</code> or log improvements/issues to AI Reports.</p>
+            </div>
+            <button type="button" class="btn btn-sky btn-sm" data-action="audit-build-json">Audit Build JSON</button>
+          </div>
+          <textarea class="textarea" id="buildAuditJsonInput" placeholder='{"title":"Sample WvW Build","profession":"Guardian","mode":"WvW Roaming","specializations":[],"skills":{}}'></textarea>
+          <div class="mono-out" id="buildAuditOutput">No build JSON audited yet.</div>
+        </div>
+      </section>
+
+      <!-- TAB 3: RECIPE, TP & COLLECTIONS AUDIT -->
+      <section class="tab-panel" id="tab-auditors" aria-label="Recipe, TP and Collections Audit">
+        <div class="card card-emerald">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Live ArenaNet Recipe, Refinement &amp; Trading Post Auditor</h2>
+              <p class="card-desc">Queries live <code>/v2/items</code>, <code>/v2/recipes/search</code>, <code>/v2/recipes</code>, and chunked <code>/v2/commerce/prices</code> (&le;180 IDs) with 15% TP net sell math.</p>
+            </div>
+            <span class="pill pill-emerald">ArenaNet API v2</span>
+          </div>
+
+          <div class="row">
+            <input type="number" class="input" id="recipeItemIdInput" min="1" step="1" value="46738" placeholder="GW2 Item ID" style="max-width:200px;">
+            <button type="button" class="btn btn-emerald" id="runRecipeAuditBtn" data-action="run-recipe-audit">Audit Item &amp; Refinements</button>
+            <button type="button" class="btn btn-amber" id="aiAuditRecipeBtn" data-action="ai-audit-recipe" disabled>AI Audit via Bridge</button>
+          </div>
+
+          <div class="row">
+            <span class="muted">Verified Presets:</span>
+            <button type="button" class="btn btn-sm" data-action="preset-item" data-id="46738">46738 Deldrimor Steel Ingot</button>
+            <button type="button" class="btn btn-sm" data-action="preset-item" data-id="46742">46742 Lump of Mithrillium</button>
+            <button type="button" class="btn btn-sm" data-action="preset-item" data-id="19721">19721 Glob of Ectoplasm</button>
+          </div>
+
+          <div class="muted" id="recipeStatusNote">Ready with verified preset 46738.</div>
+
+          <div class="grid-4 hidden" id="recipeSummaryGrid">
+            <div class="sub-card">
+              <span class="muted">Instant Buy (TP Sell)</span>
+              <strong id="recInstantSell">--</strong>
+              <span class="muted" id="recBuyOrder">Buy Order: --</span>
+            </div>
+            <div class="sub-card">
+              <span class="muted">15% Tax Net Sell</span>
+              <strong id="recNetSell">--</strong>
+              <span class="muted" id="recTaxNote">85% of TP Sell</span>
+            </div>
+            <div class="sub-card">
+              <span class="muted">Direct Ingredients Cost</span>
+              <strong id="recIngCost">--</strong>
+              <span class="muted" id="recRefNote">Refinement vs Buy check below</span>
+            </div>
+            <div class="sub-card">
+              <span class="muted">Recipe Type</span>
+              <strong id="recTypeVal">--</strong>
+              <span class="muted" id="recDiscVal">Discipline: --</span>
+            </div>
+          </div>
+
+          <div class="callout callout-amber hidden" id="recRefinementCallout"></div>
+          <div class="callout callout-sky hidden" id="aiRecipeAuditOut"></div>
+          <div class="list-stack" id="recipeIngredientsList"></div>
+        </div>
+
+        <div class="card card-sky">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Collection &amp; Achievement ID Auditor</h2>
+              <p class="card-desc">Inspects live <code>/v2/achievements</code> bits and sends audit requests through <code>TylexAI.auditCollection</code>.</p>
+            </div>
+            <span class="pill pill-sky">Collections &amp; Achievements</span>
+          </div>
+
+          <div class="row">
+            <input type="number" class="input" id="achIdInput" min="1" step="1" placeholder="Achievement / Collection ID (e.g. 2892)" style="max-width:260px;">
+            <button type="button" class="btn btn-sky" data-action="audit-achievement">Inspect &amp; AI Audit Achievement</button>
+          </div>
+          <div class="muted" id="achStatusNote">Enter a live ArenaNet achievement ID to inspect bits and run AI verification.</div>
+          <div class="mono-out" id="achAuditOutput"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SOURCE & YOUTUBE WATCHER -->
+      <section class="tab-panel" id="tab-sources" aria-label="Source and YouTube Watcher">
+        <div class="card card-sky">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Live GW2 Wiki Revisions &amp; Community Source Watchlist</h2>
+              <p class="card-desc">Checks live MediaWiki revisions for <code>Game_updates</code> and <code>World_versus_World</code>, plus tracks site-wide community resources.</p>
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-sky btn-sm" data-action="check-wiki-revs">Check Live Wiki Revisions</button>
+              <button type="button" class="btn btn-emerald btn-sm" data-action="run-proxy-source-scan">Proxy Source Scan</button>
+            </div>
+          </div>
+
+          <div class="mono-out" id="wikiRevsBox">Click "Check Live Wiki Revisions" to query wiki.guildwars2.com live.</div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Source</th>
+                  <th>Scope</th>
+                  <th>Sync Status</th>
+                </tr>
+              </thead>
+              <tbody id="communitySourcesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card card-amber">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">YouTube Build &amp; Patch Video Scanner</h2>
+              <p class="card-desc">Honors <code>STANDBY</code> when no YouTube API key is configured; marks all videos as unverified until cross-checked against live GW2 API / Wiki.</p>
+            </div>
+            <span class="pill pill-amber" id="ytStatusPill">STANDBY</span>
+          </div>
+
+          <div class="callout callout-amber">
+            <strong>Fact-Check Policy:</strong> YouTube videos are unverified community media until cross-checked against live ArenaNet API v2 data and official patch notes.
+          </div>
+
+          <div class="row">
+            <input type="text" class="input" id="ytQueryInput" value="Guild Wars 2 WvW build patch" placeholder="YouTube search query" style="max-width:320px;">
+            <button type="button" class="btn btn-amber" data-action="scan-youtube">Run YouTube Proxy Scan</button>
+          </div>
+          <div class="list-stack" id="ytResultsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SCRIPT MANAGER (2-STEP DELETE) -->
+      <section class="tab-panel" id="tab-scripts" aria-label="Script Manager">
+        <div class="card card-amber">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Module Script Manager (2-Step Confirmed Delete)</h2>
+              <p class="card-desc">Export a Backup JSON before deleting any module script. Deleting requires opening the 2-step modal and typing <code>DELETE</code> or the exact module key.</p>
+            </div>
+            <span class="pill pill-danger">2-Step Protected</span>
+          </div>
+          <div class="list-stack" id="modulesList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 2-Step Delete Confirmation Modal -->
+  <div class="modal-bg" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="delModalTitle">
+    <div class="modal-box danger">
+      <div class="row" style="justify-content:space-between;">
+        <h3 class="card-title" id="delModalTitle">Step 2: Confirm Script Deletion</h3>
+        <span class="pill pill-danger">Destructive Action</span>
+      </div>
+      <div class="callout callout-danger" id="delModalDesc"></div>
+      <div class="row">
+        <button type="button" class="btn btn-amber btn-sm" data-action="modal-download-backup">Download Backup JSON First</button>
+      </div>
+      <div class="field">
+        <label class="label" for="delConfirmInput" id="delConfirmPrompt">Type DELETE or the module key to enable deletion:</label>
+        <input type="text" class="input" id="delConfirmInput" placeholder="Type DELETE" autocomplete="off">
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="btn" data-action="close-modals">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn" data-action="confirm-delete-script" disabled>Delete Script Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional Local Admin PIN Modal -->
+  <div class="modal-bg" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal-box">
+      <h3 class="card-title" id="pinModalTitle">Local Admin PIN</h3>
+      <p class="card-desc" id="pinModalSub">Stored strictly as a SHA-256 hash in browser storage.</p>
+      <div class="field">
+        <label class="label" for="pinInput">PIN (4–16 characters)</label>
+        <input type="password" class="input" id="pinInput" placeholder="Enter PIN" autocomplete="new-password">
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-danger btn-sm hidden" id="removePinBtn" data-action="remove-pin">Remove PIN</button>
+        <button type="button" class="btn" data-action="close-modals">Cancel</button>
+        <button type="button" class="btn btn-amber" id="savePinBtn" data-action="save-pin">Save PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script src="./tylex-ai-bridge.js"></script>
+  <script>
+    /* =========================================================================
+       Tylex GW2 Depository — Admin Control Suite Controller (v2.2.0)
+       - Zero unescaped '<' inside <script> (uses '>' / '>=' and fromCharCode)
+       - Event delegation only; DOM built via createElement + textContent
+       - 8s AbortController timeout on live ArenaNet / Wiki requests
+       ========================================================================= */
+    (function () {
+      "use strict";
+
+      var VERSION = "v2.2.0";
+      var TIMEOUT_MS = 8000;
+      var MAX_BATCH = 180;
+      var ALLOWED_PROXY_HOSTS = ["script.google.com", "script.googleusercontent.com"];
+      var ALLOWED_ICON_HOSTS = ["render.guildwars2.com"];
+      var LT = String.fromCharCode(60);
+
+      var FALLBACK_ICON = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+        LT + 'svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' +
+        LT + 'rect width="32" height="32" rx="6" fill="#0d121c" stroke="#f59e0b" stroke-width="1.5"/>' +
+        LT + 'text x="16" y="20" text-anchor="middle" fill="#fbbf24" font-family="sans-serif" font-size="10" font-weight="700">GW2' + LT + '/text>' +
+        LT + '/svg>'
+      );
+
+      var KEYS = {
+        adminUnlocked: "tylex_admin_suite_unlocked_v22",
+        pinHash: "tylex_admin_suite_pin_hash_v22",
+        proxyUrl: "tylex_ai_proxy_url",
+        proxySecretSession: "tylex_ai_admin_secret_session",
+        localReports: "tylex_ai_local_reports",
+        lastBuild: "tylex_gw2_last_build_v22",
+        modules: "tylex_admin_modules_v22"
+      };
+
+      var COMMUNITY_SOURCES = [
+        { name: "GW2Mists", url: "https://gw2mists.com", scope: "WvW Zerg & Squad Meta" },
+        { name: "GuildJen", url: "https://guildjen.com", scope: "WvW Roaming, sPvP, Open World & Guides" },
+        { name: "MetaBattle", url: "https://metabattle.com", scope: "Cross-Mode Meta & Non-Meta Builds" },
+        { name: "Snow Crows", url: "https://snowcrows.com", scope: "Raid & Strike Benchmarks" },
+        { name: "Hardstuck", url: "https://hardstuck.gg", scope: "PvE, sPvP & WvW Guides" },
+        { name: "Discretize", url: "https://discretize.eu", scope: "Fractal Meta & Instabilities" },
+        { name: "fast.farming-community", url: "https://fast.farming-community.eu", scope: "Gold/Hour & Reward Tracks" },
+        { name: "GW2Efficiency", url: "https://gw2efficiency.com", scope: "Crafting & Account Economy" },
+        { name: "GW2BLTC", url: "https://www.gw2bltc.com", scope: "Trading Post Market History" }
+      ];
+
+      function createDefaultModules() {
+        var now = new Date().toISOString();
+        return [
+          {
+            key: "mod-wvw-mists-bible",
+            name: "WvW Mists Bible & Build Generator",
+            version: "v2.2.0",
+            script: "/* WvW Mists Bible Module Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-wvw-mists-bible'] = true;",
+            updatedAt: now
+          },
+          {
+            key: "mod-tp-refinement",
+            name: "Trading Post, Recipes & Refinements",
+            version: "v2.2.0",
+            script: "/* Trading Post & Refinement Auditor Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-tp-refinement'] = true;",
+            updatedAt: now
+          },
+          {
+            key: "mod-collections-ach",
+            name: "Collections & Achievements Hunter",
+            version: "v2.2.0",
+            script: "/* Collections & Achievements Hunter Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-collections-ach'] = true;",
+            updatedAt: now
+          },
+          {
+            key: "mod-fishing-tracker",
+            name: "Tyria Fishing Map Tracker",
+            version: "v2.2.0",
+            script: "/* Fishing Map Tracker Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-fishing-tracker'] = true;",
+            updatedAt: now
+          },
+          {
+            key: "mod-source-watcher",
+            name: "Site-Wide Source & YouTube Watcher",
+            version: "v2.2.0",
+            script: "/* Source & YouTube Watcher Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-source-watcher'] = true;",
+            updatedAt: now
+          }
+        ];
+      }
+
+      /* Safe storage wrapper */
+      var mem = {};
+      function storeGet(k, sessionOnly) {
+        try {
+          var s = sessionOnly ? window.sessionStorage : window.localStorage;
+          if (s) {
+            var v = s.getItem(k);
+            if (v !== null) return v;
+          }
+        } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+      }
+      function storeSet(k, v, sessionOnly) {
+        var str = String(v);
+        mem[k] = str;
+        try {
+          var s = sessionOnly ? window.sessionStorage : window.localStorage;
+          if (s) s.setItem(k, str);
+        } catch (e) {}
+      }
+      function storeRemove(k, sessionOnly) {
+        delete mem[k];
+        try {
+          var s = sessionOnly ? window.sessionStorage : window.localStorage;
+          if (s) s.removeItem(k);
+        } catch (e) {}
+      }
+      function readJson(k, fallback, sessionOnly) {
+        var raw = storeGet(k, sessionOnly);
+        if (!raw) return fallback;
+        try { return JSON.parse(raw); } catch (e) { return fallback; }
+      }
+      function writeJson(k, obj, sessionOnly) {
+        try { storeSet(k, JSON.stringify(obj), sessionOnly); } catch (e) {}
+      }
+
+      var state = {
+        adminUnlocked: storeGet(KEYS.adminUnlocked, false) === "1",
+        activeTab: "tab-brain",
+        reportFilter: "all",
+        proxyConnected: false,
+        gw2BuildId: null,
+        localReports: readJson(KEYS.localReports, [], false),
+        proxyReports: [],
+        modules: readJson(KEYS.modules, null, false) || createDefaultModules(),
+        pendingDeleteKey: null,
+        pinMode: "set",
+        lastRecipePayload: null
+      };
+
+      if (!Array.isArray(state.localReports)) state.localReports = [];
+      if (!Array.isArray(state.modules)) state.modules = createDefaultModules();
+
+      function byId(id) { return document.getElementById(id); }
+
+      function el(tag, cls, txt) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (txt !== undefined && txt !== null) n.textContent = String(txt);
+        return n;
+      }
+
+      function clearEl(node) {
+        if (!node) return;
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function toast(msg, kind) {
+        var wrap = byId("toastWrap");
+        if (!wrap) return;
+        var t = el("div", "toast" + (kind ? " toast-" + kind : ""), msg);
+        wrap.appendChild(t);
+        window.setTimeout(function () {
+          if (t.parentNode) t.parentNode.removeChild(t);
+        }, 4000);
+      }
+
+      function fmtTime(iso) {
+        try { return new Date(iso).toLocaleString(); } catch (e) { return String(iso || ""); }
+      }
+
+      function byteSize(str) {
+        if (!str) return 0;
+        try {
+          if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str).length;
+        } catch (e) {}
+        return String(str).length;
+      }
+
+      function isAllowedProxy(raw) {
+        try {
+          var u = new URL(String(raw || "").trim());
+          if (u.protocol !== "https:") return false;
+          return ALLOWED_PROXY_HOSTS.indexOf(u.hostname.toLowerCase()) !== -1;
+        } catch (e) { return false; }
+      }
+
+      function safeIcon(raw) {
+        try {
+          var u = new URL(String(raw || "").trim());
+          if (u.protocol === "https:" && ALLOWED_ICON_HOSTS.indexOf(u.hostname.toLowerCase()) !== -1) {
+            return u.href;
+          }
+        } catch (e) {}
+        return FALLBACK_ICON;
+      }
+
+      function fetchJsonTimeout(url, opts) {
+        var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        var cfg = Object.assign({ method: "GET" }, opts || {});
+        if (ctrl) cfg.signal = ctrl.signal;
+        var tid = window.setTimeout(function () {
+          if (ctrl) ctrl.abort();
+        }, TIMEOUT_MS);
+        return fetch(url, cfg).finally(function () {
+          window.clearTimeout(tid);
+        });
+      }
+
+      function chunk(arr, n) {
+        var out = [];
+        for (var i = 0; arr.length > i; i += n) out.push(arr.slice(i, i + n));
+        return out;
+      }
+
+      function coinNodes(copper) {
+        var f = document.createDocumentFragment();
+        if (copper === null || copper === undefined || !isFinite(copper)) {
+          f.appendChild(el("span", "muted", "--"));
+          return f;
+        }
+        var abs = Math.round(Math.abs(copper));
+        var g = Math.floor(abs / 10000);
+        var s = Math.floor((abs % 10000) / 100);
+        var c = abs % 100;
+        if (0 > copper) f.appendChild(document.createTextNode("-"));
+        if (g > 0) f.appendChild(el("span", "coin-g", g + "g "));
+        if (s > 0 || g > 0) f.appendChild(el("span", "coin-s", s + "s "));
+        f.appendChild(el("span", "coin-c", c + "c"));
+        return f;
+      }
+
+      function coinText(copper) {
+        if (copper === null || copper === undefined || !isFinite(copper)) return "--";
+        var abs = Math.round(Math.abs(copper));
+        var g = Math.floor(abs / 10000);
+        var s = Math.floor((abs % 10000) / 100);
+        var c = abs % 100;
+        var p = [];
+        if (g > 0) p.push(g + "g");
+        if (s > 0 || g > 0) p.push(s + "s");
+        p.push(c + "c");
+        return (0 > copper ? "-" : "") + p.join(" ");
+      }
+
+      function hashPin(pin) {
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
+          return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin)).then(function (buf) {
+            var bytes = new Uint8Array(buf);
+            var hex = "";
+            for (var i = 0; bytes.length > i; i += 1) {
+              var b = bytes[i].toString(16);
+              hex += (2 > b.length ? "0" : "") + b;
+            }
+            return hex;
+          });
+        }
+        var h = 2166136261;
+        for (var j = 0; pin.length > j; j += 1) {
+          h ^= pin.charCodeAt(j);
+          h = Math.imul(h, 16777619);
+        }
+        return Promise.resolve("fnv_" + (h >>> 0).toString(16));
+      }
+
+      function saveBlob(name, text, mime) {
+        var blob = new Blob([text], { type: mime || "application/json;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function syncBridgeCredentials() {
+        if (!window.TylexAI) return;
+        var u = byId("proxyUrlInput").value.trim();
+        var sec = byId("proxySecretInput").value.trim();
+        if (isAllowedProxy(u)) window.TylexAI.setProxyUrl(u);
+        if (sec) {
+          window.TylexAI.setAdminSecret(sec);
+          storeSet(KEYS.proxySecretSession, sec, true);
+        }
+      }
+
+      /* Admin Lock Gate UI */
+      function renderAdminGate() {
+        var locked = !state.adminUnlocked;
+        var hasPin = Boolean(storeGet(KEYS.pinHash, false));
+
+        byId("adminLockGate").classList.toggle("hidden", !locked);
+        byId("adminWorkspace").classList.toggle("hidden", locked);
+
+        var pill = byId("adminStatePill");
+        pill.className = "pill " + (locked ? "pill-danger" : "pill-emerald");
+        pill.textContent = locked ? "ADMIN LOCKED" : "ADMIN UNLOCKED";
+
+        byId("topAdminBtn").textContent = locked ? "Unlock Admin" : "Lock Admin";
+        byId("gateStatusNote").textContent = hasPin
+          ? "Optional PIN is configured. Use 'Unlock / Set Local PIN' to enter PIN."
+          : "No PIN configured yet. Click 'Quick Unlock Admin Mode' to enter.";
+      }
+
+      function switchTab(tabId) {
+        var tabs = ["tab-brain", "tab-builds", "tab-auditors", "tab-sources", "tab-scripts"];
+        if (tabs.indexOf(tabId) === -1) return;
+        state.activeTab = tabId;
+        for (var i = 0; tabs.length > i; i += 1) {
+          var id = tabs[i];
+          byId(id).classList.toggle("active", id === tabId);
+          byId("nav-" + id).classList.toggle("active", id === tabId);
+        }
+      }
+
+      function setProxyStatus(label, mode, detail) {
+        state.proxyConnected = mode === "connected";
+        var dot = byId("proxyDot");
+        var topPill = byId("proxyPill");
+        var panelPill = byId("panelProxyPill");
+        var ytPill = byId("ytStatusPill");
+
+        byId("proxyPillText").textContent = "AI Proxy: " + label;
+        panelPill.textContent = label;
+        ytPill.textContent = state.proxyConnected ? "READY" : "STANDBY";
+
+        var cls = mode === "connected" ? "pill-emerald" : (mode === "error" ? "pill-danger" : "pill-amber");
+        topPill.className = "pill " + cls;
+        panelPill.className = "pill " + cls;
+        ytPill.className = "pill " + (state.proxyConnected ? "pill-emerald" : "pill-amber");
+        dot.className = "dot " + (mode === "connected" ? "dot-live" : (mode === "error" ? "dot-err" : "dot-standby"));
+
+        if (detail) byId("proxyStatusDetail").textContent = detail;
+      }
+
+      /* Live ArenaNet /v2/build check (8s AbortController timeout) */
+      function checkGw2Build() {
+        var dot = byId("buildDot");
+        var pill = byId("buildPill");
+        var txt = byId("buildPillText");
+
+        return fetchJsonTimeout("https://api.guildwars2.com/v2/build")
+          .then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json();
+          })
+          .then(function (d) {
+            if (!d || typeof d.id !== "number") throw new Error("Bad build response");
+            var prev = storeGet(KEYS.lastBuild, false);
+            state.gw2BuildId = d.id;
+            storeSet(KEYS.lastBuild, String(d.id), false);
+
+            dot.className = "dot dot-live";
+            pill.className = "pill pill-emerald";
+            txt.textContent = "GW2 Build: " + d.id;
+
+            if (prev && String(prev) !== String(d.id)) {
+              pushLocalReport("outdated", "HIGH", "ArenaNet /v2/build", "Game Build Updated (" + prev + " -> " + d.id + ")", "Check builds, recipes, and Wiki notes for patch changes.");
+            }
+            return d.id;
+          })
+          .catch(function (err) {
+            dot.className = "dot dot-err";
+            pill.className = "pill pill-danger";
+            txt.textContent = "GW2 Build: Offline";
+            pushLocalReport("bug", "WARN", "ArenaNet /v2/build", "Build Check Timed Out or Failed", err.message);
+            return null;
+          });
+      }
+
+      /* AI Reporting Inbox */
+      function normalizeCategory(raw) {
+        var s = String(raw || "").toLowerCase();
+        if (s.indexOf("outdated") !== -1) return "outdated";
+        if (s.indexOf("bug") !== -1 || s.indexOf("error") !== -1) return "bug";
+        if (s.indexOf("sync") !== -1) return "sync";
+        if (s.indexOf("youtube") !== -1) return "youtube";
+        return "bug";
+      }
+
+      function pushLocalReport(cat, sev, src, title, details) {
+        var entry = {
+          id: "rep_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+          category: normalizeCategory(cat),
+          severity: sev || "INFO",
+          source: src || "Admin Suite",
+          title: String(title || "Report"),
+          details: String(details || ""),
+          createdAt: new Date().toISOString(),
+          resolved: false,
+          origin: "local"
+        };
+        state.localReports.unshift(entry);
+        if (state.localReports.length > 200) state.localReports = state.localReports.slice(0, 200);
+        writeJson(KEYS.localReports, state.localReports, false);
+        renderReports();
+      }
+
+      function getMergedReports() {
+        var seen = {};
+        var merged = [];
+        var combined = state.localReports.concat(state.proxyReports);
+        for (var i = 0; combined.length > i; i += 1) {
+          var r = combined[i];
+          if (!r || !r.id || seen[r.id]) continue;
+          seen[r.id] = true;
+          merged.push({
+            id: r.id,
+            category: normalizeCategory(r.category),
+            severity: r.severity || "INFO",
+            source: r.source || r.module || "Central AI",
+            title: r.title || "Report",
+            details: r.details || "",
+            createdAt: r.createdAt || r.timestamp || new Date().toISOString(),
+            resolved: Boolean(r.resolved) || String(r.status || "").toUpperCase() === "RESOLVED",
+            origin: r.origin || "proxy"
+          });
+        }
+        return merged;
+      }
+
+      function renderReports() {
+        var all = getMergedReports();
+        var counts = { all: 0, outdated: 0, bug: 0, sync: 0, youtube: 0, open: 0 };
+        for (var i = 0; all.length > i; i += 1) {
+          var item = all[i];
+          counts.all += 1;
+          if (!item.resolved) counts.open += 1;
+          if (Object.prototype.hasOwnProperty.call(counts, item.category)) counts[item.category] += 1;
+        }
+
+        byId("cnt-all").textContent = String(counts.all);
+        byId("cnt-outdated").textContent = String(counts.outdated);
+        byId("cnt-bug").textContent = String(counts.bug);
+        byId("cnt-sync").textContent = String(counts.sync);
+        byId("cnt-youtube").textContent = String(counts.youtube);
+        byId("badge-reports").textContent = String(counts.open);
+
+        var shown = all.filter(function (x) {
+          return state.reportFilter === "all" || x.category === state.reportFilter;
+        });
+
+        var list = byId("reportsList");
+        clearEl(list);
+        if (shown.length === 0) {
+          list.appendChild(el("div", "empty-box", "No reports in this category yet."));
+          return;
+        }
+
+        for (var j = 0; shown.length > j; j += 1) {
+          var rep = shown[j];
+          var card = el("div", "report-card cat-" + rep.category + (rep.resolved ? " resolved" : ""));
+          var top = el("div", "row");
+          top.style.justifyContent = "space-between";
+
+          var meta = el("div", "row");
+          meta.appendChild(el("span", "pill pill-amber", rep.severity));
+          meta.appendChild(el("span", "pill pill-sky", rep.category.toUpperCase()));
+          meta.appendChild(el("span", "muted", rep.source + " • " + fmtTime(rep.createdAt)));
+          if (rep.resolved) meta.appendChild(el("span", "pill pill-emerald", "RESOLVED"));
+
+          var btns = el("div", "row");
+          if (!rep.resolved) {
+            var resBtn = el("button", "btn btn-emerald btn-sm", "Resolve");
+            resBtn.type = "button";
+            resBtn.setAttribute("data-action", "resolve-report");
+            resBtn.setAttribute("data-id", rep.id);
+            btns.appendChild(resBtn);
+          }
+          top.appendChild(meta);
+          top.appendChild(btns);
+
+          card.appendChild(top);
+          card.appendChild(el("strong", "", rep.title));
+          if (rep.details) card.appendChild(el("div", "mono-out", rep.details));
+          list.appendChild(card);
+        }
+      }
+
+      /* Tab 2: Build Generator & Local JSON Auditor */
+      function handleGenerateBuild() {
+        var prof = byId("buildProfSelect").value;
+        var mode = byId("buildModeSelect").value;
+        var notes = byId("buildPromptInput").value.trim();
+
+        if (!notes) {
+          toast("Enter a build prompt or playstyle notes first.", "err");
+          return;
+        }
+
+        var boxTitle = byId("buildResultTitle");
+        var boxBody = byId("buildResultBody");
+        boxTitle.textContent = prof + " (" + mode + ") — Build Audit & Generation";
+
+        if (window.TylexAI && typeof window.TylexAI.getProxyUrl === "function" && window.TylexAI.getProxyUrl()) {
+          boxBody.textContent = "Calling TylexAI.generateBuild against live ArenaNet metadata...";
+          window.TylexAI.generateBuild({ profession: prof, mode: mode, prompt: notes }).then(function (res) {
+            if (res && res.ok) {
+              boxBody.textContent = JSON.stringify(res.build || res, null, 2);
+              toast("Build generated and validated.", "ok");
+            } else {
+              boxBody.textContent = "Bridge response: " + (res && res.error ? res.error : "Unable to verify build.");
+              if (res && Array.isArray(res.validationErrors) && res.validationErrors.length) {
+                boxBody.textContent += "\nValidation Issues:\n- " + res.validationErrors.join("\n- ");
+              }
+            }
+          });
+          return;
+        }
+
+        /* No fake build IDs — live readiness & legality checklist only */
+        var isPvp = mode === "sPvP";
+        boxBody.textContent = [
+          "Status: STANDBY (No Apps Script Proxy URL configured in Tab 1)",
+          "Target: " + prof + " | Mode: " + mode + " | Live GW2 Build: " + (state.gw2BuildId || "Unchecked"),
+          "Prompt: " + notes,
+          "",
+          "Pre-Flight Legality Rules (No fabricated build IDs emitted):",
+          "1. Maximum 1 Elite Specialization + 2 Core Specializations.",
+          "2. Exactly 1 Adept (Tier 1), 1 Master (Tier 2), and 1 Grandmaster (Tier 3) trait per line.",
+          "3. Legal profession skills & weapons for " + prof + ".",
+          isPvp
+            ? "4. sPvP Mode: Must use PvP Amulet + Rune + Relic (no PvE armor stat prefixes)."
+            : "4. " + mode + " Mode: Use mode-appropriate gear stats, rune, relic, sigils, and food."
+        ].join("\n");
+      }
+
+      function handleDiscoverOpBuilds() {
+        var prof = byId("buildProfSelect").value;
+        var mode = byId("buildModeSelect").value;
+        var boxBody = byId("buildResultBody");
+
+        if (window.TylexAI && window.TylexAI.getProxyUrl()) {
+          syncBridgeCredentials();
+          boxBody.textContent = "Scanning OP builds & meta audit via TylexAI.discoverOpBuilds...";
+          window.TylexAI.discoverOpBuilds({ mode: mode, profession: prof }).then(function (res) {
+            if (res && res.ok) {
+              boxBody.textContent = JSON.stringify(res.builds || res.rawFallback || res, null, 2);
+              pushLocalReport("sync", "INFO", "OP Build Scanner", "OP & Meta Scan Completed (" + mode + ")", "Scanned " + prof + " for " + mode + ".");
+              toast("OP & meta scan finished.", "ok");
+            } else {
+              boxBody.textContent = "Scan note: " + (res && res.error ? res.error : "Requires admin proxy secret.");
+            }
+          });
+        } else {
+          boxBody.textContent = "OP Builds & Meta Scan is in STANDBY until a valid Apps Script proxy URL is saved in Tab 1.";
+          toast("Configure proxy URL in Tab 1 for live OP & meta scans.", "err");
+        }
+      }
+
+      function handleAuditBuildJson() {
+        var raw = byId("buildAuditJsonInput").value.trim();
+        var out = byId("buildAuditOutput");
+        if (!raw) {
+          out.textContent = "Paste a build JSON object first.";
+          return;
+        }
+        var parsed;
+        try {
+          parsed = JSON.parse(raw);
+        } catch (err) {
+          out.textContent = "Invalid JSON: " + err.message;
+          pushLocalReport("bug", "WARN", "Build JSON Auditor", "Malformed Build JSON", err.message);
+          return;
+        }
+
+        var issues = [];
+        if (!parsed.profession) issues.push("Missing 'profession'.");
+        if (!parsed.mode) issues.push("Missing 'mode'.");
+        if (!Array.isArray(parsed.specializations) || parsed.specializations.length !== 3) {
+          issues.push("'specializations' should be an array of 3 lines.");
+        }
+
+        if (window.TylexAI && window.TylexAI.getProxyUrl()) {
+          syncBridgeCredentials();
+          out.textContent = "Auditing build via TylexAI.auditBuild...";
+          window.TylexAI.auditBuild(parsed).then(function (res) {
+            out.textContent = JSON.stringify(res, null, 2);
+          });
+        } else {
+          out.textContent = "Local Structural Check (" + (issues.length ? "Issues Found" : "Structure OK") + "):\n" +
+            (issues.length ? "- " + issues.join("\n- ") : "Basic schema fields present. Connect AI Proxy in Tab 1 for patch & synergy audit.");
+        }
+      }
+
+      /* Tab 3: Live Recipe, Refinement & TP Auditor (max 180 IDs/chunk) */
+      function fetchPricesChunked(ids) {
+        var uniq = Array.from(new Set(ids)).filter(function (x) { return typeof x === "number" && x > 0; });
+        var map = {};
+        if (uniq.length === 0) return Promise.resolve(map);
+        var batches = chunk(uniq, MAX_BATCH);
+        return Promise.all(batches.map(function (b) {
+          return fetchJsonTimeout("https://api.guildwars2.com/v2/commerce/prices?ids=" + b.join(","))
+            .then(function (r) {
+              if (r.status === 404) return [];
+              if (!r.ok) throw new Error("Prices HTTP " + r.status);
+              return r.json();
+            })
+            .then(function (rows) {
+              if (!Array.isArray(rows)) return;
+              for (var i = 0; rows.length > i; i += 1) {
+                if (rows[i] && typeof rows[i].id === "number") map[rows[i].id] = rows[i];
+              }
+            })
+            .catch(function () {});
+        })).then(function () { return map; });
+      }
+
+      function auditRecipeItem(itemId) {
+        var id = parseInt(itemId, 10);
+        if (!isFinite(id) || 1 > id) {
+          toast("Enter a valid positive item ID.", "err");
+          return;
+        }
+        var btn = byId("runRecipeAuditBtn");
+        var aiBtn = byId("aiAuditRecipeBtn");
+        btn.disabled = true;
+        aiBtn.disabled = true;
+        byId("recipeStatusNote").textContent = "Fetching live item, recipe & TP prices for #" + id + "...";
+
+        fetchJsonTimeout("https://api.guildwars2.com/v2/recipes/search?output=" + id)
+          .then(function (r) { return r.ok ? r.json() : []; })
+          .then(function (recIds) {
+            var firstRecId = Array.isArray(recIds) && recIds.length > 0 ? recIds[0] : null;
+            var recPromise = firstRecId
+              ? fetchJsonTimeout("https://api.guildwars2.com/v2/recipes/" + firstRecId).then(function (r2) { return r2.ok ? r2.json() : null; })
+              : Promise.resolve(null);
+
+            return recPromise.then(function (rec) {
+              var ingIds = [];
+              if (rec && Array.isArray(rec.ingredients)) {
+                for (var i = 0; rec.ingredients.length > i; i += 1) ingIds.push(rec.ingredients[i].item_id);
+              }
+              var allIds = [id].concat(ingIds);
+              return Promise.all([
+                fetchJsonTimeout("https://api.guildwars2.com/v2/items?ids=" + Array.from(new Set(allIds)).join(",")).then(function (r3) { return r3.ok ? r3.json() : []; }),
+                fetchPricesChunked(allIds)
+              ]).then(function (pair) {
+                var itemsMap = {};
+                (Array.isArray(pair[0]) ? pair[0] : []).forEach(function (it) { itemsMap[it.id] = it; });
+                var pricesMap = pair[1];
+                renderRecipeAudit(id, itemsMap, pricesMap, rec);
+                btn.disabled = false;
+                aiBtn.disabled = false;
+              });
+            });
+          })
+          .catch(function (err) {
+            byId("recipeStatusNote").textContent = "Audit error: " + err.message;
+            pushLocalReport("bug", "WARN", "Recipe & TP Auditor", "Item #" + id + " Audit Failed", err.message);
+            btn.disabled = false;
+          });
+      }
+
+      function renderRecipeAudit(rootId, itemsMap, pricesMap, rec) {
+        var rootItem = itemsMap[rootId] || { id: rootId, name: "Item #" + rootId };
+        var rootPrice = pricesMap[rootId] || {};
+        var sellUnit = rootPrice.sells && rootPrice.sells.quantity > 0 ? rootPrice.sells.unit_price : null;
+        var buyUnit = rootPrice.buys && rootPrice.buys.quantity > 0 ? rootPrice.buys.unit_price : null;
+        var netSell = sellUnit !== null ? Math.floor(sellUnit * 0.85) : null;
+
+        byId("recipeSummaryGrid").classList.remove("hidden");
+        var instEl = byId("recInstantSell");
+        clearEl(instEl);
+        instEl.appendChild(coinNodes(sellUnit));
+        byId("recBuyOrder").textContent = "Buy Order: " + coinText(buyUnit);
+
+        var netEl = byId("recNetSell");
+        clearEl(netEl);
+        netEl.appendChild(coinNodes(netSell));
+
+        var list = byId("recipeIngredientsList");
+        clearEl(list);
+
+        var ingCostSum = 0;
+        var completeIngCost = true;
+        var ings = (rec && Array.isArray(rec.ingredients)) ? rec.ingredients : [];
+
+        if (ings.length === 0) {
+          completeIngCost = false;
+          list.appendChild(el("div", "empty-box", rootItem.name + " (#" + rootId + ") has no standard crafting recipe in /v2/recipes."));
+        } else {
+          for (var i = 0; ings.length > i; i += 1) {
+            var ing = ings[i];
+            var meta = itemsMap[ing.item_id] || { id: ing.item_id, name: "Item #" + ing.item_id };
+            var p = pricesMap[ing.item_id] || {};
+            var uSell = p.sells && p.sells.quantity > 0 ? p.sells.unit_price : null;
+            var lineCost = uSell !== null ? uSell * ing.count : null;
+            if (lineCost !== null) ingCostSum += lineCost;
+            else completeIngCost = false;
+
+            var row = el("div", "item-row");
+            var left = el("div", "item-left");
+            var img = document.createElement("img");
+            img.className = "item-icon";
+            img.alt = meta.name;
+            img.src = safeIcon(meta.icon);
+            img.addEventListener("error", function () {
+              if (img.src !== FALLBACK_ICON) img.src = FALLBACK_ICON;
+            });
+            var info = el("div", "");
+            info.appendChild(el("div", "", ing.count + "x " + meta.name));
+            info.appendChild(el("div", "muted", "ID #" + ing.item_id));
+            left.appendChild(img);
+            left.appendChild(info);
+
+            var right = el("div", "row");
+            right.appendChild(el("span", "muted", "TP Buy:"));
+            right.appendChild(coinNodes(lineCost));
+            row.appendChild(left);
+            row.appendChild(right);
+            list.appendChild(row);
+          }
+        }
+
+        var ingEl = byId("recIngCost");
+        clearEl(ingEl);
+        ingEl.appendChild(coinNodes(completeIngCost ? ingCostSum : null));
+        byId("recRefNote").textContent = completeIngCost ? "Sum of listed ingredient TP sell prices" : "Includes bound/unlisted mats";
+
+        byId("recTypeVal").textContent = rec ? (rec.type || "Recipe") : "None";
+        byId("recDiscVal").textContent = rec && Array.isArray(rec.disciplines) ? rec.disciplines.join(", ") : "N/A";
+
+        var refBox = byId("recRefinementCallout");
+        refBox.classList.remove("hidden");
+        var isRef = rec && String(rec.type || "").indexOf("Refinement") !== -1;
+        refBox.textContent = isRef
+          ? "Refinement Note: This is a material refinement step (" + rec.type + "). Compare refining base materials vs buying refined materials directly on the TP, accounting for 15% TP tax if selling."
+          : "Refinement & Buy Note: Compare crafting/ingredient cost (" + coinText(completeIngCost ? ingCostSum : null) + ") against 15% net TP sell (" + coinText(netSell) + ") and verify any sub-refinements.";
+
+        state.lastRecipePayload = {
+          module: "Recipe, TP & Collections Audit",
+          itemIds: [rootId].concat(ings.map(function (x) { return x.item_id; })),
+          recipeTree: { item: rootItem, recipe: rec, netSell: netSell, ingredientsTotal: completeIngCost ? ingCostSum : null }
+        };
+        byId("recipeStatusNote").textContent = "Audited " + rootItem.name + " (#" + rootId + ") live.";
+      }
+
+      function handleAiAuditRecipe() {
+        if (!state.lastRecipePayload) return;
+        syncBridgeCredentials();
+        var out = byId("aiRecipeAuditOut");
+        out.classList.remove("hidden");
+        out.textContent = "Sending recipe & TP data through TylexAI.auditRecipeTp...";
+        window.TylexAI.auditRecipeTp(state.lastRecipePayload).then(function (res) {
+          out.textContent = JSON.stringify(res, null, 2);
+        });
+      }
+
+      function handleAuditAchievement() {
+        var achId = parseInt(byId("achIdInput").value, 10);
+        var out = byId("achAuditOutput");
+        if (!isFinite(achId) || 1 > achId) {
+          toast("Enter a valid positive Achievement ID.", "err");
+          return;
+        }
+        byId("achStatusNote").textContent = "Querying live /v2/achievements/" + achId + "...";
+        fetchJsonTimeout("https://api.guildwars2.com/v2/achievements/" + achId)
+          .then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json();
+          })
+          .then(function (ach) {
+            byId("achStatusNote").textContent = "Loaded live achievement: " + (ach.name || ("#" + achId));
+            if (window.TylexAI && window.TylexAI.getProxyUrl()) {
+              syncBridgeCredentials();
+              out.textContent = "Running TylexAI.auditCollection for #" + achId + "...";
+              window.TylexAI.auditCollection({
+                module: "Collections & Achievements Hunter",
+                achievementIds: [achId],
+                data: ach
+              }).then(function (res) {
+                out.textContent = JSON.stringify(res, null, 2);
+              });
+            } else {
+              out.textContent = JSON.stringify({
+                id: ach.id,
+                name: ach.name,
+                requirement: ach.requirement,
+                flags: ach.flags,
+                bitsCount: Array.isArray(ach.bits) ? ach.bits.length : 0,
+                aiBridge: "STANDBY (Save proxy URL in Tab 1 for AI walkthrough/correction audit)"
+              }, null, 2);
+            }
+          })
+          .catch(function (err) {
+            out.textContent = "Achievement lookup failed: " + err.message;
+            pushLocalReport("bug", "WARN", "Collections Auditor", "Achievement #" + achId + " Fetch Error", err.message);
+          });
+      }
+
+      /* Tab 4: Live GW2 Wiki Revisions, Sources & YouTube Watcher */
+      function renderCommunitySources() {
+        var tbody = byId("communitySourcesBody");
+        clearEl(tbody);
+        byId("badge-sources").textContent = String(COMMUNITY_SOURCES.length + 1);
+
+        for (var i = 0; COMMUNITY_SOURCES.length > i; i += 1) {
+          var s = COMMUNITY_SOURCES[i];
+          var tr = document.createElement("tr");
+          var nameTd = document.createElement("td");
+          var a = document.createElement("a");
+          a.href = s.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = s.name;
+          nameTd.appendChild(a);
+
+          tr.appendChild(nameTd);
+          tr.appendChild(el("td", "", s.scope));
+          tr.appendChild(el("td", "", "Proxy / External"));
+          tbody.appendChild(tr);
+        }
+      }
+
+      function checkWikiRevisions() {
+        var box = byId("wikiRevsBox");
+        box.textContent = "Querying live GW2 Wiki MediaWiki API...";
+        var url = "https://wiki.guildwars2.com/api.php?action=query&prop=revisions&titles=Game_updates|World_versus_World&rvprop=timestamp|comment&format=json&origin=*";
+        fetchJsonTimeout(url)
+          .then(function (r) {
+            if (!r.ok) throw new Error("Wiki HTTP " + r.status);
+            return r.json();
+          })
+          .then(function (d) {
+            var pages = (d && d.query && d.query.pages) ? d.query.pages : {};
+            var lines = [];
+            Object.keys(pages).forEach(function (pid) {
+              var p = pages[pid];
+              var rev = Array.isArray(p.revisions) && p.revisions[0] ? p.revisions[0] : {};
+              lines.push(p.title + " -> " + fmtTime(rev.timestamp || "") + (rev.comment ? (" (" + rev.comment + ")") : ""));
+            });
+            box.textContent = lines.length ? lines.join("\n") : "No revision rows returned.";
+            pushLocalReport("sync", "INFO", "GW2 Wiki Watcher", "Checked Live Wiki Revisions", box.textContent);
+            toast("Live GW2 Wiki revisions updated.", "ok");
+          })
+          .catch(function (err) {
+            box.textContent = "Wiki check failed: " + err.message;
+            pushLocalReport("bug", "WARN", "GW2 Wiki Watcher", "Wiki Check Failed", err.message);
+          });
+      }
+
+      function handleYouTubeScan() {
+        var q = byId("ytQueryInput").value.trim() || "Guild Wars 2 WvW build patch";
+        var list = byId("ytResultsList");
+        clearEl(list);
+
+        if (!window.TylexAI || !window.TylexAI.getProxyUrl()) {
+          list.appendChild(el("div", "empty-box", "STANDBY — Configure Apps Script Proxy URL in Tab 1 to run YouTube scans."));
+          toast("YouTube scanner in STANDBY.", "err");
+          return;
+        }
+
+        syncBridgeCredentials();
+        list.appendChild(el("div", "muted", "Scanning YouTube via proxy (unverified until cross-checked against live GW2 API/Wiki)..."));
+        window.TylexAI.callProxy("scan_youtube", { query: q, maxResults: 5 }, { requireAdmin: true }).then(function (res) {
+          clearEl(list);
+          if (!res || !res.ok) {
+            list.appendChild(el("div", "empty-box", res && res.error ? res.error : "YouTube scan returned standby/error."));
+            return;
+          }
+          if (res.status === "STANDBY") {
+            list.appendChild(el("div", "empty-box", res.message || "YOUTUBE_API_KEY not set in Apps Script Properties (STANDBY)."));
+            return;
+          }
+          var vids = Array.isArray(res.videos) ? res.videos : [];
+          if (vids.length === 0) {
+            list.appendChild(el("div", "empty-box", "No recent videos returned for query."));
+            return;
+          }
+          for (var i = 0; vids.length > i; i += 1) {
+            var v = vids[i];
+            var row = el("div", "item-row");
+            var left = el("div", "");
+            left.appendChild(el("strong", "", v.title || "Untitled Video"));
+            left.appendChild(el("div", "muted", (v.channel || "Unknown") + " • " + (v.publishedAt || "")));
+            row.appendChild(left);
+            row.appendChild(el("span", "pill pill-amber", "UNVERIFIED — CHECK API/WIKI"));
+            list.appendChild(row);
+          }
+          renderReports();
+        });
+      }
+
+      /* Tab 5: Script Manager + 2-Step Confirmed Delete Modal */
+      function renderModules() {
+        var list = byId("modulesList");
+        clearEl(list);
+        byId("badge-modules").textContent = String(state.modules.length);
+
+        for (var i = 0; state.modules.length > i; i += 1) {
+          var m = state.modules[i];
+          var bytes = byteSize(m.script);
+          var cleared = bytes === 0;
+
+          var row = el("div", "item-row");
+          var left = el("div", "");
+          left.appendChild(el("strong", "", m.name));
+          left.appendChild(el("div", "muted", "Key: " + m.key + " • " + m.version + " • " + bytes + " bytes • Updated: " + fmtTime(m.updatedAt)));
+
+          var right = el("div", "row");
+          right.appendChild(el("span", "pill " + (cleared ? "pill-danger" : "pill-emerald"), cleared ? "Empty / Deleted" : "Active"));
+
+          var bkBtn = el("button", "btn btn-sm", "Backup JSON");
+          bkBtn.type = "button";
+          bkBtn.setAttribute("data-action", "backup-module");
+          bkBtn.setAttribute("data-id", m.key);
+
+          var delBtn = el("button", "btn btn-danger btn-sm", "Delete Script");
+          delBtn.type = "button";
+          delBtn.setAttribute("data-action", "open-delete-modal");
+          delBtn.setAttribute("data-id", m.key);
+          delBtn.disabled = cleared;
+
+          right.appendChild(bkBtn);
+          right.appendChild(delBtn);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          list.appendChild(row);
+        }
+      }
+
+      function findModule(key) {
+        for (var i = 0; state.modules.length > i; i += 1) {
+          if (state.modules[i].key === key) return state.modules[i];
+        }
+        return null;
+      }
+
+      function backupModule(key) {
+        var m = findModule(key);
+        if (!m) return;
+        saveBlob(m.key + "-backup.json", JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          key: m.key,
+          name: m.name,
+          version: m.version,
+          script: m.script
+        }, null, 2));
+        toast("Exported backup JSON for " + m.key, "ok");
+      }
+
+      function openDeleteModal(key) {
+        var m = findModule(key);
+        if (!m) return;
+        state.pendingDeleteKey = key;
+        byId("delModalDesc").textContent =
+          "You are about to permanently clear the script payload (" + byteSize(m.script) + " bytes) for '" + m.name + "' (" + m.key + ").";
+        byId("delConfirmPrompt").textContent = "Type DELETE or " + m.key + " to enable permanent deletion:";
+        var inp = byId("delConfirmInput");
+        inp.value = "";
+        byId("confirmDeleteBtn").disabled = true;
+        byId("deleteModal").classList.add("open");
+        inp.focus();
+      }
+
+      function confirmDeleteScript() {
+        var key = state.pendingDeleteKey;
+        var m = findModule(key);
+        if (!m) return;
+        var typed = byId("delConfirmInput").value.trim();
+        if (typed !== "DELETE" && typed !== m.key) {
+          toast("Type DELETE or " + m.key + " to confirm.", "err");
+          return;
+        }
+        var oldBytes = byteSize(m.script);
+        m.script = "";
+        m.updatedAt = new Date().toISOString();
+        writeJson(KEYS.modules, state.modules, false);
+        pushLocalReport("sync", "HIGH", "Script Manager", "Deleted Script Payload: " + m.key, "Cleared " + oldBytes + " bytes after 2-step confirmation.");
+        closeModals();
+        renderModules();
+        toast("Deleted script for " + m.key, "err");
+      }
+
+      function closeModals() {
+        byId("deleteModal").classList.remove("open");
+        byId("pinModal").classList.remove("open");
+        state.pendingDeleteKey = null;
+      }
+
+      /* Delegated Event Listeners */
+      document.addEventListener("click", function (ev) {
+        var target = ev.target.closest("[data-action]");
+        if (!target) return;
+        var act = target.getAttribute("data-action");
+        var id = target.getAttribute("data-id") || "";
+
+        if (act === "toggle-admin") {
+          if (state.adminUnlocked) {
+            state.adminUnlocked = false;
+            renderAdminGate();
+            toast("Admin Mode locked.", "ok");
+          } else {
+            var savedHash = storeGet(KEYS.pinHash, false);
+            if (savedHash) {
+              state.pinMode = "verify";
+              byId("pinModalTitle").textContent = "Enter Admin PIN";
+              byId("pinModalSub").textContent = "Verify your local PIN to unlock Admin Mode.";
+              byId("savePinBtn").textContent = "Unlock";
+              byId("removePinBtn").classList.add("hidden");
+              byId("pinInput").value = "";
+              byId("pinModal").classList.add("open");
+              byId("pinInput").focus();
+            } else {
+              state.adminUnlocked = true;
+              renderAdminGate();
+              toast("Admin Mode unlocked.", "ok");
+            }
+          }
+          return;
+        }
+
+        if (act === "open-pin-modal") {
+          var existing = Boolean(storeGet(KEYS.pinHash, false));
+          state.pinMode = "set";
+          byId("pinModalTitle").textContent = existing ? "Update or Remove Admin PIN" : "Set Optional Local PIN";
+          byId("pinModalSub").textContent = "Stored strictly as a SHA-256 hash in browser storage.";
+          byId("savePinBtn").textContent = "Save PIN";
+          byId("removePinBtn").classList.toggle("hidden", !existing);
+          byId("pinInput").value = "";
+          byId("pinModal").classList.add("open");
+          byId("pinInput").focus();
+          return;
+        }
+
+        if (act === "save-pin") {
+          var rawPin = byId("pinInput").value.trim();
+          if (4 > rawPin.length) {
+            toast("PIN must be at least 4 characters.", "err");
+            return;
+          }
+          hashPin(rawPin).then(function (digest) {
+            if (state.pinMode === "verify") {
+              if (digest === storeGet(KEYS.pinHash, false)) {
+                state.adminUnlocked = true;
+                renderAdminGate();
+                closeModals();
+                toast("Admin Mode unlocked.", "ok");
+              } else {
+                toast("Incorrect PIN.", "err");
+              }
+            } else {
+              storeSet(KEYS.pinHash, digest, false);
+              closeModals();
+              renderAdminGate();
+              toast("Local PIN saved (SHA-256).", "ok");
+            }
+          });
+          return;
+        }
+
+        if (act === "remove-pin") {
+          storeRemove(KEYS.pinHash, false);
+          closeModals();
+          renderAdminGate();
+          toast("Local PIN removed.", "ok");
+          return;
+        }
+
+        if (act === "popout-window") {
+          var w = window.open(window.location.href, "_blank", "noopener,noreferrer,width=1320,height=860,resizable=yes,scrollbars=yes");
+          if (!w) toast("Popup blocked — allow popups or open in a new tab.", "err");
+          return;
+        }
+
+        if (act === "switch-tab") {
+          switchTab(target.getAttribute("data-tab"));
+          return;
+        }
+
+        if (act === "save-proxy") {
+          var urlVal = byId("proxyUrlInput").value.trim();
+          var secVal = byId("proxySecretInput").value.trim();
+          if (!urlVal) {
+            storeRemove(KEYS.proxyUrl, false);
+            if (window.TylexAI) window.TylexAI.setProxyUrl("");
+            setProxyStatus("STANDBY", "standby", "STANDBY — No Apps Script URL configured.");
+            toast("Proxy URL cleared (STANDBY).", "ok");
+            return;
+          }
+          if (!isAllowedProxy(urlVal)) {
+            toast("URL must be https://script.google.com or https://script.googleusercontent.com", "err");
+            return;
+          }
+          storeSet(KEYS.proxyUrl, urlVal, false);
+          if (window.TylexAI) {
+            window.TylexAI.setProxyUrl(urlVal);
+            if (secVal) window.TylexAI.setAdminSecret(secVal);
+          }
+          if (secVal) storeSet(KEYS.proxySecretSession, secVal, true);
+          setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Click Test Proxy Handshake to verify live connection.");
+          toast("Proxy configuration saved.", "ok");
+          return;
+        }
+
+        if (act === "test-handshake") {
+          syncBridgeCredentials();
+          var u = byId("proxyUrlInput").value.trim();
+          if (!isAllowedProxy(u)) {
+            setProxyStatus("STANDBY", "standby", "STANDBY — Enter a valid Apps Script proxy URL first.");
+            toast("Enter a valid Apps Script proxy URL first.", "err");
+            return;
+          }
+          setProxyStatus("TESTING", "standby", "Testing handshake with Apps Script proxy...");
+          if (window.TylexAI) {
+            window.TylexAI.callProxy("admin_ping", {}, { requireAdmin: true }).then(function (res) {
+              if (res && res.ok) {
+                setProxyStatus("CONNECTED", "connected", "CONNECTED — Verified at " + fmtTime(new Date().toISOString()) + " (GW2 Build: " + (res.gw2BuildId || "N/A") + ")");
+                toast("Central AI Proxy connected!", "ok");
+              } else {
+                setProxyStatus("ERROR", "error", "Handshake failed: " + (res && res.error ? res.error : "Unknown response"));
+                toast(res && res.error ? res.error : "Handshake failed.", "err");
+              }
+            });
+          }
+          return;
+        }
+
+        if (act === "wipe-secrets") {
+          if (window.TylexAI) window.TylexAI.wipeSecrets();
+          storeRemove(KEYS.proxyUrl, false);
+          storeRemove(KEYS.proxySecretSession, true);
+          storeRemove(KEYS.localReports, false);
+          storeRemove(KEYS.pinHash, false);
+          state.localReports = [];
+          state.proxyReports = [];
+          byId("proxyUrlInput").value = "";
+          byId("proxySecretInput").value = "";
+          setProxyStatus("STANDBY", "standby", "STANDBY — Secrets and local caches wiped.");
+          renderReports();
+          renderAdminGate();
+          toast("Wiped secrets and caches.", "ok");
+          return;
+        }
+
+        if (act === "sync-proxy-reports") {
+          syncBridgeCredentials();
+          if (!window.TylexAI || !window.TylexAI.getProxyUrl()) {
+            toast("Proxy is in STANDBY — no remote reports endpoint configured.", "err");
+            return;
+          }
+          window.TylexAI.callProxy("get_reports", {}, { requireAdmin: true }).then(function (res) {
+            if (res && res.ok && Array.isArray(res.reports)) {
+              state.proxyReports = res.reports;
+              renderReports();
+              toast("Synced " + res.reports.length + " proxy report(s).", "ok");
+            } else {
+              toast(res && res.error ? res.error : "Unable to sync proxy reports.", "err");
+            }
+          });
+          return;
+        }
+
+        if (act === "filter-reports") {
+          state.reportFilter = target.getAttribute("data-filter") || "all";
+          var fBtns = byId("reportFilterBar").querySelectorAll(".filter-btn");
+          for (var i = 0; fBtns.length > i; i += 1) {
+            fBtns[i].classList.toggle("active", fBtns[i] === target);
+          }
+          renderReports();
+          return;
+        }
+
+        if (act === "resolve-report") {
+          for (var r = 0; state.localReports.length > r; r += 1) {
+            if (state.localReports[r].id === id) state.localReports[r].resolved = true;
+          }
+          for (var p = 0; state.proxyReports.length > p; p += 1) {
+            if (state.proxyReports[p].id === id) state.proxyReports[p].resolved = true;
+          }
+          writeJson(KEYS.localReports, state.localReports, false);
+          renderReports();
+          if (window.TylexAI && window.TylexAI.getProxyUrl()) {
+            syncBridgeCredentials();
+            window.TylexAI.callProxy("resolve_report", { id: id }, { requireAdmin: true });
+          }
+          toast("Report marked resolved.", "ok");
+          return;
+        }
+
+        if (act === "clear-resolved-reports") {
+          state.localReports = state.localReports.filter(function (x) { return !x.resolved; });
+          state.proxyReports = state.proxyReports.filter(function (x) { return !x.resolved && String(x.status || "").toUpperCase() !== "RESOLVED"; });
+          writeJson(KEYS.localReports, state.localReports, false);
+          renderReports();
+          toast("Cleared resolved reports.", "ok");
+          return;
+        }
+
+        if (act === "generate-custom-build") { handleGenerateBuild(); return; }
+        if (act === "discover-op-builds") { handleDiscoverOpBuilds(); return; }
+        if (act === "audit-build-json") { handleAuditBuildJson(); return; }
+
+        if (act === "run-recipe-audit") { auditRecipeItem(byId("recipeItemIdInput").value); return; }
+        if (act === "preset-item") {
+          byId("recipeItemIdInput").value = id;
+          auditRecipeItem(id);
+          return;
+        }
+        if (act === "ai-audit-recipe") { handleAiAuditRecipe(); return; }
+        if (act === "audit-achievement") { handleAuditAchievement(); return; }
+
+        if (act === "check-wiki-revs") { checkWikiRevisions(); return; }
+        if (act === "run-proxy-source-scan") {
+          syncBridgeCredentials();
+          if (!window.TylexAI || !window.TylexAI.getProxyUrl()) {
+            toast("Proxy is in STANDBY.", "err");
+            return;
+          }
+          window.TylexAI.callProxy("scan_sources", {}, { requireAdmin: true }).then(function (res) {
+            toast(res && res.ok ? "Proxy source scan complete." : (res && res.error ? res.error : "Scan failed"), res && res.ok ? "ok" : "err");
+            renderReports();
+          });
+          return;
+        }
+        if (act === "scan-youtube") { handleYouTubeScan(); return; }
+
+        if (act === "backup-module") { backupModule(id); return; }
+        if (act === "open-delete-modal") { openDeleteModal(id); return; }
+        if (act === "modal-download-backup") {
+          if (state.pendingDeleteKey) backupModule(state.pendingDeleteKey);
+          return;
+        }
+        if (act === "confirm-delete-script") { confirmDeleteScript(); return; }
+        if (act === "close-modals") { closeModals(); return; }
+      });
+
+      byId("delConfirmInput").addEventListener("input", function (e) {
+        var val = String(e.target.value || "").trim();
+        var key = state.pendingDeleteKey || "";
+        byId("confirmDeleteBtn").disabled = !(val === "DELETE" || (key && val === key));
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeModals();
+      });
+
+      window.addEventListener("message", function (ev) {
+        if (!ev || ev.origin !== window.location.origin) return;
+        var d = ev.data;
+        if (!d || typeof d !== "object") return;
+        if (d.type === "TYLEX_AI_REPORT" && d.payload) {
+          pushLocalReport(d.payload.category, d.payload.severity, d.payload.module || "Bridge", d.payload.title, d.payload.details);
+        }
+      });
+
+      function initSuite() {
+        if (window.TylexAI && typeof window.TylexAI.init === "function") {
+          window.TylexAI.init({ moduleName: "Central AI Brain & Admin Suite", version: VERSION, autoCaptureErrors: true });
+          byId("bridgeStatePill").textContent = "Bridge v" + window.TylexAI.version + " Ready";
+          byId("bridgeStatePill").className = "pill pill-emerald";
+          var savedUrl = window.TylexAI.getProxyUrl();
+          if (savedUrl) {
+            byId("proxyUrlInput").value = savedUrl;
+            setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Saved proxy URL loaded. Run Test Proxy Handshake.");
+          }
+        } else {
+          byId("bridgeStatePill").textContent = "Bridge: Standalone";
+          byId("bridgeStatePill").className = "pill pill-amber";
+        }
+
+        var sessSec = storeGet(KEYS.proxySecretSession, true);
+        if (sessSec) byId("proxySecretInput").value = sessSec;
+
+        renderAdminGate();
+        renderReports();
+        renderCommunitySources();
+        renderModules();
+        checkGw2Build();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initSuite);
+      } else {
+        initSuite();
+      }
+    })();
+  </script>
+</body>
+</html>
