@@ -4,39 +4,39 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://render.guildwars2.com data:; connect-src 'self' https://api.guildwars2.com https://wiki.guildwars2.com https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self';">
-  <meta name="module-version" content="v2.2.0">
-  <title>Tylex GW2 Depository — Central AI Brain &amp; Admin Suite (v2.2.0)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.guildwars2.com https://wiki.guildwars2.com https://api.datawars2.ie https://script.google.com https://script.googleusercontent.com; img-src 'self' data: https:; object-src 'none'; base-uri 'self';">
+  <meta name="module-version" content="v2.2.1">
+  <title>Tylex GW2 Depository — Central AI Brain &amp; Admin Suite (v2.2.1)</title>
   <style>
     /* =========================================================================
-       Tylex GW2 Depository — Admin Control Suite (ai-admin.html v2.2.0)
-       100% Self-Contained High-Contrast Dark Theme (#0a0c12)
+       Tylex GW2 Depository — Central AI Brain & Admin Suite (v2.2.1)
+       Self-Contained Obsidian & Gold Guild Wars 2 Theme
        ========================================================================= */
     :root {
-      --bg-base: #0a0c12;
-      --card-scrim: rgba(14, 18, 27, 0.92);
-      --card-elevated: rgba(20, 25, 38, 0.97);
+      --bg-base: #090b10;
+      --card-scrim: rgba(13, 17, 26, 0.94);
+      --card-elevated: rgba(19, 25, 38, 0.98);
       --surface-subtle: rgba(255, 255, 255, 0.04);
       --border-soft: rgba(255, 255, 255, 0.12);
-      --border-amber: rgba(245, 158, 11, 0.42);
-      --border-emerald: rgba(16, 185, 129, 0.45);
+      --border-gold: rgba(245, 158, 11, 0.45);
+      --border-emerald: rgba(16, 185, 129, 0.48);
       --border-sky: rgba(56, 189, 248, 0.45);
       --text-primary: #f8fafc;
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
-      --amber: #f59e0b;
-      --amber-bright: #fbbf24;
-      --amber-soft: rgba(245, 158, 11, 0.15);
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --gold-soft: rgba(245, 158, 11, 0.16);
       --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --emerald-soft: rgba(16, 185, 129, 0.16);
       --sky: #38bdf8;
       --sky-soft: rgba(56, 189, 248, 0.15);
       --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.16);
+      --danger-soft: rgba(239, 68, 68, 0.17);
       --radius-lg: 14px;
       --radius-md: 10px;
       --radius-sm: 7px;
-      --shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
@@ -51,8 +51,8 @@
       min-height: 100%;
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.08), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.10), transparent 38%),
+        radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.11), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.08), transparent 36%),
         radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.07), transparent 42%);
       background-attachment: fixed;
       color: var(--text-primary);
@@ -86,7 +86,7 @@
     /* Top Bar */
     .top-bar {
       background: var(--card-scrim);
-      border: 1px solid var(--border-amber);
+      border: 1px solid var(--border-gold);
       border-radius: var(--radius-lg);
       padding: 14px 18px;
       box-shadow: var(--shadow);
@@ -109,14 +109,14 @@
       height: 42px;
       flex-shrink: 0;
       border-radius: 10px;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(56, 189, 248, 0.16));
-      border: 1px solid var(--border-amber);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(56, 189, 248, 0.16));
+      border: 1px solid var(--border-gold);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
       font-size: 0.95rem;
-      color: var(--amber-bright);
+      color: var(--gold-bright);
     }
 
     .app-title {
@@ -153,7 +153,7 @@
       color: var(--text-primary);
       white-space: nowrap;
     }
-    .pill-amber { border-color: var(--border-amber); background: var(--amber-soft); color: var(--amber-bright); }
+    .pill-gold { border-color: var(--border-gold); background: var(--gold-soft); color: var(--gold-bright); }
     .pill-emerald { border-color: var(--border-emerald); background: var(--emerald-soft); color: #a7f3d0; }
     .pill-sky { border-color: var(--border-sky); background: var(--sky-soft); color: #bae6fd; }
     .pill-danger { border-color: rgba(239, 68, 68, 0.55); background: var(--danger-soft); color: #fecaca; }
@@ -166,7 +166,7 @@
       display: inline-block;
     }
     .dot-live { background: var(--emerald); box-shadow: 0 0 8px rgba(16, 185, 129, 0.75); }
-    .dot-standby { background: var(--amber); }
+    .dot-standby { background: var(--gold); }
     .dot-err { background: var(--danger); }
 
     /* Buttons & Inputs */
@@ -195,12 +195,12 @@
       opacity: 0.42;
       cursor: not-allowed;
     }
-    .btn-amber {
+    .btn-gold {
       background: rgba(245, 158, 11, 0.22);
-      border-color: var(--border-amber);
+      border-color: var(--border-gold);
       color: #fef3c7;
     }
-    .btn-amber:hover:not(:disabled) { background: rgba(245, 158, 11, 0.34); }
+    .btn-gold:hover:not(:disabled) { background: rgba(245, 158, 11, 0.34); }
     .btn-emerald {
       background: var(--emerald-soft);
       border-color: var(--border-emerald);
@@ -250,7 +250,7 @@
     }
     .input:focus, .select:focus, .textarea:focus {
       outline: none;
-      border-color: var(--sky);
+      border-color: var(--gold);
     }
 
     .row {
@@ -263,7 +263,7 @@
     /* Admin Lock Gate */
     .lock-gate {
       background: var(--card-scrim);
-      border: 1px solid var(--border-amber);
+      border: 1px solid var(--border-gold);
       border-radius: var(--radius-lg);
       padding: 32px 22px;
       box-shadow: var(--shadow);
@@ -310,7 +310,7 @@
     }
     .tab-btn.active {
       background: rgba(245, 158, 11, 0.16);
-      border-color: var(--border-amber);
+      border-color: var(--border-gold);
       color: var(--text-primary);
     }
     .badge {
@@ -323,8 +323,8 @@
       font-variant-numeric: tabular-nums;
     }
     .tab-btn.active .badge {
-      background: var(--amber);
-      color: #0a0c12;
+      background: var(--gold);
+      color: #090b10;
     }
 
     .tab-panel {
@@ -347,7 +347,7 @@
       flex-direction: column;
       gap: 12px;
     }
-    .card-amber { border-color: var(--border-amber); }
+    .card-gold { border-color: var(--border-gold); }
     .card-emerald { border-color: var(--border-emerald); }
     .card-sky { border-color: var(--border-sky); }
 
@@ -385,7 +385,7 @@
       color: var(--text-secondary);
     }
     .callout strong { color: var(--text-primary); }
-    .callout-amber { border-color: var(--border-amber); background: rgba(245, 158, 11, 0.08); }
+    .callout-gold { border-color: var(--border-gold); background: rgba(245, 158, 11, 0.08); }
     .callout-emerald { border-color: var(--border-emerald); background: rgba(16, 185, 129, 0.08); }
     .callout-sky { border-color: var(--border-sky); background: rgba(56, 189, 248, 0.08); }
     .callout-danger { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.09); }
@@ -432,8 +432,8 @@
       cursor: pointer;
     }
     .filter-btn.active {
-      border-color: var(--amber);
-      background: var(--amber-soft);
+      border-color: var(--gold);
+      background: var(--gold-soft);
       color: var(--text-primary);
     }
 
@@ -450,13 +450,13 @@
       gap: 6px;
     }
     .report-card.cat-bug { border-left-color: var(--danger); }
-    .report-card.cat-outdated { border-left-color: var(--amber); }
+    .report-card.cat-outdated { border-left-color: var(--gold); }
     .report-card.cat-sync { border-left-color: var(--emerald); }
     .report-card.cat-youtube { border-left-color: var(--sky); }
     .report-card.resolved { opacity: 0.58; }
 
     /* Coins & Item Rows */
-    .coin-g { color: var(--amber-bright); font-weight: 700; }
+    .coin-g { color: var(--gold-bright); font-weight: 700; }
     .coin-s { color: #e2e8f0; font-weight: 700; }
     .coin-c { color: #fb923c; font-weight: 700; }
 
@@ -482,7 +482,7 @@
       width: 32px;
       height: 32px;
       border-radius: 6px;
-      border: 1px solid var(--border-amber);
+      border: 1px solid var(--border-gold);
       background: #111622;
       object-fit: cover;
       flex-shrink: 0;
@@ -527,7 +527,7 @@
       width: 100%;
       max-width: 500px;
       background: var(--card-elevated);
-      border: 1px solid var(--border-amber);
+      border: 1px solid var(--border-gold);
       border-radius: var(--radius-lg);
       padding: 18px 20px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
@@ -581,24 +581,24 @@
       <div class="brand-wrap">
         <div class="brand-badge" aria-hidden="true">AI</div>
         <div>
-          <h1 class="app-title">Tylex GW2 Depository — Central AI Brain &amp; Admin Suite</h1>
-          <p class="app-sub">Standalone Admin Control Suite • Zero-Fabrication Live API Auditing</p>
+          <h1 class="app-title">Tylex GW2 Depository — Central AI Brain &amp; Admin Suite (v2.2.1)</h1>
+          <p class="app-sub">Standalone &amp; Sandboxed Module Ready • Multi-Layer Proxy Persistence • Live GW2 API v2</p>
         </div>
       </div>
 
       <div class="status-controls">
-        <span class="pill pill-amber">v2.2.0</span>
+        <span class="pill pill-gold">v2.2.1</span>
         <span class="pill" id="buildPill">
           <span class="dot" id="buildDot"></span>
           <span id="buildPillText">GW2 Build: Checking...</span>
         </span>
-        <span class="pill pill-amber" id="proxyPill">
+        <span class="pill pill-gold" id="proxyPill">
           <span class="dot dot-standby" id="proxyDot"></span>
           <span id="proxyPillText">AI Proxy: STANDBY</span>
         </span>
         <span class="pill pill-danger" id="adminStatePill">ADMIN LOCKED</span>
-        <button type="button" class="btn btn-amber btn-sm" data-action="toggle-admin" id="topAdminBtn">Unlock Admin</button>
-        <button type="button" class="btn btn-sky btn-sm" data-action="popout-window">Pop Out to New Window</button>
+        <button type="button" class="btn btn-gold btn-sm" data-action="toggle-admin" id="topAdminBtn">Unlock Admin Mode</button>
+        <button type="button" class="btn btn-sky btn-sm" data-action="popout-window">Pop Out Window</button>
       </div>
     </header>
 
@@ -606,12 +606,12 @@
     <section class="lock-gate" id="adminLockGate" aria-label="Admin Lock Gate">
       <span class="pill pill-danger">ADMIN GATE — LOCKED BY DEFAULT</span>
       <h2 class="card-title" style="font-size:1.2rem;">Admin Suite Is Currently Locked</h2>
-      <p class="card-desc" style="max-width:500px;">
-        Unlock Admin Mode to access the AI Brain &amp; Reports inbox, customizable build generator &amp; validator, recipe/TP/collection auditors, source &amp; YouTube watcher, and 2-step module script manager.
+      <p class="card-desc" style="max-width:520px;">
+        Unlock Admin Mode to configure your Apps Script Proxy URL, review AI Reports, generate &amp; audit validated builds, inspect live recipes/TP/collections, watch sources, and manage module scripts.
       </p>
       <div class="row" style="justify-content:center;margin-top:6px;">
-        <button type="button" class="btn btn-amber" data-action="toggle-admin">Quick Unlock Admin Mode</button>
-        <button type="button" class="btn btn-sky" data-action="open-pin-modal" id="gatePinBtn">Unlock / Set Local PIN</button>
+        <button type="button" class="btn btn-gold" data-action="toggle-admin">Unlock Admin Mode</button>
+        <button type="button" class="btn btn-sky" data-action="open-pin-modal" id="gatePinBtn">Set / Verify Local PIN</button>
       </div>
       <div class="muted" id="gateStatusNote">Optional PIN check: None configured yet.</div>
     </section>
@@ -631,50 +631,51 @@
         </button>
         <button type="button" class="tab-btn" data-action="switch-tab" data-tab="tab-sources" id="nav-tab-sources">
           <span>4. Source &amp; YouTube Watcher</span>
-          <span class="badge" id="badge-sources">12</span>
+          <span class="badge" id="badge-sources">10</span>
         </button>
         <button type="button" class="tab-btn" data-action="switch-tab" data-tab="tab-scripts" id="nav-tab-scripts">
-          <span>5. Script Manager (2-Step Delete)</span>
+          <span>5. Script Manager</span>
           <span class="badge" id="badge-modules">5</span>
         </button>
       </nav>
 
       <!-- TAB 1: AI BRAIN & REPORTS -->
       <section class="tab-panel active" id="tab-brain" aria-label="AI Brain and Reports">
-        <div class="card card-amber">
+        <div class="card card-gold">
           <div class="card-head">
             <div>
-              <h2 class="card-title">Central AI Brain Proxy Configuration</h2>
-              <p class="card-desc">Connects to your Google Apps Script Web App. Admin Secret stays strictly in sessionStorage/memory—never localStorage or console.</p>
+              <h2 class="card-title">Central AI Brain Proxy Configuration (Multi-Layer Persistent)</h2>
+              <p class="card-desc">Auto-strips trailing query strings (such as <code>?action=health</code>), validates HTTPS Apps Script hosts, and syncs across <code>localStorage</code>, <code>BroadcastChannel</code>, and <code>window.parent</code> for sandboxed iframes.</p>
             </div>
-            <span class="pill pill-amber" id="panelProxyPill">STANDBY</span>
+            <span class="pill pill-gold" id="panelProxyPill">STANDBY</span>
           </div>
 
           <div class="grid-2">
             <div class="field">
-              <label class="label" for="proxyUrlInput">Apps Script Web App URL (script.google.com or script.googleusercontent.com)</label>
-              <input type="url" class="input" id="proxyUrlInput" placeholder="https://script.google.com/macros/s/YOUR_ID/exec" autocomplete="off">
+              <label class="label" for="proxyUrlInput">Apps Script Web App URL (<code>https://script.google.com/macros/s/.../exec</code>)</label>
+              <input type="url" class="input" id="proxyUrlInput" placeholder="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec" autocomplete="off">
             </div>
             <div class="field">
-              <label class="label" for="proxySecretInput">Admin Secret (Session / Memory Only — Never Logged)</label>
-              <input type="password" class="input" id="proxySecretInput" placeholder="Enter shared proxy secret" autocomplete="new-password">
+              <label class="label" for="proxySecretInput">Admin Proxy Secret (Session / Memory RAM Only — Never Logged or Sent to Parent)</label>
+              <input type="password" class="input" id="proxySecretInput" placeholder="Enter TYLEX_PROXY_SECRET" autocomplete="new-password">
             </div>
           </div>
 
           <div class="row">
-            <button type="button" class="btn btn-amber" data-action="save-proxy">Save Config</button>
-            <button type="button" class="btn btn-emerald" data-action="test-handshake">Test Proxy Handshake</button>
+            <button type="button" class="btn btn-gold" data-action="save-and-handshake">Save &amp; Test Handshake</button>
+            <button type="button" class="btn btn-emerald btn-sm" data-action="save-proxy-only">Save URL Only</button>
+            <span class="pill pill-sky" id="persistenceStatusPill">Persistence: Checking...</span>
             <button type="button" class="btn btn-sky btn-sm" data-action="open-pin-modal">Manage Local PIN</button>
-            <button type="button" class="btn btn-danger" data-action="wipe-secrets">Wipe Secrets &amp; Cache</button>
+            <button type="button" class="btn btn-danger btn-sm" data-action="wipe-secrets">Wipe Secrets &amp; Cache</button>
           </div>
-          <div class="muted" id="proxyStatusDetail">STANDBY — Save an HTTPS Apps Script proxy URL and click Test Proxy Handshake.</div>
+          <div class="muted" id="proxyStatusDetail">STANDBY — Paste your deployed Apps Script /exec URL and click Save &amp; Test Handshake.</div>
         </div>
 
         <div class="card card-sky">
           <div class="card-head">
             <div>
               <h2 class="card-title">AI Reporting Inbox</h2>
-              <p class="card-desc">Merges local audit/error reports with remote proxy reports. Flagged items remain visible until resolved.</p>
+              <p class="card-desc">Combines local audit/error reports with remote proxy reports from Google Sheets. Flagged items stay visible until resolved.</p>
             </div>
             <div class="row">
               <button type="button" class="btn btn-sky btn-sm" data-action="sync-proxy-reports">Sync Proxy Reports</button>
@@ -696,13 +697,13 @@
 
       <!-- TAB 2: BUILD GENERATOR & OP AUDIT -->
       <section class="tab-panel" id="tab-builds" aria-label="Build Generator and OP Audit">
-        <div class="card card-amber">
+        <div class="card card-gold">
           <div class="card-head">
             <div>
-              <h2 class="card-title">Customizable Working Build Prompt &amp; Validator</h2>
-              <p class="card-desc">Calls <code>TylexAI.generateBuild</code> when bridge is active, or provides a live-API readiness check &amp; legality checklist without fabricating build IDs.</p>
+              <h2 class="card-title">Customizable Working Build Generator &amp; Validator</h2>
+              <p class="card-desc">Sends build requests to your Apps Script Central AI Brain (<code>generate_build</code>) with live ArenaNet API legality checks and <code>0x0D</code> chat-link encoding.</p>
             </div>
-            <span class="pill pill-sky" id="bridgeStatePill">Bridge: Checking...</span>
+            <span class="pill pill-sky" id="buildBridgePill">Direct + Bridge Ready</span>
           </div>
 
           <div class="grid-2">
@@ -739,21 +740,21 @@
           </div>
 
           <div class="row">
-            <button type="button" class="btn btn-amber" data-action="generate-custom-build">Generate / Validate Build</button>
-            <button type="button" class="btn btn-emerald" data-action="discover-op-builds">Scan OP Builds &amp; Meta Audit</button>
+            <button type="button" class="btn btn-gold" data-action="generate-custom-build">Generate Validated Build</button>
+            <button type="button" class="btn btn-emerald" data-action="discover-op-builds">Scan OP / Meta Synergies</button>
           </div>
 
           <div class="sub-card" id="buildResultBox">
             <strong id="buildResultTitle">Build Generator Readiness &amp; Legality Checklist</strong>
-            <div class="mono-out" id="buildResultBody">Ready. Enter a prompt and click Generate / Validate Build. No fake build IDs or fabricated stats will be invented.</div>
+            <div class="mono-out" id="buildResultBody">Ready. Enter a prompt and click Generate Validated Build. Zero fabricated build IDs or stats will be emitted.</div>
           </div>
         </div>
 
         <div class="card card-sky">
           <div class="card-head">
             <div>
-              <h2 class="card-title">Local Build JSON Auditor</h2>
-              <p class="card-desc">Paste a build JSON object to check structural fields and forward to <code>TylexAI.auditBuild</code> or log improvements/issues to AI Reports.</p>
+              <h2 class="card-title">Local &amp; Proxy Build JSON Auditor</h2>
+              <p class="card-desc">Validates build JSON structure locally and sends to proxy action <code>audit_build</code> when connected.</p>
             </div>
             <button type="button" class="btn btn-sky btn-sm" data-action="audit-build-json">Audit Build JSON</button>
           </div>
@@ -768,7 +769,7 @@
           <div class="card-head">
             <div>
               <h2 class="card-title">Live ArenaNet Recipe, Refinement &amp; Trading Post Auditor</h2>
-              <p class="card-desc">Queries live <code>/v2/items</code>, <code>/v2/recipes/search</code>, <code>/v2/recipes</code>, and chunked <code>/v2/commerce/prices</code> (&le;180 IDs) with 15% TP net sell math.</p>
+              <p class="card-desc">Queries live <code>/v2/items</code>, <code>/v2/recipes/search</code>, <code>/v2/recipes</code>, and chunked <code>/v2/commerce/prices</code> (max 180 IDs) with 15% TP net sell math and proxy <code>audit_recipe_tp</code>.</p>
             </div>
             <span class="pill pill-emerald">ArenaNet API v2</span>
           </div>
@@ -776,7 +777,7 @@
           <div class="row">
             <input type="number" class="input" id="recipeItemIdInput" min="1" step="1" value="46738" placeholder="GW2 Item ID" style="max-width:200px;">
             <button type="button" class="btn btn-emerald" id="runRecipeAuditBtn" data-action="run-recipe-audit">Audit Item &amp; Refinements</button>
-            <button type="button" class="btn btn-amber" id="aiAuditRecipeBtn" data-action="ai-audit-recipe" disabled>AI Audit via Bridge</button>
+            <button type="button" class="btn btn-gold" id="aiAuditRecipeBtn" data-action="ai-audit-recipe" disabled>AI Proxy Audit (audit_recipe_tp)</button>
           </div>
 
           <div class="row">
@@ -811,7 +812,7 @@
             </div>
           </div>
 
-          <div class="callout callout-amber hidden" id="recRefinementCallout"></div>
+          <div class="callout callout-gold hidden" id="recRefinementCallout"></div>
           <div class="callout callout-sky hidden" id="aiRecipeAuditOut"></div>
           <div class="list-stack" id="recipeIngredientsList"></div>
         </div>
@@ -820,7 +821,7 @@
           <div class="card-head">
             <div>
               <h2 class="card-title">Collection &amp; Achievement ID Auditor</h2>
-              <p class="card-desc">Inspects live <code>/v2/achievements</code> bits and sends audit requests through <code>TylexAI.auditCollection</code>.</p>
+              <p class="card-desc">Inspects live <code>/v2/achievements</code> bits and sends audit requests to proxy action <code>audit_collection_achievement</code>.</p>
             </div>
             <span class="pill pill-sky">Collections &amp; Achievements</span>
           </div>
@@ -840,7 +841,7 @@
           <div class="card-head">
             <div>
               <h2 class="card-title">Live GW2 Wiki Revisions &amp; Community Source Watchlist</h2>
-              <p class="card-desc">Checks live MediaWiki revisions for <code>Game_updates</code> and <code>World_versus_World</code>, plus tracks site-wide community resources.</p>
+              <p class="card-desc">Checks live MediaWiki revisions for <code>Game_updates</code> and <code>World_versus_World</code>, plus monitors site-wide community resources.</p>
             </div>
             <div class="row">
               <button type="button" class="btn btn-sky btn-sm" data-action="check-wiki-revs">Check Live Wiki Revisions</button>
@@ -864,22 +865,22 @@
           </div>
         </div>
 
-        <div class="card card-amber">
+        <div class="card card-gold">
           <div class="card-head">
             <div>
               <h2 class="card-title">YouTube Build &amp; Patch Video Scanner</h2>
-              <p class="card-desc">Honors <code>STANDBY</code> when no YouTube API key is configured; marks all videos as unverified until cross-checked against live GW2 API / Wiki.</p>
+              <p class="card-desc">Calls proxy action <code>scan_youtube</code>, honors <code>STANDBY</code> when unconfigured, and marks all videos unverified until cross-checked against live GW2 API / Wiki.</p>
             </div>
-            <span class="pill pill-amber" id="ytStatusPill">STANDBY</span>
+            <span class="pill pill-gold" id="ytStatusPill">STANDBY</span>
           </div>
 
-          <div class="callout callout-amber">
+          <div class="callout callout-gold">
             <strong>Fact-Check Policy:</strong> YouTube videos are unverified community media until cross-checked against live ArenaNet API v2 data and official patch notes.
           </div>
 
           <div class="row">
             <input type="text" class="input" id="ytQueryInput" value="Guild Wars 2 WvW build patch" placeholder="YouTube search query" style="max-width:320px;">
-            <button type="button" class="btn btn-amber" data-action="scan-youtube">Run YouTube Proxy Scan</button>
+            <button type="button" class="btn btn-gold" data-action="scan-youtube">Run YouTube Proxy Scan</button>
           </div>
           <div class="list-stack" id="ytResultsList"></div>
         </div>
@@ -887,11 +888,11 @@
 
       <!-- TAB 5: SCRIPT MANAGER (2-STEP DELETE) -->
       <section class="tab-panel" id="tab-scripts" aria-label="Script Manager">
-        <div class="card card-amber">
+        <div class="card card-gold">
           <div class="card-head">
             <div>
               <h2 class="card-title">Module Script Manager (2-Step Confirmed Delete)</h2>
-              <p class="card-desc">Export a Backup JSON before deleting any module script. Deleting requires opening the 2-step modal and typing <code>DELETE</code> or the exact module key.</p>
+              <p class="card-desc">Export a Backup JSON before deleting any module script. Deleting requires opening the 2-step modal and typing <code>DELETE</code> or the exact module key before clearing matching <code>localStorage</code> keys.</p>
             </div>
             <span class="pill pill-danger">2-Step Protected</span>
           </div>
@@ -910,7 +911,7 @@
       </div>
       <div class="callout callout-danger" id="delModalDesc"></div>
       <div class="row">
-        <button type="button" class="btn btn-amber btn-sm" data-action="modal-download-backup">Download Backup JSON First</button>
+        <button type="button" class="btn btn-gold btn-sm" data-action="modal-download-backup">Download Backup JSON First</button>
       </div>
       <div class="field">
         <label class="label" for="delConfirmInput" id="delConfirmPrompt">Type DELETE or the module key to enable deletion:</label>
@@ -935,29 +936,37 @@
       <div class="row" style="justify-content:flex-end;">
         <button type="button" class="btn btn-danger btn-sm hidden" id="removePinBtn" data-action="remove-pin">Remove PIN</button>
         <button type="button" class="btn" data-action="close-modals">Cancel</button>
-        <button type="button" class="btn btn-amber" id="savePinBtn" data-action="save-pin">Save PIN</button>
+        <button type="button" class="btn btn-gold" id="savePinBtn" data-action="save-pin">Save PIN</button>
       </div>
     </div>
   </div>
 
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-  <script src="./tylex-ai-bridge.js"></script>
   <script>
     /* =========================================================================
-       Tylex GW2 Depository — Admin Control Suite Controller (v2.2.0)
-       - Zero unescaped '<' inside <script> (uses '>' / '>=' and fromCharCode)
+       Tylex GW2 Depository — Central AI Brain & Admin Suite (v2.2.1)
+       - ZERO raw less-than characters in inline script (uses '>' / '>=' and fromCharCode)
+       - Multi-Layer Proxy URL Persistence (localStorage + BroadcastChannel + window.parent)
+       - Auto-strips '?action=health' and trailing query params on Proxy URL save/input
+       - TYLEX_PROXY_SECRET kept strictly in sessionStorage / RAM (never localStorage/parent)
        - Event delegation only; DOM built via createElement + textContent
-       - 8s AbortController timeout on live ArenaNet / Wiki requests
        ========================================================================= */
     (function () {
       "use strict";
 
-      var VERSION = "v2.2.0";
-      var TIMEOUT_MS = 8000;
+      var VERSION = "v2.2.1";
+      var TIMEOUT_FAST_MS = 8000;
+      var TIMEOUT_AI_MS = 28000;
       var MAX_BATCH = 180;
       var ALLOWED_PROXY_HOSTS = ["script.google.com", "script.googleusercontent.com"];
       var ALLOWED_ICON_HOSTS = ["render.guildwars2.com"];
+      var TRUSTED_PARENT_HOSTS = [
+        "tylexgw2depository.com",
+        "www.tylexgw2depository.com",
+        "tylerslater2012-beep.github.io",
+        "sites.google.com"
+      ];
       var LT = String.fromCharCode(60);
 
       var FALLBACK_ICON = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
@@ -995,43 +1004,54 @@
           {
             key: "mod-wvw-mists-bible",
             name: "WvW Mists Bible & Build Generator",
-            version: "v2.2.0",
+            version: "v2.2.1",
             script: "/* WvW Mists Bible Module Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-wvw-mists-bible'] = true;",
             updatedAt: now
           },
           {
             key: "mod-tp-refinement",
             name: "Trading Post, Recipes & Refinements",
-            version: "v2.2.0",
+            version: "v2.2.1",
             script: "/* Trading Post & Refinement Auditor Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-tp-refinement'] = true;",
             updatedAt: now
           },
           {
             key: "mod-collections-ach",
             name: "Collections & Achievements Hunter",
-            version: "v2.2.0",
+            version: "v2.2.1",
             script: "/* Collections & Achievements Hunter Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-collections-ach'] = true;",
             updatedAt: now
           },
           {
             key: "mod-fishing-tracker",
             name: "Tyria Fishing Map Tracker",
-            version: "v2.2.0",
+            version: "v2.2.1",
             script: "/* Fishing Map Tracker Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-fishing-tracker'] = true;",
             updatedAt: now
           },
           {
             key: "mod-source-watcher",
             name: "Site-Wide Source & YouTube Watcher",
-            version: "v2.2.0",
+            version: "v2.2.1",
             script: "/* Source & YouTube Watcher Script */\nwindow.TylexModuleRegistry = window.TylexModuleRegistry || {};\nwindow.TylexModuleRegistry['mod-source-watcher'] = true;",
             updatedAt: now
           }
         ];
       }
 
-      /* Safe storage wrapper */
+      /* Safe storage wrapper with in-memory fallback */
       var mem = {};
+      function canUseLocalStorage() {
+        try {
+          var probe = "__tylex_ls_probe__";
+          window.localStorage.setItem(probe, "1");
+          window.localStorage.removeItem(probe);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
       function storeGet(k, sessionOnly) {
         try {
           var s = sessionOnly ? window.sessionStorage : window.localStorage;
@@ -1042,14 +1062,20 @@
         } catch (e) {}
         return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
       }
+
       function storeSet(k, v, sessionOnly) {
         var str = String(v);
         mem[k] = str;
         try {
           var s = sessionOnly ? window.sessionStorage : window.localStorage;
-          if (s) s.setItem(k, str);
+          if (s) {
+            s.setItem(k, str);
+            return true;
+          }
         } catch (e) {}
+        return false;
       }
+
       function storeRemove(k, sessionOnly) {
         delete mem[k];
         try {
@@ -1057,19 +1083,25 @@
           if (s) s.removeItem(k);
         } catch (e) {}
       }
+
       function readJson(k, fallback, sessionOnly) {
         var raw = storeGet(k, sessionOnly);
         if (!raw) return fallback;
         try { return JSON.parse(raw); } catch (e) { return fallback; }
       }
+
       function writeJson(k, obj, sessionOnly) {
-        try { storeSet(k, JSON.stringify(obj), sessionOnly); } catch (e) {}
+        try { return storeSet(k, JSON.stringify(obj), sessionOnly); } catch (e) { return false; }
       }
 
       var state = {
         adminUnlocked: storeGet(KEYS.adminUnlocked, false) === "1",
         activeTab: "tab-brain",
         reportFilter: "all",
+        proxyUrl: "",
+        proxySecretMem: "",
+        localStorageAvailable: canUseLocalStorage(),
+        parentSynced: false,
         proxyConnected: false,
         gw2BuildId: null,
         localReports: readJson(KEYS.localReports, [], false),
@@ -1077,7 +1109,8 @@
         modules: readJson(KEYS.modules, null, false) || createDefaultModules(),
         pendingDeleteKey: null,
         pinMode: "set",
-        lastRecipePayload: null
+        lastRecipePayload: null,
+        bus: null
       };
 
       if (!Array.isArray(state.localReports)) state.localReports = [];
@@ -1104,7 +1137,7 @@
         wrap.appendChild(t);
         window.setTimeout(function () {
           if (t.parentNode) t.parentNode.removeChild(t);
-        }, 4000);
+        }, 4200);
       }
 
       function fmtTime(iso) {
@@ -1119,12 +1152,41 @@
         return String(str).length;
       }
 
-      function isAllowedProxy(raw) {
+      /* =======================================================================
+         NORMALIZE & VALIDATE APPS SCRIPT PROXY URL
+         - Trims whitespace
+         - Strips trailing '?action=health' or any query/hash fragment
+         - Enforces HTTPS + script.google.com / script.googleusercontent.com
+         ======================================================================= */
+      function normalizeAndValidateProxyUrl(raw) {
+        var trimmed = String(raw || "").trim();
+        if (!trimmed) return "";
         try {
-          var u = new URL(String(raw || "").trim());
+          var u = new URL(trimmed);
+          if (u.protocol !== "https:") return "";
+          var host = u.hostname.toLowerCase();
+          if (ALLOWED_PROXY_HOSTS.indexOf(host) === -1) return "";
+          u.search = "";
+          u.hash = "";
+          return u.href;
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function isTrustedOrigin(origin) {
+        if (!origin || origin === "null") return false;
+        if (window.location && window.location.origin && origin === window.location.origin) return true;
+        try {
+          var u = new URL(origin);
           if (u.protocol !== "https:") return false;
-          return ALLOWED_PROXY_HOSTS.indexOf(u.hostname.toLowerCase()) !== -1;
-        } catch (e) { return false; }
+          var host = u.hostname.toLowerCase();
+          if (TRUSTED_PARENT_HOSTS.indexOf(host) !== -1) return true;
+          if (host.slice(-22) === ".googleusercontent.com") return true;
+          return false;
+        } catch (e) {
+          return false;
+        }
       }
 
       function safeIcon(raw) {
@@ -1137,13 +1199,13 @@
         return FALLBACK_ICON;
       }
 
-      function fetchJsonTimeout(url, opts) {
+      function fetchWithTimeout(url, opts, timeoutMs) {
         var ctrl = typeof AbortController === "function" ? new AbortController() : null;
         var cfg = Object.assign({ method: "GET" }, opts || {});
         if (ctrl) cfg.signal = ctrl.signal;
         var tid = window.setTimeout(function () {
           if (ctrl) ctrl.abort();
-        }, TIMEOUT_MS);
+        }, timeoutMs || TIMEOUT_FAST_MS);
         return fetch(url, cfg).finally(function () {
           window.clearTimeout(tid);
         });
@@ -1217,18 +1279,223 @@
         window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
       }
 
-      function syncBridgeCredentials() {
-        if (!window.TylexAI) return;
-        var u = byId("proxyUrlInput").value.trim();
-        var sec = byId("proxySecretInput").value.trim();
-        if (isAllowedProxy(u)) window.TylexAI.setProxyUrl(u);
-        if (sec) {
-          window.TylexAI.setAdminSecret(sec);
-          storeSet(KEYS.proxySecretSession, sec, true);
+      /* =======================================================================
+         MULTI-LAYER PROXY URL PERSISTENCE & PARENT SHELL RELAY
+         - Never sends TYLEX_PROXY_SECRET to parent or localStorage
+         ======================================================================= */
+      function updatePersistencePill() {
+        var pill = byId("persistenceStatusPill");
+        if (!pill) return;
+        if (state.localStorageAvailable) {
+          pill.className = "pill pill-emerald";
+          pill.textContent = "Saved: Browser + Parent Shell";
+        } else if (state.parentSynced) {
+          pill.className = "pill pill-emerald";
+          pill.textContent = "Synced via Parent Shell (Sandboxed Iframe)";
+        } else {
+          pill.className = "pill pill-gold";
+          pill.textContent = "Session Memory Only (Add Piece 4 Shell Relay to Persist Across Reloads)";
         }
       }
 
-      /* Admin Lock Gate UI */
+      function broadcastChannelMsg(msgObj) {
+        if (state.bus) {
+          try { state.bus.postMessage(msgObj); } catch (e) {}
+        }
+      }
+
+      function postToParentShell(msgObj) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(msgObj, "*");
+          }
+        } catch (e) {}
+      }
+
+      function persistProxyUrlMultiLayer(cleanUrl) {
+        state.proxyUrl = cleanUrl;
+        var inp = byId("proxyUrlInput");
+        if (inp && inp.value.trim() !== cleanUrl) {
+          inp.value = cleanUrl;
+        }
+
+        if (cleanUrl) {
+          var lsOk = storeSet(KEYS.proxyUrl, cleanUrl, false);
+          state.localStorageAvailable = lsOk || canUseLocalStorage();
+          broadcastChannelMsg({ type: "TYLEX_AI_CONFIG", proxyUrl: cleanUrl });
+          postToParentShell({ type: "TYLEX_SAVE_AI_CONFIG", proxyUrl: cleanUrl });
+          postToParentShell({ type: "TYLEX_AI_CONFIG", proxyUrl: cleanUrl });
+        } else {
+          storeRemove(KEYS.proxyUrl, false);
+          broadcastChannelMsg({ type: "TYLEX_AI_CONFIG", proxyUrl: "" });
+          postToParentShell({ type: "TYLEX_SAVE_AI_CONFIG", proxyUrl: "" });
+        }
+        updatePersistencePill();
+      }
+
+      function getActiveProxyUrl() {
+        var fromInput = normalizeAndValidateProxyUrl(byId("proxyUrlInput").value);
+        if (fromInput) {
+          if (fromInput !== state.proxyUrl) persistProxyUrlMultiLayer(fromInput);
+          return fromInput;
+        }
+        if (state.proxyUrl) return state.proxyUrl;
+        var fromLs = normalizeAndValidateProxyUrl(storeGet(KEYS.proxyUrl, false));
+        if (fromLs) {
+          state.proxyUrl = fromLs;
+          return fromLs;
+        }
+        return "";
+      }
+
+      function getActiveAdminSecret() {
+        var fromInput = String(byId("proxySecretInput").value || "").replace(/[\r\n\t\s]+/g, "").trim();
+        if (fromInput) {
+          state.proxySecretMem = fromInput;
+          storeSet(KEYS.proxySecretSession, fromInput, true);
+          return fromInput;
+        }
+        if (state.proxySecretMem) return state.proxySecretMem;
+        var fromSess = String(storeGet(KEYS.proxySecretSession, true) || "").trim();
+        if (fromSess) {
+          state.proxySecretMem = fromSess;
+          return fromSess;
+        }
+        return "";
+      }
+
+      function setupMultiLayerSync() {
+        try {
+          if (typeof window.BroadcastChannel === "function") {
+            state.bus = new window.BroadcastChannel("tylex_depository_bus");
+            state.bus.onmessage = function (ev) {
+              var d = ev && ev.data ? ev.data : null;
+              if (!d || typeof d !== "object") return;
+              if (d.type === "TYLEX_AI_CONFIG" && typeof d.proxyUrl === "string") {
+                var clean = normalizeAndValidateProxyUrl(d.proxyUrl);
+                if (clean && clean !== state.proxyUrl) {
+                  state.proxyUrl = clean;
+                  storeSet(KEYS.proxyUrl, clean, false);
+                  byId("proxyUrlInput").value = clean;
+                  setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Synced Proxy URL across depository tabs.");
+                  updatePersistencePill();
+                }
+              }
+              if (d.type === "TYLEX_SECRETS_WIPED") {
+                state.proxySecretMem = "";
+                storeRemove(KEYS.proxySecretSession, true);
+                byId("proxySecretInput").value = "";
+              }
+            };
+          }
+        } catch (e) {}
+
+        window.addEventListener("message", function (ev) {
+          if (!ev) return;
+          var fromParent = Boolean(window.parent && window.parent !== window && ev.source === window.parent);
+          if (!fromParent && !isTrustedOrigin(ev.origin)) return;
+          var d = ev.data;
+          if (!d || typeof d !== "object") return;
+
+          if ((d.type === "TYLEX_AI_CONFIG" || d.type === "TYLEX_SAVE_AI_CONFIG_ACK") && typeof d.proxyUrl === "string") {
+            if (fromParent) state.parentSynced = true;
+            var clean = normalizeAndValidateProxyUrl(d.proxyUrl);
+            if (clean) {
+              state.proxyUrl = clean;
+              storeSet(KEYS.proxyUrl, clean, false);
+              if (byId("proxyUrlInput").value.trim() !== clean) {
+                byId("proxyUrlInput").value = clean;
+              }
+              if (!state.proxyConnected) {
+                setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Loaded Proxy URL from parent shell. Click Save & Test Handshake.");
+              }
+            }
+            updatePersistencePill();
+          }
+
+          if (d.type === "TYLEX_AI_REPORT" && d.payload) {
+            pushLocalReport(
+              d.payload.category,
+              d.payload.severity,
+              d.payload.module || "Module",
+              d.payload.title,
+              d.payload.details
+            );
+          }
+        });
+
+        /* Request saved proxy config from parent shell at startup and staggered intervals */
+        var requestDelays = [0, 250, 900, 2200];
+        for (var i = 0; requestDelays.length > i; i += 1) {
+          window.setTimeout(function () {
+            if (!getActiveProxyUrl() || !state.parentSynced) {
+              postToParentShell({ type: "TYLEX_REQUEST_AI_CONFIG", version: VERSION });
+            }
+          }, requestDelays[i]);
+        }
+      }
+
+      /* =======================================================================
+         DIRECT PROXY CALLER (Works Standalone & in Sandboxed Module Iframes)
+         ======================================================================= */
+      function callProxyDirect(action, payload, requireAdmin, timeoutMs) {
+        var proxyUrl = getActiveProxyUrl();
+        if (!proxyUrl) {
+          return Promise.resolve({
+            ok: false,
+            status: "STANDBY",
+            error: "Central AI Proxy is in STANDBY. Paste your deployed Apps Script /exec URL in Tab 1 first."
+          });
+        }
+
+        var bodyObj = {
+          action: String(action || ""),
+          payload: payload && typeof payload === "object" ? payload : {}
+        };
+
+        if (requireAdmin) {
+          var secret = getActiveAdminSecret();
+          if (!secret) {
+            return Promise.resolve({
+              ok: false,
+              status: "UNAUTHORIZED",
+              error: "Admin Proxy Secret is required for action: " + bodyObj.action
+            });
+          }
+          bodyObj.secret = secret;
+        }
+
+        var ms = typeof timeoutMs === "number" ? timeoutMs : TIMEOUT_FAST_MS;
+        return fetchWithTimeout(proxyUrl, {
+          method: "POST",
+          mode: "cors",
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(bodyObj)
+        }, ms).then(function (res) {
+          if (200 > res.status || res.status >= 300) {
+            return { ok: false, error: "Proxy HTTP " + res.status };
+          }
+          return res.text().then(function (txt) {
+            try {
+              var parsed = JSON.parse(txt);
+              return parsed && typeof parsed === "object" ? parsed : { ok: false, error: "Malformed JSON from proxy." };
+            } catch (err) {
+              return { ok: false, error: "Proxy returned non-JSON output." };
+            }
+          });
+        }).catch(function (err) {
+          var msg = (err && err.name === "AbortError")
+            ? "Proxy request timed out after " + Math.round(ms / 1000) + "s."
+            : "Proxy network error: " + String(err && err.message ? err.message : err);
+          return { ok: false, error: msg };
+        });
+      }
+
+      /* =======================================================================
+         ADMIN GATE & TAB NAVIGATION
+         ======================================================================= */
       function renderAdminGate() {
         var locked = !state.adminUnlocked;
         var hasPin = Boolean(storeGet(KEYS.pinHash, false));
@@ -1240,10 +1507,13 @@
         pill.className = "pill " + (locked ? "pill-danger" : "pill-emerald");
         pill.textContent = locked ? "ADMIN LOCKED" : "ADMIN UNLOCKED";
 
-        byId("topAdminBtn").textContent = locked ? "Unlock Admin" : "Lock Admin";
+        byId("topAdminBtn").textContent = locked ? "Unlock Admin Mode" : "Lock";
         byId("gateStatusNote").textContent = hasPin
-          ? "Optional PIN is configured. Use 'Unlock / Set Local PIN' to enter PIN."
-          : "No PIN configured yet. Click 'Quick Unlock Admin Mode' to enter.";
+          ? "Optional SHA-256 PIN is active. Click 'Unlock Admin Mode' to verify your PIN."
+          : "Optional PIN check: None configured yet.";
+
+        storeSet(KEYS.adminUnlocked, locked ? "0" : "1", false);
+        postToParentShell({ type: "TYLEX_ADMIN_STATE", unlocked: !locked });
       }
 
       function switchTab(tabId) {
@@ -1268,10 +1538,10 @@
         panelPill.textContent = label;
         ytPill.textContent = state.proxyConnected ? "READY" : "STANDBY";
 
-        var cls = mode === "connected" ? "pill-emerald" : (mode === "error" ? "pill-danger" : "pill-amber");
+        var cls = mode === "connected" ? "pill-emerald" : (mode === "error" ? "pill-danger" : "pill-gold");
         topPill.className = "pill " + cls;
         panelPill.className = "pill " + cls;
-        ytPill.className = "pill " + (state.proxyConnected ? "pill-emerald" : "pill-amber");
+        ytPill.className = "pill " + (state.proxyConnected ? "pill-emerald" : "pill-gold");
         dot.className = "dot " + (mode === "connected" ? "dot-live" : (mode === "error" ? "dot-err" : "dot-standby"));
 
         if (detail) byId("proxyStatusDetail").textContent = detail;
@@ -1283,13 +1553,13 @@
         var pill = byId("buildPill");
         var txt = byId("buildPillText");
 
-        return fetchJsonTimeout("https://api.guildwars2.com/v2/build")
+        return fetchWithTimeout("https://api.guildwars2.com/v2/build", {}, TIMEOUT_FAST_MS)
           .then(function (r) {
             if (!r.ok) throw new Error("HTTP " + r.status);
             return r.json();
           })
           .then(function (d) {
-            if (!d || typeof d.id !== "number") throw new Error("Bad build response");
+            if (!d || typeof d.id !== "number") throw new Error("Invalid /v2/build schema");
             var prev = storeGet(KEYS.lastBuild, false);
             state.gw2BuildId = d.id;
             storeSet(KEYS.lastBuild, String(d.id), false);
@@ -1312,7 +1582,9 @@
           });
       }
 
-      /* AI Reporting Inbox */
+      /* =======================================================================
+         AI REPORTING INBOX
+         ======================================================================= */
       function normalizeCategory(raw) {
         var s = String(raw || "").toLowerCase();
         if (s.indexOf("outdated") !== -1) return "outdated";
@@ -1398,7 +1670,7 @@
           top.style.justifyContent = "space-between";
 
           var meta = el("div", "row");
-          meta.appendChild(el("span", "pill pill-amber", rep.severity));
+          meta.appendChild(el("span", "pill pill-gold", rep.severity));
           meta.appendChild(el("span", "pill pill-sky", rep.category.toUpperCase()));
           meta.appendChild(el("span", "muted", rep.source + " • " + fmtTime(rep.createdAt)));
           if (rep.resolved) meta.appendChild(el("span", "pill pill-emerald", "RESOLVED"));
@@ -1421,7 +1693,9 @@
         }
       }
 
-      /* Tab 2: Build Generator & Local JSON Auditor */
+      /* =======================================================================
+         TAB 2: BUILD GENERATOR & OP AUDIT
+         ======================================================================= */
       function handleGenerateBuild() {
         var prof = byId("buildProfSelect").value;
         var mode = byId("buildModeSelect").value;
@@ -1434,16 +1708,17 @@
 
         var boxTitle = byId("buildResultTitle");
         var boxBody = byId("buildResultBody");
-        boxTitle.textContent = prof + " (" + mode + ") — Build Audit & Generation";
+        boxTitle.textContent = prof + " (" + mode + ") — Validated Build Output";
 
-        if (window.TylexAI && typeof window.TylexAI.getProxyUrl === "function" && window.TylexAI.getProxyUrl()) {
-          boxBody.textContent = "Calling TylexAI.generateBuild against live ArenaNet metadata...";
-          window.TylexAI.generateBuild({ profession: prof, mode: mode, prompt: notes }).then(function (res) {
+        var proxyUrl = getActiveProxyUrl();
+        if (proxyUrl) {
+          boxBody.textContent = "Generating & validating build via Central AI Brain (" + prof + " / " + mode + ")...";
+          callProxyDirect("generate_build", { profession: prof, mode: mode, prompt: notes }, false, TIMEOUT_AI_MS).then(function (res) {
             if (res && res.ok) {
               boxBody.textContent = JSON.stringify(res.build || res, null, 2);
-              toast("Build generated and validated.", "ok");
+              toast("Validated build generated!", "ok");
             } else {
-              boxBody.textContent = "Bridge response: " + (res && res.error ? res.error : "Unable to verify build.");
+              boxBody.textContent = "Proxy response: " + (res && res.error ? res.error : "Unable to verify build.");
               if (res && Array.isArray(res.validationErrors) && res.validationErrors.length) {
                 boxBody.textContent += "\nValidation Issues:\n- " + res.validationErrors.join("\n- ");
               }
@@ -1452,10 +1727,9 @@
           return;
         }
 
-        /* No fake build IDs — live readiness & legality checklist only */
         var isPvp = mode === "sPvP";
         boxBody.textContent = [
-          "Status: STANDBY (No Apps Script Proxy URL configured in Tab 1)",
+          "Status: STANDBY (Save your Apps Script Proxy URL in Tab 1 to generate live builds)",
           "Target: " + prof + " | Mode: " + mode + " | Live GW2 Build: " + (state.gw2BuildId || "Unchecked"),
           "Prompt: " + notes,
           "",
@@ -1474,22 +1748,22 @@
         var mode = byId("buildModeSelect").value;
         var boxBody = byId("buildResultBody");
 
-        if (window.TylexAI && window.TylexAI.getProxyUrl()) {
-          syncBridgeCredentials();
-          boxBody.textContent = "Scanning OP builds & meta audit via TylexAI.discoverOpBuilds...";
-          window.TylexAI.discoverOpBuilds({ mode: mode, profession: prof }).then(function (res) {
-            if (res && res.ok) {
-              boxBody.textContent = JSON.stringify(res.builds || res.rawFallback || res, null, 2);
-              pushLocalReport("sync", "INFO", "OP Build Scanner", "OP & Meta Scan Completed (" + mode + ")", "Scanned " + prof + " for " + mode + ".");
-              toast("OP & meta scan finished.", "ok");
-            } else {
-              boxBody.textContent = "Scan note: " + (res && res.error ? res.error : "Requires admin proxy secret.");
-            }
-          });
-        } else {
-          boxBody.textContent = "OP Builds & Meta Scan is in STANDBY until a valid Apps Script proxy URL is saved in Tab 1.";
-          toast("Configure proxy URL in Tab 1 for live OP & meta scans.", "err");
+        if (!getActiveProxyUrl()) {
+          boxBody.textContent = "OP / Meta Synergies Scan is in STANDBY until a valid Apps Script proxy URL is saved in Tab 1.";
+          toast("Save proxy URL in Tab 1 first.", "err");
+          return;
         }
+
+        boxBody.textContent = "Scanning OP / Meta synergies via Central AI Brain (" + prof + " / " + mode + ")...";
+        callProxyDirect("discover_op_builds", { mode: mode, profession: prof }, true, TIMEOUT_AI_MS).then(function (res) {
+          if (res && res.ok) {
+            boxBody.textContent = JSON.stringify(res.builds || res.rawFallback || res, null, 2);
+            pushLocalReport("sync", "INFO", "OP Build Scanner", "OP & Meta Scan Completed (" + mode + ")", "Scanned " + prof + " for " + mode + ".");
+            toast("OP & meta scan finished.", "ok");
+          } else {
+            boxBody.textContent = "Scan note: " + (res && res.error ? res.error : "Requires Admin Proxy Secret in Tab 1.");
+          }
+        });
       }
 
       function handleAuditBuildJson() {
@@ -1515,26 +1789,27 @@
           issues.push("'specializations' should be an array of 3 lines.");
         }
 
-        if (window.TylexAI && window.TylexAI.getProxyUrl()) {
-          syncBridgeCredentials();
-          out.textContent = "Auditing build via TylexAI.auditBuild...";
-          window.TylexAI.auditBuild(parsed).then(function (res) {
+        if (getActiveProxyUrl()) {
+          out.textContent = "Auditing build via Central AI Brain (audit_build)...";
+          callProxyDirect("audit_build", { build: parsed }, true, TIMEOUT_AI_MS).then(function (res) {
             out.textContent = JSON.stringify(res, null, 2);
           });
         } else {
           out.textContent = "Local Structural Check (" + (issues.length ? "Issues Found" : "Structure OK") + "):\n" +
-            (issues.length ? "- " + issues.join("\n- ") : "Basic schema fields present. Connect AI Proxy in Tab 1 for patch & synergy audit.");
+            (issues.length ? "- " + issues.join("\n- ") : "Basic schema fields present. Save Proxy URL in Tab 1 for patch & synergy audit.");
         }
       }
 
-      /* Tab 3: Live Recipe, Refinement & TP Auditor (max 180 IDs/chunk) */
+      /* =======================================================================
+         TAB 3: LIVE RECIPE, REFINEMENT & TP AUDITOR (MAX 180 IDS PER CHUNK)
+         ======================================================================= */
       function fetchPricesChunked(ids) {
         var uniq = Array.from(new Set(ids)).filter(function (x) { return typeof x === "number" && x > 0; });
         var map = {};
         if (uniq.length === 0) return Promise.resolve(map);
         var batches = chunk(uniq, MAX_BATCH);
         return Promise.all(batches.map(function (b) {
-          return fetchJsonTimeout("https://api.guildwars2.com/v2/commerce/prices?ids=" + b.join(","))
+          return fetchWithTimeout("https://api.guildwars2.com/v2/commerce/prices?ids=" + b.join(","), {}, TIMEOUT_FAST_MS)
             .then(function (r) {
               if (r.status === 404) return [];
               if (!r.ok) throw new Error("Prices HTTP " + r.status);
@@ -1562,12 +1837,12 @@
         aiBtn.disabled = true;
         byId("recipeStatusNote").textContent = "Fetching live item, recipe & TP prices for #" + id + "...";
 
-        fetchJsonTimeout("https://api.guildwars2.com/v2/recipes/search?output=" + id)
+        fetchWithTimeout("https://api.guildwars2.com/v2/recipes/search?output=" + id, {}, TIMEOUT_FAST_MS)
           .then(function (r) { return r.ok ? r.json() : []; })
           .then(function (recIds) {
             var firstRecId = Array.isArray(recIds) && recIds.length > 0 ? recIds[0] : null;
             var recPromise = firstRecId
-              ? fetchJsonTimeout("https://api.guildwars2.com/v2/recipes/" + firstRecId).then(function (r2) { return r2.ok ? r2.json() : null; })
+              ? fetchWithTimeout("https://api.guildwars2.com/v2/recipes/" + firstRecId, {}, TIMEOUT_FAST_MS).then(function (r2) { return r2.ok ? r2.json() : null; })
               : Promise.resolve(null);
 
             return recPromise.then(function (rec) {
@@ -1577,7 +1852,7 @@
               }
               var allIds = [id].concat(ingIds);
               return Promise.all([
-                fetchJsonTimeout("https://api.guildwars2.com/v2/items?ids=" + Array.from(new Set(allIds)).join(",")).then(function (r3) { return r3.ok ? r3.json() : []; }),
+                fetchWithTimeout("https://api.guildwars2.com/v2/items?ids=" + Array.from(new Set(allIds)).join(","), {}, TIMEOUT_FAST_MS).then(function (r3) { return r3.ok ? r3.json() : []; }),
                 fetchPricesChunked(allIds)
               ]).then(function (pair) {
                 var itemsMap = {};
@@ -1639,9 +1914,12 @@
             img.className = "item-icon";
             img.alt = meta.name;
             img.src = safeIcon(meta.icon);
-            img.addEventListener("error", function () {
-              if (img.src !== FALLBACK_ICON) img.src = FALLBACK_ICON;
-            });
+            (function (imageEl) {
+              imageEl.addEventListener("error", function () {
+                if (imageEl.src !== FALLBACK_ICON) imageEl.src = FALLBACK_ICON;
+              });
+            })(img);
+
             var info = el("div", "");
             info.appendChild(el("div", "", ing.count + "x " + meta.name));
             info.appendChild(el("div", "muted", "ID #" + ing.item_id));
@@ -1682,11 +1960,10 @@
 
       function handleAiAuditRecipe() {
         if (!state.lastRecipePayload) return;
-        syncBridgeCredentials();
         var out = byId("aiRecipeAuditOut");
         out.classList.remove("hidden");
-        out.textContent = "Sending recipe & TP data through TylexAI.auditRecipeTp...";
-        window.TylexAI.auditRecipeTp(state.lastRecipePayload).then(function (res) {
+        out.textContent = "Sending recipe & TP data through Central AI Brain (audit_recipe_tp)...";
+        callProxyDirect("audit_recipe_tp", state.lastRecipePayload, true, TIMEOUT_AI_MS).then(function (res) {
           out.textContent = JSON.stringify(res, null, 2);
         });
       }
@@ -1699,21 +1976,20 @@
           return;
         }
         byId("achStatusNote").textContent = "Querying live /v2/achievements/" + achId + "...";
-        fetchJsonTimeout("https://api.guildwars2.com/v2/achievements/" + achId)
+        fetchWithTimeout("https://api.guildwars2.com/v2/achievements/" + achId, {}, TIMEOUT_FAST_MS)
           .then(function (r) {
             if (!r.ok) throw new Error("HTTP " + r.status);
             return r.json();
           })
           .then(function (ach) {
             byId("achStatusNote").textContent = "Loaded live achievement: " + (ach.name || ("#" + achId));
-            if (window.TylexAI && window.TylexAI.getProxyUrl()) {
-              syncBridgeCredentials();
-              out.textContent = "Running TylexAI.auditCollection for #" + achId + "...";
-              window.TylexAI.auditCollection({
+            if (getActiveProxyUrl()) {
+              out.textContent = "Running Central AI Brain (audit_collection_achievement) for #" + achId + "...";
+              callProxyDirect("audit_collection_achievement", {
                 module: "Collections & Achievements Hunter",
                 achievementIds: [achId],
                 data: ach
-              }).then(function (res) {
+              }, true, TIMEOUT_AI_MS).then(function (res) {
                 out.textContent = JSON.stringify(res, null, 2);
               });
             } else {
@@ -1723,7 +1999,7 @@
                 requirement: ach.requirement,
                 flags: ach.flags,
                 bitsCount: Array.isArray(ach.bits) ? ach.bits.length : 0,
-                aiBridge: "STANDBY (Save proxy URL in Tab 1 for AI walkthrough/correction audit)"
+                aiProxy: "STANDBY (Save Proxy URL in Tab 1 for AI walkthrough/correction audit)"
               }, null, 2);
             }
           })
@@ -1733,7 +2009,9 @@
           });
       }
 
-      /* Tab 4: Live GW2 Wiki Revisions, Sources & YouTube Watcher */
+      /* =======================================================================
+         TAB 4: LIVE GW2 WIKI REVISIONS, SOURCES & YOUTUBE WATCHER
+         ======================================================================= */
       function renderCommunitySources() {
         var tbody = byId("communitySourcesBody");
         clearEl(tbody);
@@ -1761,7 +2039,7 @@
         var box = byId("wikiRevsBox");
         box.textContent = "Querying live GW2 Wiki MediaWiki API...";
         var url = "https://wiki.guildwars2.com/api.php?action=query&prop=revisions&titles=Game_updates|World_versus_World&rvprop=timestamp|comment&format=json&origin=*";
-        fetchJsonTimeout(url)
+        fetchWithTimeout(url, {}, TIMEOUT_FAST_MS)
           .then(function (r) {
             if (!r.ok) throw new Error("Wiki HTTP " + r.status);
             return r.json();
@@ -1789,15 +2067,14 @@
         var list = byId("ytResultsList");
         clearEl(list);
 
-        if (!window.TylexAI || !window.TylexAI.getProxyUrl()) {
-          list.appendChild(el("div", "empty-box", "STANDBY — Configure Apps Script Proxy URL in Tab 1 to run YouTube scans."));
+        if (!getActiveProxyUrl()) {
+          list.appendChild(el("div", "empty-box", "STANDBY — Save your Apps Script Proxy URL in Tab 1 to run YouTube scans."));
           toast("YouTube scanner in STANDBY.", "err");
           return;
         }
 
-        syncBridgeCredentials();
         list.appendChild(el("div", "muted", "Scanning YouTube via proxy (unverified until cross-checked against live GW2 API/Wiki)..."));
-        window.TylexAI.callProxy("scan_youtube", { query: q, maxResults: 5 }, { requireAdmin: true }).then(function (res) {
+        callProxyDirect("scan_youtube", { query: q, maxResults: 5 }, true, TIMEOUT_AI_MS).then(function (res) {
           clearEl(list);
           if (!res || !res.ok) {
             list.appendChild(el("div", "empty-box", res && res.error ? res.error : "YouTube scan returned standby/error."));
@@ -1819,14 +2096,16 @@
             left.appendChild(el("strong", "", v.title || "Untitled Video"));
             left.appendChild(el("div", "muted", (v.channel || "Unknown") + " • " + (v.publishedAt || "")));
             row.appendChild(left);
-            row.appendChild(el("span", "pill pill-amber", "UNVERIFIED — CHECK API/WIKI"));
+            row.appendChild(el("span", "pill pill-gold", "UNVERIFIED — CHECK API/WIKI"));
             list.appendChild(row);
           }
           renderReports();
         });
       }
 
-      /* Tab 5: Script Manager + 2-Step Confirmed Delete Modal */
+      /* =======================================================================
+         TAB 5: SCRIPT MANAGER + 2-STEP CONFIRMED DELETE MODAL
+         ======================================================================= */
       function renderModules() {
         var list = byId("modulesList");
         clearEl(list);
@@ -1912,6 +2191,10 @@
         m.script = "";
         m.updatedAt = new Date().toISOString();
         writeJson(KEYS.modules, state.modules, false);
+        try {
+          window.localStorage.removeItem("tylex_module_script_" + key);
+          window.localStorage.removeItem("tylex_custom_script_" + key);
+        } catch (e) {}
         pushLocalReport("sync", "HIGH", "Script Manager", "Deleted Script Payload: " + m.key, "Cleared " + oldBytes + " bytes after 2-step confirmation.");
         closeModals();
         renderModules();
@@ -1924,7 +2207,53 @@
         state.pendingDeleteKey = null;
       }
 
-      /* Delegated Event Listeners */
+      /* =======================================================================
+         HANDSHAKE & SAVE HANDLERS
+         ======================================================================= */
+      function runSaveAndHandshake(testAfterSave) {
+        var rawUrl = byId("proxyUrlInput").value;
+        var cleanUrl = normalizeAndValidateProxyUrl(rawUrl);
+
+        if (!String(rawUrl || "").trim()) {
+          persistProxyUrlMultiLayer("");
+          setProxyStatus("STANDBY", "standby", "STANDBY — Proxy URL cleared.");
+          toast("Proxy URL cleared (STANDBY).", "ok");
+          return;
+        }
+
+        if (!cleanUrl) {
+          toast("URL must be https://script.google.com or https://script.googleusercontent.com", "err");
+          return;
+        }
+
+        persistProxyUrlMultiLayer(cleanUrl);
+        getActiveAdminSecret();
+
+        if (!testAfterSave) {
+          setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Normalized & persisted: " + cleanUrl);
+          toast("Proxy URL saved & synced!", "ok");
+          return;
+        }
+
+        setProxyStatus("TESTING", "standby", "Testing handshake with " + cleanUrl + " ...");
+        callProxyDirect("admin_ping", {}, true, TIMEOUT_FAST_MS).then(function (res) {
+          if (res && res.ok) {
+            setProxyStatus(
+              "CONNECTED",
+              "connected",
+              "CONNECTED — Verified at " + fmtTime(new Date().toISOString()) + " (GW2 Build: " + (res.gw2BuildId || "N/A") + ")"
+            );
+            toast("Central AI Proxy connected!", "ok");
+          } else {
+            setProxyStatus("ERROR", "error", "Handshake failed: " + (res && res.error ? res.error : "Unexpected response"));
+            toast(res && res.error ? res.error : "Handshake failed.", "err");
+          }
+        });
+      }
+
+      /* =======================================================================
+         DELEGATED EVENT LISTENERS
+         ======================================================================= */
       document.addEventListener("click", function (ev) {
         var target = ev.target.closest("[data-action]");
         if (!target) return;
@@ -2014,60 +2343,38 @@
           return;
         }
 
-        if (act === "save-proxy") {
-          var urlVal = byId("proxyUrlInput").value.trim();
-          var secVal = byId("proxySecretInput").value.trim();
-          if (!urlVal) {
-            storeRemove(KEYS.proxyUrl, false);
-            if (window.TylexAI) window.TylexAI.setProxyUrl("");
-            setProxyStatus("STANDBY", "standby", "STANDBY — No Apps Script URL configured.");
-            toast("Proxy URL cleared (STANDBY).", "ok");
-            return;
-          }
-          if (!isAllowedProxy(urlVal)) {
-            toast("URL must be https://script.google.com or https://script.googleusercontent.com", "err");
-            return;
-          }
-          storeSet(KEYS.proxyUrl, urlVal, false);
-          if (window.TylexAI) {
-            window.TylexAI.setProxyUrl(urlVal);
-            if (secVal) window.TylexAI.setAdminSecret(secVal);
-          }
-          if (secVal) storeSet(KEYS.proxySecretSession, secVal, true);
-          setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Click Test Proxy Handshake to verify live connection.");
-          toast("Proxy configuration saved.", "ok");
+        if (act === "save-and-handshake") {
+          runSaveAndHandshake(true);
           return;
         }
 
-        if (act === "test-handshake") {
-          syncBridgeCredentials();
-          var u = byId("proxyUrlInput").value.trim();
-          if (!isAllowedProxy(u)) {
-            setProxyStatus("STANDBY", "standby", "STANDBY — Enter a valid Apps Script proxy URL first.");
-            toast("Enter a valid Apps Script proxy URL first.", "err");
-            return;
-          }
-          setProxyStatus("TESTING", "standby", "Testing handshake with Apps Script proxy...");
-          if (window.TylexAI) {
-            window.TylexAI.callProxy("admin_ping", {}, { requireAdmin: true }).then(function (res) {
-              if (res && res.ok) {
-                setProxyStatus("CONNECTED", "connected", "CONNECTED — Verified at " + fmtTime(new Date().toISOString()) + " (GW2 Build: " + (res.gw2BuildId || "N/A") + ")");
-                toast("Central AI Proxy connected!", "ok");
-              } else {
-                setProxyStatus("ERROR", "error", "Handshake failed: " + (res && res.error ? res.error : "Unknown response"));
-                toast(res && res.error ? res.error : "Handshake failed.", "err");
-              }
-            });
-          }
+        if (act === "save-proxy-only") {
+          runSaveAndHandshake(false);
           return;
         }
 
         if (act === "wipe-secrets") {
-          if (window.TylexAI) window.TylexAI.wipeSecrets();
-          storeRemove(KEYS.proxyUrl, false);
+          state.proxyUrl = "";
+          state.proxySecretMem = "";
+          mem = {};
+          persistProxyUrlMultiLayer("");
           storeRemove(KEYS.proxySecretSession, true);
           storeRemove(KEYS.localReports, false);
           storeRemove(KEYS.pinHash, false);
+          try {
+            if (window.indexedDB && typeof window.indexedDB.databases === "function") {
+              window.indexedDB.databases().then(function (dbs) {
+                if (!Array.isArray(dbs)) return;
+                for (var idx = 0; dbs.length > idx; idx += 1) {
+                  var n = dbs[idx] && dbs[idx].name ? String(dbs[idx].name) : "";
+                  if (n && n.toLowerCase().indexOf("tylex") !== -1) {
+                    try { window.indexedDB.deleteDatabase(n); } catch (e) {}
+                  }
+                }
+              }).catch(function () {});
+            }
+          } catch (e) {}
+          broadcastChannelMsg({ type: "TYLEX_SECRETS_WIPED", at: new Date().toISOString() });
           state.localReports = [];
           state.proxyReports = [];
           byId("proxyUrlInput").value = "";
@@ -2080,12 +2387,11 @@
         }
 
         if (act === "sync-proxy-reports") {
-          syncBridgeCredentials();
-          if (!window.TylexAI || !window.TylexAI.getProxyUrl()) {
-            toast("Proxy is in STANDBY — no remote reports endpoint configured.", "err");
+          if (!getActiveProxyUrl()) {
+            toast("Proxy is in STANDBY — save Proxy URL first.", "err");
             return;
           }
-          window.TylexAI.callProxy("get_reports", {}, { requireAdmin: true }).then(function (res) {
+          callProxyDirect("get_reports", {}, true, TIMEOUT_FAST_MS).then(function (res) {
             if (res && res.ok && Array.isArray(res.reports)) {
               state.proxyReports = res.reports;
               renderReports();
@@ -2116,9 +2422,8 @@
           }
           writeJson(KEYS.localReports, state.localReports, false);
           renderReports();
-          if (window.TylexAI && window.TylexAI.getProxyUrl()) {
-            syncBridgeCredentials();
-            window.TylexAI.callProxy("resolve_report", { id: id }, { requireAdmin: true });
+          if (getActiveProxyUrl()) {
+            callProxyDirect("resolve_report", { id: id }, true, TIMEOUT_FAST_MS);
           }
           toast("Report marked resolved.", "ok");
           return;
@@ -2148,12 +2453,11 @@
 
         if (act === "check-wiki-revs") { checkWikiRevisions(); return; }
         if (act === "run-proxy-source-scan") {
-          syncBridgeCredentials();
-          if (!window.TylexAI || !window.TylexAI.getProxyUrl()) {
+          if (!getActiveProxyUrl()) {
             toast("Proxy is in STANDBY.", "err");
             return;
           }
-          window.TylexAI.callProxy("scan_sources", {}, { requireAdmin: true }).then(function (res) {
+          callProxyDirect("scan_sources", {}, true, TIMEOUT_AI_MS).then(function (res) {
             toast(res && res.ok ? "Proxy source scan complete." : (res && res.error ? res.error : "Scan failed"), res && res.ok ? "ok" : "err");
             renderReports();
           });
@@ -2171,6 +2475,16 @@
         if (act === "close-modals") { closeModals(); return; }
       });
 
+      /* Auto-normalize Proxy URL on blur or paste so '?action=health' is stripped immediately */
+      byId("proxyUrlInput").addEventListener("blur", function () {
+        var clean = normalizeAndValidateProxyUrl(byId("proxyUrlInput").value);
+        if (clean) persistProxyUrlMultiLayer(clean);
+      });
+
+      byId("proxySecretInput").addEventListener("input", function () {
+        getActiveAdminSecret();
+      });
+
       byId("delConfirmInput").addEventListener("input", function (e) {
         var val = String(e.target.value || "").trim();
         var key = state.pendingDeleteKey || "";
@@ -2181,33 +2495,23 @@
         if (e.key === "Escape") closeModals();
       });
 
-      window.addEventListener("message", function (ev) {
-        if (!ev || ev.origin !== window.location.origin) return;
-        var d = ev.data;
-        if (!d || typeof d !== "object") return;
-        if (d.type === "TYLEX_AI_REPORT" && d.payload) {
-          pushLocalReport(d.payload.category, d.payload.severity, d.payload.module || "Bridge", d.payload.title, d.payload.details);
-        }
-      });
-
       function initSuite() {
-        if (window.TylexAI && typeof window.TylexAI.init === "function") {
-          window.TylexAI.init({ moduleName: "Central AI Brain & Admin Suite", version: VERSION, autoCaptureErrors: true });
-          byId("bridgeStatePill").textContent = "Bridge v" + window.TylexAI.version + " Ready";
-          byId("bridgeStatePill").className = "pill pill-emerald";
-          var savedUrl = window.TylexAI.getProxyUrl();
-          if (savedUrl) {
-            byId("proxyUrlInput").value = savedUrl;
-            setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Saved proxy URL loaded. Run Test Proxy Handshake.");
-          }
-        } else {
-          byId("bridgeStatePill").textContent = "Bridge: Standalone";
-          byId("bridgeStatePill").className = "pill pill-amber";
+        setupMultiLayerSync();
+
+        var savedUrl = normalizeAndValidateProxyUrl(storeGet(KEYS.proxyUrl, false));
+        if (savedUrl) {
+          state.proxyUrl = savedUrl;
+          byId("proxyUrlInput").value = savedUrl;
+          setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Restored saved Proxy URL. Click Save & Test Handshake.");
         }
 
         var sessSec = storeGet(KEYS.proxySecretSession, true);
-        if (sessSec) byId("proxySecretInput").value = sessSec;
+        if (sessSec) {
+          state.proxySecretMem = sessSec;
+          byId("proxySecretInput").value = sessSec;
+        }
 
+        updatePersistencePill();
         renderAdminGate();
         renderReports();
         renderCommunitySources();
