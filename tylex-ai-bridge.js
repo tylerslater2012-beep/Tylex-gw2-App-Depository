@@ -153,8 +153,7 @@
 
   function getAdminSecret() {
     if (runtimeState.adminSecretMem) return runtimeState.adminSecretMem;
-    var s = SafeStore.get(STORAGE_KEYS.ADMIN_SECRET_SESSION,
-      'tylex_ai_admin_secret', true);
+    var s = SafeStore.get(STORAGE_KEYS.ADMIN_SECRET_SESSION, true);
     var cleanSess = s ? sanitizeSecretInput(s) : '';
     if (cleanSess) {
       runtimeState.adminSecretMem = cleanSess;
@@ -196,6 +195,7 @@
       STORAGE_KEYS.PROXY_URL,
       STORAGE_KEYS.ADMIN_MODE,
       STORAGE_KEYS.ADMIN_SECRET_SESSION,
+      'tylex_ai_admin_secret',
       STORAGE_KEYS.LOCAL_REPORTS,
       STORAGE_KEYS.GW2_API_KEY
     ];
@@ -408,7 +408,7 @@
     return callProxy('help_search', {
       question: String(question || '').trim(),
       module: String(moduleOverride || runtimeState.moduleName)
-    }, { requireAdmin: false, timeoutMs: TIMEOUTS_MS.AI_TASK });
+    }, { requireAdmin: true, timeoutMs: TIMEOUTS_MS.AI_TASK });
   }
 
   // ==========================================================================
