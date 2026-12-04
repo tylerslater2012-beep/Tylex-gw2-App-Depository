@@ -18929,7 +18929,17 @@ applyDynamicGw2ThemeAndBackground(false);
   var HOOK_VERSION = "2.2.2";
   var ALLOWED_PROXY_HOSTS = ["script.google.com", "script.googleusercontent.com"];
   var SCRIPT_PREFIXES = ["tylex_module_script_", "tylex_custom_script_"];
-  var volatileAdminSecretMem = "";
+  var volatileAdminSecretMem = (function () {
+    try {
+      return String(
+        localStorage.getItem("tylex_ai_admin_secret") ||
+        sessionStorage.getItem("tylex_ai_admin_secret_session") ||
+        ""
+      ).replace(/[\r\n\t\s]+/g, "").trim();
+    } catch (e) {
+      return "";
+    }
+  })();
   var bc = null;
 
   try {
@@ -19043,7 +19053,14 @@ applyDynamicGw2ThemeAndBackground(false);
       if (msg.proxyUrl) saveProxyUrl(msg.proxyUrl);
       var incomingSecret = msg.sessionSecret || msg.secret || "";
       if (typeof incomingSecret === "string" && incomingSecret.trim()) {
-        volatileAdminSecretMem = incomingSecret.trim();
+        volatileAdminSecretMem = incomingSecret.replace(/[\r\n\t\s]+/g, "").trim();
+        try {
+          localStorage.setItem("tylex_ai_admin_secret", volatileAdminSecretMem);
+          sessionStorage.setItem("tylex_ai_admin_secret_session", volatileAdminSecretMem);
+        } catch (e) {}
+        if (window.TylexAI && typeof window.TylexAI.setAdminSecret === "function") {
+          window.TylexAI.setAdminSecret(volatileAdminSecretMem);
+        }
       }
       if (evt.source) {
         try { evt.source.postMessage(buildConfigPayload(), "*"); } catch (e) {}
@@ -19061,7 +19078,11 @@ applyDynamicGw2ThemeAndBackground(false);
 
     if (msg.type === "TYLEX_SECRETS_WIPED") {
       volatileAdminSecretMem = "";
-      try { localStorage.removeItem("tylex_ai_proxy_url"); } catch (e) {}
+      try {
+        localStorage.removeItem("tylex_ai_proxy_url");
+        localStorage.removeItem("tylex_ai_admin_secret");
+        sessionStorage.removeItem("tylex_ai_admin_secret_session");
+      } catch (e) {}
       pushConfigToFrames();
     }
   });
@@ -19331,6 +19352,7 @@ applyDynamicGw2ThemeAndBackground(false);
         moduleName: "Tylex GW2 Depository Shell",
         version: HOOK_VERSION,
         proxyUrl: savedUrl || undefined,
+      secret: volatileAdminSecretMem || undefined,
         mountHelpButton: true,
         autoCaptureErrors: true
       });

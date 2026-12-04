@@ -153,8 +153,21 @@
 
   function getAdminSecret() {
     if (runtimeState.adminSecretMem) return runtimeState.adminSecretMem;
-    var s = SafeStore.get(STORAGE_KEYS.ADMIN_SECRET_SESSION, true);
-    return s ? sanitizeSecretInput(s) : '';
+    var s = SafeStore.get(STORAGE_KEYS.ADMIN_SECRET_SESSION,
+      'tylex_ai_admin_secret', true);
+    var cleanSess = s ? sanitizeSecretInput(s) : '';
+    if (cleanSess) {
+      runtimeState.adminSecretMem = cleanSess;
+      return cleanSess;
+    }
+    var perm = SafeStore.get('tylex_ai_admin_secret', false);
+    var cleanPerm = perm ? sanitizeSecretInput(perm) : '';
+    if (cleanPerm) {
+      runtimeState.adminSecretMem = cleanPerm;
+      SafeStore.set(STORAGE_KEYS.ADMIN_SECRET_SESSION, cleanPerm, true);
+      return cleanPerm;
+    }
+    return '';
   }
 
   function setAdminSecret(secret) {
@@ -162,10 +175,11 @@
     runtimeState.adminSecretMem = clean;
     if (clean) {
       SafeStore.set(STORAGE_KEYS.ADMIN_SECRET_SESSION, clean, true);
+      SafeStore.set('tylex_ai_admin_secret', clean, false);
     } else {
       SafeStore.remove(STORAGE_KEYS.ADMIN_SECRET_SESSION, true);
+      SafeStore.remove('tylex_ai_admin_secret', false);
     }
-    return Boolean(clean);
   }
 
   function isAdminActive() {
@@ -627,9 +641,11 @@
       var msg = evt.data;
       if (!msg || typeof msg !== 'object') return;
 
-      if (msg.type === 'TYLEX_AI_CONFIG' && msg.proxyUrl) {
-        setProxyUrl(msg.proxyUrl);
-      }
+      if (msg.type === 'TYLEX_AI_CONFIG') {
+      if (msg.proxyUrl) setProxyUrl(msg.proxyUrl);
+      var incomingSec = msg.sessionSecret || msg.secret || '';
+      if (typeof incomingSec === 'string' && incomingSec.trim()) setAdminSecret(incomingSec.trim());
+    }
       if (msg.type === 'TYLEX_GW2_TOKEN' && typeof msg.token === 'string') {
         if (/^[A-F0-9-]{72}$/i.test(msg.token.trim())) {
           SafeStore.set(STORAGE_KEYS.GW2_API_KEY, msg.token.trim(), false);
