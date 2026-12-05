@@ -557,6 +557,114 @@
       align-items: center;
       gap: 0.45rem;
     }
+
+    /* v5.10.0 Karma Fishing Tab & Embedded Shell Transparency */
+    html.tylex-embedded, body.tylex-embedded {
+      background-color: transparent !important;
+    }
+    .karma-banner {
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.16) 0%, rgba(200, 155, 60, 0.12) 100%), var(--bg-theme-tint);
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      border-radius: var(--radius-md);
+      padding: 0.78rem 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .karma-banner-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #d8b4fe;
+    }
+    .karma-banner-text {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      margin-top: 0.14rem;
+    }
+    .karma-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      color: #e9d5ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: nowrap;
+    }
+    .badge-karma {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(192, 132, 252, 0.42);
+      color: #e9d5ff;
+    }
+    .karma-session-strip {
+      background: var(--bg-theme-tint);
+      border: 1px solid rgba(192, 132, 252, 0.36);
+      border-radius: var(--radius-lg);
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 1.05rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .karma-routes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+    .karma-route-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 0.95rem 1.05rem;
+      box-shadow: var(--shadow-panel);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.68rem;
+    }
+    .karma-route-card.karma-peak-now {
+      border-left: 4px solid #c084fc;
+    }
+    .karma-table-wrap {
+      background: var(--bg-theme-tint);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .karma-table-wrap th {
+      padding: 0.62rem 0.95rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background: rgba(14, 19, 29, 0.82);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .karma-source-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      background: var(--sky-bg);
+      border: 1px solid var(--sky-border);
+      color: var(--sky);
+    }
+    .karma-source-tag.wiki-quirk {
+      background: var(--gold-bg);
+      border-color: var(--gold-border);
+      color: var(--gold-bright);
+    }
+
     @media (max-width: 920px) {
       .tactical-workspace { grid-template-columns: 1fr; }
       .routes-grid { grid-template-columns: 1fr; }
@@ -573,7 +681,7 @@
             <span>GW2 Live Fishing Map Completion Tracker</span>
             <span id="injectedApiPill" class="ui-badge hidden">Depository API Auto-Injected</span>
           </h1>
-          <p>3-Tab Angler Suite &bull; 9 Profitable Routes &bull; Daily Catch Pool Lookup &bull; Dual Tyria / Cantha Clocks</p>
+          <p>4-Tab Angler Suite &bull; 9 Profitable Routes &bull; Karma Fishing &bull; Daily Catch Pool Lookup &bull; Dual Tyria / Cantha Clocks</p>
         </div>
       </div>
 
@@ -601,7 +709,7 @@
         <span class="badge">Ready &mdash; Connect GW2 API Key (auto-syncs via Depository when embedded)</span>
       </div>
       <div class="badges-row">
-        <span class="badge" id="appVersionBadge">v5.9.1 &bull; Audited</span>
+        <span class="badge" id="appVersionBadge">v5.10.0 &bull; Audited</span>
         <button type="button" id="btnManualRefresh" class="btn btn-ghost btn-sm" disabled>Refresh Now</button>
         <button type="button" id="btnResetLocalChecks" class="btn btn-ghost btn-sm">Reset Local Checkoffs</button>
         <button type="button" id="btnToggleApiPanel" class="btn btn-gold btn-sm">API Key Controls</button>
@@ -634,6 +742,10 @@
       <button type="button" id="tabBtnDaily" class="primary-tab-btn" role="tab">
         <span id="tabDailyLabel">3. Daily Catch</span>
         <span class="badge badge-gold" id="tabDailyBadge">0 / 5 Done</span>
+      </button>
+      <button type="button" id="tabBtnKarma" class="primary-tab-btn" role="tab">
+        <span>4. Karma Fishing</span>
+        <span class="badge badge-karma" id="tabKarmaBadge">Live API</span>
       </button>
     </div>
 
@@ -934,6 +1046,118 @@
         </div>
       </div>
     </div>
+
+    <!-- TAB 4: KARMA FISHING (LIVE /v2/items AUTO-DISCOVERY & WALLET SESSION TRACKER) -->
+    <div id="tabPaneKarma" class="tab-view-pane">
+      <div class="karma-banner">
+        <div style="flex:1 1 420px;">
+          <div class="karma-banner-title">Karma Fishing Mechanics (Verified GW2 Rules &bull; Zero Simulated Rates)</div>
+          <div class="karma-banner-text">
+            <strong>Karma Boosters do NOT apply to fish</strong> (karma from catch-and-release fish is fixed &mdash; save boosters, banners &amp; enrichment for combat).
+            <strong>Higher Fishing Power DOES increase karma yield</strong> by pushing catches into Exotic/Ascended (1,500 Karma) and Legendary (2,500 Karma) tiers.
+            Values below are parsed live from <code>/v2/items</code> descriptions plus the verified GW2 Wiki exception for <em>Frenzied Cephalopod</em> (ID 101523).
+          </div>
+        </div>
+        <div class="badges-row">
+          <span class="badge badge-karma" id="karmaCatalogStatusBadge">Catalog: Standby</span>
+          <button type="button" id="btnSyncKarmaCatalog" class="btn btn-gold btn-sm">Sync Live Karma Fish</button>
+        </div>
+      </div>
+
+      <!-- Live Wallet Karma Session Tracker -->
+      <div class="karma-session-strip" id="karmaSessionStrip">
+        <div style="display:flex;flex-direction:column;gap:0.35rem;flex:1 1 360px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;">
+            <span class="panel-title" style="font-size:0.88rem;color:#e9d5ff;">Live Wallet Karma Session Tracker</span>
+            <span class="badge badge-karma" id="karmaWalletStatusBadge">Standby &mdash; Connect API key with wallet scope</span>
+          </div>
+          <div class="badges-row">
+            <span class="badge" id="karmaCurrentWalletBadge">Wallet Karma: --</span>
+            <span class="badge badge-emerald" id="karmaSessionDeltaBadge">Session Gained: --</span>
+            <span class="badge badge-sky" id="karmaSessionElapsedBadge">Elapsed: 00:00</span>
+            <span class="badge badge-gold" id="karmaSessionRateBadge">Real Karma/hr: --</span>
+          </div>
+        </div>
+        <div class="badges-row">
+          <button type="button" id="btnKarmaSessionStart" class="btn btn-emerald btn-sm">Start Karma Session</button>
+          <button type="button" id="btnKarmaSessionSync" class="btn btn-sky btn-sm" disabled>Sync Wallet Now</button>
+          <button type="button" id="btnKarmaSessionReset" class="btn btn-ghost btn-sm" disabled>Stop &amp; Reset</button>
+        </div>
+      </div>
+
+      <!-- Karma KPIs -->
+      <div class="kpi-bar">
+        <div class="kpi-card">
+          <div class="kpi-lbl">Verified Karma Species</div>
+          <div class="kpi-val" style="color:#d8b4fe;" id="kpiKarmaSpeciesTotal">0</div>
+          <div class="kpi-sub"><span id="kpiKarmaSourceSub">Awaiting live /v2/items sync</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Catchable Right Now</div>
+          <div class="kpi-val" style="color:var(--emerald);" id="kpiKarmaCatchableNow">0</div>
+          <div class="kpi-sub"><span>Synced to live Tyria &amp; Cantha clocks</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">High-Tier Active Now (1,500+)</div>
+          <div class="kpi-val" style="color:var(--gold-bright);" id="kpiKarmaHighTierNow">0</div>
+          <div class="kpi-sub"><span>Exotic, Ascended &amp; Legendary targets</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Top Active Zone Now</div>
+          <div class="kpi-val" style="color:var(--sky);font-size:1.15rem;" id="kpiKarmaBestZoneNow">--</div>
+          <div class="kpi-sub"><span id="kpiKarmaBestZoneSub">Ranked by live active high-karma targets</span></div>
+        </div>
+      </div>
+
+      <!-- Recommended Hybrid Karma + Gold Routes -->
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;margin-bottom:0.75rem;">
+        <div>
+          <h2 style="font-size:1.02rem;font-weight:800;color:#e9d5ff;">Best Karma &amp; Hybrid Gold+Karma Fishing Spots</h2>
+          <p style="font-size:0.78rem;color:var(--text-muted);">Ranked using live active time windows, verified per-catch karma payouts, and your missing collection synergy (no invented KPH numbers).</p>
+        </div>
+      </div>
+      <div class="karma-routes-grid" id="karmaRoutesGrid"></div>
+
+      <!-- Karma Fish Directory Toolbar -->
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="text" id="karmaSearchInput" class="search-input" placeholder="Search karma fish, map, hole, or bait..." />
+        </div>
+        <div class="filter-group">
+          <select id="karmaMapFilter" class="styled-select"><option value="ALL">All Karma Maps</option></select>
+          <select id="karmaMinFilter" class="styled-select">
+            <option value="0" selected>All Karma Tiers</option>
+            <option value="350">350+ Karma (Rare+)</option>
+            <option value="1500">1,500+ Karma (Exotic/Ascended+)</option>
+            <option value="2500">2,500 Karma (Legendary)</option>
+          </select>
+          <select id="karmaSortSelect" class="styled-select">
+            <option value="KARMA_DESC" selected>Sort: Highest Karma First</option>
+            <option value="ACTIVE_FIRST">Sort: Catchable Now First</option>
+            <option value="MAP_AZ">Sort: Map Name A-Z</option>
+          </select>
+          <label class="toggle-pill"><input type="checkbox" id="karmaCatchableNowToggle" /><span>Catchable Now Only</span></label>
+          <label class="toggle-pill"><input type="checkbox" id="karmaOnlyMissingToggle" /><span>Collection Missing Only</span></label>
+          <button type="button" id="btnResetKarmaFilters" class="btn btn-ghost btn-sm">Reset Filters</button>
+        </div>
+      </div>
+
+      <!-- Karma Fish Live Directory Table -->
+      <div class="karma-table-wrap">
+        <div class="queue-header-bar">
+          <div class="queue-count-label" id="karmaTableHeaderTitle">Live Karma Fish Directory (0)</div>
+          <div class="badges-row">
+            <span style="font-size:0.76rem;color:var(--text-muted);">Parsed live from GW2 API <code>/v2/items</code> + verified Wiki exception</span>
+          </div>
+        </div>
+        <div class="table-responsive" id="karmaFishTableContainer">
+          <div class="state-box">
+            <h3 style="font-size:1rem;font-weight:800;">Loading Live Karma Fish from GW2 API...</h3>
+            <p style="color:var(--text-muted);font-size:0.84rem;">Fetching official fishing collections &amp; item descriptions directly from ArenaNet <code>/v2/items</code> (no API key required).</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <datalist id="fishDbDatalist"></datalist>
@@ -945,7 +1169,7 @@
     'use strict';
 
     /* Comparison & Sanitizer-Safe Helpers (zero raw less-than characters in inline script) */
-    const APP_VERSION = 'v5.9.1';
+    const APP_VERSION = 'v5.10.0';
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const LT = String.fromCharCode(60);
     const GT = String.fromCharCode(62);
@@ -1072,8 +1296,103 @@
       'Shiverpeak Mountains': '[&BIUCAAA=]', 'Maguuma Jungle': '[&BN4HAAA=]', 'Orr': '[&BBsDAAA=]',
       'Ring of Fire': '[&BEsJAAA=]', 'Crystal Desert': '[&BLsKAAA=]', 'Desert Isles': '[&BHcKAAA=]',
       'Horn of Maguuma': '[&BB8OAAA=]', 'Lowland Shore': '[&BCIPAAA=]', 'Janthir Syntri': '[&BDIPAAA=]',
-      'Mistburned Barrens': '[&BEAPAAA=]', 'Castora': '[&BFMPAAA=]'
+      'Mistburned Barrens': '[&BEAPAAA=]', 'Castora': '[&BFMPAAA=]', 'Inner Nayos': '[&BGYOAAA=]'
     };
+
+    /* Verified GW2 Wiki Karma Exceptions (items whose in-game/API tooltip omits the karma release line) */
+    const KARMA_FISH_WIKI_EXCEPTIONS = {
+      101523: {
+        karma: 1500,
+        note: 'Wiki Verified (API tooltip says convert to materials, releases for 1,500 Karma)',
+        mapOverride: 'Horn of Maguuma',
+        zoneHint: 'Inner Nayos',
+        holeOverride: 'Dream Fish (Higher Chance) / Any / Open Water',
+        baitOverride: 'Any Bait',
+        timeOverride: 'Day (Higher Chance) / Any Time'
+      }
+    };
+
+    /* Curated Hybrid Karma + Gold Routes (Zero Fabricated KPH — metrics computed strictly from live API fish + live clocks) */
+    const KARMA_ROUTES_DATA = [
+      {
+        id: 'karma_nayos',
+        name: 'Inner Nayos — Secluded Pond & Dream Waters',
+        zoneLabel: 'Inner Nayos (Horn of Maguuma)',
+        matchMaps: ['Horn of Maguuma', 'Inner Nayos'],
+        matchItemIds: [101523, 100517],
+        waypoint: '[&BGYOAAA=]',
+        altWaypoint: '[&BB8OAAA=]',
+        cycleType: 'cantha',
+        peakWindow: 'Day',
+        holes: 'Dream Fish, Deep Inner Nayos Fish, Open Water (plus Fractured Channel in Skywatch)',
+        bait: 'Any Bait (Mackerel in Skywatch for Empress Fish)',
+        whyGood: 'Top solo Hybrid Gold + Karma spot: Frenzied Cephalopod (Exotic, 1,500 Karma, higher chance in Dream Fish) alongside Maddened Mackerel for Ambergris.',
+        steps: [
+          'Waypoint to Astral Ward Camp [&BGYOAAA=] in Inner Nayos and head to Secluded Pond / Dream Fish waters.',
+          'Stack high Fishing Power (Skiff stacks + Redfish Sushi + Lure) to bias catches toward Exotic/Ascended 1,500-karma rolls.',
+          'Fish Dream Fish & Nayos waters with Any Bait (or hop to Skywatch [&BB8OAAA=] Fractured Channel holes with Mackerel for Empress Fish).',
+          'Release karma fish directly for fixed Karma (do not waste Karma Boosters) and fillet normal catches for Ambergris.'
+        ]
+      },
+      {
+        id: 'karma_syntri',
+        name: 'Janthir Syntri — Coastal & Offshore Saltwater Loop',
+        zoneLabel: 'Janthir Syntri (Janthir Wilds)',
+        matchMaps: ['Janthir Syntri'],
+        matchItemIds: [102437],
+        waypoint: '[&BCoPAAA=]',
+        altWaypoint: '[&BDIPAAA=]',
+        cycleType: 'cantha',
+        peakWindow: 'Night',
+        holes: 'Saltwater Fish (Coastal & Offshore Janthir)',
+        bait: 'Any Bait (Sardines / Mackerel for collection overlap)',
+        whyGood: 'Strong Nighttime hybrid route: Mouse-Eared Octopus (Exotic, 1,500 Karma, Nighttime bias, Any Bait) pairs with Lupine Daily Catch turn-ins (+3 Ambergris).',
+        steps: [
+          'Waypoint to Stricken Plains [&BCoPAAA=] during Cantha/JW Night.',
+          'Sweep coastal & offshore Saltwater Fish holes along the Janthir Syntri shore.',
+          'Mouse-Eared Octopus accepts Any Bait and has boosted Night odds for 1,500 Karma per catch.',
+          'Pair with Lupine in the Wind Daily Catch turn-ins at [&BCoPAAA=] for extra Ambergris.'
+        ]
+      },
+      {
+        id: 'karma_lowland',
+        name: 'Lowland Shore — Brackish & Saltwater Chill Loop',
+        zoneLabel: 'Lowland Shore (Janthir Wilds)',
+        matchMaps: ['Lowland Shore'],
+        matchItemIds: [103280],
+        waypoint: '[&BC4PAAA=]',
+        altWaypoint: '[&BCIPAAA=]',
+        cycleType: 'cantha',
+        peakWindow: 'Any Time',
+        holes: 'Lowland Brackish Fish, Lowland Offshore & Shore Fish',
+        bait: 'Any Bait (Freshwater Minnows for collection overlap)',
+        whyGood: 'Relaxed Any-Time route with Shaderock Salamander (350 Karma) plus Autumn\'s Vale Kodan heart progress & Bending Reed Daily Catch.',
+        steps: [
+          'Waypoint to Autumn\'s Vale [&BC4PAAA=] or Harvest Den [&BCIPAAA=].',
+          'Fish Lowland Brackish and Saltwater holes at any time of day with Any Bait.',
+          'Release Shaderock Salamanders for 350 Karma and turn in Bending Reed Daily Catch at [&BC4PAAA=].'
+        ]
+      },
+      {
+        id: 'karma_trophies',
+        name: 'Echovald / Ascalon / Kryta — Trophy & Avid Karma Sweep',
+        zoneLabel: 'Multi-Region Collection Overlap',
+        matchMaps: ['The Echovald Wilds', 'Ascalon', 'Kryta', 'Shiverpeak Mountains', "Dragon's End", 'Mistburned Barrens', 'Saltwater'],
+        matchItemIds: [],
+        waypoint: '[&BMwMAAA=]',
+        altWaypoint: '[&BIcBAAA=]',
+        cycleType: 'tyria',
+        peakWindow: 'Any Time',
+        holes: 'Grotto Fish (Echovald), Lake Fish (Ascalon), Coastal/Saltwater',
+        bait: 'Match target fish favored bait below',
+        whyGood: 'Best choice when chasing Legendary (2,500 Karma) & Ascended (1,500 Karma) catch-and-release targets while completing Standard/Avid collections.',
+        steps: [
+          'Toggle "Catchable Now Only" in the Live Karma Fish Directory below to see active 1,500–2,500 Karma species.',
+          'Jump to Echovald Wilds [&BMwMAAA=] at Night for Grotto targets or Ascalon [&BIcBAAA=] / Kryta [&BAwEAAA=] during Tyria windows.',
+          'Combine with active Avid collections so every trip progresses Cod Swimming Amongst Mere Minnows.'
+        ]
+      }
+    ];
     const CANTHA_EXPANSION_MAPS = { 'Seitung Province': true, 'New Kaineng City': true, 'The Echovald Wilds': true, "Dragon's End": true, 'Horn of Maguuma': true, 'Lowland Shore': true, 'Janthir Syntri': true, 'Mistburned Barrens': true, 'Castora': true };
     const MAP_EXPANSION_KEY = { 'Seitung Province': 'eod', 'New Kaineng City': 'eod', 'The Echovald Wilds': 'eod', "Dragon's End": 'eod', 'Crystal Desert': 'pof', 'Desert Isles': 'pof', 'Maguuma Jungle': 'hot', 'Horn of Maguuma': 'soto', 'Lowland Shore': 'jw', 'Janthir Syntri': 'jw', 'Mistburned Barrens': 'voe', 'Castora': 'voe', 'Kryta': 'core', 'Ascalon': 'core', 'Shiverpeak Mountains': 'core', 'Orr': 'core', 'Ring of Fire': 'core', 'World Class': 'core', 'Saltwater': 'core' };
     const EXPANSION_ORDER = ['core', 'hot', 'pof', 'eod', 'soto', 'jw', 'voe'];
@@ -1393,7 +1712,26 @@
         catchableNow: false, hideDawnDusk: false, includeAvid: true,
         hideAvidsUntilStandardDone: true, hideGlobalPassive: true, showUnownedExpansions: false
       }, loadJsonPref('gw2_fishing_filter_prefs_v1', {})),
-      collections: []
+      collections: [],
+      inFlightPublicCatalog: false,
+      karmaFishList: [],
+      karmaFilters: {
+        search: '',
+        map: 'ALL',
+        minKarma: 0,
+        sort: 'KARMA_DESC',
+        catchableNow: false,
+        onlyMissing: false
+      },
+      karmaSession: {
+        active: false,
+        startKarma: null,
+        currentKarma: null,
+        startTime: 0,
+        walletScopeOk: null,
+        lastSyncTime: '--',
+        inFlight: false
+      }
     };
 
     function isValidGw2ApiKey(tok) {
@@ -3213,16 +3551,509 @@
       syncRouteToDepositoryAndMap(curRoute, curNode, false);
     }
 
+    /* ============================================================
+       TAB 4: KARMA FISHING (LIVE /v2/items PARSER + WALLET SESSION)
+       ============================================================ */
+    function stripGw2Markup(str) {
+      const tagRe = new RegExp(LT + '[^' + GT + ']+' + GT, 'g');
+      return String(str || '').replace(tagRe, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function parseKarmaFishFromApiItem(item, achName) {
+      if (!item || !item.id) return null;
+      const itemId = Number(item.id);
+      const rawDesc = String(item.description || '');
+      const cleanDesc = stripGw2Markup(rawDesc);
+      const wikiEx = KARMA_FISH_WIKI_EXCEPTIONS[itemId] || null;
+
+      let karmaVal = 0;
+      let sourceKind = 'api';
+      let sourceNote = 'Live /v2/items';
+
+      const mKarma = cleanDesc.match(/release\s+for\s+([0-9,]+)\s*karma/i);
+      if (mKarma && mKarma[1]) {
+        karmaVal = Number(mKarma[1].replace(/,/g, ''));
+      } else if (wikiEx && Number(wikiEx.karma) > 0) {
+        karmaVal = Number(wikiEx.karma);
+        sourceKind = 'wiki';
+        sourceNote = wikiEx.note || 'Wiki Verified';
+      }
+
+      if (!Number.isFinite(karmaVal) || isLte(karmaVal, 0)) return null;
+
+      const baseMeta = lookupFishMeta(item.name || '', achName || '', item);
+      let hole = baseMeta.hole || 'Any / Open Water';
+      let bait = baseMeta.bait || 'Any Bait';
+      let time = baseMeta.time || 'Any Time';
+      let map = baseMeta.map || inferMapFromAchievementName(achName || '');
+      let hintText = '';
+
+      const mHint = cleanDesc.match(/Hint:\s*([^]+?)(?=Fishing Hole:|Favored Bait:|Time of Day:|$)/i);
+      if (mHint && mHint[1]) hintText = mHint[1].trim();
+      const mHole = cleanDesc.match(/Fishing Hole:\s*([^]+?)(?=Favored Bait:|Time of Day:|$)/i);
+      if (mHole && mHole[1] && mHole[1].trim()) hole = mHole[1].trim();
+      const mBait = cleanDesc.match(/Favored Bait:\s*([^]+?)(?=Time of Day:|$)/i);
+      if (mBait && mBait[1] && mBait[1].trim()) bait = mBait[1].trim();
+      const mTime = cleanDesc.match(/Time of Day:\s*([^]+?)$/i);
+      if (mTime && mTime[1] && mTime[1].trim()) time = mTime[1].trim();
+
+      if (wikiEx) {
+        if (wikiEx.mapOverride) map = wikiEx.mapOverride;
+        if (wikiEx.holeOverride) hole = wikiEx.holeOverride;
+        if (wikiEx.baitOverride) bait = wikiEx.baitOverride;
+        if (wikiEx.timeOverride) time = wikiEx.timeOverride;
+      }
+
+      let zoneDetail = map;
+      if (hintText.toLowerCase().includes('nayos')) zoneDetail = 'Inner Nayos (Horn of Maguuma)';
+      else if (hintText.toLowerCase().includes('janthir syntri')) zoneDetail = 'Janthir Syntri';
+      else if (hintText.toLowerCase().includes('lowland shore')) zoneDetail = 'Lowland Shore';
+      else if (hintText.toLowerCase().includes('mistburned')) zoneDetail = 'Mistburned Barrens';
+      else if (wikiEx && wikiEx.zoneHint) zoneDetail = wikiEx.zoneHint + ' (' + map + ')';
+
+      const wp = (zoneDetail.includes('Inner Nayos') ? '[&BGYOAAA=]' : (MAP_WAYPOINTS[map] || MAP_WAYPOINTS[zoneDetail] || ''));
+
+      return {
+        itemId,
+        name: String(item.name || ('Item #' + itemId)),
+        icon: safeRenderIcon(item.icon),
+        rarity: item.rarity || 'Rare',
+        karma: karmaVal,
+        sourceKind,
+        sourceNote,
+        map,
+        zoneDetail,
+        waypoint: wp,
+        hole,
+        bait,
+        time,
+        achName: achName || 'Fishing Collection',
+        hintText
+      };
+    }
+
+    function rebuildKarmaFishListFromCache() {
+      const byItemId = {};
+      const itemToAch = {};
+      const missingByItemId = {};
+
+      (state.achievementsCatalog || []).forEach(ach => {
+        if (!ach || !Array.isArray(ach.bits)) return;
+        const isAvid = /^Avid\s+/i.test(ach.name);
+        ach.bits.forEach(bit => {
+          if (bit.type === 'Item' && bit.id) {
+            const id = Number(bit.id);
+            if (!itemToAch[id] || !isAvid) itemToAch[id] = ach.name;
+          }
+        });
+      });
+
+      (state.allFishItems || []).forEach(f => {
+        if (f.itemId && !f.caught) missingByItemId[f.itemId] = true;
+      });
+
+      Object.keys(state.itemCache || {}).forEach(k => {
+        const it = state.itemCache[k];
+        if (!it || !it.id) return;
+        const parsed = parseKarmaFishFromApiItem(it, itemToAch[it.id] || '');
+        if (parsed) {
+          parsed.neededForCollection = Boolean(missingByItemId[parsed.itemId]);
+          byItemId[parsed.itemId] = parsed;
+        }
+      });
+
+      state.karmaFishList = Object.values(byItemId).sort((a, b) => (b.karma - a.karma) || a.name.localeCompare(b.name));
+      populateKarmaMapDropdown();
+      updateKarmaTabBadge();
+    }
+
+    function populateKarmaMapDropdown() {
+      const sel = document.getElementById('karmaMapFilter');
+      if (!sel) return;
+      const prev = state.karmaFilters.map || 'ALL';
+      const maps = {};
+      state.karmaFishList.forEach(k => { maps[k.map] = true; });
+      const keys = Object.keys(maps).sort();
+      sel.replaceChildren(
+        el('option', { value: 'ALL', text: 'All Karma Maps (' + keys.length + ')' }),
+        ...keys.map(m => el('option', { value: m, text: m }))
+      );
+      if (maps[prev]) sel.value = prev;
+      else { sel.value = 'ALL'; state.karmaFilters.map = 'ALL'; }
+    }
+
+    function updateKarmaTabBadge() {
+      const b = document.getElementById('tabKarmaBadge');
+      if (!b) return;
+      if (!state.karmaFishList.length) {
+        b.textContent = 'Live API';
+        return;
+      }
+      const tc = getCycleInfo(false), cc = getCycleInfo(true);
+      const activeCnt = state.karmaFishList.filter(k => isFishCatchableNow(k, tc, cc)).length;
+      b.textContent = activeCnt + ' / ' + state.karmaFishList.length + ' Active';
+    }
+
+    function ensurePublicFishingCatalogLoaded(forceRefresh) {
+      if (state.inFlightPublicCatalog) return Promise.resolve();
+      if (!forceRefresh && state.catalogSource === 'live' && Object.keys(state.itemCache).length > 0) {
+        rebuildKarmaFishListFromCache();
+        if (state.activeTab === 'karma') renderKarmaTab();
+        return Promise.resolve();
+      }
+      state.inFlightPublicCatalog = true;
+      const btn = document.getElementById('btnSyncKarmaCatalog');
+      const stBadge = document.getElementById('karmaCatalogStatusBadge');
+      if (btn) { btn.disabled = true; btn.textContent = 'Syncing GW2 API...'; }
+      if (stBadge) stBadge.textContent = 'Syncing /v2/items...';
+
+      return apiGetJson('https://api.guildwars2.com/v2/achievements/categories/317', 9000).then(cat => {
+        const ids = (cat && cat.achievements) || [];
+        return fetchChunkedGw2('/achievements', ids, 'lang=en').then(ad => {
+          state.achievementsCatalog = Array.isArray(ad) ? ad : [];
+          state.catalogSource = 'live';
+          const iIds = [101523, 100517, 102437, 103280];
+          state.achievementsCatalog.forEach(ac => (ac.bits || []).forEach(b => { if (b.type === 'Item' && b.id) iIds.push(b.id); }));
+          return fetchChunkedGw2('/items', iIds, 'lang=en').then(its => {
+            (its || []).forEach(it => { if (it && it.id) state.itemCache[it.id] = it; });
+          });
+        });
+      }).then(() => {
+        if (state.account) rebuildFishItemsFromCatalog();
+        rebuildKarmaFishListFromCache();
+        if (stBadge) stBadge.textContent = 'Live GW2 API (' + state.karmaFishList.length + ' species)';
+        if (state.activeTab === 'karma') renderKarmaTab();
+        if (forceRefresh) showToast('Synced ' + state.karmaFishList.length + ' verified karma fish from live GW2 API!');
+      }).catch(err => {
+        if (stBadge) stBadge.textContent = 'API Sync Error (' + (err?.message || 'Offline') + ')';
+        if (state.activeTab === 'karma') renderKarmaTab();
+        if (forceRefresh) showToast('Karma API sync failed: ' + (err?.message || 'Network error'), true);
+      }).finally(() => {
+        state.inFlightPublicCatalog = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'Sync Live Karma Fish'; }
+      });
+    }
+
+    function formatKarmaNum(n) {
+      if (!Number.isFinite(n)) return '--';
+      return Math.round(n).toLocaleString();
+    }
+
+    function formatDurationMmSs(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      const mPad = isLt(m, 10) ? ('0' + m) : String(m);
+      const rPad = isLt(r, 10) ? ('0' + r) : String(r);
+      return h > 0 ? (h + ':' + mPad + ':' + rPad) : (mPad + ':' + rPad);
+    }
+
+    function fetchWalletKarmaNow(isStartingSession) {
+      const k = String(state.apiKey || '').trim();
+      if (!k || !isValidGw2ApiKey(k)) {
+        state.karmaSession.walletScopeOk = false;
+        updateKarmaSessionUI();
+        if (isStartingSession) showToast('Connect a GW2 API key with wallet scope to track live Karma/hr.', true);
+        return Promise.resolve(null);
+      }
+      if (state.karmaSession.inFlight) return Promise.resolve(null);
+      state.karmaSession.inFlight = true;
+      return apiGetJson('https://api.guildwars2.com/v2/account/wallet?access_token=' + encodeURIComponent(k) + '&_t=' + Date.now(), 9000).then(wallet => {
+        if (!Array.isArray(wallet)) throw new Error('Invalid wallet payload');
+        const karmaEntry = wallet.find(w => Number(w?.id) === 2);
+        const val = karmaEntry ? Number(karmaEntry.value || 0) : 0;
+        state.karmaSession.walletScopeOk = true;
+        state.karmaSession.currentKarma = val;
+        state.karmaSession.lastSyncTime = new Date().toLocaleTimeString();
+        if (isStartingSession || !state.karmaSession.active) {
+          state.karmaSession.active = true;
+          state.karmaSession.startKarma = val;
+          state.karmaSession.startTime = Date.now();
+          showToast('Karma session started at ' + formatKarmaNum(val) + ' Karma!');
+        }
+        updateKarmaSessionUI();
+        return val;
+      }).catch(err => {
+        state.karmaSession.walletScopeOk = false;
+        updateKarmaSessionUI();
+        if (isStartingSession) {
+          showToast('Wallet scope required: ' + (err?.message || 'Unable to read /v2/account/wallet'), true);
+        }
+        return null;
+      }).finally(() => {
+        state.karmaSession.inFlight = false;
+      });
+    }
+
+    function updateKarmaSessionUI() {
+      const ks = state.karmaSession;
+      const stEl = document.getElementById('karmaWalletStatusBadge');
+      const curEl = document.getElementById('karmaCurrentWalletBadge');
+      const delEl = document.getElementById('karmaSessionDeltaBadge');
+      const elapEl = document.getElementById('karmaSessionElapsedBadge');
+      const rateEl = document.getElementById('karmaSessionRateBadge');
+      const btnStart = document.getElementById('btnKarmaSessionStart');
+      const btnSync = document.getElementById('btnKarmaSessionSync');
+      const btnReset = document.getElementById('btnKarmaSessionReset');
+
+      const hasKey = Boolean(state.apiKey && isValidGw2ApiKey(state.apiKey));
+      if (stEl) {
+        if (!hasKey) {
+          stEl.textContent = 'Standby — Connect API key with wallet scope';
+          stEl.className = 'badge badge-karma';
+        } else if (ks.walletScopeOk === false) {
+          stEl.textContent = 'API Key Missing wallet Scope (Standby)';
+          stEl.className = 'badge badge-danger';
+        } else if (ks.active) {
+          stEl.textContent = 'Live Session Active (Last Sync: ' + ks.lastSyncTime + ')';
+          stEl.className = 'badge badge-emerald';
+        } else {
+          stEl.textContent = 'Ready — Click Start Karma Session to snapshot wallet';
+          stEl.className = 'badge badge-sky';
+        }
+      }
+
+      if (curEl) curEl.textContent = 'Wallet Karma: ' + (Number.isFinite(ks.currentKarma) ? formatKarmaNum(ks.currentKarma) : '--');
+      const elapsedSec = (ks.active && ks.startTime > 0) ? Math.max(0, Math.floor((Date.now() - ks.startTime) / 1000)) : 0;
+      const delta = (ks.active && Number.isFinite(ks.currentKarma) && Number.isFinite(ks.startKarma))
+        ? (ks.currentKarma - ks.startKarma)
+        : null;
+
+      if (delEl) {
+        delEl.textContent = 'Session Gained: ' + (delta !== null ? ((delta >= 0 ? '+' : '') + formatKarmaNum(delta)) : '--');
+      }
+      if (elapEl) elapEl.textContent = 'Elapsed: ' + formatDurationMmSs(elapsedSec);
+      if (rateEl) {
+        if (!ks.active || delta === null) {
+          rateEl.textContent = 'Real Karma/hr: --';
+        } else if (isLt(elapsedSec, 60)) {
+          rateEl.textContent = 'Real Karma/hr: Collecting (1m+)';
+        } else {
+          const perHr = Math.max(0, Math.round((delta / elapsedSec) * 3600));
+          rateEl.textContent = 'Real Karma/hr: ' + formatKarmaNum(perHr) + '/hr';
+        }
+      }
+      if (btnStart) btnStart.disabled = !hasKey || ks.active;
+      if (btnSync) btnSync.disabled = !hasKey || !ks.active;
+      if (btnReset) btnReset.disabled = !ks.active;
+    }
+
+    function renderKarmaTab() {
+      updateKarmaSessionUI();
+      updateKarmaTabBadge();
+      const tc = getCycleInfo(false), cc = getCycleInfo(true);
+      const allK = state.karmaFishList || [];
+
+      const stBadge = document.getElementById('karmaCatalogStatusBadge');
+      if (stBadge) {
+        if (state.inFlightPublicCatalog) stBadge.textContent = 'Syncing /v2/items...';
+        else if (allK.length > 0) stBadge.textContent = 'Live GW2 API (' + allK.length + ' species)';
+        else stBadge.textContent = 'Catalog: Standby';
+      }
+
+      const activeNowList = allK.filter(k => isFishCatchableNow(k, tc, cc));
+      const highTierNow = activeNowList.filter(k => k.karma >= 1500);
+
+      const zoneScores = {};
+      activeNowList.forEach(k => {
+        if (!zoneScores[k.map]) zoneScores[k.map] = { map: k.map, activeCount: 0, maxKarma: 0, highTier: 0 };
+        zoneScores[k.map].activeCount++;
+        if (k.karma > zoneScores[k.map].maxKarma) zoneScores[k.map].maxKarma = k.karma;
+        if (k.karma >= 1500) zoneScores[k.map].highTier++;
+      });
+      const bestZone = Object.values(zoneScores).sort((a, b) => (b.highTier - a.highTier) || (b.maxKarma - a.maxKarma) || (b.activeCount - a.activeCount))[0] || null;
+
+      const elTot = document.getElementById('kpiKarmaSpeciesTotal');
+      const elSrc = document.getElementById('kpiKarmaSourceSub');
+      const elNow = document.getElementById('kpiKarmaCatchableNow');
+      const elHi = document.getElementById('kpiKarmaHighTierNow');
+      const elBz = document.getElementById('kpiKarmaBestZoneNow');
+      const elBzSub = document.getElementById('kpiKarmaBestZoneSub');
+      if (elTot) elTot.textContent = String(allK.length);
+      if (elSrc) elSrc.textContent = allK.length ? 'Live /v2/items + 1 Wiki exception' : 'Click Sync Live Karma Fish';
+      if (elNow) elNow.textContent = String(activeNowList.length);
+      if (elHi) elHi.textContent = String(highTierNow.length);
+      if (elBz) elBz.textContent = bestZone ? bestZone.map : '--';
+      if (elBzSub) elBzSub.textContent = bestZone ? (bestZone.highTier + ' high-tier active • up to ' + formatKarmaNum(bestZone.maxKarma) + ' Karma') : 'Ranked by live active high-karma targets';
+
+      const rGrid = document.getElementById('karmaRoutesGrid');
+      if (rGrid) {
+        const routeCards = KARMA_ROUTES_DATA.map(r => {
+          const ap = r.cycleType === 'cantha' ? cc.phase : tc.phase;
+          const isPeakNow = r.peakWindow === 'Any Time'
+            ? true
+            : (r.peakWindow === 'Day' ? (ap === 'Day' || ap === 'Dawn' || ap === 'Dusk') : (ap === 'Night' || ap === 'Dawn' || ap === 'Dusk'));
+          const matchingFish = allK.filter(k =>
+            r.matchItemIds.includes(k.itemId) || r.matchMaps.includes(k.map)
+          );
+          const activeFish = matchingFish.filter(k => isFishCatchableNow(k, tc, cc));
+          const maxK = matchingFish.reduce((mx, k) => Math.max(mx, k.karma), 0);
+          let synMissing = 0;
+          r.matchMaps.forEach(mp => { synMissing += getRouteSynergy(mp).totalMissing; });
+
+          return el('div', { className: 'karma-route-card' + (isPeakNow ? ' karma-peak-now' : '') }, [
+            el('div', { className: 'route-card-header' }, [
+              el('div', null, [
+                el('div', { className: 'route-title', text: r.name }),
+                el('div', { className: 'route-subtitle' }, [
+                  r.zoneLabel + ' • ',
+                  isPeakNow
+                    ? el('span', { style: { color: 'var(--emerald)', fontWeight: '700' }, text: 'Peak Window Active (' + r.peakWindow + ')' })
+                    : ('Best at ' + r.peakWindow)
+                ])
+              ]),
+              el('span', { className: 'karma-pill', text: maxK > 0 ? ('Up to ' + formatKarmaNum(maxK) + ' Karma') : 'Live API' })
+            ]),
+            el('div', { style: { fontSize: '0.79rem', color: 'var(--text-muted)' }, text: r.whyGood }),
+            el('div', { className: 'badges-row' }, [
+              el('span', { className: 'badge badge-emerald', text: activeFish.length + ' / ' + matchingFish.length + ' Karma Fish Active' }),
+              el('span', { className: 'badge badge-gold', text: 'Bait: ' + r.bait }),
+              synMissing > 0 ? el('span', { className: 'badge badge-sky', text: synMissing + ' Missing in Queue' }) : null
+            ]),
+            el('ol', { className: 'route-steps-list' }, r.steps.map(s => el('li', { text: s }))),
+            el('div', { className: 'route-card-footer' }, [
+              el('div', { className: 'badges-row' }, [
+                el('button', { type: 'button', className: 'wp-btn karma-wp-copy', dataset: { wp: r.waypoint }, text: r.waypoint }),
+                r.altWaypoint ? el('button', { type: 'button', className: 'wp-btn karma-wp-copy', dataset: { wp: r.altWaypoint }, text: r.altWaypoint }) : null
+              ]),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-sky btn-sm karma-route-filter-btn',
+                dataset: { map: r.matchMaps[0] || 'ALL' },
+                text: 'Filter List'
+              })
+            ])
+          ]);
+        });
+        rGrid.replaceChildren(...routeCards);
+      }
+
+      const kf = state.karmaFilters;
+      const q = String(kf.search || '').trim().toLowerCase();
+      const filtered = allK.filter(k =>
+        k.karma >= Number(kf.minKarma || 0) &&
+        (kf.map === 'ALL' || k.map === kf.map) &&
+        (!kf.catchableNow || isFishCatchableNow(k, tc, cc)) &&
+        (!kf.onlyMissing || k.neededForCollection) &&
+        (!q || (k.name + ' ' + k.map + ' ' + k.zoneDetail + ' ' + k.hole + ' ' + k.bait + ' ' + k.achName).toLowerCase().includes(q))
+      );
+
+      filtered.sort((a, b) => {
+        if (kf.sort === 'ACTIVE_FIRST') {
+          const ac = isFishCatchableNow(a, tc, cc) ? 1 : 0;
+          const bc = isFishCatchableNow(b, tc, cc) ? 1 : 0;
+          if (ac !== bc) return bc - ac;
+          return (b.karma - a.karma) || a.name.localeCompare(b.name);
+        }
+        if (kf.sort === 'MAP_AZ') return a.map.localeCompare(b.map) || (b.karma - a.karma) || a.name.localeCompare(b.name);
+        return (b.karma - a.karma) || a.name.localeCompare(b.name);
+      });
+
+      const hdrTitle = document.getElementById('karmaTableHeaderTitle');
+      if (hdrTitle) {
+        hdrTitle.textContent = filtered.length !== allK.length
+          ? ('Live Karma Fish Directory (' + filtered.length + ' of ' + allK.length + ' shown)')
+          : ('Live Karma Fish Directory (' + filtered.length + ')');
+      }
+
+      const container = document.getElementById('karmaFishTableContainer');
+      if (!container) return;
+      if (allK.length === 0) {
+        container.replaceChildren(
+          el('div', { className: 'state-box' }, [
+            el('h3', { style: { fontSize: '1rem', fontWeight: '800' }, text: state.inFlightPublicCatalog ? 'Loading Live Karma Fish from GW2 API...' : 'No Karma Fish Loaded Yet' }),
+            el('p', { style: { color: 'var(--text-muted)', fontSize: '0.84rem' }, text: 'Click "Sync Live Karma Fish" above to fetch all live fishing items directly from ArenaNet /v2/items.' })
+          ])
+        );
+        return;
+      }
+
+      if (filtered.length === 0) {
+        container.replaceChildren(
+          el('div', { className: 'state-box' }, [
+            el('h3', { style: { fontSize: '1rem', fontWeight: '800' }, text: 'No Karma Fish Match Current Filters' }),
+            el('p', { style: { color: 'var(--text-muted)', fontSize: '0.84rem' }, text: 'Try lowering the Minimum Karma tier or clearing the search / Catchable Now toggles.' })
+          ])
+        );
+        return;
+      }
+
+      const rows = filtered.map(k => {
+        const cn = isFishCatchableNow(k, tc, cc);
+        const rarityClass = 'rarity-' + k.rarity;
+        const wikiUrl = 'https://wiki.guildwars2.com/wiki/' + encodeURIComponent(k.name.replace(/\s+/g, '_'));
+        const nameKids = [
+          el('strong', { className: rarityClass, text: k.name }),
+          ' ',
+          el('span', { className: 'karma-source-tag' + (k.sourceKind === 'wiki' ? ' wiki-quirk' : ''), title: k.sourceNote, text: k.sourceKind === 'wiki' ? 'Wiki Verified' : 'Live API' })
+        ];
+        if (k.neededForCollection) {
+          nameKids.push(' ', el('span', { className: 'avid-tag', text: 'Needed' }));
+        }
+        const timeKids = [el('span', { className: 'time-pill', text: k.time })];
+        if (cn) {
+          timeKids.push(el('div', { className: 'status-now' }, [el('span', { className: 'dot-live' }), 'Catchable Now']));
+        }
+        const locKids = [el('div', { style: { fontWeight: '700', color: 'var(--gold)' }, text: k.zoneDetail })];
+        if (k.waypoint) {
+          locKids.push(el('button', { type: 'button', className: 'wp-btn karma-wp-copy', style: { marginTop: '0.2rem' }, dataset: { wp: k.waypoint }, text: k.waypoint }));
+        }
+
+        return el('tr', { className: 'fish-row ' + (cn ? 'catchable-now' : 'not-catchable') }, [
+          el('td', null, [
+            el('div', { className: 'fish-cell' }, [
+              el('img', { className: 'fish-icon ' + rarityClass, src: k.icon, alt: '', dataset: { itemId: String(k.itemId) } }),
+              el('div', null, [
+                el('div', null, nameKids),
+                el('div', { className: 'ach-subtitle', text: k.achName })
+              ])
+            ])
+          ]),
+          el('td', null, [el('span', { className: 'karma-pill', text: formatKarmaNum(k.karma) + ' Karma' })]),
+          el('td', null, locKids),
+          el('td', null, [el('span', { style: { color: 'var(--sky)', fontWeight: '700', fontSize: '0.8rem' }, text: k.hole })]),
+          el('td', null, [el('span', { className: 'bait-pill', text: k.bait })]),
+          el('td', null, timeKids),
+          el('td', { style: { textAlign: 'right', whiteSpace: 'nowrap' } }, [
+            el('a', { className: 'wiki-link', href: wikiUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Wiki ↗' })
+          ])
+        ]);
+      });
+
+      const tbl = el('table', null, [
+        el('thead', null, [
+          el('tr', null, [
+            el('th', { text: 'Karma Fish' }),
+            el('th', { text: 'Release Payout' }),
+            el('th', { text: 'Zone & WP' }),
+            el('th', { text: 'Fishing Hole' }),
+            el('th', { text: 'Favored Bait' }),
+            el('th', { text: 'Time Window' }),
+            el('th', { style: { textAlign: 'right' }, text: 'Ref' })
+          ])
+        ]),
+        el('tbody', null, rows)
+      ]);
+      container.replaceChildren(tbl);
+    }
+
     function switchPrimaryTab(t) {
       state.activeTab = t;
       document.getElementById('tabBtnCompletion')?.classList.toggle('active', t === 'completion');
       document.getElementById('tabBtnRoutes')?.classList.toggle('active', t === 'routes');
       document.getElementById('tabBtnDaily')?.classList.toggle('active', t === 'daily');
+      document.getElementById('tabBtnKarma')?.classList.toggle('active', t === 'karma');
       document.getElementById('tabPaneCompletion')?.classList.toggle('active', t === 'completion');
       document.getElementById('tabPaneRoutes')?.classList.toggle('active', t === 'routes');
       document.getElementById('tabPaneDaily')?.classList.toggle('active', t === 'daily');
+      document.getElementById('tabPaneKarma')?.classList.toggle('active', t === 'karma');
       if (t === 'routes') { renderProfitableRoutesTab(); queueAutoRouteSync(false); if (!state.tpLiveSynced) fetchLiveTradingPostPrices(); }
       if (t === 'daily') { renderDailyCatchPanel(); renderDiagnosticsPanel(); }
+      if (t === 'karma') {
+        renderKarmaTab();
+        if (!state.karmaFishList.length) ensurePublicFishingCatalogLoaded(false);
+      }
     }
 
     function rebuildFishItemsFromCatalog() {
@@ -3258,6 +4089,8 @@
         SafeStore.setItem('gw2_fishing_local_caught_v1', JSON.stringify(state.localCaughtIds));
       }
       state.allFishItems = items;
+      rebuildKarmaFishListFromCache();
+      if (state.activeTab === 'karma') renderKarmaTab();
     }
 
 function loadLiveGW2Data(isBg, preloadedAccount) {
@@ -3321,7 +4154,7 @@ function loadLiveGW2Data(isBg, preloadedAccount) {
           return fetchChunkedGw2('/achievements', ids, 'lang=en').then(ad => {
             state.achievementsCatalog = Array.isArray(ad) ? ad : [];
             state.catalogSource = 'live';
-            const iIds = [];
+            const iIds = [101523, 100517, 102437, 103280];
             state.achievementsCatalog.forEach(ac => (ac.bits || []).forEach(b => { if (b.type === 'Item' && b.id) iIds.push(b.id); }));
             if (!iIds.length) return Promise.resolve();
             return fetchChunkedGw2('/items', iIds, 'lang=en').then(its => {
@@ -3977,6 +4810,26 @@ function wireCollapsiblePanel(sectionId, headerId, stopPropId) {
         updateAmbergrisGoalUI();
         renderDailyCatchPanel();
       });
+
+      /* Tab 4 Karma Fishing Delegated Clicks */
+      document.getElementById('tabPaneKarma')?.addEventListener('click', ev => {
+        const wpBtn = ev.target.closest('.karma-wp-copy');
+        if (wpBtn) { copyTextToClipboard(wpBtn.dataset.wp, 'Copied waypoint!'); return; }
+        const fltBtn = ev.target.closest('.karma-route-filter-btn');
+        if (fltBtn) {
+          const mp = fltBtn.dataset.map || 'ALL';
+          state.karmaFilters.map = mp;
+          const sel = document.getElementById('karmaMapFilter');
+          if (sel) {
+            if (mp !== 'ALL' && !Array.from(sel.options).some(o => o.value === mp)) {
+              sel.appendChild(el('option', { value: mp, text: mp }));
+            }
+            sel.value = mp;
+          }
+          renderKarmaTab();
+          document.getElementById('karmaFishTableContainer')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
     }
 
     function readAndStripUrlToken() {
@@ -4021,6 +4874,36 @@ function wireCollapsiblePanel(sectionId, headerId, stopPropId) {
         document.getElementById('tabBtnCompletion')?.addEventListener('click', () => switchPrimaryTab('completion'));
         document.getElementById('tabBtnRoutes')?.addEventListener('click', () => switchPrimaryTab('routes'));
         document.getElementById('tabBtnDaily')?.addEventListener('click', () => switchPrimaryTab('daily'));
+        document.getElementById('tabBtnKarma')?.addEventListener('click', () => switchPrimaryTab('karma'));
+        document.getElementById('btnSyncKarmaCatalog')?.addEventListener('click', () => ensurePublicFishingCatalogLoaded(true));
+        document.getElementById('btnKarmaSessionStart')?.addEventListener('click', () => fetchWalletKarmaNow(true));
+        document.getElementById('btnKarmaSessionSync')?.addEventListener('click', () => {
+          fetchWalletKarmaNow(false).then(v => { if (v !== null) showToast('Synced live wallet: ' + formatKarmaNum(v) + ' Karma'); });
+        });
+        document.getElementById('btnKarmaSessionReset')?.addEventListener('click', () => {
+          state.karmaSession.active = false;
+          state.karmaSession.startKarma = null;
+          state.karmaSession.startTime = 0;
+          updateKarmaSessionUI();
+          showToast('Karma session stopped and reset.');
+        });
+        document.getElementById('karmaSearchInput')?.addEventListener('input', e => { state.karmaFilters.search = e.target.value; renderKarmaTab(); });
+        document.getElementById('karmaMapFilter')?.addEventListener('change', e => { state.karmaFilters.map = e.target.value; renderKarmaTab(); });
+        document.getElementById('karmaMinFilter')?.addEventListener('change', e => { state.karmaFilters.minKarma = Number(e.target.value || 0); renderKarmaTab(); });
+        document.getElementById('karmaSortSelect')?.addEventListener('change', e => { state.karmaFilters.sort = e.target.value; renderKarmaTab(); });
+        document.getElementById('karmaCatchableNowToggle')?.addEventListener('change', e => { state.karmaFilters.catchableNow = e.target.checked; renderKarmaTab(); });
+        document.getElementById('karmaOnlyMissingToggle')?.addEventListener('change', e => { state.karmaFilters.onlyMissing = e.target.checked; renderKarmaTab(); });
+        document.getElementById('btnResetKarmaFilters')?.addEventListener('click', () => {
+          state.karmaFilters = { search: '', map: 'ALL', minKarma: 0, sort: 'KARMA_DESC', catchableNow: false, onlyMissing: false };
+          const ks = document.getElementById('karmaSearchInput'); if (ks) ks.value = '';
+          const km = document.getElementById('karmaMapFilter'); if (km) km.value = 'ALL';
+          const kn = document.getElementById('karmaMinFilter'); if (kn) kn.value = '0';
+          const kr = document.getElementById('karmaSortSelect'); if (kr) kr.value = 'KARMA_DESC';
+          setChk('karmaCatchableNowToggle', false);
+          setChk('karmaOnlyMissingToggle', false);
+          renderKarmaTab();
+          showToast('Karma filters cleared.');
+        });
 
         document.getElementById('btnSaveConnect')?.addEventListener('click', () => {
           const inp = document.getElementById('apiKeyInput');
@@ -4046,6 +4929,7 @@ function wireCollapsiblePanel(sectionId, headerId, stopPropId) {
           state.accountAchievementsMap = {};
           state.accountMasteriesMap = {};
           state.accountVaultCounts = {};
+          state.karmaSession = { active: false, startKarma: null, currentKarma: null, startTime: 0, walletScopeOk: null, lastSyncTime: '--', inFlight: false };
           state.itemCache = {};
           state.allFishItems = [];
           state.collections = [];
@@ -4233,8 +5117,19 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
         updateAmbergrisGoalUI();
         renderDailyCatchPanel();
         renderDiagnosticsPanel();
+        try {
+          if (window.self !== window.top) {
+            document.documentElement.classList.add('tylex-embedded');
+            document.body.classList.add('tylex-embedded');
+          }
+        } catch (_) {
+          document.documentElement.classList.add('tylex-embedded');
+          document.body.classList.add('tylex-embedded');
+        }
         renderProfitableRoutesTab();
+        renderKarmaTab();
         fetchLiveDailyCatchFromWiki(true);
+        if (!state.apiKey) ensurePublicFishingCatalogLoaded(false);
         fetchLiveTradingPostPrices();
         checkGw2BuildVersion(true);
 
@@ -4245,7 +5140,12 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
           const rb = document.getElementById('dailyCatchResetBadge');
           if (rb) rb.textContent = getUtcResetCountdownText();
           liveSyncTicks++;
-          if (liveSyncTicks % 60 === 0) fetchLiveTradingPostPrices();
+          if (state.karmaSession.active) updateKarmaSessionUI();
+          if (liveSyncTicks % 30 === 0) updateKarmaTabBadge();
+          if (liveSyncTicks % 60 === 0) {
+            fetchLiveTradingPostPrices();
+            if (state.karmaSession.active && state.apiKey && !state.isDemo) fetchWalletKarmaNow(false);
+          }
           if (liveSyncTicks % 300 === 0 && state.apiKey && !state.isDemo) loadLiveGW2Data(true);
           if (liveSyncTicks % 3600 === 0) {
             checkGw2BuildVersion(false);
@@ -4407,7 +5307,7 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
         applyIncomingMapSyncPayload(ev.data);
         return;
       }
-      if (ev.data.type === 'TYLEX_GW2_THEME_SYNC') {
+      if (ev.data.type === 'TYLEX_GW2_THEME_SYNC' || ev.data.type === 'TYLEX_THEME_SYNC') {
         applyBackgroundTheme(ev.data.theme || ev.data.payload || ev.data);
         return;
       }
@@ -4416,7 +5316,7 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
         queueAutoRouteSync(false);
         return;
       }
-      if (ev.data.type === 'TYLEX_GW2_TOKEN' || ev.data.type === 'TYLEX_GW2_STATE_SYNC') {
+      if (ev.data.type === 'TYLEX_GW2_TOKEN' || ev.data.type === 'TYLEX_GW2_STATE_SYNC' || ev.data.type === 'TYLEX_STATE_SYNC' || ev.data.type === 'TYLEX_API_KEY_SYNC') {
         if (ev.data.theme) applyBackgroundTheme(ev.data.theme);
         if (ev.data.aiInsight) applyIncomingAiInsight(ev.data.aiInsight);
         if (ev.data.buildId && Number(ev.data.buildId) > 0) {
