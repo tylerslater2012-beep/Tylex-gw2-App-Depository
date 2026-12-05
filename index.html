@@ -19353,12 +19353,22 @@ applyDynamicGw2ThemeAndBackground(false);
 }
 function __tylexPostSafe(targetWin, payload, explicitOrigin) {
   if (!targetWin || typeof targetWin.postMessage !== "function") return;
+  var isOpaqueChild = false;
+  try {
+    if (explicitOrigin === "null" || (targetWin.location && targetWin.location.origin === "null")) {
+      isOpaqueChild = true;
+    }
+  } catch (e) {
+    isOpaqueChild = (explicitOrigin === "null");
+  }
+  if (isOpaqueChild) {
+    targetWin.postMessage(payload, String.fromCharCode(42));
+    return;
+  }
   var targetOrigin = __tylexResolveTargetOrigin(targetWin, explicitOrigin);
   if (targetOrigin === "*" || targetOrigin === "null") {
-    var scrubbed = Object.assign({}, payload);
-    /* preserve secret payload for authenticated relay */
     var fallbackOrigin = (typeof window !== "undefined" && window.location && window.location.origin && window.location.origin !== "null") ? window.location.origin : String.fromCharCode(42);
-    targetWin.postMessage(scrubbed, fallbackOrigin);
+    targetWin.postMessage(payload, fallbackOrigin);
     return;
   }
   targetWin.postMessage(payload, targetOrigin);

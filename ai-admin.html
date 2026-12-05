@@ -1409,6 +1409,13 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
               if (!d || typeof d !== "object") return;
               if (d.type === "TYLEX_AI_CONFIG" && typeof d.proxyUrl === "string") {
                 var clean = normalizeAndValidateProxyUrl(d.proxyUrl);
+                var bcSec = typeof (d.sessionSecret || d.secret) === "string" ? String(d.sessionSecret || d.secret).replace(/[\r\n\t\s]+/g, "").trim() : "";
+                if (bcSec) {
+                  state.proxySecretMem = bcSec;
+                  storeSet(KEYS.proxySecretSession, bcSec, true);
+                  try { localStorage.setItem("tylex_ai_admin_secret", bcSec); } catch (e) {}
+                  if (byId("proxySecretInput") && !byId("proxySecretInput").value.trim()) byId("proxySecretInput").value = bcSec;
+                }
                 if (clean && clean !== state.proxyUrl) {
                   state.proxyUrl = clean;
                   storeSet(KEYS.proxyUrl, clean, false);
@@ -1450,7 +1457,15 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
                 if (byId("proxySecretInput") && !byId("proxySecretInput").value.trim()) byId("proxySecretInput").value = secVal;
               }
               if (!state.proxyConnected) {
-                setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Loaded Proxy URL from parent shell. Click Save & Test Handshake.");
+                setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Loaded Proxy URL from parent shell. Verifying handshake...");
+                if (getActiveProxyUrl() && getActiveAdminSecret() && !state.autoHandshakeRan) {
+                  state.autoHandshakeRan = true;
+                  callProxyDirect("admin_ping", {}, true, TIMEOUT_FAST_MS).then(function (res) {
+                    if (res && res.ok) {
+                      setProxyStatus("CONNECTED", "connected", "CONNECTED — Restored & verified at " + fmtTime(new Date().toISOString()) + " (GW2 Build: " + (res.gw2BuildId || "N/A") + ")");
+                    }
+                  });
+                }
               }
             }
             updatePersistencePill();
