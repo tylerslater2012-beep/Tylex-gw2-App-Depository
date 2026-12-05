@@ -1304,10 +1304,37 @@
         }
       }
 
+      function __tylexResolveTargetOrigin(targetWin, explicitOrigin) {
+  if (typeof explicitOrigin === "string" && (explicitOrigin.indexOf("https://") === 0 || explicitOrigin.indexOf("http://") === 0)) {
+    return explicitOrigin;
+  }
+  try {
+    if (targetWin && targetWin.location && targetWin.location.origin && targetWin.location.origin !== "null") {
+      return targetWin.location.origin;
+    }
+  } catch (e) {}
+  if (typeof window !== "undefined" && window.location && (window.location.protocol === "https:" || window.location.protocol === "http:") && window.location.origin && window.location.origin !== "null") {
+    return window.location.origin;
+  }
+  return "*";
+}
+function __tylexPostSafe(targetWin, payload, explicitOrigin) {
+  if (!targetWin || typeof targetWin.postMessage !== "function") return;
+  var targetOrigin = __tylexResolveTargetOrigin(targetWin, explicitOrigin);
+  if (targetOrigin === "*") {
+    var scrubbed = Object.assign({}, payload);
+    if (Object.prototype.hasOwnProperty.call(scrubbed, "sessionSecret")) scrubbed.sessionSecret = "";
+    if (Object.prototype.hasOwnProperty.call(scrubbed, "secret")) scrubbed.secret = "";
+    targetWin.postMessage(scrubbed, (typeof document !== "undefined" && document.referrer && document.referrer.indexOf("https://") === 0) ? new URL(document.referrer).origin : window.location.origin);
+    return;
+  }
+  targetWin.postMessage(payload, targetOrigin);
+}
+
       function postToParentShell(msgObj) {
         try {
           if (window.parent && window.parent !== window) {
-            window.parent.postMessage(msgObj, "*");
+            __tylexPostSafe(window.parent, msgObj, document.referrer);
           }
         } catch (e) {}
       }

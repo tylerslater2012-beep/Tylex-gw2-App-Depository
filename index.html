@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <meta name="module-version" content="v2.0.1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://render.guildwars2.com https://wiki.guildwars2.com https://tiles.guildwars2.com; connect-src 'self' 'self' https://api.guildwars2.com https://wiki.guildwars2.com https://api.datawars2.ie https://api.gw2efficiency.com https://gw2efficiency.com https://gw2timer.com https://script.google.com https://script.googleusercontent.com; frame-src 'self' blob: data: https://ko-fi.com; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://render.guildwars2.com https://wiki.guildwars2.com https://tiles.guildwars2.com; connect-src 'self' https://api.guildwars2.com https://wiki.guildwars2.com https://api.datawars2.ie https://api.gw2efficiency.com https://gw2efficiency.com https://gw2timer.com https://script.google.com https://script.googleusercontent.com; frame-src 'self' blob: data: https://ko-fi.com; object-src 'none'; base-uri 'self';" />
   <title>Tylex' GW2 App Depository — Shell &amp; Google Sites Packager (v2.0.1)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1420'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23d4af37' stroke-width='3'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23f5d76e' font-family='Georgia,serif' font-weight='700' font-size='34'%3ET%3C/text%3E%3C/svg%3E" />
   <style>
@@ -3080,7 +3080,7 @@
         }
         if (ctx.isLocalFile) {
           try {
-            ctx.win.postMessage(payload, "*");
+            __tylexPostSafe(ctx.win, payload, ctx.origin);
             return true;
           } catch (e2) {
             return false;
@@ -3090,7 +3090,7 @@
       }
       if (containsSensitiveData) return false;
       try {
-        ctx.win.postMessage(payload, "*");
+        __tylexPostSafe(ctx.win, payload, ctx.origin);
         return true;
       } catch (e3) {
         return false;
@@ -19205,13 +19205,40 @@ applyDynamicGw2ThemeAndBackground(false);
     };
   }
 
+  function __tylexResolveTargetOrigin(targetWin, explicitOrigin) {
+  if (typeof explicitOrigin === "string" && (explicitOrigin.indexOf("https://") === 0 || explicitOrigin.indexOf("http://") === 0)) {
+    return explicitOrigin;
+  }
+  try {
+    if (targetWin && targetWin.location && targetWin.location.origin && targetWin.location.origin !== "null") {
+      return targetWin.location.origin;
+    }
+  } catch (e) {}
+  if (typeof window !== "undefined" && window.location && (window.location.protocol === "https:" || window.location.protocol === "http:") && window.location.origin && window.location.origin !== "null") {
+    return window.location.origin;
+  }
+  return "*";
+}
+function __tylexPostSafe(targetWin, payload, explicitOrigin) {
+  if (!targetWin || typeof targetWin.postMessage !== "function") return;
+  var targetOrigin = __tylexResolveTargetOrigin(targetWin, explicitOrigin);
+  if (targetOrigin === "*") {
+    var scrubbed = Object.assign({}, payload);
+    if (Object.prototype.hasOwnProperty.call(scrubbed, "sessionSecret")) scrubbed.sessionSecret = "";
+    if (Object.prototype.hasOwnProperty.call(scrubbed, "secret")) scrubbed.secret = "";
+    targetWin.postMessage(scrubbed, (typeof window !== "undefined" && window.location && window.location.origin && window.location.origin !== "null") ? window.location.origin : "*");
+    return;
+  }
+  targetWin.postMessage(payload, targetOrigin);
+}
+
   function pushConfigToFrames() {
     var payload = buildConfigPayload();
     var frames = document.querySelectorAll("iframe");
     for (var i = 0; frames.length > i; i += 1) {
       try {
         if (frames[i].contentWindow) {
-          frames[i].contentWindow.postMessage(payload, "*");
+          __tylexPostSafe(frames[i].contentWindow, payload, null);
         }
       } catch (e) {}
     }
@@ -19258,7 +19285,7 @@ applyDynamicGw2ThemeAndBackground(false);
         }
       }
       if (evt.source) {
-        try { evt.source.postMessage(buildConfigPayload(), "*"); } catch (e) {}
+        try { __tylexPostSafe(evt.source, buildConfigPayload(), evt.origin); } catch (e) {}
       }
       pushConfigToFrames();
       return;
@@ -19266,7 +19293,7 @@ applyDynamicGw2ThemeAndBackground(false);
 
     if (msg.type === "TYLEX_REQUEST_AI_CONFIG") {
       if (evt.source) {
-        try { evt.source.postMessage(buildConfigPayload(), "*"); } catch (e) {}
+        try { __tylexPostSafe(evt.source, buildConfigPayload(), evt.origin); } catch (e) {}
       }
       return;
     }
