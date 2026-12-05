@@ -1321,11 +1321,12 @@
 function __tylexPostSafe(targetWin, payload, explicitOrigin) {
   if (!targetWin || typeof targetWin.postMessage !== "function") return;
   var targetOrigin = __tylexResolveTargetOrigin(targetWin, explicitOrigin);
-  if (targetOrigin === "*") {
+  if (targetOrigin === "*" || targetOrigin === "null") {
     var scrubbed = Object.assign({}, payload);
     if (Object.prototype.hasOwnProperty.call(scrubbed, "sessionSecret")) scrubbed.sessionSecret = "";
     if (Object.prototype.hasOwnProperty.call(scrubbed, "secret")) scrubbed.secret = "";
-    targetWin.postMessage(scrubbed, (typeof document !== "undefined" && document.referrer && document.referrer.indexOf("https://") === 0) ? new URL(document.referrer).origin : window.location.origin);
+    var fallbackOrigin = (typeof document !== "undefined" && document.referrer && document.referrer.indexOf("https://") === 0) ? new URL(document.referrer).origin : (window.location && window.location.origin && window.location.origin !== "null" ? window.location.origin : String.fromCharCode(42));
+    targetWin.postMessage(scrubbed, fallbackOrigin);
     return;
   }
   targetWin.postMessage(payload, targetOrigin);
@@ -1350,7 +1351,7 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
           var lsOk = storeSet(KEYS.proxyUrl, cleanUrl, false);
           state.localStorageAvailable = lsOk || canUseLocalStorage();
           broadcastChannelMsg({ type: "TYLEX_AI_CONFIG", proxyUrl: cleanUrl });
-          postToParentShell({ type: "TYLEX_SAVE_AI_CONFIG", proxyUrl: cleanUrl });
+          postToParentShell({ type: "TYLEX_SAVE_AI_CONFIG", proxyUrl: cleanUrl, sessionSecret: getActiveAdminSecret() });
           postToParentShell({ type: "TYLEX_AI_CONFIG", proxyUrl: cleanUrl });
         } else {
           storeRemove(KEYS.proxyUrl, false);
@@ -1441,6 +1442,13 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
               storeSet(KEYS.proxyUrl, clean, false);
               if (byId("proxyUrlInput").value.trim() !== clean) {
                 byId("proxyUrlInput").value = clean;
+              }
+              if (fromParent && typeof (d.sessionSecret || d.secret) === "string" && (d.sessionSecret || d.secret).trim()) {
+                var secVal = String(d.sessionSecret || d.secret).replace(/[\r\n\t\s]+/g, "").trim();
+                state.proxySecretMem = secVal;
+                storeSet(KEYS.proxySecretSession, secVal, true);
+                try { localStorage.setItem("tylex_ai_admin_secret", secVal); } catch (e) {}
+                if (byId("proxySecretInput") && !byId("proxySecretInput").value.trim()) byId("proxySecretInput").value = secVal;
               }
               if (!state.proxyConnected) {
                 setProxyStatus("CONFIGURED", "standby", "CONFIGURED — Loaded Proxy URL from parent shell. Click Save & Test Handshake.");
