@@ -1099,6 +1099,10 @@
     }
     .app-tile.locked { border-color: rgba(224, 82, 84, 0.45); }
     .app-tile.pin-locked { border-color: rgba(245, 158, 11, 0.55); }
+    .app-tile.maintenance { border-color: rgba(245, 158, 11, 0.65); }
+    .app-tile.offline { border-color: rgba(224, 82, 84, 0.65); }
+    a.nav-btn, a.apps-dd-item, a.btn { text-decoration: none; box-sizing: border-box; }
+    a.nav-btn, a.btn { display: inline-flex; align-items: center; justify-content: center; }
     .app-page-shell {
       background: rgba(15, 20, 32, 0.86);
       border: 1px solid var(--border-strong);
@@ -1358,21 +1362,21 @@
         </h1>
       </div>
       <nav class="suite-nav" aria-label="Primary Depository Navigation" style="flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:2px;scrollbar-width:thin;">
-        <button type="button" class="nav-btn active" id="navHomeBtn" data-action="go-home" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Depository Home</button>
-        <button type="button" class="nav-btn" id="navTodoBtn" data-action="go-todo-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">To Do List</button>
-        <button type="button" class="nav-btn" id="navItemSearchBtn" data-action="go-item-search-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Universal Search</button>
-        <button type="button" class="nav-btn" id="navDailyTasksBtn" data-action="go-daily-tasks-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Daily Tasks</button>
-        <button type="button" class="nav-btn" id="navApiBtn" data-action="go-api-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">API Explorer</button>
-        <button type="button" class="nav-btn" id="navEventsBtn" data-action="go-events-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Event Timers</button>
-        <button type="button" class="nav-btn" id="navPsnaBtn" data-action="go-psna-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Pact Supply</button>
-        <button type="button" class="nav-btn" id="navFestivalsBtn" data-action="go-festivals-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Festivals &amp; Events</button>
-        <button type="button" class="nav-btn" id="navBlSalesBtn" data-action="go-bl-sales-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">BLTC Sales</button>
-        <button type="button" class="nav-btn" id="navPatchNotesBtn" data-action="go-patch-notes-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Patch Notes</button>
-        <button type="button" class="nav-btn" id="navContactBtn" data-action="go-contact-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Contact &amp; Requests</button>
-        <button type="button" class="nav-btn" id="navSupportBtn" data-action="go-support-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Support / Tip</button>
+        <a href="#home" class="nav-btn active" id="navHomeBtn" data-action="go-home" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Depository Home</a>
+        <a href="#todo" class="nav-btn" id="navTodoBtn" data-action="go-todo-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">To Do List</a>
+        <a href="#search" class="nav-btn" id="navItemSearchBtn" data-action="go-item-search-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Universal Search</a>
+        <a href="#daily" class="nav-btn" id="navDailyTasksBtn" data-action="go-daily-tasks-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Daily Tasks</a>
+        <a href="#api" class="nav-btn" id="navApiBtn" data-action="go-api-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">API Explorer</a>
+        <a href="#events" class="nav-btn" id="navEventsBtn" data-action="go-events-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Event Timers</a>
+        <a href="#psna" class="nav-btn" id="navPsnaBtn" data-action="go-psna-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Pact Supply</a>
+        <a href="#festivals" class="nav-btn" id="navFestivalsBtn" data-action="go-festivals-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Festivals &amp; Events</a>
+        <a href="#bltc" class="nav-btn" id="navBlSalesBtn" data-action="go-bl-sales-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">BLTC Sales</a>
+        <a href="#patchnotes" class="nav-btn" id="navPatchNotesBtn" data-action="go-patch-notes-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Patch Notes</a>
+        <a href="#contact" class="nav-btn" id="navContactBtn" data-action="go-contact-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Contact &amp; Requests</a>
+        <a href="#support" class="nav-btn" id="navSupportBtn" data-action="go-support-page" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Support / Tip</a>
         <button type="button" class="nav-btn hidden" id="navAuditBtn" data-action="open-audit-modal" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Audit &amp; Versions</button>
         <div class="apps-dd-wrap" id="appsDdWrap" style="flex-shrink:0;">
-          <button type="button" class="nav-btn" id="navAppsBtn" data-action="go-apps-home" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Apps</button>
+          <a href="#apps" class="nav-btn" id="navAppsBtn" data-action="go-apps-home" style="white-space:nowrap;flex-shrink:0;padding:8px 11px;font-size:0.8rem;">Apps</a>
           <div class="apps-dd-menu" id="appsDdMenu"></div>
         </div>
         <button type="button" class="btn btn-crimson hidden" id="adminToggleBtn" data-action="toggle-admin" style="white-space:nowrap;flex-shrink:0;">Admin / Build Mode: OFF</button>
@@ -2678,9 +2682,182 @@
       return saved.pinHash === appObj.pinHash && Number(saved.pinVersion || 0) === Number(appObj.pinVersion || 0);
     }
 
+    var LIVE_STATUS_ALLOWED = ["online", "maintenance", "offline"];
+
+    function getLiveStatusMap() {
+      if (!state.liveModuleStatuses || typeof state.liveModuleStatuses !== "object") {
+        state.liveModuleStatuses = {};
+      }
+      return state.liveModuleStatuses;
+    }
+
+    function getEffectiveModuleStatus(appObj) {
+      if (!appObj || !appObj.id) return "online";
+      var map = getLiveStatusMap();
+      var raw = String(map[appObj.id] || appObj.liveStatus || "online").toLowerCase().trim();
+      return LIVE_STATUS_ALLOWED.indexOf(raw) !== -1 ? raw : "online";
+    }
+
+    function isValidLiveProxyUrl(raw) {
+      try {
+        var u = new URL(String(raw || "").trim());
+        var host = u.hostname.toLowerCase();
+        return u.protocol === "https:" && (host === "script.google.com" || host === "script.googleusercontent.com");
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function resolveLiveProxyUrl() {
+      var candidates = [];
+      try {
+        if (window.TylexAI) {
+          if (typeof window.TylexAI.getProxyUrl === "function") candidates.push(window.TylexAI.getProxyUrl());
+          if (typeof window.TylexAI.getConfig === "function") {
+            var cfg = window.TylexAI.getConfig();
+            if (cfg && cfg.proxyUrl) candidates.push(cfg.proxyUrl);
+          }
+          if (window.TylexAI.config && window.TylexAI.config.proxyUrl) candidates.push(window.TylexAI.config.proxyUrl);
+          if (window.TylexAI.proxyUrl) candidates.push(window.TylexAI.proxyUrl);
+        }
+      } catch (e) {}
+      try {
+        candidates.push(localStorage.getItem("tylex_ai_proxy_url") || "");
+      } catch (e) {}
+      for (var i = 0; candidates.length > i; i += 1) {
+        var c = String(candidates[i] || "").trim().split("?")[0];
+        if (isValidLiveProxyUrl(c)) return c;
+      }
+      return "";
+    }
+
+    function resolveLiveAdminSecret() {
+      var candidates = [];
+      try {
+        if (window.TylexAI && typeof window.TylexAI.getAdminSecret === "function") {
+          candidates.push(window.TylexAI.getAdminSecret());
+        }
+      } catch (e) {}
+      try { candidates.push(localStorage.getItem("tylex_ai_admin_secret") || ""); } catch (e) {}
+      try { candidates.push(sessionStorage.getItem("tylex_ai_admin_secret_session") || ""); } catch (e) {}
+      for (var i = 0; candidates.length > i; i += 1) {
+        var clean = String(candidates[i] || "").replace(/[\r\n\t\s]+/g, "").trim();
+        if (clean) return clean;
+      }
+      return "";
+    }
+
+    function syncLiveModuleStatuses(isRetry) {
+      var proxyUrl = resolveLiveProxyUrl();
+      if (!proxyUrl) {
+        if (!isRetry) {
+          setTimeout(function () { syncLiveModuleStatuses(true); }, 900);
+        }
+        return;
+      }
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+      fetch(proxyUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "get_module_statuses", payload: {} }),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      }).then(function (data) {
+        if (!data || !data.ok || !data.statuses || typeof data.statuses !== "object") return;
+        var prev = JSON.stringify(getLiveStatusMap());
+        var nextMap = {};
+        Object.keys(data.statuses).forEach(function (k) {
+          var v = String(data.statuses[k] || "").toLowerCase().trim();
+          if (LIVE_STATUS_ALLOWED.indexOf(v) !== -1) nextMap[k] = v;
+        });
+        state.liveModuleStatuses = nextMap;
+        if (JSON.stringify(nextMap) !== prev) {
+          renderAll(true);
+        }
+      }).catch(function () {
+        // Non-blocking fallback to default online/accessMode states
+      }).finally(function () {
+        if (timer) clearTimeout(timer);
+      });
+    }
+
+    function pushLiveModuleStatus(appObj, nextStatus, btnEl) {
+      if (!isOwner() || !appObj || !appObj.id) return;
+      var proxyUrl = resolveLiveProxyUrl();
+      if (!proxyUrl) {
+        showToast("Proxy URL not configured. Set your Apps Script URL in AI Proxy Settings first.");
+        return;
+      }
+      var secret = resolveLiveAdminSecret();
+      if (!secret) {
+        showToast("Admin Proxy Secret not found. Save your Admin Secret in AI Proxy Settings first.");
+        return;
+      }
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "Saving...";
+      }
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 9000) : null;
+      fetch(proxyUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "set_module_status",
+          secret: secret,
+          payload: { moduleId: appObj.id, status: nextStatus }
+        }),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      }).then(function (data) {
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) ? data.error : "Status update rejected by proxy.");
+        }
+        if (data.statuses && typeof data.statuses === "object") {
+          state.liveModuleStatuses = data.statuses;
+        } else {
+          getLiveStatusMap()[appObj.id] = nextStatus;
+        }
+        renderAll(true);
+        showToast(appObj.name + " is now LIVE set to: " + nextStatus.toUpperCase());
+      }).catch(function (err) {
+        renderAll(true);
+        showToast("Status sync failed: " + String(err && err.message ? err.message : "Network/Timeout error"));
+      }).finally(function () {
+        if (timer) clearTimeout(timer);
+      });
+    }
+
+    function renderStatusGateBanner(app, liveSt) {
+      var isMaint = liveSt === "maintenance";
+      var badgeCls = isMaint ? "badge badge-pin" : "badge badge-lock";
+      var badgeTxt = isMaint ? "MODULE UNDER MAINTENANCE" : "MODULE OFFLINE";
+      var heading = isMaint
+        ? (escapeHtml(app.name) + " Is Currently Under Maintenance")
+        : (escapeHtml(app.name) + " Is Currently Offline");
+      var msg = isMaint
+        ? "This module is temporarily paused while updates or live data checks are being applied. Check back shortly."
+        : "This module is currently offline for public visitors while it is being built or updated.";
+      return "\x3csection class='app-page-shell'>\x3cdiv class='pin-banner'>" +
+        "\x3cspan class='" + badgeCls + "'>" + badgeTxt + "\x3c/span>" +
+        "\x3ch3 style='margin:0;color:" + (isMaint ? "#fcd34d" : "#fecdd3") + "'>" + heading + "\x3c/h3>" +
+        "\x3cdiv class='sub' style='max-width:560px'>" + msg + "\x3c/div>" +
+        "\x3cdiv style='display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center'>" +
+        "\x3ca href='#apps' class='btn btn-gold' data-action='go-apps-home'>&larr; Apps Home\x3c/a>" +
+        "\x3ca href='#home' class='btn' data-action='go-home'>Depository Home\x3c/a>" +
+        "\x3c/div>\x3c/div>\x3c/section>";
+    }
+
     function isAppUnlocked(appObj) {
       if (!appObj) return true;
       if (isOwner()) return true;
+      var liveSt = getEffectiveModuleStatus(appObj);
+      if (liveSt === "maintenance" || liveSt === "offline") return false;
       if (appObj.accessMode === "whitelist") return isWhitelisted();
       if (appObj.accessMode === "pin") return isAppPinUnlockedForAccount(appObj, currentAccountLower());
       return true;
@@ -4579,6 +4756,13 @@
     }
 
     function getAccessBadgeHtml(a, unlocked) {
+      var liveSt = getEffectiveModuleStatus(a);
+      if (liveSt === "maintenance") {
+        return "\x3cspan class='badge badge-pin'>" + (isOwner() ? "MAINTENANCE (OWNER BYPASS)" : "MAINTENANCE") + "\x3c/span>";
+      }
+      if (liveSt === "offline") {
+        return "\x3cspan class='badge badge-lock'>" + (isOwner() ? "OFFLINE (OWNER BYPASS)" : "OFFLINE") + "\x3c/span>";
+      }
       if (a.accessMode === "whitelist") {
         return "\x3cspan class='" + (unlocked ? "badge badge-ok" : "badge badge-lock") + "'>" + (unlocked ? "WHITELIST UNLOCKED" : "WHITELIST LOCKED") + "\x3c/span>";
       }
@@ -4593,14 +4777,20 @@
     function renderAppsDropdown() {
       var menu = document.getElementById("appsDdMenu");
       if (!menu) return;
-      var html = "\x3cbutton type='button' class='apps-dd-item' data-action='go-apps-home'>\x3cspan>Apps Home\x3c/span>\x3cspan class='badge'>DIRECTORY\x3c/span>\x3c/button>\x3cdiv class='apps-dd-sep'>\x3c/div>";
+      var html = "\x3ca href='#apps' class='apps-dd-item' data-action='go-apps-home'>\x3cspan>Apps Home\x3c/span>\x3cspan class='badge'>DIRECTORY\x3c/span>\x3c/a>\x3cdiv class='apps-dd-sep'>\x3c/div>";
       state.apps.forEach(function (a, i) {
         var ok = isAppUnlocked(a);
-        var tagCls = ok ? "badge badge-ok" : (a.accessMode === "pin" ? "badge badge-pin" : "badge badge-lock");
-        var tagLbl = ok ? "OPEN" : (a.accessMode === "pin" ? "PIN" : "LOCKED");
-        html += "\x3cbutton type='button' class='apps-dd-item' data-action='open-app' data-idx='" + i + "'>" +
+        var liveSt = getEffectiveModuleStatus(a);
+        var tagCls = liveSt === "maintenance" ? "badge badge-pin"
+          : (liveSt === "offline" ? "badge badge-lock"
+            : (ok ? "badge badge-ok" : (a.accessMode === "pin" ? "badge badge-pin" : "badge badge-lock")));
+        var tagLbl = liveSt === "maintenance" ? "MAINT"
+          : (liveSt === "offline" ? "OFFLINE"
+            : (ok ? "OPEN" : (a.accessMode === "pin" ? "PIN" : "LOCKED")));
+        var appHref = "#app=" + escapeHtml(encodeURIComponent(String(a.id || "")));
+        html += "\x3ca href='" + appHref + "' class='apps-dd-item' data-action='open-app' data-idx='" + i + "'>" +
           "\x3cspan>" + escapeHtml(a.name) + " \x3cspan class='sub'>(" + escapeHtml(a.fileVersion || a.version || "") + ")\x3c/span>\x3c/span>" +
-          "\x3cspan class='" + tagCls + "'>" + tagLbl + "\x3c/span>\x3c/button>";
+          "\x3cspan class='" + tagCls + "'>" + tagLbl + "\x3c/span>\x3c/a>";
       });
       menu.innerHTML = html;
       positionAppsDropdown();
@@ -14450,8 +14640,11 @@ applyDynamicGw2ThemeAndBackground(false);
         var pStatus = state.payloadStatus[a.id] || "CHECKING...";
         var pMeta = state.payloadMeta[a.id] || { checksum: "--", bytes: 0 };
         var isLoaded = pStatus === "BUNDLED" || pStatus === "ATTACHED (IDB)";
+        var liveSt = getEffectiveModuleStatus(a);
         var tileCls = "app-tile";
-        if (!unlocked) tileCls = a.accessMode === "pin" ? "app-tile pin-locked" : "app-tile locked";
+        if (liveSt === "maintenance") tileCls = "app-tile maintenance";
+        else if (liveSt === "offline") tileCls = "app-tile offline";
+        else if (!unlocked) tileCls = a.accessMode === "pin" ? "app-tile pin-locked" : "app-tile locked";
         grid += "\x3carticle class='" + tileCls + "'>\x3cdiv>" +
           "\x3cdiv style='display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap'>" +
           "\x3ch3 style='margin:0;color:var(--gold-bright);font-size:1.02rem'>" + escapeHtml(a.name) + "\x3c/h3>" +
@@ -14468,11 +14661,12 @@ applyDynamicGw2ThemeAndBackground(false);
           "\x3c/div>" +
           "\x3cp class='sub' style='margin:8px 0 0;line-height:1.45'>" + escapeHtml(a.description || "") + "\x3c/p>\x3c/div>" +
           "\x3cdiv style='display:flex;flex-wrap:wrap;gap:6px;align-items:center'>" +
-          "\x3cbutton type='button' class='btn btn-gold' data-action='open-app' data-idx='" + i + "'>Open App Page\x3c/button>";
+          "\x3ca href='#app=" + escapeHtml(encodeURIComponent(String(a.id || ""))) + "' class='btn btn-gold' data-action='open-app' data-idx='" + i + "'>Open App Page\x3c/a>";
         if (showAdminTools) {
           grid += "\x3cbutton type='button' class='btn btn-emerald' data-action='attach-module-file' data-idx='" + i + "'>" + (isLoaded ? "Update .html File" : "Attach .html File") + "\x3c/button>" +
             "\x3cbutton type='button' class='btn btn-amber' data-action='open-pin-config-modal' data-idx='" + i + "'>" + (a.accessMode === "pin" ? "Manage PIN" : "Set PIN Lock") + "\x3c/button>" +
             "\x3cbutton type='button' class='btn' data-action='toggle-module-lock' data-mod-id='" + escapeHtml(a.id) + "'>" + (modLocked ? "Unlock Code" : "Lock Code") + "\x3c/button>" +
+            "\x3cbutton type='button' class='btn " + (liveSt === "online" ? "btn-emerald" : (liveSt === "maintenance" ? "btn-amber" : "btn-crimson")) + "' data-action='cycle-module-status' data-idx='" + i + "' title='Cycle live public status via Apps Script (Online / Maintenance / Offline)'>Status: " + escapeHtml(liveSt.toUpperCase()) + "\x3c/button>" +
             "\x3cbutton type='button' class='btn' data-action='toggle-app-lock' data-idx='" + i + "'>" + (a.accessMode === "whitelist" ? "Set Public" : "Lock to Whitelist") + "\x3c/button>" +
             "\x3cbutton type='button' class='btn' data-action='open-edit-app-modal' data-idx='" + i + "'>Edit / Script\x3c/button>" +
             "\x3cbutton type='button' class='btn' data-action='duplicate-app' data-idx='" + i + "' title='Clone app entry for a second Public or PIN-Locked copy'>Clone\x3c/button>" +
@@ -15357,6 +15551,12 @@ applyDynamicGw2ThemeAndBackground(false);
       if (!app) { state.viewMode = "apps-home"; renderMainStage(); return; }
       var unlocked = isAppUnlocked(app);
       if (!unlocked) {
+        var curLiveSt = getEffectiveModuleStatus(app);
+        if (curLiveSt === "maintenance" || curLiveSt === "offline") {
+          stage.innerHTML = renderStatusGateBanner(app, curLiveSt);
+          restoreFocusedInputState(focusSnap);
+          return;
+        }
         if (app.accessMode === "pin") {
           stage.innerHTML = renderPinGateBanner(app);
           restoreFocusedInputState(focusSnap);
@@ -16531,6 +16731,12 @@ applyDynamicGw2ThemeAndBackground(false);
       var el = target && target.closest ? target.closest("[data-action]") : null;
       if (!el) { if (appsWrap && !appsWrap.contains(target)) (document.getElementById("appsDdWrap") || { classList: { remove: function () {} } }).classList.remove("open"); return; }
 
+      if (el.tagName === "A" && el.getAttribute("href")) {
+        if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) {
+          return;
+        }
+        ev.preventDefault();
+      }
       var act = el.getAttribute("data-action");
       var idx = Number(el.getAttribute("data-idx"));
       if (act === "go-apps-home" && state.suppressClick) { state.suppressClick = false; return; }
@@ -17707,6 +17913,15 @@ applyDynamicGw2ThemeAndBackground(false);
         if (wlArea) { state.whitelist = saveWhitelist(wlArea.value.split(/[\n,]+/)); closeModal(); renderAll(); showToast("Whitelist updated."); }
         return;
       }
+      if (act === "cycle-module-status") {
+        if (!isOwner()) return;
+        var stTgt = state.apps[idx];
+        if (!stTgt) return;
+        var curSt = getEffectiveModuleStatus(stTgt);
+        var nextSt = curSt === "online" ? "maintenance" : (curSt === "maintenance" ? "offline" : "online");
+        pushLiveModuleStatus(stTgt, nextSt, el);
+        return;
+      }
       if (act === "toggle-app-lock") {
         if (!isOwner()) return;
         var tgt = state.apps[idx];
@@ -18411,6 +18626,7 @@ applyDynamicGw2ThemeAndBackground(false);
       evaluateCspAllowlist();
       applyRouteFromUrlHash(true);
       applyDynamicGw2ThemeAndBackground(true);
+      setTimeout(function () { syncLiveModuleStatuses(false); }, 150);
       setTimeout(function () { syncFestivalsAndEventsLive(false); }, 400);
       loadAccountProfilesIndexedDb().then(function (idbProfiles) {
         if (Array.isArray(idbProfiles) && idbProfiles.length > 0) {
