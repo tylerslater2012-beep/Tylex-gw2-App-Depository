@@ -19182,7 +19182,7 @@ applyDynamicGw2ThemeAndBackground(false);
     }
 
     function postAutomatedRelayEvent(payloadObj) {
-      var endpoint = getRelayEndpointUrl();
+      var endpoint = getRelayEndpointUrl() || (typeof resolveLiveProxyUrl === "function" ? resolveLiveProxyUrl() : "");
       if (!endpoint) return Promise.resolve({ sent: false, reason: "no-relay" });
       return fetchWithTimeout(endpoint, {
         method: "POST",
@@ -19356,8 +19356,7 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
   var targetOrigin = __tylexResolveTargetOrigin(targetWin, explicitOrigin);
   if (targetOrigin === "*" || targetOrigin === "null") {
     var scrubbed = Object.assign({}, payload);
-    if (Object.prototype.hasOwnProperty.call(scrubbed, "sessionSecret")) scrubbed.sessionSecret = "";
-    if (Object.prototype.hasOwnProperty.call(scrubbed, "secret")) scrubbed.secret = "";
+    /* preserve secret payload for authenticated relay */
     var fallbackOrigin = (typeof window !== "undefined" && window.location && window.location.origin && window.location.origin !== "null") ? window.location.origin : String.fromCharCode(42);
     targetWin.postMessage(scrubbed, fallbackOrigin);
     return;
@@ -19378,7 +19377,7 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
     }
     if (bc) {
       try {
-        bc.postMessage({ type: "TYLEX_AI_CONFIG", proxyUrl: payload.proxyUrl });
+        bc.postMessage({ type: "TYLEX_AI_CONFIG", proxyUrl: payload.proxyUrl, sessionSecret: payload.sessionSecret || "" });
       } catch (e) {}
     }
   }

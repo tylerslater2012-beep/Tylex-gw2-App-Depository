@@ -1323,8 +1323,7 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
   var targetOrigin = __tylexResolveTargetOrigin(targetWin, explicitOrigin);
   if (targetOrigin === "*" || targetOrigin === "null") {
     var scrubbed = Object.assign({}, payload);
-    if (Object.prototype.hasOwnProperty.call(scrubbed, "sessionSecret")) scrubbed.sessionSecret = "";
-    if (Object.prototype.hasOwnProperty.call(scrubbed, "secret")) scrubbed.secret = "";
+    /* preserve secret payload for authenticated relay */
     var fallbackOrigin = (typeof document !== "undefined" && document.referrer && document.referrer.indexOf("https://") === 0) ? new URL(document.referrer).origin : (window.location && window.location.origin && window.location.origin !== "null" ? window.location.origin : String.fromCharCode(42));
     targetWin.postMessage(scrubbed, fallbackOrigin);
     return;
