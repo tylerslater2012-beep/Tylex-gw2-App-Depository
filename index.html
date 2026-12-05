@@ -7625,7 +7625,29 @@ applyDynamicGw2ThemeAndBackground(false);
       });
     }
 
-    function resolvePsnaRowForDate(scheduleRows, targetDateObj) {
+    function syncTylexFreshCacheForPsna(parsedData, revTs, manualTrigger) {
+  if (!window.TylexFreshCache) return null;
+  window.TylexFreshCache.invalidateByResetMode("00utc");
+  window.TylexFreshCache.invalidateByResetMode("08utc");
+  window.TylexFreshCache.set("psna_offerings_current", {
+    scheduleRows: parsedData && parsedData.scheduleRows ? parsedData.scheduleRows : [],
+    wikiRevisionTs: revTs || ""
+  }, { domain: "psna-offerings", resetMode: "00utc", source: manualTrigger ? "wiki-manual" : "wiki-sync" });
+  window.TylexFreshCache.set("psna_locations_current", {
+    agents: parsedData && parsedData.agents ? parsedData.agents : [],
+    wikiRevisionTs: revTs || ""
+  }, { domain: "psna-locations", resetMode: "08utc", source: manualTrigger ? "wiki-manual" : "wiki-sync" });
+  return window.TylexFreshCache.getFreshnessSnapshot();
+}
+
+function getTylexAiFreshnessContext() {
+  if (!window.TylexFreshCache || typeof window.TylexFreshCache.getFreshnessSnapshot !== "function") return null;
+  window.TylexFreshCache.invalidateByResetMode("00utc");
+  window.TylexFreshCache.invalidateByResetMode("08utc");
+  return window.TylexFreshCache.getFreshnessSnapshot();
+}
+
+function resolvePsnaRowForDate(scheduleRows, targetDateObj) {
       if (!Array.isArray(scheduleRows) || scheduleRows.length === 0) return null;
       var targetKey = getUtcDateKeyFromDate(targetDateObj);
       for (var i = 0; scheduleRows.length > i; i += 1) {
@@ -7949,6 +7971,9 @@ applyDynamicGw2ThemeAndBackground(false);
         return r.json();
       }).then(function (j) {
         var rawHtml = j && j.parse ? j.parse.text : '';
+        if (rawHtml && window.TylexFreshCache && typeof window.TylexFreshCache.set === "function") {
+          window.TylexFreshCache.set("psna_research_today", { dateKey: todayIso, hasHtml: true }, { domain: "psna-offerings", resetMode: "00utc", source: "wiki-research" });
+        }
         if (!rawHtml) return null;
         var parser = new DOMParser();
         var doc = parser.parseFromString(rawHtml, 'text/html');
