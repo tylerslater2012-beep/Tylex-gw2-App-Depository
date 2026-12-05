@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://render.guildwars2.com https://api.guildwars2.com https://tiles.guildwars2.com https://tiles1.guildwars2.com https://tiles2.guildwars2.com https://tiles3.guildwars2.com https://tiles4.guildwars2.com data:; connect-src https://api.guildwars2.com https://wiki.guildwars2.com; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://render.guildwars2.com https://api.guildwars2.com https://tiles.guildwars2.com https://tiles1.guildwars2.com https://tiles2.guildwars2.com https://tiles3.guildwars2.com https://tiles4.guildwars2.com data:; connect-src https://api.guildwars2.com https://wiki.guildwars2.com; object-src 'none'; base-uri 'self';" />
   <title>GW2 Live Fishing Map Completion Tracker — Module 3</title>
   <style>
     :root {
@@ -457,6 +457,22 @@
     .diag-val { font-size: 0.84rem; font-weight: 700; color: var(--text-main); margin-top: 0.2rem; font-family: ui-monospace, monospace; word-break: break-word; }
 
 
+    /* Central AI Brain Insight Slot */
+    .ai-insight-bar {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.11) 0%, rgba(200, 155, 60, 0.11) 100%), var(--bg-theme-tint);
+      border: 1px solid var(--sky-border);
+      border-radius: var(--radius-md);
+      padding: 0.68rem 1rem;
+      margin-bottom: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .ai-insight-text { font-size: 0.82rem; color: var(--text-main); line-height: 1.4; }
+    .ai-insight-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 0.12rem; }
+
     /* v3.3.0 QoL & Angler Suite Enhancements */
     .next-avid-banner {
       background: linear-gradient(90deg, rgba(200, 155, 60, 0.14) 0%, rgba(16, 185, 129, 0.1) 100%);
@@ -585,7 +601,7 @@
         <span class="badge">Ready &mdash; Connect GW2 API Key (auto-syncs via Depository when embedded)</span>
       </div>
       <div class="badges-row">
-        <span class="badge" id="appVersionBadge">v5.6.0 &bull; Audited</span>
+        <span class="badge" id="appVersionBadge">v5.9.1 &bull; Audited</span>
         <button type="button" id="btnManualRefresh" class="btn btn-ghost btn-sm" disabled>Refresh Now</button>
         <button type="button" id="btnResetLocalChecks" class="btn btn-ghost btn-sm">Reset Local Checkoffs</button>
         <button type="button" id="btnToggleApiPanel" class="btn btn-gold btn-sm">API Key Controls</button>
@@ -712,6 +728,22 @@
           <div class="avid-farm-grid" id="avidFarmGrid">
             <div style="color:var(--text-muted);font-size:0.84rem;">Connect your GW2 API key to rank Avid collections.</div>
           </div>
+        </div>
+      </div>
+
+      <div class="ai-insight-bar" id="aiBrainInsightBar">
+        <div style="flex:1 1 360px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;margin-bottom:0.2rem;">
+            <span class="panel-title" style="font-size:0.84rem;color:var(--sky);">Central AI Brain &bull; Angler Advisor</span>
+            <span class="badge badge-sky" id="aiBrainStatusBadge">Bridge Standby</span>
+          </div>
+          <div class="ai-insight-text" id="aiInsightSummaryText">Connect your GW2 API key or sync with Tylex Central AI Brain for live route, Fishing Power, Avid, and TP profit recommendations.</div>
+          <div class="ai-insight-sub" id="aiInsightActionText">Ready to audit active Tyria/Cantha windows, bait/sushi efficiency, and Daily Catch overlaps.</div>
+        </div>
+        <div class="badges-row">
+          <button type="button" id="btnAskAiAdvisor" class="btn btn-sky btn-sm">Refresh AI Insight</button>
+          <button type="button" id="btnAuditCollectionsAi" class="btn btn-gold btn-sm">Audit Collections</button>
+          <button type="button" id="btnPopoutTracker" class="btn btn-ghost btn-sm">Pop Out Screen</button>
         </div>
       </div>
 
@@ -907,12 +939,13 @@
   <datalist id="fishDbDatalist"></datalist>
   <div class="toast-container" id="toastContainer"></div>
 
+  <script src="./tylex-ai-bridge.js" defer></script>
   <script>
   (function () {
     'use strict';
 
     /* Comparison & Sanitizer-Safe Helpers (zero raw less-than characters in inline script) */
-    const APP_VERSION = 'v5.6.0';
+    const APP_VERSION = 'v5.9.1';
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const LT = String.fromCharCode(60);
     const GT = String.fromCharCode(62);
@@ -1341,7 +1374,7 @@
       editingDailyVendorId: '',
       avidIncludeGlobal: false,
       tpPrices: {}, tpLiveSynced: false, tpHealthWarn: '',
-      selectedRouteId: 'kourna', selectedNodeId: 'k_h1', routesSort: 'GPH_DESC', liveMapOverlay: false,
+      selectedRouteId: 'kourna', selectedNodeId: 'k_h1', routesSort: 'GPH_DESC', liveMapOverlay: false, aiBridgeConnected: false, lastAiInsight: null,
       routeCostPreset: SafeStore.getItem('gw2_fishing_cost_preset_v1') || 'FULL_GEAR',
       sessionCatches: 0,
       sessionAmbergris: Number(SafeStore.getItem('gw2_fishing_session_ambergris_v1') || 0),
@@ -1403,6 +1436,355 @@
         if (u.hostname === 'tylexgw2depository.com' || u.hostname.endsWith('.tylexgw2depository.com')) return true;
       } catch (_) {}
       return false;
+    }
+
+    function renderAiInsightSlot(summaryText, actionText, badgeText, badgeClass) {
+      const sumEl = document.getElementById('aiInsightSummaryText');
+      const actEl = document.getElementById('aiInsightActionText');
+      const bdgEl = document.getElementById('aiBrainStatusBadge');
+      if (sumEl && summaryText) sumEl.textContent = String(summaryText);
+      if (actEl && actionText !== undefined) actEl.textContent = String(actionText);
+      if (bdgEl && badgeText) {
+        bdgEl.textContent = String(badgeText);
+        bdgEl.className = 'badge ' + (badgeClass || 'badge-sky');
+      }
+    }
+
+    function applyIncomingAiInsight(data) {
+      if (!data || typeof data !== 'object') return;
+      const summary = String(data.summary || data.insight || data.message || '').trim();
+      const nextAction = String(data.nextAction || data.recommendation || data.action || '').trim();
+      if (!summary && !nextAction) return;
+      state.lastAiInsight = { summary, nextAction, timestamp: Date.now() };
+      renderAiInsightSlot(
+        summary || state.lastAiInsight.summary,
+        nextAction || 'Synced via Tylex Central AI Brain.',
+        state.aiBridgeConnected ? 'TylexAI Brain Live' : 'Depository AI Synced',
+        'badge-emerald'
+      );
+      if (data.routeId && PROFITABLE_ROUTES_DATA.some(r => r.id === data.routeId)) {
+        state.selectedRouteId = data.routeId;
+        state.selectedNodeId = (PROFITABLE_ROUTES_DATA.find(r => r.id === data.routeId)?.mapConfig?.nodes?.[0]?.id) || '';
+        if (state.activeTab === 'routes') renderProfitableRoutesTab();
+      }
+    }
+
+    function buildAnglerSnapshotForAi() {
+      const tc = getCycleInfo(false);
+      const cc = getCycleInfo(true);
+      const missing = state.allFishItems.filter(f => !f.caught && !shouldHideMapByExpansion(f.map));
+      const catchableNow = missing.filter(f => isFishCatchableNow(f, tc, cc));
+      const rankMetric = x => (x.m.hasLive && Number.isFinite(x.m.netCopperPerHr)) ? x.m.netCopperPerHr : x.m.ambRate;
+      const enrRoutes = PROFITABLE_ROUTES_DATA.map(r => ({ route: r, m: computeRouteGph(r) }))
+        .sort((a, b) => rankMetric(b) - rankMetric(a));
+      const topRoute = enrRoutes[0];
+      const mast42 = state.accountMasteriesMap[42] ? (Number(state.accountMasteriesMap[42].level || 0) + 1) : 0;
+      const mast43 = state.accountMasteriesMap[43] ? (Number(state.accountMasteriesMap[43].level || 0) + 1) : 0;
+      return {
+        module: 'Module 2 Fishing',
+        version: APP_VERSION,
+        account: state.account?.name || null,
+        tyriaPhase: tc.phase,
+        tyriaNextInSec: tc.secsLeft,
+        canthaPhase: cc.phase,
+        canthaNextInSec: cc.secsLeft,
+        missingFishTotal: missing.length,
+        catchableNowCount: catchableNow.length,
+        masteryTiers: { fishing: mast42, skiff: mast43 },
+        vaultCounts: state.accountVaultCounts,
+        tpPrices: state.tpPrices,
+        topRoute: topRoute ? {
+          id: topRoute.route.id,
+          zone: topRoute.route.zoneLabel,
+          bait: topRoute.route.bait,
+          peakNow: topRoute.m.isPeakNow,
+          netCopperPerHr: topRoute.m.netCopperPerHr,
+          synergyMissing: topRoute.m.synergy.totalMissing
+        } : null
+      };
+    }
+
+    function computeLocalAiBriefing() {
+      const snap = buildAnglerSnapshotForAi();
+      const parts = [];
+      if (snap.topRoute) {
+        const gphTxt = Number.isFinite(snap.topRoute.netCopperPerHr)
+          ? (' (~' + formatGw2Gold(snap.topRoute.netCopperPerHr) + '/hr net)')
+          : '';
+        parts.push('Best Route Now: ' + snap.topRoute.zone + gphTxt + ' using ' + snap.topRoute.bait + (snap.topRoute.peakNow ? ' [Peak Active]' : ''));
+      }
+      if (snap.missingFishTotal > 0) {
+        parts.push(snap.catchableNowCount + ' of ' + snap.missingFishTotal + ' missing fish catchable in current ' + snap.tyriaPhase + ' (Tyria) / ' + snap.canthaPhase + ' (Cantha) window');
+      }
+      const mastNote = (snap.masteryTiers.fishing >= 5 && snap.masteryTiers.skiff >= 5)
+        ? 'Max Fishing + Skiff Masteries (+200 FP baseline); pair Redfish Sushi (+150 FP) + favored bait for 850+ FP.'
+        : 'Mastery Tiers: Fishing ' + snap.masteryTiers.fishing + '/5, Skiff ' + snap.masteryTiers.skiff + '/5 — use Redfish Sushi (+150 FP) + Lure to cover high-tier holes.';
+      const ambPrice = Number(state.tpPrices[96347] || 0);
+      const sushiPrice = Number(state.tpPrices[97771] || 0);
+      const econNote = (ambPrice > 0 && sushiPrice > 0)
+        ? ('Ambergris TP: ' + formatGw2Gold(ambPrice) + ' | Redfish Sushi: ' + formatGw2Gold(sushiPrice) + ' (' + Math.round(ambPrice / Math.max(1, sushiPrice)) + 'x sushi cost per chunk).')
+        : mastNote;
+      return {
+        summary: parts.length ? parts.join(' • ') : 'Tyria: ' + snap.tyriaPhase + ' • Cantha: ' + snap.canthaPhase + ' — Connect GW2 API key for personalized route & collection synergy.',
+        nextAction: econNote
+      };
+    }
+
+    function synthesizeParentAiInsight(snap) {
+      const s = snap || buildAnglerSnapshotForAi();
+      const routeId = (s.topRoute && s.topRoute.id) ? s.topRoute.id : state.selectedRouteId;
+      const routeObj = PROFITABLE_ROUTES_DATA.find(r => r.id === routeId) || PROFITABLE_ROUTES_DATA[0];
+      const ambP = Number(s.tpPrices?.[96347] || 0);
+      const sushiP = Number(s.tpPrices?.[97771] || 0);
+      const peakLabel = s.topRoute?.peakNow ? 'Peak Now' : ('Off-Peak (' + (routeObj?.timeWindow || 'Any Time') + ')');
+      const gphStr = Number.isFinite(s.topRoute?.netCopperPerHr) ? (' • Net ' + formatGw2Gold(s.topRoute.netCopperPerHr) + '/hr') : '';
+      const summary = 'Parent AI Route: ' + (s.topRoute?.zone || routeObj.zoneLabel) + ' (' + peakLabel + gphStr + ') • Catchable Now: ' + s.catchableNowCount + '/' + s.missingFishTotal;
+      const nextAction = (ambP > 0 && sushiP > 0)
+        ? ('Use ' + (s.topRoute?.bait || routeObj.bait) + ' + Redfish Sushi (' + formatGw2Gold(sushiP) + ' vs Ambergris ' + formatGw2Gold(ambP) + ') and sync waypoints to Interactable Map.')
+        : ('Equip ' + (s.topRoute?.bait || routeObj.bait) + ' and sync ' + (routeObj?.waypoint || '') + ' with your Interactable Map.');
+      return { summary, nextAction, routeId: routeObj.id, region: routeObj.mapName, source: 'parent-depository-ai' };
+    }
+
+    function dispatchParentAiInsight(snap) {
+      const insight = synthesizeParentAiInsight(snap);
+      applyIncomingAiInsight(insight);
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'TYLEX_GW2_AI_INSIGHT',
+            module: 'fishing-tracker',
+            version: APP_VERSION,
+            insight
+          }, getTargetParentOrigin());
+        }
+      } catch (_) {}
+      return insight;
+    }
+
+    function relayRouteToInteractableMap(payload, openRequested) {
+      const p = payload || buildRouteSyncPayload(
+        PROFITABLE_ROUTES_DATA.find(r => r.id === state.selectedRouteId) || PROFITABLE_ROUTES_DATA[0],
+        null
+      );
+      try { SafeStore.setItem('tylex_gw2_active_map_sync', JSON.stringify(p)); } catch (_) {}
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'TYLEX_GW2_ROUTE_SYNC',
+            module: 'fishing-tracker',
+            openInteractableMap: Boolean(openRequested),
+            payload: p
+          }, getTargetParentOrigin());
+          if (openRequested) {
+            window.parent.postMessage({
+              type: 'TYLEX_GW2_OPEN_MODULE',
+              target: 'interactable-map',
+              source: 'fishing-tracker',
+              payload: p
+            }, getTargetParentOrigin());
+          }
+        }
+      } catch (_) {}
+    }
+
+    function applyIncomingMapSyncPayload(msgData) {
+      const p = msgData?.payload || msgData;
+      if (!p || typeof p !== 'object') return false;
+      let changed = false;
+      const targetRouteId = String(p.routeId || '').trim();
+      const targetRegion = String(p.region || p.zoneLabel || '').trim().toLowerCase();
+      let matched = targetRouteId ? PROFITABLE_ROUTES_DATA.find(r => r.id === targetRouteId) : null;
+      if (!matched && targetRegion) {
+        matched = PROFITABLE_ROUTES_DATA.find(r =>
+          r.mapName.toLowerCase() === targetRegion ||
+          r.zoneLabel.toLowerCase().includes(targetRegion)
+        );
+      }
+      if (matched && matched.id !== state.selectedRouteId) {
+        state.selectedRouteId = matched.id;
+        state.selectedNodeId = matched.mapConfig?.nodes?.[0]?.id || '';
+        state.mapViewport = { zoom: 1, panX: 0, panY: 0 };
+        changed = true;
+      }
+      const nodeId = String(p.selectedNode?.id || p.nodeId || '').trim();
+      if (nodeId) {
+        const rObj = matched || PROFITABLE_ROUTES_DATA.find(r => r.id === state.selectedRouteId) || PROFITABLE_ROUTES_DATA[0];
+        if (rObj?.mapConfig?.nodes?.some(n => n.id === nodeId) && state.selectedNodeId !== nodeId) {
+          state.selectedNodeId = nodeId;
+          changed = true;
+        }
+      }
+      if (p.filters && typeof p.filters === 'object') {
+        if (typeof p.filters.catchableNow === 'boolean' && state.filters.catchableNow !== p.filters.catchableNow) {
+          state.filters.catchableNow = p.filters.catchableNow;
+          const cb = document.getElementById('catchableNowToggle');
+          if (cb) cb.checked = state.filters.catchableNow;
+          changed = true;
+        }
+        if (p.filters.bait && p.filters.bait !== 'ALL' && state.filters.bait !== p.filters.bait) {
+          state.filters.bait = p.filters.bait;
+          changed = true;
+        }
+      }
+      if (changed) {
+        if (state.activeTab === 'routes') renderProfitableRoutesTab();
+        else renderAll();
+      }
+      return changed;
+    }
+
+    function requestCentralAiInsight(manualTrigger) {
+      const localBrief = computeLocalAiBriefing();
+      const snap = buildAnglerSnapshotForAi();
+      renderAiInsightSlot(
+        localBrief.summary,
+        localBrief.nextAction,
+        state.aiBridgeConnected ? 'TylexAI Brain Active' : 'Live Telemetry Brief',
+        state.aiBridgeConnected ? 'badge-emerald' : 'badge-sky'
+      );
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'TYLEX_GW2_REQUEST_AI_INSIGHT',
+            module: 'fishing-tracker',
+            version: APP_VERSION,
+            snapshot: snap
+          }, getTargetParentOrigin());
+        }
+      } catch (_) {}
+      if (manualTrigger) {
+        dispatchParentAiInsight(snap);
+      }
+      if (window.TylexAI && typeof window.TylexAI.auditCollection === 'function' && manualTrigger) {
+        const incompleteAchIds = (state.collections || []).filter(c => !c.isDone).slice(0, 8).map(c => c.achId);
+        Promise.resolve(window.TylexAI.auditCollection({
+          module: 'Module 2 Fishing',
+          achievementIds: incompleteAchIds,
+          data: snap,
+          query: 'Summarize best immediate GW2 fishing route, Fishing Power gear check, and Avid/Daily Catch overlap from live snapshot.'
+        })).then(res => {
+          if (res && typeof res === 'object') applyIncomingAiInsight(res);
+          else if (typeof res === 'string' && res.trim()) applyIncomingAiInsight({ summary: res.trim() });
+        }).catch(() => {});
+      }
+    }
+
+    function runCollectionAiAudit() {
+      const incomplete = (state.collections || []).filter(c => !c.isDone);
+      if (!incomplete.length) {
+        showToast('All visible fishing collections are complete!');
+        return;
+      }
+      const achIds = incomplete.slice(0, 12).map(c => c.achId);
+      if (window.TylexAI && typeof window.TylexAI.auditCollection === 'function') {
+        renderAiInsightSlot('Auditing ' + achIds.length + ' incomplete fishing collections against live GW2 API & Wiki...', 'Checking prerequisites, timegates, and map pools via TylexAI...', 'Auditing Collections...', 'badge-gold');
+        Promise.resolve(window.TylexAI.auditCollection({
+          module: 'Module 2 Fishing',
+          achievementIds: achIds,
+          data: buildAnglerSnapshotForAi(),
+          query: 'Verify remaining fishing collection prerequisites, map locations, baits, and Dawn/Dusk/Day/Night timegates.'
+        })).then(res => {
+          if (res && typeof res === 'object') applyIncomingAiInsight(res);
+          else if (typeof res === 'string' && res.trim()) applyIncomingAiInsight({ summary: res.trim() });
+          else requestCentralAiInsight(false);
+          showToast('Collection AI audit complete!');
+        }).catch(err => {
+          requestCentralAiInsight(false);
+          showToast('AI audit fallback to local telemetry (' + (err?.message || 'Standby') + ')');
+        });
+      } else {
+        requestCentralAiInsight(false);
+        showToast('Updated local collection & route briefing (TylexAI bridge loads on live depository host).');
+      }
+    }
+
+    var bridgeInitialized = false;
+
+    function initBridgeOnce() {
+      if (bridgeInitialized) return;
+      if (window.TylexAI && typeof window.TylexAI.init === 'function') {
+        try {
+          bridgeInitialized = true;
+          window.TylexAI.init({
+            moduleName: 'Module 2 Fishing',
+            version: APP_VERSION,
+            mountHelpButton: true,
+            autoCaptureErrors: true
+          });
+          state.aiBridgeConnected = true;
+          renderAiInsightSlot(
+            computeLocalAiBriefing().summary,
+            'Connected to Tylex Central AI Brain (Floating AI Help & Error Reporting active).',
+            'TylexAI Brain Live',
+            'badge-emerald'
+          );
+        } catch (_) {
+          bridgeInitialized = false;
+        }
+      }
+    }
+
+    function tryInheritSameOriginBridge() {
+      var sources = [window.parent, window.opener];
+      for (var i = 0; i !== sources.length; i += 1) {
+        try {
+          var win = sources[i];
+          if (win && win !== window && win.TylexAI && typeof win.TylexAI.init === 'function') {
+            window.TylexAI = win.TylexAI;
+            return true;
+          }
+        } catch (_) {}
+      }
+      return false;
+    }
+
+    function ensureTylexBridgeLoaded() {
+      if ((window.TylexAI && typeof window.TylexAI.init === 'function') || tryInheritSameOriginBridge()) {
+        initBridgeOnce();
+        return;
+      }
+      var isNullOrigin = window.location.protocol === 'file:' || window.location.origin === 'null';
+      var candidates = ['./tylex-ai-bridge.js', '../tylex-ai-bridge.js'];
+      if (!isNullOrigin) candidates.push('/tylex-ai-bridge.js');
+      candidates.push('../../tylex-ai-bridge.js');
+
+      var idx = 0;
+      function nextCandidate() {
+        if ((window.TylexAI && typeof window.TylexAI.init === 'function') || tryInheritSameOriginBridge()) {
+          initBridgeOnce();
+          return;
+        }
+        if (idx === candidates.length) return;
+        var src = candidates[idx];
+        idx += 1;
+        var s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        var done = false;
+        var timer = setTimeout(function () {
+          if (done) return;
+          done = true;
+          nextCandidate();
+        }, 5000);
+        s.onload = function () {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          if (window.TylexAI && typeof window.TylexAI.init === 'function') {
+            initBridgeOnce();
+          } else {
+            nextCandidate();
+          }
+        };
+        s.onerror = function () {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          nextCandidate();
+        };
+        (document.head || document.documentElement).appendChild(s);
+      }
+      nextCandidate();
     }
 
     function broadcastModuleHealth(statusText, level) {
@@ -3366,6 +3748,7 @@ function loadLiveGW2Data(isBg, preloadedAccount) {
         }
       }
 
+      if (!state.lastAiInsight) requestCentralAiInsight(false);
       if (state.activeTab === 'routes') renderProfitableRoutesTab();
     }
 
@@ -3914,6 +4297,20 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
           renderAll();
         });
 
+        document.getElementById('btnAskAiAdvisor')?.addEventListener('click', () => requestCentralAiInsight(true));
+        document.getElementById('btnAuditCollectionsAi')?.addEventListener('click', () => runCollectionAiAudit());
+        document.getElementById('btnPopoutTracker')?.addEventListener('click', () => {
+          const targetUrl = window.location.href;
+          if (window.TylexAI && typeof window.TylexAI.openInNewScreen === 'function') {
+            window.TylexAI.openInNewScreen(targetUrl, 'TylexGW2FishingTracker', { width: 1360, height: 880 });
+          } else {
+            window.open(targetUrl, '_blank', 'noopener,noreferrer');
+          }
+        });
+
+        ensureTylexBridgeLoaded();
+        requestCentralAiInsight(false);
+
         try {
           const savedTheme = loadJsonPref('tylex_gw2_active_theme', null);
           if (savedTheme) applyBackgroundTheme(savedTheme);
@@ -3957,6 +4354,8 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
       if (!ev || !ev.key) return;
       if (ev.key === 'tylex_gw2_active_theme' && ev.newValue) {
         try { applyBackgroundTheme(JSON.parse(ev.newValue)); } catch (_) {}
+      } else if (ev.key === 'tylex_gw2_active_map_sync' && ev.newValue) {
+        try { applyIncomingMapSyncPayload(JSON.parse(ev.newValue)); } catch (_) {}
       } else if (ev.key === 'tylex_gw2_tp_prices' && ev.newValue) {
         try {
           if (applyIncomingTpPrices(JSON.parse(ev.newValue)) && state.activeTab === 'routes') {
@@ -3990,6 +4389,24 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
     /* Hardened Depository Handshake: validates ev.source + ev.origin, hydrates account/buildId/tpPrices, auto-hides API drawer */
     window.addEventListener('message', ev => {
       if (!ev || ev.source !== window.parent || !isAllowedParentOrigin(ev.origin) || !ev.data) return;
+      if (ev.data.type === 'TYLEX_GW2_AI_INSIGHT') {
+        applyIncomingAiInsight(ev.data.insight || ev.data.payload || ev.data);
+        return;
+      }
+      if (ev.data.type === 'TYLEX_GW2_REQUEST_AI_INSIGHT') {
+        dispatchParentAiInsight(ev.data.snapshot || buildAnglerSnapshotForAi());
+        return;
+      }
+      if (ev.data.type === 'TYLEX_GW2_MAP_READY') {
+        const r0 = PROFITABLE_ROUTES_DATA.find(r => r.id === state.selectedRouteId) || PROFITABLE_ROUTES_DATA[0];
+        const n0 = r0?.mapConfig?.nodes?.find(n => n.id === state.selectedNodeId) || r0?.mapConfig?.nodes?.[0] || null;
+        relayRouteToInteractableMap(buildRouteSyncPayload(r0, n0), false);
+        return;
+      }
+      if (ev.data.type === 'TYLEX_GW2_MAP_ROUTE_SYNC' || ev.data.type === 'TYLEX_GW2_INTERACTABLE_MAP_SYNC') {
+        applyIncomingMapSyncPayload(ev.data);
+        return;
+      }
       if (ev.data.type === 'TYLEX_GW2_THEME_SYNC') {
         applyBackgroundTheme(ev.data.theme || ev.data.payload || ev.data);
         return;
@@ -4001,6 +4418,7 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
       }
       if (ev.data.type === 'TYLEX_GW2_TOKEN' || ev.data.type === 'TYLEX_GW2_STATE_SYNC') {
         if (ev.data.theme) applyBackgroundTheme(ev.data.theme);
+        if (ev.data.aiInsight) applyIncomingAiInsight(ev.data.aiInsight);
         if (ev.data.buildId && Number(ev.data.buildId) > 0) {
           state.buildId = Number(ev.data.buildId);
           SafeStore.setItem('tylex_gw2_build_id', String(state.buildId));
