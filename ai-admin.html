@@ -2562,6 +2562,7 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
 
         updatePersistencePill();
         renderAdminGate();
+        if (typeof hydrateAdminSecretInput_ === "function") hydrateAdminSecretInput_(byId("proxySecretInput"));
         renderReports();
         renderCommunitySources();
         renderModules();
