@@ -748,4 +748,5 @@
     openInNewScreen: openInNewScreen,
     mountHelpWidget: mountHelpWidget
   });
+if (root.TylexFreshCache && typeof root.TylexFreshCache.attachToBridge === "function") root.TylexFreshCache.attachToBridge(TylexAI);
 })(window);
