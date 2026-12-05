@@ -2984,6 +2984,22 @@
         if (Object.prototype.hasOwnProperty.call(BUNDLED_PAYLOADS, app.id) && BUNDLED_PAYLOADS[app.id]) {
           return stampMeta(BUNDLED_PAYLOADS[app.id], "BUNDLED");
         }
+        var repoFile = String(app.fileHint || "").trim();
+        if (repoFile && /^[a-z0-9._-]+.html$/i.test(repoFile) && typeof fetch === "function") {
+          var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 7000) : null;
+          return fetch("./" + repoFile, { cache: "no-cache", signal: ctrl ? ctrl.signal : undefined })
+            .then(function (r) { return r.ok ? r.text() : ""; })
+            .catch(function () { return ""; })
+            .finally(function () { if (timer) clearTimeout(timer); })
+            .then(function (txt) {
+              var clean = String(txt || "").trim();
+              if (clean && /<!doctype html|<html/i.test(clean)) {
+                return stampMeta(clean, "REPO FILE");
+              }
+              return stampMeta("", "NOT ATTACHED");
+            });
+        }
         return stampMeta("", "NOT ATTACHED");
       });
     }
