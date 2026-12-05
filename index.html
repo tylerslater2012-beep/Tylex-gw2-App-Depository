@@ -7,6 +7,7 @@
   <meta name="module-version" content="v2.0.1" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://render.guildwars2.com https://wiki.guildwars2.com https://tiles.guildwars2.com; connect-src https://api.guildwars2.com https://wiki.guildwars2.com https://api.datawars2.ie https://api.gw2efficiency.com https://gw2efficiency.com https://gw2timer.com https://script.google.com https://script.googleusercontent.com; frame-src 'self' blob: data: https://ko-fi.com; object-src 'none'; base-uri 'self';" />
   <title>Tylex' GW2 App Depository — Shell &amp; Google Sites Packager (v2.0.1)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1420'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23d4af37' stroke-width='3'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23f5d76e' font-family='Georgia,serif' font-weight='700' font-size='34'%3ET%3C/text%3E%3C/svg%3E" />
   <style>
     /* Design tokens: obsidian/gold Guild Wars 2 theme */
     :root {
@@ -15042,47 +15043,9 @@ applyDynamicGw2ThemeAndBackground(false);
     }
 
     function fetchForumPatchNotesFeed() {
-      var urls = [
-        "https://en-forum.guildwars2.com/forum/6-game-update-notes.xml",
-        "https://en-forum.guildwars2.com/forum/6-game-update-notes/"
-      ];
-      return fetchWithTimeout(urls[0], {}, 8000).then(function (r) {
-        if (!r.ok) return null;
-        return r.text();
-      }).then(function (raw) {
-        if (!raw) return [];
-        var out = [];
-        try {
-          var xmlDoc = new DOMParser().parseFromString(raw, "application/xml");
-          var items = Array.from(xmlDoc.querySelectorAll("item"));
-          for (var i = 0; items.length > i; i += 1) {
-            var it = items[i];
-            var tEl = it.querySelector("title");
-            var lEl = it.querySelector("link");
-            var dEl = it.querySelector("pubDate, description");
-            var titleStr = tEl ? String(tEl.textContent || "").trim() : "";
-            var linkStr = lEl ? String(lEl.textContent || "").trim() : "";
-            var descStr = dEl ? String(dEl.textContent || "").trim() : "";
-            var dIso = normalizePatchDateIso(titleStr) || normalizePatchDateIso(descStr);
-            if (!titleStr) continue;
-            var secParsed = extractStructuredSectionsFromWikiHtml(descStr, titleStr);
-            out.push({
-              id: "forum-" + (dIso || i),
-              dateIso: dIso || "",
-              dateLabel: dIso || titleStr,
-              title: titleStr,
-              wikiTitle: dIso ? ("Game_updates/" + dIso) : "",
-              wikiUrl: dIso ? ("https://wiki.guildwars2.com/wiki/Game_updates/" + dIso) : "https://wiki.guildwars2.com/wiki/Game_updates",
-              forumUrl: linkStr || "https://en-forum.guildwars2.com/forum/6-game-update-notes/",
-              build: secParsed.build || "",
-              sections: secParsed.sections,
-              plainSummary: secParsed.plainSummary,
-              source: "Official GW2 Forum"
-            });
-          }
-        } catch (e) {}
-        return out.slice(0, 30);
-      }).catch(function () { return []; });
+      // Direct browser fetches to en-forum.guildwars2.com are blocked by CSP/CORS;
+      // Patch Notes syncs live via the CORS-enabled GW2 Wiki Game_updates API.
+      return Promise.resolve([]);
     }
 
     function computeUpcomingNextPatchInfo() {
@@ -15965,13 +15928,13 @@ applyDynamicGw2ThemeAndBackground(false);
             hCat("/minis", state.accountUnlocks.minis, "minis"),
             hCat(mountEp, state.accountUnlocks.mounts, "mounts"),
             hCat("/mounts/skins", mountSkinsArr, "mountSkins"),
-            hCat("/dyes", state.accountUnlocks.dyes, "dyes"),
+            hCat("/colors", state.accountUnlocks.dyes, "dyes"),
             hCat("/mailcarriers", state.accountUnlocks.mailcarriers, "mailcarriers"),
             hCat("/outfits", state.accountUnlocks.outfits, "outfits"),
             hCat("/finishers", state.accountUnlocks.finishers, "finishers"),
             hCat("/gliders", state.accountUnlocks.gliders, "gliders"),
             hCat("/novelties", state.accountUnlocks.novelties, "novelties"),
-            hCat("/skiffs/skins", state.accountUnlocks.skiffs, "skiffs"),
+            hCat("/skiffs", state.accountUnlocks.skiffs, "skiffs"),
             hCat("/emotes", state.accountUnlocks.emotes, "emotes"),
             hCat("/jadebots", state.accountUnlocks.jadebots, "jadebots"),
             hCat("/home/nodes", state.accountUnlocks.homeNodes, "homeNodes"),
