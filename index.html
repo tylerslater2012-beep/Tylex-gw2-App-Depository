@@ -13347,17 +13347,19 @@ applyDynamicGw2ThemeAndBackground(false);
       var pSmwBl = safeWikiCall("action=ask&query=" + encodeURIComponent(smwBlQuery), 7000);
 
       var pGemStorePage = safeWikiCall("action=parse&page=" + encodeURIComponent("Gem_Store") + "&prop=text&formatversion=2", 7500);
+      var pGemPromoPage = safeWikiCall("action=parse&page=" + encodeURIComponent("Gem_Store/Promotions") + "&prop=text&formatversion=2", 7500);
       var pExpSalesPage = safeWikiCall("action=parse&page=" + encodeURIComponent("User:Dak393/Expansion_Sales") + "&prop=text&formatversion=2", 7500);
       var pSpecialEv = safeWikiCall("action=parse&page=" + encodeURIComponent("Special_event") + "&prop=text&formatversion=2", 7500);
       var pRev = safeWikiCall("action=query&prop=revisions&titles=" + encodeURIComponent("Gem_Store|Special_event|User:Dak393/Expansion_Sales") + "&rvprop=timestamp&formatversion=2", 6000);
 
-      return Promise.all([pSmwGem, pSmwBl, pGemStorePage, pExpSalesPage, pSpecialEv, pRev]).then(function (res) {
+      return Promise.all([pSmwGem, pSmwBl, pGemStorePage, pGemPromoPage, pExpSalesPage, pSpecialEv, pRev]).then(function (res) {
         var smwGemJson = res[0];
         var smwBlJson = res[1];
         var gemStoreJson = res[2];
-        var expSalesJson = res[3];
-        var specialEvJson = res[4];
-        var revJson = res[5];
+        var gemPromoJson = res[3];
+        var expSalesJson = res[4];
+        var specialEvJson = res[5];
+        var revJson = res[6];
 
         var revTs = "";
         try {
@@ -13696,6 +13698,9 @@ applyDynamicGw2ThemeAndBackground(false);
         }
       }
       if (nml.indexOf("black lion / gem store discounts") !== -1) return false;
+      if (/\b(magic find|experience|reward track|karma|wvw|pvp|bonus|commendation|event promotion)\b/i.test(nm) && !/\b(contract|pass|voucher|license|mount|glider|outfit|skin|appearance|package|bundle|bag|slot|key|node|tool|finisher|chair|expansion|deluxe|ultimate)\b/i.test(nm)) {
+        return false;
+      }
       if (row.itemId && Number(row.itemId) > 0) return true;
       if (Number(row.discountedGemCost || 0) > 0 || Number(row.gemCost || 0) > 0) return true;
       if (row.saleType === "site") return true;
