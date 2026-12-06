@@ -2466,6 +2466,7 @@
         showHistory: false
       },
       blSales: {
+        individualItemsOnly: true,
         loading: false,
         error: "",
         wikiRevisionTs: "",
@@ -13676,6 +13677,59 @@ applyDynamicGw2ThemeAndBackground(false);
       });
     }
 
+    function isIndividualSaleItem(row) {
+      if (!row) return false;
+      var nm = String(row.name || "").trim();
+      var nml = nm.toLowerCase();
+      var catl = String(row.category || "").toLowerCase();
+      var notel = String(row.notes || "").toLowerCase();
+      if (!nml) return false;
+      if (catl.indexOf("event promotion") !== -1) return false;
+      var genericBuffNames = [
+        "experience", "magic find", "reward track", "karma",
+        "wvw", "pvp", "bonus experience", "guild commendations",
+        "account bonus", "world vs. world", "structured pvp"
+      ];
+      for (var i = 0; genericBuffNames.length > i; i += 1) {
+        if (nml === genericBuffNames[i] || nml.indexOf(genericBuffNames[i] + " bonus") === 0) {
+          return false;
+        }
+      }
+      if (nml.indexOf("black lion / gem store discounts") !== -1) return false;
+      if (row.itemId && Number(row.itemId) > 0) return true;
+      if (Number(row.discountedGemCost || 0) > 0 || Number(row.gemCost || 0) > 0) return true;
+      if (row.saleType === "site") return true;
+      if (/\b(contract|pass|voucher|license|mount|glider|outfit|skin|appearance|package|bundle|bag|slot|key|node|tool|finisher|chair|skiff|warclaw|skyscale|expansion|deluxe|ultimate|upgrade)\b/i.test(nm)) return true;
+      if (notel.indexOf("gems") !== -1 && nml.indexOf("bonus") === -1) return true;
+      return false;
+    }
+
+    function computeSalePricing(row) {
+      var saleGems = Number(row && row.discountedGemCost ? row.discountedGemCost : 0);
+      var usualGems = Number(row && row.gemCost ? row.gemCost : 0);
+      var discStr = String((row && row.discount) || "");
+      var noteStr = String((row && row.notes) || "");
+      if (!saleGems) {
+        var mSale = (discStr + " " + noteStr).match(/(\d{2,4})\s*gems?/i);
+        if (mSale) saleGems = Number(mSale[1]) || 0;
+      }
+      if (!usualGems) {
+        var mUsual = (discStr + " " + noteStr).match(/(?:regular|usual|was|orig(?:inal)?|list)[:\s]*(\d{2,4})\s*gems?/i);
+        if (mUsual) usualGems = Number(mUsual[1]) || 0;
+      }
+      var savingsPct = 0;
+      if (usualGems > 0 && saleGems > 0 && usualGems > saleGems) {
+        savingsPct = Math.round(((usualGems - saleGems) / usualGems) * 100);
+      } else {
+        var mPct = (discStr + " " + noteStr).match(/(\d{1,2})\s*%\s*(?:off|save|savings|discount)/i);
+        if (mPct) {
+          var pVal = Number(mPct[1]) || 0;
+          if (pVal > 0 && pVal < 100) savingsPct = pVal;
+        }
+      }
+      return { saleGems: saleGems, usualGems: usualGems, savingsPct: savingsPct };
+    }
+
     function renderBlSalesPage() {
       var bs = state.blSales;
       var nowMs = Date.now();
@@ -13684,16 +13738,31 @@ applyDynamicGw2ThemeAndBackground(false);
       var tFilt = bs.typeFilter || "all";
       var g100 = state.resourceAudit && state.resourceAudit.gw2Api ? Number(state.resourceAudit.gw2Api.gemToGold100 || 0) : null;
 
+      var indOnly = bs.individualItemsOnly !== false;
       var allEnriched = (bs.items || []).map(function (it) {
         var st = computeBlSaleStatus(it, nowMs);
         var tp = it.itemId ? state.tpPrices[it.itemId] : null;
         var tpSell = tp && tp.sells ? Number(tp.sells.unit_price || 0) : 0;
         var tpBuy = tp && tp.buys ? Number(tp.buys.unit_price || 0) : 0;
         var sType = it.saleType === "site" ? "site" : "gemstore";
-        return Object.assign({}, it, { computedStatus: st, tpSell: tpSell, tpBuy: tpBuy, saleType: sType });
+        var prInfo = computeSalePricing(it);
+        var isInd = isIndividualSaleItem(it);
+        return Object.assign({}, it, {
+          computedStatus: st,
+          tpSell: tpSell,
+          tpBuy: tpBuy,
+          saleType: sType,
+          saleGems: prInfo.saleGems,
+          usualGems: prInfo.usualGems,
+          savingsPct: prInfo.savingsPct,
+          isIndividualItem: isInd
+        });
       });
 
-      var enriched = allEnriched.filter(function (row) {
+      var indPool = allEnriched.filter(function (x) { return x.isIndividualItem; });
+      var activePool = indOnly ? indPool : allEnriched;
+
+      var enriched = activePool.filter(function (row) {
         if (state.blActiveOnly && row.computedStatus !== "active") return false;
         if (sFilt !== "all" && row.computedStatus !== sFilt) return false;
         if (tFilt !== "all" && row.saleType !== tFilt) return false;
@@ -13729,6 +13798,8 @@ applyDynamicGw2ThemeAndBackground(false);
       var toolbar = "\x3cdiv class='et-toolbar'>" +
         "\x3cdiv class='et-controls-group'>" +
         "\x3cinput type='text' class='input' id='blSalesSearchInput' value='" + escapeHtml(bs.search) + "' placeholder='Filter Gem Store, expansion or site sale...' style='min-width:220px'/>" +
+        "\x3cbutton type='button' class='" + (indOnly ? "btn btn-gold" : "btn") + "' data-action='bl-sales-items-mode' data-bl-items-mode='individual'>Individual Items (" + indPool.length + ")\x3c/button>" +
+        "\x3cbutton type='button' class='" + (!indOnly ? "btn btn-gold" : "btn") + "' data-action='bl-sales-items-mode' data-bl-items-mode='all'>All / Buffs (" + allEnriched.length + ")\x3c/button>" +
         "\x3cbutton type='button' class='" + (tFilt === "all" ? "btn btn-gold" : "btn") + "' data-action='bl-sales-type' data-bl-type='all'>All (" + allEnriched.length + ")\x3c/button>" +
         "\x3cbutton type='button' class='" + (tFilt === "gemstore" ? "btn btn-gold" : "btn") + "' data-action='bl-sales-type' data-bl-type='gemstore'>Gem Store (" + gemstoreCount + ")\x3c/button>" +
         "\x3cbutton type='button' class='" + (tFilt === "site" ? "btn btn-gold" : "btn") + "' data-action='bl-sales-type' data-bl-type='site'>Site / Expansions (" + siteCount + ")\x3c/button>" +
@@ -13827,7 +13898,9 @@ applyDynamicGw2ThemeAndBackground(false);
           (row.notes ? ("\x3cdiv class='sub' style='font-size:0.72rem'>" + escapeHtml(row.notes) + "\x3c/div>") : "") +
           "\x3c/div>\x3c/div>\x3c/td>" +
           "\x3ctd>\x3cspan class='badge badge-mod-lock'>" + escapeHtml(isSite ? "Site / Expac" : "Gem Store") + "\x3c/span>\x3c/td>" +
-          "\x3ctd class='em-amt'>" + escapeHtml(row.discount || "Sale") + "\x3c/td>" +
+          "\x3ctd class='gold-amt'>" + (row.saleGems > 0 ? (escapeHtml(row.saleGems) + " Gems") : "\x3cspan class='sub'>--\x3c/span>") + "\x3c/td>" +
+          "\x3ctd class='sub'>" + (row.usualGems > 0 ? ("\x3cs style='opacity:0.78'>" + escapeHtml(row.usualGems) + " Gems\x3c/s>") : "\x3cspan class='sub'>--\x3c/span>") + "\x3c/td>" +
+          "\x3ctd class='em-amt'>" + (row.savingsPct > 0 ? ("\x3cspan class='badge badge-ok'>-" + escapeHtml(row.savingsPct) + "%\x3c/span>") : escapeHtml(row.discount || "--")) + "\x3c/td>" +
           "\x3ctd class='sky-amt'>" + escapeHtml(startStr + " → " + endStr) + "\x3c/td>" +
           "\x3ctd>" + (row.tpSell > 0 ? ("\x3cspan class='gold-amt'>" + formatGold(row.tpSell) + "\x3c/span>") : (subItems.length > 0 ? ("\x3cspan class='badge'>" + subItems.length + " items\x3c/span>") : "\x3cspan class='sub'>--\x3c/span>")) + "\x3c/td>" +
           "\x3ctd style='text-align:right'>" +
@@ -13837,7 +13910,7 @@ applyDynamicGw2ThemeAndBackground(false);
       }).join("");
 
       var listTableHtml = "\x3cdiv class='table-wrap'>\x3ctable>\x3cthead>\x3ctr>" +
-        "\x3cth>Status\x3c/th>\x3cth>Sale Outline\x3c/th>\x3cth>Type\x3c/th>\x3cth>Discount\x3c/th>\x3cth>Window\x3c/th>\x3cth>Price / Items\x3c/th>\x3cth style='text-align:right'>Links\x3c/th>" +
+        "\x3cth>Status\x3c/th>\x3cth>Sale Outline\x3c/th>\x3cth>Type\x3c/th>\x3cth>Gem Cost\x3c/th>\x3cth>Usual Cost\x3c/th>\x3cth>Savings %\x3c/th>\x3cth>Window\x3c/th>\x3cth>TP / Items\x3c/th>\x3cth style='text-align:right'>Links\x3c/th>" +
         "\x3c/tr>\x3c/thead>\x3ctbody>" + listRowsHtml + "\x3c/tbody>\x3c/table>\x3c/div>";
 
       /* Flattened All-Items Breakdown Table: expands every sale outline into individual items on sale */
@@ -13864,7 +13937,9 @@ applyDynamicGw2ThemeAndBackground(false);
               "\x3cstrong style='color:var(--gold-bright)'>" + escapeHtml(si.name) + "\x3c/strong>\x3c/div>\x3c/td>" +
               "\x3ctd class='sub' style='white-space:normal;min-width:170px;font-size:0.75rem'>" + escapeHtml(row.name) + "\x3c/td>" +
               "\x3ctd>\x3cspan class='badge badge-mod-lock'>" + escapeHtml(isSite ? "Site / Expac" : "Gem Store") + "\x3c/span>\x3c/td>" +
-              "\x3ctd class='em-amt'>" + escapeHtml(row.discount || "Sale") + "\x3c/td>" +
+              "\x3ctd class='gold-amt'>" + (row.saleGems > 0 ? (escapeHtml(row.saleGems) + " Gems") : "\x3cspan class='sub'>--\x3c/span>") + "\x3c/td>" +
+          "\x3ctd class='sub'>" + (row.usualGems > 0 ? ("\x3cs style='opacity:0.78'>" + escapeHtml(row.usualGems) + " Gems\x3c/s>") : "\x3cspan class='sub'>--\x3c/span>") + "\x3c/td>" +
+          "\x3ctd class='em-amt'>" + (row.savingsPct > 0 ? ("\x3cspan class='badge badge-ok'>-" + escapeHtml(row.savingsPct) + "%\x3c/span>") : escapeHtml(row.discount || "--")) + "\x3c/td>" +
               "\x3ctd class='sky-amt'>" + escapeHtml(startStr + " → " + endStr) + "\x3c/td>" +
               "\x3ctd>" + (sSell > 0 ? ("\x3cspan class='gold-amt'>" + formatGold(sSell) + "\x3c/span>") : (row.discountedGemCost > 0 ? ("\x3cspan class='gold-amt'>" + row.discountedGemCost + " Gems\x3c/span>") : "\x3cspan class='sub'>--\x3c/span>")) + "\x3c/td>" +
               "\x3ctd style='text-align:right'>" +
@@ -13887,7 +13962,9 @@ applyDynamicGw2ThemeAndBackground(false);
             "\x3cstrong style='color:var(--gold-bright)'>" + escapeHtml(row.name) + "\x3c/strong>\x3c/div>\x3c/td>" +
             "\x3ctd class='sub' style='white-space:normal;min-width:170px;font-size:0.75rem'>" + escapeHtml(row.category || "Direct Sale") + "\x3c/td>" +
             "\x3ctd>\x3cspan class='badge badge-mod-lock'>" + escapeHtml(isSite ? "Site / Expac" : "Gem Store") + "\x3c/span>\x3c/td>" +
-            "\x3ctd class='em-amt'>" + escapeHtml(row.discount || "Sale") + "\x3c/td>" +
+            "\x3ctd class='gold-amt'>" + (row.saleGems > 0 ? (escapeHtml(row.saleGems) + " Gems") : "\x3cspan class='sub'>--\x3c/span>") + "\x3c/td>" +
+          "\x3ctd class='sub'>" + (row.usualGems > 0 ? ("\x3cs style='opacity:0.78'>" + escapeHtml(row.usualGems) + " Gems\x3c/s>") : "\x3cspan class='sub'>--\x3c/span>") + "\x3c/td>" +
+          "\x3ctd class='em-amt'>" + (row.savingsPct > 0 ? ("\x3cspan class='badge badge-ok'>-" + escapeHtml(row.savingsPct) + "%\x3c/span>") : escapeHtml(row.discount || "--")) + "\x3c/td>" +
             "\x3ctd class='sky-amt'>" + escapeHtml(startStr + " → " + endStr) + "\x3c/td>" +
             "\x3ctd>" + priceCell + "\x3c/td>" +
             "\x3ctd style='text-align:right'>" +
@@ -13900,7 +13977,7 @@ applyDynamicGw2ThemeAndBackground(false);
 
       var allItemsTableHtml = "\x3cdiv class='sub' style='font-size:0.76rem'>Showing \x3cstrong style='color:var(--gold-bright)'>" + flatItemRows.length + "\x3c/strong> individual item(s) across " + enriched.length + " active/upcoming sale(s) — click any item row for full details. Switch to \x3cstrong>List: Outlines\x3c/strong> for grouped sale headers.\x3c/div>" +
         "\x3cdiv class='table-wrap'>\x3ctable>\x3cthead>\x3ctr>" +
-        "\x3cth>Status\x3c/th>\x3cth>Item on Sale\x3c/th>\x3cth>Sale Group / Category\x3c/th>\x3cth>Type\x3c/th>\x3cth>Discount\x3c/th>\x3cth>Window\x3c/th>\x3cth>Price\x3c/th>\x3cth style='text-align:right'>Links\x3c/th>" +
+        "\x3cth>Status\x3c/th>\x3cth>Item on Sale\x3c/th>\x3cth>Sale Group / Category\x3c/th>\x3cth>Type\x3c/th>\x3cth>Gem Cost\x3c/th>\x3cth>Usual Cost\x3c/th>\x3cth>Savings %\x3c/th>\x3cth>Window\x3c/th>\x3cth>TP Price\x3c/th>\x3cth style='text-align:right'>Links\x3c/th>" +
         "\x3c/tr>\x3c/thead>\x3ctbody>" + flatItemRows.join("") + "\x3c/tbody>\x3c/table>\x3c/div>";
 
       var activeBlView = bs.viewMode || "items";
@@ -17469,6 +17546,12 @@ applyDynamicGw2ThemeAndBackground(false);
       if (act === "fest-view-mode") { state.festivals.viewMode = el.getAttribute("data-fest-view") || "list"; SafeStore.set("tylex_fest_view", state.festivals.viewMode); renderMainStage(); return; }
       if (act === "bl-sales-filter") {
         state.blSales.statusFilter = el.getAttribute("data-bl-filter") || "all";
+        renderMainStage();
+        return;
+      }
+      if (act === "bl-sales-items-mode") {
+        var iMode = el.getAttribute("data-bl-items-mode") || "individual";
+        state.blSales.individualItemsOnly = (iMode !== "all");
         renderMainStage();
         return;
       }
