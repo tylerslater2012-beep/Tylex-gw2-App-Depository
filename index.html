@@ -15732,16 +15732,6 @@ applyDynamicGw2ThemeAndBackground(false);
         host.innerHTML = "";
         host.appendChild(frame);
       });
-    }
-      } catch (renderErr) {
-        var errMsg = String(renderErr && renderErr.message ? renderErr.message : renderErr);
-        stage.innerHTML = "<section class='dir-card'><div class='lock-banner'><span class='badge badge-lock'>STAGE RENDER RECOVERY</span>" +
-          "<h3 style='margin:0;color:#fecdd3'>View Render Interrupted (" + escapeHtml(state.viewMode || "home") + ")</h3>" +
-          "<div class='sub'>" + escapeHtml(errMsg) + "</div>" +
-          "<div style='display:flex;gap:8px;margin-top:6px'><button type='button' class='btn btn-gold' data-action='go-home'>Return to Depository Home</button></div>" +
-          "</div></section>";
-      }
-    }
       } catch (renderErr) {
         var errMsg = String(renderErr && renderErr.message ? renderErr.message : renderErr);
         stage.innerHTML = "<section class='dir-card'><div class='lock-banner'><span class='badge badge-lock'>STAGE RENDER RECOVERY</span>" +
