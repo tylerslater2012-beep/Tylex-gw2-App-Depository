@@ -13331,6 +13331,7 @@ applyDynamicGw2ThemeAndBackground(false);
       }
 
       function safeWikiCall(queryString, timeoutMs) {
+      var itemIdsToPrice = [];
         return fetchWithTimeout(WIKI_API + "?" + queryString + "&format=json&origin=*", {}, timeoutMs || 7000)
           .then(function (r) { return r.ok ? r.json() : null; })
           .catch(function () { return null; });
@@ -13369,7 +13370,6 @@ applyDynamicGw2ThemeAndBackground(false);
         } catch (e) {}
 
     function ingestSmwVendorJson(smwObj, defaultCat, srcLabel) {
-        var itemIdsToPrice = [];
       try {
         if (!smwObj || !smwObj.query || !smwObj.query.results) return;
         var smwResults = smwObj.query.results;
