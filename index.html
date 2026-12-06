@@ -19256,7 +19256,7 @@ applyDynamicGw2ThemeAndBackground(false);
       var count = 0;
       for (var i = 0; list.length !== i; i += 1) {
         var t = normalizeContactThread(list[i]);
-        if (!t || t.archived) continue;
+        if (!t || t.archived || t.closed) continue;
         var msgs = (t.messages || []).filter(function (m) {
           return m && String(m.text || "").trim() !== "";
         });
@@ -19301,8 +19301,9 @@ applyDynamicGw2ThemeAndBackground(false);
         var inc = normalizeContactThread(raw);
         if (!inc) return;
         if (!byId[inc.id]) {
-          inc.readByAdmin = false;
-          inc.readByUser = false;
+          var isDoneInc = Boolean(inc.archived || inc.closed);
+          inc.readByAdmin = isDoneInc;
+          inc.readByUser = isDoneInc;
           byId[inc.id] = inc;
           changed = true;
         } else {
@@ -19336,25 +19337,66 @@ applyDynamicGw2ThemeAndBackground(false);
       return changed;
     }
 
-    function pullContactThreadsFromRelay() {
+    var contactSyncInFlight = false;
+    var contactAutoSyncTimer = null;
+
+    function isTypingInContactView() {
+      var ae = document.activeElement;
+      if (!ae) return false;
+      var tag = String(ae.tagName || "").toUpperCase();
+      if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") return false;
+      var id = String(ae.id || "");
+      return id.indexOf("contact") === 0 || Boolean(ae.getAttribute && ae.getAttribute("data-reply-for"));
+    }
+
+    function pullContactThreadsFromRelay(isAutoTick) {
+      if (contactSyncInFlight) return Promise.resolve(false);
       var endpoint = (typeof getRelayEndpointUrl === "function" ? getRelayEndpointUrl() : "") ||
         (typeof resolveLiveProxyUrl === "function" ? resolveLiveProxyUrl() : "");
       if (!endpoint) return Promise.resolve(false);
+      var ownerUser = Boolean(typeof isOwner === "function" && isOwner());
       var acct = getSyncedGw2AccountName();
+      if (!ownerUser && !acct) return Promise.resolve(false);
       var sep = endpoint.indexOf("?") === -1 ? "?" : "&";
-      var url = endpoint + sep + "action=contact_requests" + (acct ? ("&gw2User=" + encodeURIComponent(acct)) : "");
+      var url = endpoint + sep + "action=contact_requests" + (ownerUser ? "" : ("&gw2User=" + encodeURIComponent(acct)));
+      contactSyncInFlight = true;
       return fetchWithTimeout(url, { method: "GET" }, 8000).then(function (resp) {
         if (!resp || !resp.ok) return false;
         return resp.json().then(function (data) {
           var list = data && (Array.isArray(data.threads) ? data.threads : (Array.isArray(data.requests) ? data.requests : []));
           var didChange = mergeRemoteContactThreads(list);
+          if (typeof updateContactBadgeUi === "function") updateContactBadgeUi();
           if (didChange && state.activeView === "contact-page" && typeof renderMainStage === "function") {
-            renderMainStage();
+            if (!isAutoTick || !isTypingInContactView()) renderMainStage();
           }
           return didChange;
         }).catch(function () { return false; });
-      }).catch(function () { return false; });
+      }).catch(function () { return false; }).then(function (res) {
+        contactSyncInFlight = false;
+        return res;
+      }, function () {
+        contactSyncInFlight = false;
+        return false;
+      });
     }
+
+    function startContactAutoSyncLoop() {
+      if (contactAutoSyncTimer) return;
+      var runTick = function () {
+        if (document.visibilityState === "hidden") return;
+        var ownerUser = Boolean(typeof isOwner === "function" && isOwner());
+        var acct = typeof getSyncedGw2AccountName === "function" ? getSyncedGw2AccountName() : "";
+        if (!ownerUser && !acct) return;
+        pullContactThreadsFromRelay(true);
+      };
+      setTimeout(runTick, 2500);
+      setTimeout(runTick, 8000);
+      contactAutoSyncTimer = setInterval(runTick, 60000);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") runTick();
+      });
+    }
+    startContactAutoSyncLoop();
 
     function persistSupportPayments() {
       var list = (state.siteSupport && Array.isArray(state.siteSupport.payments)) ? state.siteSupport.payments : [];
@@ -19672,7 +19714,7 @@ applyDynamicGw2ThemeAndBackground(false);
       if (!endpoint) return Promise.resolve({ sent: false, reason: "no-relay" });
       return fetchWithTimeout(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(Object.assign({
           sentAt: new Date().toISOString()
         }, payloadObj || {}))
