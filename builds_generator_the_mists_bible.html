@@ -681,6 +681,15 @@
   <div id="toastBox" class="toast" role="status" aria-live="polite"></div>
 
   <script>
+function resolveSafePostMessageOrigin() {
+  try {
+    if (window.location && window.location.origin && window.location.origin !== "null") {
+      return window.location.origin;
+    }
+  } catch (e) {}
+  return "https://tylexgw2depository.com";
+}
+
     (function () {
       "use strict";
 
@@ -2492,8 +2501,8 @@
 
       function requestParentHandshake() {
         var msg = { type: "TYLEX_REQUEST_BRIDGE", app: "builds-generator-mists-bible", version: "3.27.1" };
-        try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, "*"); } catch (e) {}
-        try { if (window.top && window.top !== window) window.top.postMessage(msg, "*"); } catch (e2) {}
+        try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, resolveSafePostMessageOrigin()); } catch (e) {}
+        try { if (window.top && window.top !== window) window.top.postMessage(msg, resolveSafePostMessageOrigin()); } catch (e2) {}
         try {
           if (window.BroadcastChannel) {
             var bc = new window.BroadcastChannel("tylex_depository_mesh");
