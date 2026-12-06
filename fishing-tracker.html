@@ -709,7 +709,7 @@
         <span class="badge">Ready &mdash; Connect GW2 API Key (auto-syncs via Depository when embedded)</span>
       </div>
       <div class="badges-row">
-        <span class="badge" id="appVersionBadge">v5.10.0 &bull; Audited</span>
+        <span class="badge" id="appVersionBadge">v5.10.1 &bull; Audited</span>
         <button type="button" id="btnManualRefresh" class="btn btn-ghost btn-sm" disabled>Refresh Now</button>
         <button type="button" id="btnResetLocalChecks" class="btn btn-ghost btn-sm">Reset Local Checkoffs</button>
         <button type="button" id="btnToggleApiPanel" class="btn btn-gold btn-sm">API Key Controls</button>
@@ -1163,13 +1163,14 @@
   <datalist id="fishDbDatalist"></datalist>
   <div class="toast-container" id="toastContainer"></div>
 
+  <script src="./tylex-fresh-cache.js" defer></script>
   <script src="./tylex-ai-bridge.js" defer></script>
   <script>
   (function () {
     'use strict';
 
     /* Comparison & Sanitizer-Safe Helpers (zero raw less-than characters in inline script) */
-    const APP_VERSION = 'v5.10.0';
+    const APP_VERSION = 'v5.10.1';
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const LT = String.fromCharCode(60);
     const GT = String.fromCharCode(62);
@@ -1704,6 +1705,10 @@
       buildId: null,
       patchNotice: '',
       wikiRevisionTime: '--',
+      freshCacheSource: 'Standby',
+      lastDailyPurgeTime: '--',
+      lastDailyResetWindow: '',
+      inFlightDailyCatch: false,
       inFlightAccount: false,
       inFlightTp: false,
       rateLimitUntil: 0,
@@ -2123,6 +2128,90 @@
         (document.head || document.documentElement).appendChild(s);
       }
       nextCandidate();
+    }
+
+    var freshCacheInitDone = false;
+
+    function markFreshCacheReady(sourceLabel) {
+      if (freshCacheInitDone) return;
+      freshCacheInitDone = true;
+      state.freshCacheSource = sourceLabel || 'Loaded';
+      renderDiagnosticsPanel();
+    }
+
+    function tryInheritSameOriginFreshCache() {
+      var sources = [window.parent, window.opener];
+      for (var i = 0; i !== sources.length; i += 1) {
+        try {
+          var win = sources[i];
+          if (win && win !== window && win.TylexFreshCache && typeof win.TylexFreshCache.set === 'function') {
+            window.TylexFreshCache = win.TylexFreshCache;
+            return true;
+          }
+        } catch (_) {}
+      }
+      return false;
+    }
+
+    function ensureTylexFreshCacheLoaded() {
+      if (window.TylexFreshCache && typeof window.TylexFreshCache.set === 'function') {
+        markFreshCacheReady('Loaded');
+        return;
+      }
+      if (tryInheritSameOriginFreshCache()) {
+        markFreshCacheReady('Inherited from Shell');
+        return;
+      }
+      var isNullOrigin = window.location.protocol === 'file:' || window.location.origin === 'null';
+      var candidates = ['./tylex-fresh-cache.js', '../tylex-fresh-cache.js'];
+      if (!isNullOrigin) candidates.push('/tylex-fresh-cache.js');
+      candidates.push('../../tylex-fresh-cache.js');
+
+      var idx = 0;
+      function nextCacheCandidate() {
+        if (window.TylexFreshCache && typeof window.TylexFreshCache.set === 'function') {
+          markFreshCacheReady('Loaded');
+          return;
+        }
+        if (tryInheritSameOriginFreshCache()) {
+          markFreshCacheReady('Inherited from Shell');
+          return;
+        }
+        if (idx === candidates.length) {
+          state.freshCacheSource = 'Standalone Fallback';
+          renderDiagnosticsPanel();
+          return;
+        }
+        var src = candidates[idx];
+        idx += 1;
+        var s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        var done = false;
+        var timer = setTimeout(function () {
+          if (done) return;
+          done = true;
+          nextCacheCandidate();
+        }, 5000);
+        s.onload = function () {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          if (window.TylexFreshCache && typeof window.TylexFreshCache.set === 'function') {
+            markFreshCacheReady('Loaded');
+          } else {
+            nextCacheCandidate();
+          }
+        };
+        s.onerror = function () {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          nextCacheCandidate();
+        };
+        (document.head || document.documentElement).appendChild(s);
+      }
+      nextCacheCandidate();
     }
 
     function broadcastModuleHealth(statusText, level) {
@@ -2690,7 +2779,8 @@
           SafeStore.setItem('tylex_gw2_build_id', String(id));
           if (prev > 0 && prev !== id) {
             state.patchNotice = 'New GW2 Patch Detected (Build ' + prev + ' -> ' + id + ')';
-            if (!silent) showToast(state.patchNotice);
+            if (!silent) showToast(state.patchNotice + ' — refreshing Daily Catch...');
+            fetchLiveDailyCatchFromWiki(true);
           } else {
             state.patchNotice = '';
           }
@@ -2702,7 +2792,7 @@
     }
 
     function checkWikiRevisionFreshness() {
-      return apiGetJson('https://wiki.guildwars2.com/api.php?action=query&prop=revisions&titles=Daily_Catch&rvprop=timestamp&format=json&origin=*', 8000).then(data => {
+      return apiGetJson('https://wiki.guildwars2.com/api.php?action=query&prop=revisions&titles=Daily_Catch&rvprop=timestamp&format=json&origin=*&_t=' + Date.now(), 8000).then(data => {
         const pages = data?.query?.pages || {};
         const firstKey = Object.keys(pages)[0];
         const ts = firstKey ? pages[firstKey]?.revisions?.[0]?.timestamp : '';
@@ -2719,6 +2809,12 @@
       const d = n.getUTCDate();
       return n.getUTCFullYear() + '-' + (isLt(m, 10) ? ('0' + m) : m) + '-' + (isLt(d, 10) ? ('0' + d) : d);
     }
+    function getDailyCatchResetWindowKey() {
+      const n = new Date();
+      const hr = n.getUTCHours();
+      const bucket = hr === 0 ? '00utc' : '01utc+';
+      return getUtcDateKey() + ':' + bucket;
+    }
     function getUtcResetCountdownText() {
       const n = new Date();
       const rem = Math.max(0, 86400 - ((n.getUTCHours() * 3600) + (n.getUTCMinutes() * 60) + n.getUTCSeconds()));
@@ -2728,12 +2824,72 @@
     function loadDailyCatchTurnIns() { try { return JSON.parse(SafeStore.getItem('gw2_daily_catch_done_' + getUtcDateKey()) || '{}') || {}; } catch (_) { return {}; } }
     function saveDailyCatchTurnIns(o) { SafeStore.setItem('gw2_daily_catch_done_' + getUtcDateKey(), JSON.stringify(o || {})); }
 
+    function purgeDailyCatchWikiPage() {
+      const fc = window.TylexFreshCache;
+      if (fc && typeof fc.invalidateByResetMode === 'function') {
+        try { fc.invalidateByResetMode('00utc'); } catch (_) {}
+      }
+      if (fc && typeof fc.purgeWikiPage === 'function') {
+        return Promise.resolve(fc.purgeWikiPage('Daily_Catch'))
+          .then(res => {
+            state.lastDailyPurgeTime = new Date().toLocaleTimeString() + ' (TylexFreshCache)';
+            renderDiagnosticsPanel();
+            return res;
+          })
+          .catch(() => null);
+      }
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+      const opts = { method: 'POST', cache: 'no-store' };
+      if (ctrl) opts.signal = ctrl.signal;
+      return fetch('https://wiki.guildwars2.com/api.php?action=purge&titles=Daily_Catch&format=json&origin=*&_t=' + Date.now(), opts)
+        .then(r => {
+          if (timer) clearTimeout(timer);
+          state.lastDailyPurgeTime = new Date().toLocaleTimeString() + (r && r.ok ? ' (Direct)' : ' (Bypassed)');
+          renderDiagnosticsPanel();
+          return null;
+        })
+        .catch(() => {
+          if (timer) clearTimeout(timer);
+          state.lastDailyPurgeTime = new Date().toLocaleTimeString() + ' (Bypassed)';
+          renderDiagnosticsPanel();
+          return null;
+        });
+    }
+
+    function syncTylexFreshCacheForDailyCatch(targetsMap, manualTrigger) {
+      const fc = window.TylexFreshCache;
+      if (!fc || typeof fc.set !== 'function') return null;
+      try {
+        if (typeof fc.invalidateByResetMode === 'function') fc.invalidateByResetMode('00utc');
+        fc.set('fishing_daily_catch_current', {
+          targets: Object.assign({}, targetsMap || {}),
+          resetWindow: getDailyCatchResetWindowKey(),
+          buildId: state.buildId || null,
+          wikiRevisionTime: state.wikiRevisionTime || '--',
+          syncedAt: Date.now()
+        }, {
+          domain: 'fishing-daily-catch',
+          resetMode: '00utc',
+          source: manualTrigger ? 'wiki-manual' : 'wiki-sync'
+        });
+        return typeof fc.getFreshnessSnapshot === 'function' ? fc.getFreshnessSnapshot() : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
     function fetchLiveDailyCatchFromWiki(silent) {
+      if (state.inFlightDailyCatch) return Promise.resolve();
+      state.inFlightDailyCatch = true;
+      state.lastDailyResetWindow = getDailyCatchResetWindowKey();
       const btn = document.getElementById('btnSyncDailyCatchWiki');
       const stEl = document.getElementById('dailyCatchStatusText');
-      if (btn) { btn.disabled = true; btn.textContent = 'Syncing Wiki...'; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Purging & Syncing...'; }
       checkWikiRevisionFreshness();
-      return apiGetJson('https://wiki.guildwars2.com/api.php?action=parse&page=Daily_Catch&prop=text&format=json&origin=*', 9000).then(p => {
+      return purgeDailyCatchWikiPage().then(() =>
+        apiGetJson('https://wiki.guildwars2.com/api.php?action=parse&page=Daily_Catch&prop=text&format=json&origin=*&_t=' + Date.now(), 9000)
+      ).then(p => {
         const h = p?.parse?.text?.['*'] || '';
         const doc = new DOMParser().parseFromString(h, 'text/html');
         const rows = doc.querySelectorAll('table tr');
@@ -2777,17 +2933,19 @@
         const keys = Object.keys(found);
         keys.forEach(vid => { state.dailyCatchTargets[vid] = found[vid].fish; });
         SafeStore.setItem('gw2_fishing_daily_overrides_v1', JSON.stringify(state.dailyCatchTargets));
+        syncTylexFreshCacheForDailyCatch(state.dailyCatchTargets, !silent);
         if (stEl) {
           stEl.textContent = keys.length > 0
-            ? ('Synced ' + keys.length + ' Daily Catch fish from GW2 Wiki with dynamic pool & bait lookup.')
-            : 'GW2 Wiki Daily_Catch checked (use Set Fish to override any vendor manually).';
+            ? ('Purged & synced ' + keys.length + ' Daily Catch fish from GW2 Wiki (' + new Date().toLocaleTimeString() + ') with dynamic pool & bait lookup.')
+            : 'GW2 Wiki Daily_Catch purged & checked (use Set Fish to override any vendor manually).';
         }
         renderMasteryAndVaultPanel();
-      if (!state.editingDailyVendorId) renderDailyCatchPanel();
-        if (!silent && keys.length > 0) showToast('Synced ' + keys.length + ' Daily Catch fish from GW2 Wiki!');
+        if (!state.editingDailyVendorId) renderDailyCatchPanel();
+        if (!silent && keys.length > 0) showToast('Purged & synced ' + keys.length + ' Daily Catch fish from GW2 Wiki!');
       }).catch(() => {
         if (!state.editingDailyVendorId) renderDailyCatchPanel();
       }).finally(() => {
+        state.inFlightDailyCatch = false;
         if (btn) { btn.disabled = false; btn.textContent = 'Sync Wiki Daily Catch'; }
       });
     }
@@ -2925,6 +3083,7 @@
         { lbl: 'Hydrated Catalog', val: state.achievementsCatalog.length + ' achievements \u2022 ' + Object.keys(state.itemCache).length + ' items \u2022 ' + state.allFishItems.length + ' fish (' + state.catalogSource + ')' },
         { lbl: 'Detected Expansions', val: ownedList },
         { lbl: 'GW2 Wiki Daily Catch Rev', val: state.wikiRevisionTime },
+        { lbl: 'TylexFreshCache & Daily Purge', val: state.freshCacheSource + ' \u2022 Purge: ' + state.lastDailyPurgeTime },
         { lbl: 'Local Checkoffs Stored', val: Object.keys(state.localCaughtIds || {}).length + ' fish marked locally' }
       ];
       grid.replaceChildren(...tiles.map(t =>
@@ -5141,7 +5300,14 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
           if (rb) rb.textContent = getUtcResetCountdownText();
           liveSyncTicks++;
           if (state.karmaSession.active) updateKarmaSessionUI();
-          if (liveSyncTicks % 30 === 0) updateKarmaTabBadge();
+          if (liveSyncTicks % 30 === 0) {
+            updateKarmaTabBadge();
+            const curDailyWin = getDailyCatchResetWindowKey();
+            if (state.lastDailyResetWindow && curDailyWin !== state.lastDailyResetWindow) {
+              state.lastDailyResetWindow = curDailyWin;
+              fetchLiveDailyCatchFromWiki(true);
+            }
+          }
           if (liveSyncTicks % 60 === 0) {
             fetchLiveTradingPostPrices();
             if (state.karmaSession.active && state.apiKey && !state.isDemo) fetchWalletKarmaNow(false);
@@ -5208,6 +5374,7 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
           }
         });
 
+        ensureTylexFreshCacheLoaded();
         ensureTylexBridgeLoaded();
         requestCentralAiInsight(false);
 
