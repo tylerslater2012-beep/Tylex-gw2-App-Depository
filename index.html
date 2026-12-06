@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <meta name="module-version" content="v2.0.1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://render.guildwars2.com https://wiki.guildwars2.com https://tiles.guildwars2.com; connect-src 'self' https://api.guildwars2.com https://wiki.guildwars2.com https://api.datawars2.ie https://api.gw2efficiency.com https://gw2efficiency.com https://gw2timer.com https://script.google.com https://script.googleusercontent.com; frame-src 'self' blob: data: https://ko-fi.com; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src ; connect-src 'self' https: https://discord.com https://discordapp.com'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://render.guildwars2.com https://wiki.guildwars2.com https://tiles.guildwars2.com; connect-src 'self' https://api.guildwars2.com https://wiki.guildwars2.com https://api.datawars2.ie https://api.gw2efficiency.com https://gw2efficiency.com https://gw2timer.com https://script.google.com https://script.googleusercontent.com; frame-src 'self' blob: data: https://ko-fi.com; object-src 'none'; base-uri 'self';" />
   <title>Tylex' GW2 App Depository — Shell &amp; Google Sites Packager (v2.0.1)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1420'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23d4af37' stroke-width='3'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23f5d76e' font-family='Georgia,serif' font-weight='700' font-size='34'%3ET%3C/text%3E%3C/svg%3E" />
   <style>
@@ -17596,6 +17596,91 @@ applyDynamicGw2ThemeAndBackground(false);
         });
         return;
       }
+            if (act === "test-discord-webhook") {
+        if (typeof postToDiscordWebhook !== "function") return;
+        postToDiscordWebhook("**Tylex GW2 Depository Test Post** — Discord webhook connection verified.").then(function (res) {
+          if (typeof showToast === "function") {
+            showToast(res.ok ? "Sent test post to Discord!" : ("Discord webhook check: " + res.reason));
+          }
+        });
+        return;
+      }
+            function getDiscordWebhookUrl() {
+        try {
+          if (typeof readInboxStore === "function") {
+            var v = String(readInboxStore("tylex_discord_webhook_v1", "") || "").trim();
+            if (v) return v;
+          }
+        } catch (e) {}
+        try {
+          var ls = String(localStorage.getItem("tylex_discord_webhook_v1") || "").trim();
+          if (ls) return ls;
+        } catch (e) {}
+        try {
+          if (window.TYLEX_BUNDLED_CONFIG && typeof window.TYLEX_BUNDLED_CONFIG.discordWebhookUrl === "string") {
+            return window.TYLEX_BUNDLED_CONFIG.discordWebhookUrl.trim();
+          }
+        } catch (e) {}
+        return "";
+      }
+      function saveDiscordWebhookUrl(urlStr) {
+        var clean = String(urlStr || "").trim();
+        if (typeof writeInboxStore === "function") {
+          writeInboxStore("tylex_discord_webhook_v1", clean);
+        } else {
+          try { localStorage.setItem("tylex_discord_webhook_v1", clean); } catch (e) {}
+        }
+        return clean;
+      }
+      function formatDiscordRelayMessage(evt) {
+        var data = evt && typeof evt === "object" ? evt : {};
+        var kind = String(data.event || data.kind || "Depository Update");
+        var lines = ["**Tylex GW2 Depository (" + kind + ")**"];
+        if (data.threadId) lines.push("* **Thread:** `" + String(data.threadId) + "`");
+        if (data.gw2User) lines.push("* **GW2 Account:** " + String(data.gw2User));
+        if (data.name) lines.push("* **From:** " + String(data.name));
+        if (typeof data.archived === "boolean") {
+          lines.push("* **Archived:** " + (data.archived ? "Yes" : "No") + (data.archiveMonth ? " (" + String(data.archiveMonth) + ")" : ""));
+        }
+        if (data.deleted) lines.push("* **Status:** Deleted");
+        if (data.message) {
+          var msgPreview = String(data.message).slice(0, 600);
+          lines.push("> " + msgPreview.replace(/\r?\n/g, "\n> "));
+        }
+        var text = lines.join("\n");
+        return text.length > 1950 ? text.slice(0, 1947) + "..." : text;
+      }
+      function postToDiscordWebhook(contentOrEvent) {
+        var hookUrl = getDiscordWebhookUrl();
+        if (!hookUrl) return Promise.resolve({ ok: false, reason: "NO_WEBHOOK_URL" });
+        var parsed;
+        try { parsed = new URL(hookUrl); } catch (e) { return Promise.resolve({ ok: false, reason: "INVALID_WEBHOOK_URL" }); }
+        var allowedHost = /^([a-z0-9-]+\.)?(discord\.com|discordapp\.com)$/i.test(parsed.hostname);
+        if (parsed.protocol !== "https:" || !allowedHost || !/\/api\/webhooks\//i.test(parsed.pathname)) {
+          return Promise.resolve({ ok: false, reason: "UNSUPPORTED_WEBHOOK_HOST" });
+        }
+        var contentText = typeof contentOrEvent === "string" ? contentOrEvent : formatDiscordRelayMessage(contentOrEvent);
+        if (!contentText || !String(contentText).trim()) contentText = "**Tylex GW2 Depository Update**";
+        var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+        return fetch(parsed.href, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: String(contentText).slice(0, 2000) }),
+          signal: ctrl ? ctrl.signal : undefined
+        }).then(function (res) {
+          if (timer) clearTimeout(timer);
+          if (!res.ok) {
+            return res.text().catch(function () { return ""; }).then(function (txt) {
+              return { ok: false, status: res.status, reason: txt || ("HTTP_" + res.status) };
+            });
+          }
+          return { ok: true, status: res.status };
+        }).catch(function (err) {
+          if (timer) clearTimeout(timer);
+          return { ok: false, reason: String(err && err.message ? err.message : err) };
+        });
+      }
       if (act === "delete-contact-request") {
         if (!isOwner() || !state.adminMode) return;
         var delId = el.getAttribute("data-req-id") || "";
@@ -17682,6 +17767,7 @@ applyDynamicGw2ThemeAndBackground(false);
         renderMainStage();
         if (upd && typeof postAutomatedRelayEvent === "function") {
           postAutomatedRelayEvent({ event: "contact_archive", threadId: archId, archived: shouldArch, archivedAt: upd.archivedAt, archiveMonth: upd.archiveMonth, name: upd.name || "", email: upd.email || "", gw2User: upd.gw2User || "", kind: upd.kind || "Request", message: upd.message || "", messages: upd.messages || [] });
+          if (typeof postToDiscordWebhook === "function") { postToDiscordWebhook({ event: "contact_archive", threadId: archId, archived: shouldArch, archivedAt: upd.archivedAt, archiveMonth: upd.archiveMonth, gw2User: upd.gw2User || "", kind: upd.kind || "Request", message: upd.message || "" }).then(function (r) { if (!r.ok && r.reason !== "NO_WEBHOOK_URL" && typeof showToast === "function") showToast("Discord post failed: " + r.reason); }); }
         }
         if (typeof showToast === "function") showToast(shouldArch ? ("Archived under " + ym + ".") : "Restored request to active inbox.");
         return;
