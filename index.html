@@ -17535,6 +17535,10 @@ applyDynamicGw2ThemeAndBackground(false);
         var role = isAdm ? "admin" : "user";
         var authorLabel = isAdm ? "Tylex (Admin)" : (acct || item.name || "Visitor");
         item.messages = Array.isArray(item.messages) ? item.messages : [];
+        if (!rTxt) {
+          if (typeof showToast === "function") showToast("Please enter a message before sending.");
+          return;
+        }
         item.messages.push({
           id: reqId + "-msg-" + Date.now(),
           senderRole: role,
@@ -17598,6 +17602,33 @@ applyDynamicGw2ThemeAndBackground(false);
         persistContactRequests();
         renderMainStage();
         showToast("Removed message from inbox.");
+        return;
+      }
+      if (act === "archive-contact-request" || act === "unarchive-contact-request") {
+        var archId = el.getAttribute("data-req-id") || "";
+        var shouldArch = act === "archive-contact-request";
+        var nowIso = new Date().toISOString();
+        var moParts = nowIso.slice(0, 7).split("-");
+        var ym = (moParts.length === 2 && moParts[0] && moParts[1]) ? (moParts[0] + "-" + moParts[1]) : "archived";
+        state.contactRequests = (state.contactRequests || []).map(function (x) {
+          if (!x || String(x.id) !== archId) return x;
+          var copy = Object.assign({}, x);
+          copy.archived = shouldArch;
+          copy.archivedAt = shouldArch ? nowIso : "";
+          copy.archiveMonth = shouldArch ? (copy.archiveMonth || ym) : "";
+          return copy;
+        });
+        persistContactRequests();
+        updateContactBadgeUi();
+        renderMainStage();
+        if (typeof showToast === "function") {
+          showToast(shouldArch ? "Moved request to archive." : "Restored request to main inbox.");
+        }
+        return;
+      }
+      if (act === "select-contact-archive-month") {
+        state.contactArchiveMonth = String(el.value || "");
+        renderMainStage();
         return;
       }
       if (act === "add-support-payment") {
@@ -19024,7 +19055,34 @@ applyDynamicGw2ThemeAndBackground(false);
     }
 
     function persistContactRequests() {
-      SafeStore.set("tylex_dep_contact_req_v1", JSON.stringify(state.contactRequests || []));
+      var rawList = Array.isArray(state.contactRequests) ? state.contactRequests : [];
+      var cleaned = [];
+      for (var i = 0; rawList.length !== i; i += 1) {
+        var item = typeof normalizeContactThread === "function" ? normalizeContactThread(rawList[i]) : rawList[i];
+        if (!item) continue;
+        var validMsgs = (item.messages || []).filter(function (m) {
+          return m && String(m.text || "").trim() !== "";
+        });
+        var mainText = String(item.message || "").trim();
+        if (validMsgs.length === 0 && !mainText) continue;
+        item.messages = validMsgs;
+        if (!mainText && validMsgs.length > 0) item.message = String(validMsgs[0].text || "").trim();
+        var dtSrc = String(item.archivedAt || item.updatedAt || item.createdAt || "");
+        var ymMatch = dtSrc.match(/^(\d{4}-\d{2})/);
+        if (!ymMatch) {
+          var dObj = new Date(dtSrc || Date.now());
+          if (!isNaN(dObj.getTime())) {
+            var mo = String(dObj.getUTCMonth() + 1);
+            if (mo.length === 1) mo = "0" + mo;
+            ymMatch = [dObj.getUTCFullYear() + "-" + mo, dObj.getUTCFullYear() + "-" + mo];
+          }
+        }
+        item.archived = Boolean(item.archived);
+        item.archiveMonth = item.archived ? (ymMatch ? ymMatch[1] : "archived") : "";
+        cleaned.push(item);
+      }
+      state.contactRequests = cleaned;
+      try { SafeStore.set("tylex_dep_contact_req_v1", JSON.stringify(cleaned)); } catch (e) {}
     }
 
     function getSyncedGw2AccountName() {
@@ -19032,26 +19090,63 @@ applyDynamicGw2ThemeAndBackground(false);
         if (state.account && typeof state.account.name === "string" && state.account.name.trim()) {
           return state.account.name.trim();
         }
+        if (typeof state.gw2AccountName === "string" && state.gw2AccountName.trim()) {
+          return state.gw2AccountName.trim();
+        }
+        var cachedName = String(SafeStore.get("tylex_gw2_account_name") || SafeStore.get("gw2_account_name") || "").trim();
+        if (cachedName) return cachedName;
+        var tok = String(SafeStore.get("tylex_gw2_api_key") || SafeStore.get("gw2_api_key") || "").trim();
+        if (/^[A-F0-9-]{72}$/i.test(tok) && !state._gw2AcctLookupStarted) {
+          state._gw2AcctLookupStarted = true;
+          var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 7000) : null;
+          fetch("https://api.guildwars2.com/v2/account?access_token=" + encodeURIComponent(tok), ctrl ? { signal: ctrl.signal } : {})
+            .then(function (r) { return r && r.ok ? r.json() : null; })
+            .then(function (d) {
+              if (timer) clearTimeout(timer);
+              if (d && typeof d.name === "string" && d.name.trim()) {
+                var resolved = d.name.trim();
+                state.gw2AccountName = resolved;
+                try { SafeStore.set("tylex_gw2_account_name", resolved); } catch (e) {}
+                if (typeof applyGw2ApiContactAutofill === "function") applyGw2ApiContactAutofill(true);
+              }
+            })
+            .catch(function () { if (timer) clearTimeout(timer); });
+        }
       } catch (e) {}
       return "";
     }
 
     function applyGw2ApiContactAutofill(forceOverwrite) {
-      var acct = getSyncedGw2AccountName();
-      if (!acct) return;
+      var acct = typeof getSyncedGw2AccountName === "function" ? String(getSyncedGw2AccountName() || "").trim() : "";
       if (!state.contactDraft || typeof state.contactDraft !== "object") {
         state.contactDraft = { name: "", email: "", gw2User: "", kind: "Feature Request", message: "" };
       }
-      if (forceOverwrite || !String(state.contactDraft.gw2User || "").trim()) {
+      var gw2El = document.getElementById("contactGw2Input");
+      var nameEl = document.getElementById("contactNameInput");
+      if (acct) {
         state.contactDraft.gw2User = acct;
-        var gw2El = document.getElementById("contactGw2Input");
-        if (gw2El && (!String(gw2El.value || "").trim() || forceOverwrite)) gw2El.value = acct;
-      }
-      if (!String(state.contactDraft.name || "").trim()) {
-        var prefix = acct.split(".")[0] || acct;
-        state.contactDraft.name = prefix;
-        var nameEl = document.getElementById("contactNameInput");
-        if (nameEl && !String(nameEl.value || "").trim()) nameEl.value = prefix;
+        if (gw2El) {
+          gw2El.value = acct;
+          gw2El.readOnly = true;
+          gw2El.disabled = true;
+          gw2El.setAttribute("aria-disabled", "true");
+          gw2El.style.opacity = "0.62";
+          gw2El.style.cursor = "not-allowed";
+          gw2El.style.background = "rgba(148, 163, 184, 0.14)";
+        }
+        if (!String(state.contactDraft.name || "").trim()) {
+          var prefix = acct.split(".")[0] || acct;
+          state.contactDraft.name = prefix;
+          if (nameEl && !String(nameEl.value || "").trim()) nameEl.value = prefix;
+        }
+      } else if (gw2El) {
+        gw2El.readOnly = false;
+        gw2El.disabled = false;
+        gw2El.removeAttribute("aria-disabled");
+        gw2El.style.opacity = "";
+        gw2El.style.cursor = "";
+        gw2El.style.background = "";
       }
     }
 
@@ -19097,19 +19192,23 @@ applyDynamicGw2ThemeAndBackground(false);
 
     function getContactBadgeCount() {
       var list = Array.isArray(state.contactRequests) ? state.contactRequests : [];
-      var isAdm = Boolean(typeof isOwner === "function" && isOwner() && state.adminMode);
-      var acctLower = getSyncedGw2AccountName().toLowerCase();
+      var ownerUser = Boolean(typeof isOwner === "function" && isOwner());
+      var acctLower = typeof getSyncedGw2AccountName === "function" ? String(getSyncedGw2AccountName() || "").trim().toLowerCase() : "";
       var count = 0;
-      for (var i = 0; list.length > i; i += 1) {
+      for (var i = 0; list.length !== i; i += 1) {
         var t = normalizeContactThread(list[i]);
-        if (!t) continue;
-        var msgs = t.messages || [];
+        if (!t || t.archived) continue;
+        var msgs = (t.messages || []).filter(function (m) {
+          return m && String(m.text || "").trim() !== "";
+        });
+        if (msgs.length === 0 && !String(t.message || "").trim()) continue;
         var last = msgs.length > 0 ? msgs[msgs.length - 1] : null;
-        if (isAdm) {
-          if (!last || last.senderRole !== "admin" || !t.readByAdmin) count += 1;
-        } else {
-          var matchesUser = Boolean(acctLower && String(t.gw2User || "").trim().toLowerCase() === acctLower);
-          if (matchesUser && last && last.senderRole === "admin" && !t.readByUser) count += 1;
+        var threadAcct = String(t.gw2User || "").trim().toLowerCase();
+        if (ownerUser) {
+          var lastFromAdmin = last && (last.senderRole === "admin" || last.senderRole === "owner" || last.senderRole === "assistant");
+          if (!lastFromAdmin && t.readByAdmin === false) count += 1;
+        } else if (acctLower && threadAcct === acctLower && t.readByUser === false) {
+          count += 1;
         }
       }
       return count;
