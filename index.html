@@ -13311,6 +13311,7 @@ applyDynamicGw2ThemeAndBackground(false);
 
       function isSaleWindowCurrentOrUpcoming(startMs, endMs, fallbackRefMs) {
       var itemIdsToPrice = [];
+      var itemIdsToPrice = [];
         if (Number.isFinite(endMs)) {
           return endMs >= (nowMs - GRACE_MS);
         }
