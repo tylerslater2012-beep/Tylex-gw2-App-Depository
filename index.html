@@ -13310,6 +13310,7 @@ applyDynamicGw2ThemeAndBackground(false);
       }
 
       function isSaleWindowCurrentOrUpcoming(startMs, endMs, fallbackRefMs) {
+      var itemIdsToPrice = [];
         if (Number.isFinite(endMs)) {
           return endMs >= (nowMs - GRACE_MS);
         }
@@ -13331,7 +13332,6 @@ applyDynamicGw2ThemeAndBackground(false);
       }
 
       function safeWikiCall(queryString, timeoutMs) {
-      var itemIdsToPrice = [];
         return fetchWithTimeout(WIKI_API + "?" + queryString + "&format=json&origin=*", {}, timeoutMs || 7000)
           .then(function (r) { return r.ok ? r.json() : null; })
           .catch(function () { return null; });
