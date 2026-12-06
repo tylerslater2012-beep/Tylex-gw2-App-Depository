@@ -13395,6 +13395,7 @@ applyDynamicGw2ThemeAndBackground(false);
               ? String(po["Has canonical name"][0]).trim()
               : String(entry.fulltext || resKey).replace(/#.*$/, "").trim();
             var gid = (Array.isArray(po["Has game id"]) && Number(po["Has game id"][0]) > 0) ? Number(po["Has game id"][0]) : 0;
+            if (typeof itemIdsToPrice === "undefined") { var itemIdsToPrice = []; }
             if (gid > 0 && itemIdsToPrice.indexOf(gid) === -1) itemIdsToPrice.push(gid);
 
             var pctOff = (regCost > 0 && discCost > 0 && regCost > discCost)
