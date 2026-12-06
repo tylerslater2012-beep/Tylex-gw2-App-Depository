@@ -1,0 +1,76 @@
+name: Post Patch Notes to Discord
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      area:
+        description: "Module or area title (for example: Contact & Sync)"
+        required: false
+        default: "Depository Update"
+      bullets:
+        description: "One bullet per line (for example: * **Fix:** Guest relay posts)"
+        required: false
+        default: ""
+
+jobs:
+  post-discord-notes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Format chat-style Discord payload
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_PATCH_WEBHOOK_URL }}
+          INPUT_AREA: ${{ inputs.area }}
+          INPUT_BULLETS: ${{ inputs.bullets }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "DISCORD_PATCH_WEBHOOK_URL not configured; skipping."
+            exit 0
+          fi
+          node -e '
+            const { execSync } = require("child_process");
+            const fs = require("fs");
+            const moduleMap = {
+              "index.html": "Depository Shell & Contact Inbox",
+              "fishing-tracker.html": "Fishing Tracker",
+              "bltc-arl.html": "Black Lion Market Terminal",
+              "ai-admin.html": "AI & Admin Bridge",
+              "tylex-ai-bridge.js": "Central AI Bridge",
+              "Code.gs": "Relay & Backend Script"
+            };
+            let changed = [];
+            try {
+              changed = execSync("git diff --name-only HEAD~1 HEAD", { encoding: "utf8" }).split("\n").map(s => s.trim()).filter(Boolean);
+            } catch (_) {
+              changed = execSync("git show --pretty=\"\" --name-only HEAD", { encoding: "utf8" }).split("\n").map(s => s.trim()).filter(Boolean);
+            }
+            const shortSha = execSync("git rev-parse --short HEAD", { encoding: "utf8" }).trim();
+            const commitSubject = execSync("git log -1 --pretty=%s", { encoding: "utf8" }).trim();
+            const commitBody = execSync("git log -1 --pretty=%b", { encoding: "utf8" });
+            const touchedModules = [...new Set(changed.map(f => moduleMap[f] || f))];
+            const areaLabel = (process.env.INPUT_AREA || "").trim() || (touchedModules.length ? touchedModules.slice(0, 2).join(" & ") : "Depository");
+            const rawBulletSource = process.env.EVENT_NAME === "workflow_dispatch" ? (process.env.INPUT_BULLETS || "") : commitBody;
+            const parsedBullets = rawBulletSource.split("\n").map(l => l.trim()).filter(l => /^[-*]\s+/.test(l)).map(l => l.replace(/^[-*]\s+/, "* "));
+            const bullets = parsedBullets.length > 0 ? parsedBullets : ["* **Update Summary:** " + commitSubject, "* **Modules Updated:** " + (touchedModules.length ? touchedModules.join(", ") : "Repository files")];
+            const header = "**Tylex GW2 Depository Update - " + areaLabel + " (`" + shortSha + "`)**";
+            const content = [header, ...bullets].join("\n").slice(0, 1950);
+            fs.writeFileSync("/tmp/discord_payload.json", JSON.stringify({ content }));
+          '
+          cat /tmp/discord_payload.json
+
+      - name: Send to Discord webhook
+        if: env.DISCORD_PATCH_WEBHOOK_URL != ''
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_PATCH_WEBHOOK_URL }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then exit 0; fi
+          curl -fsSL -X POST -H "Content-Type: application/json" --data-binary @/tmp/discord_payload.json "$WEBHOOK_URL"
+          echo ""
