@@ -67,7 +67,6 @@ jobs:
           cat /tmp/discord_payload.json
 
       - name: Send to Discord webhook
-        if: env.DISCORD_PATCH_WEBHOOK_URL != ''
         env:
           WEBHOOK_URL: ${{ secrets.DISCORD_PATCH_WEBHOOK_URL }}
         run: |
