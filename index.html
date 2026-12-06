@@ -2223,9 +2223,12 @@
         action: String(actionDesc || "Updated"),
         checksum: checksum ? String(checksum) : "--"
       };
-      state.versionHistory.unshift(entry);
-      if (state.versionHistory.length > 60) state.versionHistory = state.versionHistory.slice(0, 60);
-      SafeStore.set("tylex_dep_ver_history_v1", JSON.stringify(state.versionHistory));
+      var hasState = typeof state !== "undefined" && state && Array.isArray(state.versionHistory);
+      var hist = hasState ? state.versionHistory : loadVersionHistory();
+      hist.unshift(entry);
+      if (hist.length > 60) hist = hist.slice(0, 60);
+      if (hasState) { state.versionHistory = hist; }
+      SafeStore.set("tylex_dep_ver_history_v1", JSON.stringify(hist));
     }
 
     function loadPinUnlocks() {
