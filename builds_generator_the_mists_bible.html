@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://render.guildwars2.com https://wiki.guildwars2.com; connect-src 'self' https://api.guildwars2.com https://wiki.guildwars2.com https://dps.report https://raw.githubusercontent.com https://tylerslater2012-beep.github.io https://script.google.com https://script.googleusercontent.com https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self';" />
+  <title>Builds Generator &amp; The Mists Bible (v3.23.4)</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --card: #182032;
+      --input: #0e1420;
+      --border: #27334d;
+      --gold: #e5b557;
+      --gold-dim: rgba(229, 181, 87, 0.14);
+      --text: #edf2f7;
+      --muted: #94a3b8;
+      --ok: #34d399;
+      --warn: #f59e0b;
+      --sky: #38bdf8;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      padding: 14px;
+      min-height: 100vh;
+    }
+    .shell { max-width: 1420px; margin: 0 auto; }
+    .topbar, .panel, .footer {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .topbar {
+      border-top: 3px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-ico {
+      width: 38px; height: 38px; border-radius: 8px;
+      background: var(--gold-dim); border: 1px solid var(--gold);
+      color: var(--gold); font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand h1 { font-size: 1.08rem; font-weight: 700; }
+    .brand p { font-size: 0.76rem; color: var(--muted); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .flex-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    }
+    .b-ok { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.4); color: var(--ok); }
+    .b-warn { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: var(--warn); }
+    .b-sky { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: var(--sky); }
+    .b-gold { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+    .b-rose { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.4); color: var(--rose); }
+    .b-violet { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.4); color: var(--violet); }
+    .btn {
+      padding: 7px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--gold); }
+    .btn-primary { background: var(--gold); color: #0b0f17; border-color: var(--gold); font-weight: 700; }
+    .btn-sm { padding: 5px 9px; font-size: 0.73rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--muted); font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .info-box {
+      background: var(--input); border: 1px solid var(--border); border-radius: 6px; padding: 9px 11px; font-size: 0.79rem;
+    }
+    .alert-box {
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a; border-radius: 6px; padding: 9px 11px; font-size: 0.79rem;
+    }
+    .readiness-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 10px 0; }
+    .ready-cell { background: var(--input); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
+    .ready-lbl { font-size: 0.69rem; color: var(--muted); text-transform: uppercase; }
+    .ready-val { font-size: 0.88rem; font-weight: 700; color: var(--ok); margin-top: 2px; }
+    .matchup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; }
+    .matchup-strong { background: var(--input); border: 1px solid var(--border); border-left: 3px solid var(--ok); border-radius: 6px; padding: 8px 10px; font-size: 0.77rem; }
+    .matchup-weak { background: var(--input); border: 1px solid var(--border); border-left: 3px solid var(--rose); border-radius: 6px; padding: 8px 10px; font-size: 0.77rem; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .data-table th, .data-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .data-table th { color: var(--gold); background: var(--input); font-size: 0.72rem; text-transform: uppercase; }
+    body.overlay-mode .topbar, body.overlay-mode .tabs, body.overlay-mode .footer, body.overlay-mode main { display: none; }
+    body.overlay-mode #pinnedBar { border-color: var(--gold); }
+    select, input, textarea {
+      width: 100%; background: var(--input); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; font-size: 0.82rem; font-family: inherit;
+    }
+    textarea { min-height: 78px; resize: vertical; }
+    label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; font-weight: 600; }
+    .boot-err {
+      display: none; background: rgba(251, 113, 133, 0.16); border: 1px solid var(--rose);
+      color: #fecdd3; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.82rem;
+    }
+    .toast {
+      position: fixed; bottom: 16px; right: 16px; background: var(--card);
+      border: 1px solid var(--gold); color: var(--text); padding: 9px 14px;
+      border-radius: 6px; font-size: 0.8rem; z-index: 9999; display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div id="bootErrorBanner" class="boot-err"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-ico">GW2</div>
+        <div>
+          <h1>Builds Generator &amp; The Mists Bible <span class="badge b-ok">v3.23.4</span></h1>
+          <p>Visions of Eternity &bull; 9 Classes &bull; 45 Specs &bull; AI Oracle &amp; Audit &bull; Full Mists Playbook &amp; App Mesh</p>
+        </div>
+      </div>
+      <div class="row">
+        <span id="bridgeStatusBadge" class="badge b-warn">AI Bridge: Standby</span>
+        <span id="liveBuildBadge" class="badge b-sky">GW2 API: Syncing...</span>
+        <select id="globalMode" aria-label="Global Mode" style="width:auto;min-width:165px;">
+          <option value="any">All Game Modes</option>
+          <option value="wvw_roam">WvW Roaming</option>
+          <option value="wvw_zerg">WvW Zerg / Squad</option>
+          <option value="spvp">sPvP Conquest</option>
+          <option value="pve_open">Open World PvE</option>
+          <option value="fractals">Fractals / Strikes</option>
+        </select>
+        <button type="button" class="btn btn-primary btn-sm" data-action="sync-apis">Sync Live APIs</button>
+      </div>
+    </header>
+
+    <section class="panel" id="pinnedBar">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <strong style="color:var(--gold);font-size:0.86rem;">Pinned Session Loadout (Top 3 Quick-Swap Builds)</strong>
+        <div class="row">
+          <button type="button" class="btn btn-sm" data-action="clear-pins">Unpin All</button>
+          <button type="button" class="btn btn-sm" id="overlayToggleBtn" data-action="toggle-overlay">Overlay Mode</button>
+        </div>
+      </div>
+      <div id="pinnedGrid" class="grid"></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-action="tab" data-tab="oracle">1. AI Oracle &amp; Live Editor</button>
+      <button type="button" class="tab-btn" data-action="tab" data-tab="meta">2. Meta &amp; Excellent Directory</button>
+      <button type="button" class="tab-btn" data-action="tab" data-tab="weapons">3. Weapon Analyzer</button>
+      <button type="button" class="tab-btn" data-action="tab" data-tab="playbook">4. Mists Bible Playbook</button>
+      <button type="button" class="tab-btn" data-action="tab" data-tab="saved">5. Saved &amp; Armory</button>
+      <button type="button" class="tab-btn" data-action="tab" data-tab="tracks">6. Reward Tracks &amp; Gold</button>
+      <button type="button" class="tab-btn" data-action="tab" data-tab="spvp">7. sPvP &amp; Shards</button>
+      <button type="button" class="tab-btn" data-action="tab" data-tab="oplab">8. OP &amp; Broken Lab</button>
+      <button type="button" class="tab-btn" data-action="tab" data-tab="squad">9. 5-Man Subgroup &amp; Lore</button>
+      <button type="button" class="tab-btn" id="adminTabBtn" data-action="tab" data-tab="admin" style="display:none;">10. AI Bridge &amp; App Mesh [ADMIN]</button>
+    </nav>
+
+    <main>
+      <section id="pane-oracle" class="tab-pane active">
+        <div class="panel">
+          <div class="flex-between" style="margin-bottom:10px;">
+            <strong style="color:var(--gold);">AI Oracle Chat, Build Synthesizer &amp; Live Template Editor</strong>
+            <div class="row">
+              <button type="button" class="btn btn-sm" data-action="mid-swap" data-swap="stealth">Swap: vs. Stealth</button>
+              <button type="button" class="btn btn-sm" data-action="mid-swap" data-swap="boonball">Swap: vs. Boonball</button>
+              <button type="button" class="btn btn-sm" data-action="mid-swap" data-swap="condi">Swap: vs. Condi Bomb</button>
+            </div>
+          </div>
+
+          <div id="modeSplitBanner" class="alert-box" style="margin-bottom:10px;"></div>
+
+          <div class="grid" style="margin-bottom:10px;">
+            <div>
+              <label for="synthProfSelect">Profession (All 9)</label>
+              <select id="synthProfSelect"></select>
+            </div>
+            <div>
+              <label for="synthSpecSelect">Specialization (45 Total incl. VoE)</label>
+              <select id="synthSpecSelect"></select>
+            </div>
+            <div>
+              <label for="synthRoleSelect">Role / Archetype</label>
+              <select id="synthRoleSelect">
+                <option value="roam_bruiser">WvW Roaming Bruiser / Duelist</option>
+                <option value="zerg_dps">WvW Zerg Bomb / Cleave DPS</option>
+                <option value="zerg_support">WvW Zerg Support / Stab &amp; Heals</option>
+                <option value="zerg_strip">WvW Boon Strip &amp; Corrupt</option>
+                <option value="spvp_side">sPvP Conquest Node Fighter / Roamer</option>
+                <option value="pve_carry">PvE / Fractals High-Boon DPS</option>
+              </select>
+            </div>
+            <div>
+              <label for="synthBiasSelect">Sustain vs. Burst Bias</label>
+              <select id="synthBiasSelect">
+                <option value="balanced">Balanced Bruiser / Hybrid</option>
+                <option value="high_sustain">High Sustain / Cleanse / Barrier</option>
+                <option value="high_burst">High Burst / Spike Pressure</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label for="synthNotesInput">Specify What You Want / Custom Playstyle &amp; AI Oracle Prompt</label>
+            <input type="text" id="synthNotesInput" placeholder="Tell the synthesizer &amp; AI what you want: e.g., high barrier Amalgam roam, Necro Sword/Sword fear kite, or ask a build/mechanics question..." />
+          </div>
+
+          <div class="row" style="margin-bottom:10px;">
+            <label style="margin:0;display:inline-flex;align-items:center;gap:4px;text-transform:none;"><input type="checkbox" id="cPug" style="width:auto;" /> PUG Reality</label>
+            <label style="margin:0;display:inline-flex;align-items:center;gap:4px;text-transform:none;"><input type="checkbox" id="cLowApm" style="width:auto;" /> Low-Intensity / APM Cap</label>
+            <label style="margin:0;display:inline-flex;align-items:center;gap:4px;text-transform:none;"><input type="checkbox" id="cHeavyCondi" style="width:auto;" /> Heavy Condi/Strip Env</label>
+            <label style="margin:0;display:inline-flex;align-items:center;gap:4px;text-transform:none;"><input type="checkbox" id="cArmoryCap" style="width:auto;" /> Owned Armory / Budget Cap</label>
+          </div>
+
+          <div class="row" style="margin-bottom:12px;">
+            <button type="button" class="btn btn-primary btn-sm" data-action="synth-batch">Generate 3 Tailored Builds</button>
+            <button type="button" class="btn btn-sky btn-sm" data-action="ai-ask-oracle">Ask AI Oracle (Chat / Generate)</button>
+            <button type="button" class="btn btn-sm" data-action="ai-audit-editor">AI Audit &amp; Improve Current Build</button>
+            <button type="button" class="btn btn-sm" data-action="synth-expand-meta">+ Add 9 Class Builds to Directory</button>
+            <button type="button" class="btn btn-sm" data-action="pin-editor">Pin Current Build</button>
+            <button type="button" class="btn btn-sm" data-action="broadcast-build">Broadcast to Apps</button>
+          </div>
+
+          <div id="aiOracleOutput" class="info-box" style="margin-bottom:12px;white-space:pre-wrap;">AI Oracle ready: Specify what you want above and click "Ask AI Oracle" (uses Module 1 /exec bridge if connected, or local tactical synthesis + rule-based build audit anytime).</div>
+          <div id="synthBatchGrid" class="grid" style="margin-bottom:12px;"></div>
+          <div id="editorContainer"></div>
+        </div>
+      </section>
+
+      <section id="pane-meta" class="tab-pane">
+        <div class="panel">
+          <div id="metaFilterContainer" style="margin-bottom:10px;"></div>
+          <div id="metaGrid" class="grid"></div>
+        </div>
+      </section>
+
+      <section id="pane-weapons" class="tab-pane"><div class="panel" id="weaponsPaneBody"></div></section>
+      <section id="pane-playbook" class="tab-pane"><div class="panel" id="playbookPaneBody"></div></section>
+      <section id="pane-saved" class="tab-pane"><div class="panel" id="savedPaneBody"></div></section>
+      <section id="pane-tracks" class="tab-pane"><div class="panel" id="tracksPaneBody"></div></section>
+      <section id="pane-spvp" class="tab-pane"><div class="panel" id="spvpPaneBody"></div></section>
+      <section id="pane-oplab" class="tab-pane"><div class="panel" id="oplabPaneBody"></div></section>
+      <section id="pane-squad" class="tab-pane"><div class="panel" id="squadPaneBody"></div></section>
+
+      <section id="pane-admin" class="tab-pane">
+        <div class="panel" id="adminPaneBody"></div>
+      </section>
+    </main>
+
+    <footer class="footer flex-between">
+      <div class="row">
+        <span>Builds Generator &amp; The Mists Bible &bull; v3.23.4</span>
+        <span id="uiHealthBadge" class="badge b-ok">UI Ready • Zero Boot Errors</span>
+      </div>
+      <button type="button" class="btn btn-sm" data-action="open-admin" title="Toggle Builder Mode (Ctrl+Shift+A)">Builder</button>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    "use strict";
+    try {
+      var memStore = {};
+      var SafeStore = {
+        get: function (k) {
+          try { var v = window.localStorage.getItem(k); if (v !== null) return v; } catch (e) {}
+          return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null;
+        },
+        set: function (k, v) {
+          memStore[k] = String(v);
+          try { window.localStorage.setItem(k, String(v)); } catch (e) {}
+        }
+      };
+
+      function $(id) { return document.getElementById(id); }
+
+      function toast(msg) {
+        var t = $("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add("show");
+        window.clearTimeout(t._tm);
+        t._tm = window.setTimeout(function () { t.classList.remove("show"); }, 2600);
+      }
+
+      var PROF_CATALOG = {
+        Guardian: {
+          specs: ["Core Guardian", "Dragonhunter", "Firebrand", "Willbender", "Luminary (VoE)"],
+          weapons: ["Staff + Mace / Shield", "Greatsword + Sword / Focus", "Pistol / Torch + Axe / Shield", "Spear + Greatsword"]
+        },
+        Revenant: {
+          specs: ["Core Revenant", "Herald", "Renegade", "Vindicator", "Conduit (VoE)"],
+          weapons: ["Hammer + Staff", "Greatsword + Sword / Sword", "Spear + Shortbow", "Mace / Axe + Scepter / Shield"]
+        },
+        Warrior: {
+          specs: ["Core Warrior", "Berserker", "Spellbreaker", "Bladesworn", "Paragon (VoE)"],
+          weapons: ["Dagger / Shield + Greatsword", "Hammer + Staff", "Spear + Axe / Axe", "Longbow + Sword / Torch"]
+        },
+        Engineer: {
+          specs: ["Core Engineer", "Scrapper", "Holosmith", "Mechanist", "Amalgam (VoE)"],
+          weapons: ["Hammer + Sword / Shield", "Spear + Pistol / Shield", "Rifle + Mortar Kit", "Shortbow + Mace / Shield"]
+        },
+        Ranger: {
+          specs: ["Core Ranger", "Druid", "Soulbeast", "Untamed", "Galeshot (VoE)"],
+          weapons: ["Longbow + Greatsword", "Staff + Mace / Mace", "Spear + Sword / Warhorn", "Axe / Axe + Hammer"]
+        },
+        Thief: {
+          specs: ["Core Thief", "Daredevil", "Deadeye", "Specter", "Antiquary (VoE)"],
+          weapons: ["Dagger / Pistol + Shortbow", "Staff + Dagger / Dagger", "Rifle + Sword / Dagger", "Scepter / Dagger + Spear"]
+        },
+        Elementalist: {
+          specs: ["Core Elementalist", "Tempest", "Weaver", "Catalyst", "Evoker (VoE)"],
+          weapons: ["Spear + Dagger / Dagger", "Staff + Scepter / Focus", "Sword / Focus + Dagger / Shield", "Pistol / Warhorn + Hammer"]
+        },
+        Mesmer: {
+          specs: ["Core Mesmer", "Chronomancer", "Mirage", "Virtuoso", "Troubadour (VoE)"],
+          weapons: ["Rifle + Sword / Shield", "Spear + Greatsword", "Staff + Axe / Torch", "Dagger / Focus + Sword / Pistol"]
+        },
+        Necromancer: {
+          specs: ["Core Necromancer", "Reaper", "Scourge", "Harbinger", "Ritualist (VoE)"],
+          weapons: ["Sword / Sword + Staff", "Scepter / Dagger + Staff", "Greatsword + Spear", "Pistol / Warhorn + Axe / Focus"]
+        }
+      };
+
+      var BASE_META = [
+        {
+          id: "m-amalgam-roam",
+          title: "Amalgam Morph & Evolve Bruiser (VoE)",
+          profession: "Engineer",
+          spec: "Amalgam (VoE)",
+          mode: "wvw_roam",
+          tier: "S",
+          gear: "Marauder + Dragon's",
+          weapons: "Hammer + Sword / Shield",
+          relic: "Relic of the Brawler",
+          sigils: "Cleansing + Energy",
+          utilities: "Healing Turret | Liquid State | Solid State | Flux State | Supply Crate",
+          chatLink: "[&DQMGNyY5Rh8qDwAAbgEAAIYBAABsAQAAJgEAAAAAAAAAAAAAAAAAAAAAAAA=]"
+        },
+        {
+          id: "m-necro-sword-roam",
+          title: "Necromancer Sword/Sword Fear & Kite Roamer",
+          profession: "Necromancer",
+          spec: "Reaper",
+          mode: "wvw_roam",
+          tier: "S",
+          gear: "Marauder + Demolisher",
+          weapons: "Sword / Sword + Staff",
+          relic: "Relic of Cerus",
+          sigils: "Nullification + Cleansing",
+          utilities: "Consume Conditions | Spectral Walk | Well of Corruption | Corrupt Boon | Chilled to the Bone!",
+          chatLink: "[&DQgnNjI1Mh9xAAAAbwAAAIcAAABtAAAAJgAAAAAAAAAAAAAAAAAAAAAAAAA=]"
+        },
+        {
+          id: "m-firebrand-zerg",
+          title: "Firebrand Stability & Cleanse Anchor",
+          profession: "Guardian",
+          spec: "Firebrand",
+          mode: "wvw_zerg",
+          tier: "S",
+          gear: "Minstrel",
+          weapons: "Staff + Mace / Shield",
+          relic: "Relic of the Flock",
+          sigils: "Transference + Energy",
+          utilities: "Mantra of Solace | Mantra of Lore | 'Stand Your Ground!' | Mantra of Liberation | 'Feel My Wrath!'",
+          chatLink: "[&DQIEHwc+Rh9xAAAAbwAAAIcAAABtAAAAJgAAAAAAAAAAAAAAAAAAAAAAAAA=]"
+        },
+        {
+          id: "m-scourge-zerg",
+          title: "Scourge Boon-Corrupt & Bomb DPS",
+          profession: "Necromancer",
+          spec: "Scourge",
+          mode: "wvw_zerg",
+          tier: "S",
+          gear: "Trailblazer + Plaguedoctor",
+          weapons: "Scepter / Dagger + Staff",
+          relic: "Relic of Cerus",
+          sigils: "Nullification + Cleansing",
+          utilities: "Sand Flare | Well of Corruption | Trail of Anguish | Corrupt Boon | Ghastly Breach",
+          chatLink: "[&DQgnNjI1Mh9xAAAAbwAAAIcAAABtAAAAJgAAAAAAAAAAAAAAAAAAAAAAAAA=]"
+        },
+        {
+          id: "m-spvp-willbender",
+          title: "Willbender Side-Node Duelist & Roamer",
+          profession: "Guardian",
+          spec: "Willbender",
+          mode: "spvp",
+          tier: "A",
+          gear: "Marauder PvP Amulet",
+          weapons: "Greatsword + Sword / Focus",
+          relic: "Relic of the Thief",
+          sigils: "Energy + Cleansing",
+          utilities: "Receive the Light | Flash Combo | Heel Crack | Whirling Light | Heaven's Palm",
+          chatLink: "[&DQIEHwc+Rh9xAAAAbwAAAIcAAABtAAAAJgAAAAAAAAAAAAAAAAAAAAAAAAA=]"
+        },
+        {
+          id: "m-pve-evoker",
+          title: "Evoker Open World / Meta Sustain DPS (VoE)",
+          profession: "Elementalist",
+          spec: "Evoker (VoE)",
+          mode: "pve_open",
+          tier: "A",
+          gear: "Celestial (Full 9-Stat PvE)",
+          weapons: "Spear + Dagger / Dagger",
+          relic: "Relic of Karakosa",
+          sigils: "Force + Energy",
+          utilities: "'Signet of Restoration' | Arcane Shield | Armor of Earth | Mist Form | Glyph of Elementals",
+          chatLink: "[&DQYfLS42Rh9xAAAAbwAAAIcAAABtAAAAJgAAAAAAAAAAAAAAAAAAAAAAAAA=]"
+        },
+        {
+          id: "m-fractals-chronomancer",
+          title: "Chronomancer Quickness / Alacrity Boon DPS",
+          profession: "Mesmer",
+          spec: "Chronomancer",
+          mode: "fractals",
+          tier: "S",
+          gear: "Berserker + Diviner",
+          weapons: "Spear + Greatsword",
+          relic: "Relic of the Thief",
+          sigils: "Force + Impact",
+          utilities: "Heal Mantra | Well of Action | Well of Precognition | Mimic | Gravity Well",
+          chatLink: "[&DQcbLS42Rh9xAAAAbwAAAIcAAABtAAAAJgAAAAAAAAAAAAAAAAAAAAAAAAA=]"
+        },
+        {
+          id: "m-paragon-zerg",
+          title: "Paragon Chants & Vanguard Support (VoE)",
+          profession: "Warrior",
+          spec: "Paragon (VoE)",
+          mode: "wvw_zerg",
+          tier: "A",
+          gear: "Minstrel + Commander",
+          weapons: "Dagger / Shield + Staff",
+          relic: "Relic of the Monk",
+          sigils: "Transference + Cleansing",
+          utilities: "To the Limit! | 'On My Mark!' | 'Shake It Off!' | Chant of Freedom | Banner of Defense",
+          chatLink: "[&DQILHzI+Rh9xAAAAbwAAAIcAAABtAAAAJgAAAAAAAAAAAAAAAAAAAAAAAAA=]"
+        }
+      ];
+
+      var MID_MATCH_SWAPS = {
+        stealth: {
+          label: "vs. Stealth / Roamer",
+          relic: "Relic of the Weaver",
+          sigils: "Cleansing + Energy",
+          utilities: "Sustain Heal | Stun-Break / Reveal | Condi Cleanse | Mobility / Evade | Elite",
+          note: "Swapped for extra stun-break, cleanse, and mobility to punish stealth resets."
+        },
+        boonball: {
+          label: "vs. Boonball / Strip",
+          relic: "Relic of Cerus",
+          sigils: "Nullification + Cleansing",
+          utilities: "Sustain Heal | Stun-Break | Boon Strip / Corrupt | Stability / Pull | Elite",
+          note: "Swapped toward boon corruption/stripping and clean engage timing against stacked boonballs."
+        },
+        condi: {
+          label: "vs. Condi Bomb",
+          relic: "Relic of Nourys",
+          sigils: "Cleansing + Absorption",
+          utilities: "Sustain Heal | Cleanse / Resistance | Stun-Break | Mobility / Block | Elite",
+          note: "Swapped for extra condition cleanses, barrier/heal sustain, and cleanse sigils."
+        }
+      };
+
+      var OP_LAB_BUILDS = [
+        {
+          id: "op-amalgam-1vx",
+          scale: "roam",
+          title: "Amalgam Evolve + Thorns 1vX Bruiser (VoE)",
+          profession: "Engineer",
+          spec: "Amalgam (VoE)",
+          mode: "wvw_roam",
+          tier: "S",
+          gear: "Marauder + Dragon's (Avoids WvW Celestial Conc/Exp Loss)",
+          weapons: "Hammer + Sword / Shield",
+          relic: "Relic of Nourys",
+          sigils: "Cleansing + Energy",
+          utilities: "Healing Turret | Liquid State | Solid State | Flux State | Supply Crate",
+          chatLink: "[&DQMGNyY5Rh8qDwAAbgEAAIYBAABsAQAAJgEAAAAAAAAAAAAAAAAAAAAAAAA=]",
+          step1Engine: "Pairs Evolve (F5) +10% attributes with Defensive Protocol: Thorns (F4) and barrier-to-heal sustain.",
+          step2Split: "WvW hard CC deals 0.01 strike damage; WvW Celestial lacks Concentration/Expertise, so Marauder/Dragon keeps burst & stats.",
+          step3Floor: "Liquid State stun-break + Shield/Hammer blocks + Smoke/Leap disengage protect against focus.",
+          step4Counter: "Boon corruptors and heavy ranged kite punish over-committing; high patch sensitivity on Morph/Evolve numbers."
+        },
+        {
+          id: "op-dragon-banner",
+          scale: "zerg",
+          title: "Tier 2 Dragon Banner Objective Choke Spike",
+          profession: "Warrior",
+          spec: "Berserker",
+          mode: "wvw_zerg",
+          tier: "S",
+          gear: "Full Berserker + Scholar",
+          weapons: "Greatsword + Tier 2 Dragon Banner",
+          relic: "Relic of the Thief",
+          sigils: "Force + Impact",
+          utilities: "Blood Reckoning | Outrage | For Great Justice! | Signet of Fury | Head Butt",
+          chatLink: "[&DQILHzI+Rh9xAAAAbwAAAIcAAABtAAAAJgAAAAAAAAAAAAAAAAAAAAAAAAA=]",
+          step1Engine: "Uses objective Tier 2 Dragon Banner mobility + AoE bundle skills layered onto commander pull/CC.",
+          step2Split: "Banner is destroyed on weapon swap, downed state, or leaving objective bounds; hard CC is 0.01 strike damage.",
+          step3Floor: "Requires pocket Stability & Aegis support so you are not CC-locked before dropping Dragon's Breath.",
+          step4Counter: "Hard CC or focus burst before engage; strict objective lock limits usage to defended keeps/towers."
+        },
+        {
+          id: "op-boonball-rupture",
+          scale: "zerg",
+          title: "Boonball Rupture: Corrupt + Fear Chain",
+          profession: "Necromancer",
+          spec: "Scourge",
+          mode: "wvw_zerg",
+          tier: "S",
+          gear: "Trailblazer + Plaguedoctor",
+          weapons: "Scepter / Dagger + Staff",
+          relic: "Relic of Cerus",
+          sigils: "Nullification + Cleansing",
+          utilities: "Sand Flare | Well of Corruption | Trail of Anguish | Corrupt Boon | Ghastly Breach",
+          chatLink: "[&DQgnNjI1Mh9xAAAAbwAAAIcAAABtAAAAJgAAAAAAAAAAAAAAAAAAAAAAAAA=]",
+          step1Engine: "Converts enemy Stability/Protection/Might into Fear, Torment, and Vulnerability via corrupts + Relic of Cerus.",
+          step2Split: "5-target AoE cap in WvW; corrupts flip boons into conditions before strike/condi cleave lands.",
+          step3Floor: "Trail of Anguish stun-break + Sand Flare barrier + positioning behind frontline tank.",
+          step4Counter: "Cleanse spam and fast mobility/cloud spread punish stationary over-extension."
+        },
+        {
+          id: "op-galeshot-burst",
+          scale: "roam",
+          title: "Galeshot Longbow / Spear High-Burst Roamer (VoE)",
+          profession: "Ranger",
+          spec: "Galeshot (VoE)",
+          mode: "wvw_roam",
+          tier: "A",
+          gear: "Berserker + Marauder",
+          weapons: "Longbow + Spear",
+          relic: "Relic of the Deadeye",
+          sigils: "Force + Air",
+          utilities: "Bear Stance | Sic 'Em! | Signet of the Hunt | Quickening Zephyr | One Wolf Pack",
+          chatLink: "[&DQQeLSA2Rh9xAAAAbwAAAIcAAABtAAAAJgAAAAAAAAAAAAAAAAAAAAAAAAA=]",
+          step1Engine: "Combines 1500-range burst and Cyclone Bow pressure with unblockable/crit windows.",
+          step2Split: "Competitive projectile/burst coefficients and 0.01 hard-CC strike scaling apply.",
+          step3Floor: "Bear Stance cleanse + Spear/mobility disengage keep range against melee gap-closers.",
+          step4Counter: "Reflects, blocks, and shadowstep gap-closers shut down ranged burst channels."
+        }
+      ];
+
+      var BOON_CORRUPTS = [
+        ["Stability", "Intensity (25)", "CC immunity (Stun, Daze, Knockdown, Pull, Launch, Fear, Taunt)", "Fear"],
+        ["Aegis", "Duration", "Blocks next incoming strike", "Burning"],
+        ["Protection", "Duration", "-33% incoming strike damage", "Vulnerability"],
+        ["Resistance", "Duration", "Negates non-damaging conditions", "Chilled"],
+        ["Resolution", "Duration", "-33% incoming condition damage", "Weakness"],
+        ["Quickness", "Duration", "+50% action/skill speed", "Slow"],
+        ["Alacrity", "Duration", "+25% cooldown recharge rate", "Chilled"],
+        ["Might", "Intensity (25)", "+Power & +Condition Damage per stack", "Weakness"],
+        ["Fury", "Duration", "+20% Crit (WvW/PvP) / +25% (PvE)", "Blinded"],
+        ["Regeneration", "Duration", "Periodic heal based on Healing Power", "Poisoned (-33% heal)"],
+        ["Swiftness", "Duration", "+33% movement speed", "Crippled (-50% speed)"],
+        ["Vigor", "Duration", "+50% endurance regeneration", "Bleeding"]
+      ];
+
+      var ALLOWED_ORIGINS = [
+        window.location.origin,
+        "https://tylexgw2depository.com",
+        "https://tylerslater2012-beep.github.io"
+      ];
+
+      function isAllowedOrigin(orig) {
+        if (!orig) return false;
+        for (var i = 0; i !== ALLOWED_ORIGINS.length; i++) {
+          if (orig === ALLOWED_ORIGINS[i]) return true;
+        }
+        return false;
+      }
+
+      function normalizeGasUrl(raw) {
+        if (!raw || typeof raw !== "string") return "";
+        var trimmed = raw.trim();
+        if (trimmed.indexOf("https://script.google.com/macros/s/") === 0 || trimmed.indexOf("https://script.googleusercontent.com/") === 0) {
+          return trimmed;
+        }
+        return "";
+      }
+
+      function normalizeGw2Key(raw) {
+        if (!raw || typeof raw !== "string") return "";
+        var trimmed = raw.trim();
+        return /^[A-F0-9-]{72}$/i.test(trimmed) ? trimmed : "";
+      }
+
+      function harvestSharedCredentials() {
+        var foundProxy = "";
+        var foundKey = "";
+        var proxyStorageKeys = [
+          "tylex_proxy_url",
+          "tylex_gas_url",
+          "tylex_ai_proxy",
+          "tylex_central_proxy",
+          "tylex_script_url",
+          "gas_url",
+          "proxy_url",
+          "ai_proxy_url"
+        ];
+        var gw2StorageKeys = [
+          "tylex_gw2_key",
+          "tylex_gw2_api_key",
+          "tylex_api_key",
+          "gw2_api_key",
+          "gw2_token",
+          "tylex_token"
+        ];
+        for (var i = 0; i !== proxyStorageKeys.length; i++) {
+          var pCandidate = normalizeGasUrl(SafeStore.get(proxyStorageKeys[i]));
+          if (pCandidate) { foundProxy = pCandidate; break; }
+        }
+        for (var j = 0; j !== gw2StorageKeys.length; j++) {
+          var kCandidate = normalizeGw2Key(SafeStore.get(gw2StorageKeys[j]));
+          if (kCandidate) { foundKey = kCandidate; break; }
+        }
+
+        try {
+          if (document.cookie) {
+            var cookies = document.cookie.split(";");
+            for (var c = 0; c !== cookies.length; c++) {
+              var parts = cookies[c].split("=");
+              var cName = (parts[0] || "").trim().toLowerCase();
+              var cVal = decodeURIComponent((parts.slice(1).join("=") || "").trim());
+              if (!foundProxy && (cName.indexOf("proxy") !== -1 || cName.indexOf("gas") !== -1)) {
+                var cp = normalizeGasUrl(cVal);
+                if (cp) foundProxy = cp;
+              }
+              if (!foundKey && (cName.indexOf("gw2") !== -1 || cName.indexOf("token") !== -1 || cName.indexOf("api_key") !== -1)) {
+                var ck = normalizeGw2Key(cVal);
+                if (ck) foundKey = ck;
+              }
+            }
+          }
+        } catch (eCookie) {}
+
+        try {
+          var winTargets = [window];
+          if (window.parent && window.parent !== window) winTargets.push(window.parent);
+          if (window.top && window.top !== window && window.top !== window.parent) winTargets.push(window.top);
+          for (var w = 0; w !== winTargets.length; w++) {
+            var wn = "";
+            try { wn = winTargets[w].name || ""; } catch (eWn) { wn = ""; }
+            if (!wn) continue;
+            if (wn.charAt(0) === "{") {
+              var parsedName = JSON.parse(wn);
+              if (!foundProxy) foundProxy = normalizeGasUrl(parsedName.proxyUrl || parsedName.gasUrl || parsedName.aiProxy || parsedName.scriptUrl || "");
+              if (!foundKey) foundKey = normalizeGw2Key(parsedName.gw2Token || parsedName.gw2Key || parsedName.apiKey || parsedName.token || "");
+            } else {
+              var mProxy = wn.match(/https:\/\/script\.(?:google\.com\/macros\/s\/|googleusercontent\.com\/)[^\s"']+/i);
+              if (!foundProxy && mProxy) foundProxy = normalizeGasUrl(mProxy[0]);
+              var mKey = wn.match(/[A-F0-9]{8}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{20}-[A-F0-9]{16}/i) || wn.match(/[A-F0-9-]{72}/i);
+              if (!foundKey && mKey) foundKey = normalizeGw2Key(mKey[0]);
+            }
+          }
+        } catch (eName) {}
+
+        try {
+          var searchAndHash = [window.location.search || "", (window.location.hash || "").replace(/^#/, "?")];
+          for (var s = 0; s !== searchAndHash.length; s++) {
+            if (!searchAndHash[s]) continue;
+            var usp = new URLSearchParams(searchAndHash[s]);
+            var uProxy = normalizeGasUrl(usp.get("proxy_url") || usp.get("gas_url") || usp.get("ai_proxy") || usp.get("script_url") || usp.get("proxy"));
+            if (uProxy) foundProxy = uProxy;
+            var uKey = normalizeGw2Key(usp.get("access_token") || usp.get("api_key") || usp.get("gw2_token") || usp.get("token"));
+            if (uKey) foundKey = uKey;
+          }
+        } catch (e) {}
+        return { proxyUrl: foundProxy, gw2Key: foundKey };
+      }
+
+      var initKey = "";
+      var initProxy = "";
+      try {
+        var harvested = harvestSharedCredentials();
+        initKey = harvested.gw2Key;
+        initProxy = harvested.proxyUrl;
+        if (initKey) SafeStore.set("tylex_gw2_key", initKey);
+        if (initProxy) SafeStore.set("tylex_proxy_url", initProxy);
+        var sp = new URLSearchParams(window.location.search);
+        if (sp.has("access_token") || sp.has("api_key") || sp.has("gw2_token") || sp.has("token") || sp.has("proxy_url") || sp.has("gas_url") || sp.has("ai_proxy") || sp.has("script_url") || sp.has("admin") || sp.has("builder")) {
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+          }
+        }
+      } catch (eInit) {}
+
+      var savedPins = [];
+      try {
+        var rawPins = SafeStore.get("tylex_pinned_v3");
+        if (rawPins) savedPins = JSON.parse(rawPins);
+      } catch (ePin) {}
+
+      var state = {
+        mode: "any",
+        metaProf: "All",
+        metaTier: "all",
+        metaSearch: "",
+        tab: "oracle",
+        overlayMode: false,
+        adminUnlocked: false,
+        accountName: "",
+        gw2Key: initKey || "",
+        proxyUrl: initProxy || "",
+        buildId: null,
+        customMeta: [],
+        saved: [],
+        pinned: Array.isArray(savedPins) && savedPins.length ? savedPins : [JSON.parse(JSON.stringify(BASE_META[0]))],
+        synthBatch: [],
+        ed: JSON.parse(JSON.stringify(BASE_META[0]))
+      };
+
+      function persistHarvestedCredentials(pUrl, gKey) {
+        if (pUrl) {
+          state.proxyUrl = pUrl;
+          SafeStore.set("tylex_proxy_url", pUrl);
+          SafeStore.set("tylex_gas_url", pUrl);
+        }
+        if (gKey) {
+          state.gw2Key = gKey;
+          SafeStore.set("tylex_gw2_key", gKey);
+          SafeStore.set("tylex_gw2_api_key", gKey);
+        }
+      }
+
+      function savePinnedState() {
+        SafeStore.set("tylex_pinned_v3", JSON.stringify(state.pinned.slice(0, 3)));
+      }
+
+      function pinBuild(buildObj) {
+        if (!buildObj) return;
+        var copy = JSON.parse(JSON.stringify(buildObj));
+        var next = [copy];
+        for (var i = 0; i !== state.pinned.length && next.length < 3; i++) {
+          if (state.pinned[i].title !== copy.title) {
+            next.push(state.pinned[i]);
+          }
+        }
+        state.pinned = next;
+        savePinnedState();
+        renderPinned();
+        toast("Pinned '" + copy.title + "' to Session Loadout.");
+      }
+
+      function unpinBuild(idx) {
+        if (idx >= 0 && idx < state.pinned.length) {
+          var removed = state.pinned.splice(idx, 1);
+          savePinnedState();
+          renderPinned();
+          toast("Unpinned '" + (removed[0] ? removed[0].title : "Build") + "'.");
+        }
+      }
+
+      function applyAdmin(unlocked) {
+        state.adminUnlocked = Boolean(unlocked);
+        var btn = $("adminTabBtn");
+        if (btn) {
+          btn.style.display = state.adminUnlocked ? "inline-block" : "none";
+        }
+        if (state.adminUnlocked) {
+          switchTab("admin");
+          renderAllTabsContent();
+          toast("Builder / Admin tab unlocked.");
+        } else {
+          if (state.tab === "admin") switchTab("oracle");
+          toast("Builder / Admin tab locked.");
+        }
+      }
+
+      function requestParentBridgeHandshake() {
+        var msg = {
+          type: "TYLEX_REQUEST_BRIDGE",
+          event: "TYLEX_APP_READY",
+          module: "builds-generator-mists-bible",
+          version: "3.23.4",
+          needsProxy: !state.proxyUrl,
+          needsGw2Key: !state.gw2Key
+        };
+        var targets = [window.parent, window.top, window.opener];
+        for (var i = 0; i !== targets.length; i++) {
+          try {
+            if (targets[i] && targets[i] !== window && typeof targets[i].postMessage === "function") {
+              targets[i].postMessage(msg, "*");
+            }
+          } catch (e) {}
+        }
+      }
+
+      function pingBridgeProxy() {
+        if (!state.proxyUrl) return;
+        window.fetch(state.proxyUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            mode: "home_qa",
+            task: "bridge_handshake",
+            ping: true,
+            module: "builds-generator-mists-bible",
+            hasGw2Key: Boolean(state.gw2Key),
+            gameMode: state.mode
+          })
+        })
+        .then(function (r) { return r.ok ? r.text() : ""; })
+        .then(function () {
+          if ($("adminMeshLog")) {
+            $("adminMeshLog").textContent = "AI Bridge auto-connected & synced at " + new Date().toLocaleTimeString() + " (" + state.proxyUrl + ")";
+          }
+        })
+        .catch(function () {});
+      }
+
+      function syncAuthenticatedGw2Account() {
+        if (!state.gw2Key) return;
+        window.fetch("https://api.guildwars2.com/v2/account?access_token=" + encodeURIComponent(state.gw2Key))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (acc) {
+            if (acc && acc.name) {
+              state.accountName = acc.name;
+              var b = $("liveBuildBadge");
+              if (b) {
+                var buildSuffix = state.buildId ? ("Build #" + state.buildId + " • ") : "";
+                b.textContent = "GW2 API: " + buildSuffix + acc.name;
+                b.className = "badge b-ok";
+              }
+            }
+          })
+          .catch(function () {});
+      }
+
+      function refreshBridgeBadge() {
+        var b = $("bridgeStatusBadge");
+        if (!b) return;
+        if (state.proxyUrl && state.gw2Key) {
+          b.textContent = "AI Bridge + GW2 Key: Connected";
+          b.className = "badge b-ok";
+        } else if (state.proxyUrl) {
+          b.textContent = "AI Bridge: Connected";
+          b.className = "badge b-ok";
+        } else if (state.gw2Key) {
+          b.textContent = "GW2 Key: Active • AI Standby";
+          b.className = "badge b-sky";
+        } else {
+          b.textContent = "AI Bridge: Standby";
+          b.className = "badge b-warn";
+        }
+        if ($("adminProxyInput") && state.proxyUrl) {
+          $("adminProxyInput").value = state.proxyUrl;
+        }
+        if ($("adminGw2KeyInput") && state.gw2Key) {
+          $("adminGw2KeyInput").value = state.gw2Key;
+        }
+      }
+
+      function switchTab(tabId) {
+        var btns = document.querySelectorAll(".tab-btn");
+        for (var i = 0; i !== btns.length; i++) {
+          btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === tabId);
+        }
+        var panes = document.querySelectorAll(".tab-pane");
+        for (var j = 0; j !== panes.length; j++) {
+          panes[j].classList.toggle("active", panes[j].id === "pane-" + tabId);
+        }
+        state.tab = tabId;
+      }
+
+      function computeMatchup(b) {
+        var p = b.profession || "Engineer";
+        var strong = ["Targetable skirmishers & low-cleanse setups", "Over-extended enemies without Stability"];
+        var weak = ["Coordinated focus burst & hard CC chains", "Heavy boon-corrupt / strip pressure"];
+        if (p === "Necromancer") {
+          strong = ["Boon-heavy frontlines (corrupts & Fear)", "Channel casters with low stun-break uptime"];
+          weak = ["Heavy projectile reflects & perma-Stability blobs", "High-mobility kiting if caught without cooldowns"];
+        } else if (p === "Engineer") {
+          strong = ["Ranged projectile builds (reflects & blocks)", "Bruiser trades with Morph/Evolve sustain"];
+          weak = ["Heavy boon strips & condition bombs", "Extended fights while Evolve/Morph is on cooldown"];
+        } else if (p === "Guardian" || p === "Mesmer" || p === "Warrior") {
+          strong = ["Unorganized PUG pushes & CC-reliant engages", "Sub-groups lacking strip or cleanse pressure"];
+          weak = ["Coordinated corrupt bombs & strip focus", "Outnumbered cloud/roam flanks"];
+        }
+        return { strong: strong, weak: weak };
+      }
+
+      function makeMatchupBox(b) {
+        var m = computeMatchup(b);
+        var wrap = document.createElement("div");
+        wrap.className = "matchup-grid";
+
+        var sBox = document.createElement("div");
+        sBox.className = "matchup-strong";
+        var sTitle = document.createElement("div");
+        sTitle.style.fontWeight = "700";
+        sTitle.style.color = "var(--ok)";
+        sTitle.style.marginBottom = "4px";
+        sTitle.textContent = "Strong Against";
+        sBox.appendChild(sTitle);
+        for (var i = 0; i !== m.strong.length; i++) {
+          var sl = document.createElement("div");
+          sl.textContent = "• " + m.strong[i];
+          sBox.appendChild(sl);
+        }
+
+        var wBox = document.createElement("div");
+        wBox.className = "matchup-weak";
+        var wTitle = document.createElement("div");
+        wTitle.style.fontWeight = "700";
+        wTitle.style.color = "var(--rose)";
+        wTitle.style.marginBottom = "4px";
+        wTitle.textContent = "Weak Against";
+        wBox.appendChild(wTitle);
+        for (var j = 0; j !== m.weak.length; j++) {
+          var wl = document.createElement("div");
+          wl.textContent = "• " + m.weak[j];
+          wBox.appendChild(wl);
+        }
+
+        wrap.appendChild(sBox);
+        wrap.appendChild(wBox);
+        return wrap;
+      }
+
+      function updateModeBanner() {
+        var box = $("modeSplitBanner");
+        if (!box) return;
+        var m = state.mode;
+        if (m === "wvw_roam" || m === "wvw_zerg") {
+          box.textContent = "WvW Competitive Split Active: Celestial lacks Concentration & Expertise in WvW; hard-CC strike damage is 0.01; Fury = +20% crit; Sigil of Energy = 25% endurance.";
+        } else if (m === "spvp") {
+          box.textContent = "sPvP Conquest Normalization Active: Stats come from PvP Amulets (Minstrel, Trailblazer & Celestial banned in ranked); food/utility consumables disabled.";
+        } else {
+          box.textContent = "PvE / Fractals Mode Active: Full damage & hard-CC coefficients, Fury = +25% crit, Sigil of Energy = 50% endurance, and full 9-stat Celestial available.";
+        }
+      }
+
+      function renderEditor() {
+        var host = $("editorContainer");
+        if (!host) return;
+        while (host.firstChild) host.removeChild(host.firstChild);
+        var ed = state.ed;
+
+        var blob = [ed.gear, ed.weapons, ed.relic, ed.sigils, ed.utilities].join(" ").toLowerCase();
+        var rGrid = document.createElement("div");
+        rGrid.className = "readiness-grid";
+        var metrics = [
+          ["Stun Breaks", (blob.indexOf("stun") !== -1 || blob.indexOf("liquid") !== -1 || blob.indexOf("walk") !== -1) ? "Active" : "Check Utility"],
+          ["Condi Cleanses", (blob.indexOf("cleanse") !== -1 || blob.indexOf("cleansing") !== -1) ? "High / Ready" : "Standard"],
+          ["Strips / Corrupts", (blob.indexOf("corrupt") !== -1 || blob.indexOf("nullification") !== -1 || blob.indexOf("cerus") !== -1) ? "Corrupt / Strip" : "Moderate"],
+          ["Mobility / Kite", (blob.indexOf("sword") !== -1 || blob.indexOf("hammer") !== -1 || blob.indexOf("spear") !== -1 || blob.indexOf("walk") !== -1) ? "High Mobility" : "Standard"]
+        ];
+        for (var m = 0; m !== metrics.length; m++) {
+          var cell = document.createElement("div");
+          cell.className = "ready-cell";
+          var lbl = document.createElement("div");
+          lbl.className = "ready-lbl";
+          lbl.textContent = metrics[m][0];
+          var val = document.createElement("div");
+          val.className = "ready-val";
+          val.textContent = metrics[m][1];
+          cell.appendChild(lbl);
+          cell.appendChild(val);
+          rGrid.appendChild(cell);
+        }
+
+        var box = document.createElement("div");
+        box.className = "card";
+
+        var topRow = document.createElement("div");
+        topRow.className = "flex-between";
+        var h = document.createElement("div");
+        h.style.fontWeight = "700";
+        h.style.fontSize = "0.96rem";
+        h.style.color = "var(--gold)";
+        h.textContent = "Live Editor: " + ed.title + " [" + ed.profession + " • " + ed.spec + "]";
+
+        var saveFavBtn = document.createElement("button");
+        saveFavBtn.type = "button";
+        saveFavBtn.className = "btn btn-sm";
+        saveFavBtn.setAttribute("data-action", "save-editor-fav");
+        saveFavBtn.textContent = "Save to Library";
+
+        topRow.appendChild(h);
+        topRow.appendChild(saveFavBtn);
+        box.appendChild(topRow);
+        box.appendChild(rGrid);
+
+        var fields = [
+          ["title", "Build Title"],
+          ["gear", "Gear / Amulet"],
+          ["weapons", "Weapons"],
+          ["relic", "Relic"],
+          ["sigils", "Sigils"],
+          ["utilities", "Heal / Utilities / Elite"],
+          ["chatLink", "Template Chat Link ([&...])"]
+        ];
+        var fGrid = document.createElement("div");
+        fGrid.className = "grid";
+        for (var i = 0; i !== fields.length; i++) {
+          var fg = document.createElement("div");
+          var fl = document.createElement("label");
+          fl.textContent = fields[i][1];
+          var fi = document.createElement("input");
+          fi.type = "text";
+          fi.value = ed[fields[i][0]] || "";
+          fi.setAttribute("data-ed-field", fields[i][0]);
+          fg.appendChild(fl);
+          fg.appendChild(fi);
+          fGrid.appendChild(fg);
+        }
+        box.appendChild(fGrid);
+        box.appendChild(makeMatchupBox(ed));
+        host.appendChild(box);
+      }
+
+      function renderPinned() {
+        var grid = $("pinnedGrid");
+        if (!grid) return;
+        while (grid.firstChild) grid.removeChild(grid.firstChild);
+        if (state.pinned.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "card";
+          empty.style.color = "var(--muted)";
+          empty.style.fontSize = "0.8rem";
+          empty.textContent = "No builds currently pinned. Click 'Pin to Loadout' on any build in Tab 1 or Tab 2 for instant 1-click swapping.";
+          grid.appendChild(empty);
+          return;
+        }
+        for (var i = 0; i !== state.pinned.length; i++) {
+          var b = state.pinned[i];
+          var card = document.createElement("div");
+          card.className = "card";
+
+          var head = document.createElement("div");
+          head.className = "flex-between";
+
+          var title = document.createElement("div");
+          title.style.fontWeight = "700";
+          title.textContent = b.title;
+
+          var actions = document.createElement("div");
+          actions.className = "row";
+
+          var loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = "btn btn-sm";
+          loadBtn.setAttribute("data-action", "load-pinned");
+          loadBtn.setAttribute("data-idx", String(i));
+          loadBtn.textContent = "Edit";
+
+          var unpinBtn = document.createElement("button");
+          unpinBtn.type = "button";
+          unpinBtn.className = "btn btn-sm";
+          unpinBtn.style.borderColor = "var(--rose)";
+          unpinBtn.style.color = "var(--rose)";
+          unpinBtn.setAttribute("data-action", "unpin");
+          unpinBtn.setAttribute("data-idx", String(i));
+          unpinBtn.textContent = "Unpin";
+
+          actions.appendChild(loadBtn);
+          actions.appendChild(unpinBtn);
+          head.appendChild(title);
+          head.appendChild(actions);
+
+          var meta = document.createElement("div");
+          meta.style.fontSize = "0.76rem";
+          meta.style.color = "var(--muted)";
+          meta.style.marginTop = "4px";
+          meta.textContent = b.profession + " (" + b.spec + ") • " + b.gear + " • " + b.weapons;
+
+          var code = document.createElement("div");
+          code.style.fontSize = "0.72rem";
+          code.style.color = "var(--gold)";
+          code.style.marginTop = "4px";
+          code.textContent = b.chatLink;
+
+          card.appendChild(head);
+          card.appendChild(meta);
+          card.appendChild(code);
+          grid.appendChild(card);
+        }
+      }
+
+      function renderAllTabsContent() {
+        var wBody = $("weaponsPaneBody");
+        if (wBody) {
+          while (wBody.firstChild) wBody.removeChild(wBody.firstChild);
+          var wh = document.createElement("strong");
+          wh.style.color = "var(--gold)";
+          wh.textContent = "Weapon Analyzer & Live GW2 v2 Skill Telemetry (" + (state.ed.profession || "Engineer") + " — " + (state.ed.weapons || "Hammer") + ")";
+          var wp = document.createElement("p");
+          wp.style.fontSize = "0.82rem";
+          wp.style.color = "var(--muted)";
+          wp.style.marginTop = "6px";
+          wp.textContent = "Active build weapons: " + (state.ed.weapons || "Hammer + Sword / Shield") + ". Hard-CC skills deal 0.01 strike damage in WvW/sPvP; pair weapon mobility/CC with cleanse and boon-strip/corrupt timing.";
+          wBody.appendChild(wh);
+          wBody.appendChild(wp);
+          wBody.appendChild(makeMatchupBox(state.ed));
+        }
+
+        var pBody = $("playbookPaneBody");
+        if (pBody) {
+          while (pBody.firstChild) pBody.removeChild(pBody.firstChild);
+          var ph = document.createElement("strong");
+          ph.style.color = "var(--gold)";
+          ph.textContent = "The Mists Bible — 4 Fight Windows & Specialization Playbook";
+          pBody.appendChild(ph);
+          var pGrid = document.createElement("div");
+          pGrid.className = "grid";
+          pGrid.style.marginTop = "10px";
+          var wins = [
+            ["1. Neutral / Poke & Strip", "Bait dodges, blocks & stun-breaks while stripping Stability, Protection, Aegis & Resistance."],
+            ["2. Boon & Engage", "Layer Stability, Aegis, Quickness/Alacrity & superspeed/mobility into a clean push or pull."],
+            ["3. Bomb & Cleave", "Land CC & boon corrupts into burst spikes, then immediately cleave downed targets before rally."],
+            ["4. Reset / Disengage", "Disengage via mobility, stealth, blocks or terrain when Stability or defenses drop."]
+          ];
+          for (var i = 0; i !== wins.length; i++) {
+            var wc = document.createElement("div");
+            wc.className = "card";
+            var wt = document.createElement("strong");
+            wt.style.color = "var(--gold)";
+            wt.textContent = wins[i][0];
+            var wd = document.createElement("div");
+            wd.style.fontSize = "0.8rem";
+            wd.style.color = "var(--muted)";
+            wd.textContent = wins[i][1];
+            wc.appendChild(wt);
+            wc.appendChild(wd);
+            pGrid.appendChild(wc);
+          }
+          pBody.appendChild(pGrid);
+        }
+
+        var sBody = $("savedPaneBody");
+        if (sBody) {
+          while (sBody.firstChild) sBody.removeChild(sBody.firstChild);
+          var sh = document.createElement("div");
+          sh.className = "flex-between";
+          sh.style.marginBottom = "10px";
+          var st = document.createElement("strong");
+          st.style.color = "var(--gold)";
+          st.textContent = "Saved Builds Library (" + state.saved.length + ") & Armory Status";
+          var expBtn = document.createElement("button");
+          expBtn.type = "button";
+          expBtn.className = "btn btn-sm";
+          expBtn.setAttribute("data-action", "export-saved-json");
+          expBtn.textContent = "Export Saved JSON";
+          sh.appendChild(st);
+          sh.appendChild(expBtn);
+          sBody.appendChild(sh);
+
+          var sGrid = document.createElement("div");
+          sGrid.className = "grid";
+          if (!state.saved.length) {
+            var emptyS = document.createElement("div");
+            emptyS.className = "card";
+            emptyS.style.color = "var(--muted)";
+            emptyS.textContent = "No saved custom builds yet. Click 'Save to Library' in the Live Editor to store builds here.";
+            sGrid.appendChild(emptyS);
+          } else {
+            for (var k = 0; k !== state.saved.length; k++) {
+              var sb = state.saved[k];
+              var sc = document.createElement("div");
+              sc.className = "card";
+              var sct = document.createElement("strong");
+              sct.textContent = sb.title;
+              var scd = document.createElement("div");
+              scd.style.fontSize = "0.78rem";
+              scd.style.color = "var(--muted)";
+              scd.textContent = sb.profession + " (" + sb.spec + ") • " + sb.gear + " • " + sb.weapons;
+              var sclBtn = document.createElement("button");
+              sclBtn.type = "button";
+              sclBtn.className = "btn btn-primary btn-sm";
+              sclBtn.setAttribute("data-action", "load-saved");
+              sclBtn.setAttribute("data-idx", String(k));
+              sclBtn.textContent = "Load in Editor";
+              sc.appendChild(sct);
+              sc.appendChild(scd);
+              sc.appendChild(sclBtn);
+              sGrid.appendChild(sc);
+            }
+          }
+          sBody.appendChild(sGrid);
+        }
+
+        var tBody = $("tracksPaneBody");
+        if (tBody) {
+          while (tBody.firstChild) tBody.removeChild(tBody.firstChild);
+          tBody.appendChild(Object.assign(document.createElement("strong"), { textContent: "WvW Reward Tracks, Mystic Clovers & Gen 3 Chests", style: "color:var(--gold);display:block;margin-bottom:6px;" }));
+          var tp = document.createElement("p");
+          tp.style.fontSize = "0.8rem";
+          tp.style.color = "var(--muted)";
+          tp.textContent = "Compare WvW reward tracks (Gift of Battle, Gift of Maguuma/Desert/Cantha/WvW Mastery, Clover & Antique Summoning Stone reward tracks) against 85% post-tax Trading Post liquidation.";
+          tBody.appendChild(tp);
+        }
+
+        var pvBody = $("spvpPaneBody");
+        if (pvBody) {
+          while (pvBody.firstChild) pvBody.removeChild(pvBody.firstChild);
+          pvBody.appendChild(Object.assign(document.createElement("strong"), { textContent: "sPvP Conquest Normalized Amulets & Ascended Shards", style: "color:var(--gold);display:block;margin-bottom:6px;" }));
+          var pvp = document.createElement("p");
+          pvp.style.fontSize = "0.8rem";
+          pvp.style.color = "var(--muted)";
+          pvp.textContent = "Ranked sPvP normalizes stats via PvP Amulets (Minstrel, Trailblazer & Celestial are banned in ranked Conquest) and converts League/PvP reward tracks into Ascended Shards of Glory & Grandmaster Marks.";
+          pvBody.appendChild(pvp);
+        }
+
+        var oBody = $("oplabPaneBody");
+        if (oBody) {
+          while (oBody.firstChild) oBody.removeChild(oBody.firstChild);
+          oBody.appendChild(Object.assign(document.createElement("strong"), { textContent: "OP & Broken Mechanics Lab (4-Step Broken Mechanic Proof)", style: "color:var(--gold);display:block;margin-bottom:8px;" }));
+          var oGrid = document.createElement("div");
+          oGrid.className = "grid";
+          for (var o = 0; o !== OP_LAB_BUILDS.length; o++) {
+            var ob = OP_LAB_BUILDS[o];
+            var oc = document.createElement("div");
+            oc.className = "card";
+            var ot = document.createElement("div");
+            ot.style.fontWeight = "700";
+            ot.textContent = ob.title + " [" + ob.profession + " • " + ob.spec + "]";
+            var pBox = document.createElement("div");
+            pBox.className = "info-box";
+            var lines = [
+              "1. Engine Loop: " + ob.step1Engine,
+              "2. Mode Split Check: " + ob.step2Split,
+              "3. Survival Floor: " + ob.step3Floor,
+              "4. Counter & Nerf Risk: " + ob.step4Counter
+            ];
+            for (var ln = 0; ln !== lines.length; ln++) {
+              var lDiv = document.createElement("div");
+              lDiv.textContent = lines[ln];
+              pBox.appendChild(lDiv);
+            }
+            var oBtn = document.createElement("button");
+            oBtn.type = "button";
+            oBtn.className = "btn btn-primary btn-sm";
+            oBtn.setAttribute("data-action", "load-op");
+            oBtn.setAttribute("data-idx", String(o));
+            oBtn.textContent = "Test in Live Editor";
+            oc.appendChild(ot);
+            oc.appendChild(pBox);
+            oc.appendChild(oBtn);
+            oGrid.appendChild(oc);
+          }
+          oBody.appendChild(oGrid);
+        }
+
+        var sqBody = $("squadPaneBody");
+        if (sqBody) {
+          while (sqBody.firstChild) sqBody.removeChild(sqBody.firstChild);
+          sqBody.appendChild(Object.assign(document.createElement("strong"), { textContent: "5-Man Subgroup Auditor & 12-Boon Corruption Reference", style: "color:var(--gold);display:block;margin-bottom:8px;" }));
+          var tbl = document.createElement("table");
+          tbl.className = "data-table";
+          var thead = document.createElement("thead");
+          var hRow = document.createElement("tr");
+          ["Boon", "Stacking", "Mechanics", "Corrupts Into"].forEach(function (hTxt) {
+            var th = document.createElement("th");
+            th.textContent = hTxt;
+            hRow.appendChild(th);
+          });
+          thead.appendChild(hRow);
+          tbl.appendChild(thead);
+          var tbody = document.createElement("tbody");
+          for (var bc = 0; bc !== BOON_CORRUPTS.length; bc++) {
+            var tr = document.createElement("tr");
+            for (var col = 0; col !== 4; col++) {
+              var td = document.createElement("td");
+              td.textContent = BOON_CORRUPTS[bc][col];
+              if (col === 0) td.style.fontWeight = "700";
+              if (col === 3) td.style.color = "var(--rose)";
+              tr.appendChild(td);
+            }
+            tbody.appendChild(tr);
+          }
+          tbl.appendChild(tbody);
+          sqBody.appendChild(tbl);
+        }
+
+        var aBody = $("adminPaneBody");
+        if (aBody) {
+          while (aBody.firstChild) aBody.removeChild(aBody.firstChild);
+          aBody.appendChild(Object.assign(document.createElement("strong"), { textContent: "Admin AI Bridge & Depository Mesh Diagnostics", style: "color:var(--gold);display:block;margin-bottom:10px;" }));
+          var aGrid = document.createElement("div");
+          aGrid.className = "grid";
+
+          var d1 = document.createElement("div");
+          var l1 = document.createElement("label");
+          l1.setAttribute("for", "adminProxyInput");
+          l1.textContent = "Module 1 Google Apps Script Proxy URL (/exec)";
+          var i1 = document.createElement("input");
+          i1.type = "text";
+          i1.id = "adminProxyInput";
+          i1.value = state.proxyUrl || "";
+          i1.placeholder = "https://script.google.com/macros/s/.../exec";
+          d1.appendChild(l1);
+          d1.appendChild(i1);
+
+          var d2 = document.createElement("div");
+          var l2 = document.createElement("label");
+          l2.setAttribute("for", "adminGw2KeyInput");
+          l2.textContent = "Session GW2 API Key (72-char)";
+          var i2 = document.createElement("input");
+          i2.type = "password";
+          i2.id = "adminGw2KeyInput";
+          i2.value = state.gw2Key || "";
+          d2.appendChild(l2);
+          d2.appendChild(i2);
+
+          aGrid.appendChild(d1);
+          aGrid.appendChild(d2);
+          aBody.appendChild(aGrid);
+
+          var aRow = document.createElement("div");
+          aRow.className = "row";
+          aRow.style.marginTop = "10px";
+          var saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "btn btn-primary btn-sm";
+          saveBtn.setAttribute("data-action", "save-admin-bridge");
+          saveBtn.textContent = "Connect Bridge & Ping Mesh";
+          aRow.appendChild(saveBtn);
+          aBody.appendChild(aRow);
+
+          var logP = document.createElement("p");
+          logP.id = "adminMeshLog";
+          logP.style.fontSize = "0.78rem";
+          logP.style.color = "var(--muted)";
+          logP.style.marginTop = "8px";
+          logP.textContent = "Proxy: " + (state.proxyUrl || "Not configured") + " | GW2 Key: " + (state.gw2Key ? "Loaded" : "None");
+          aBody.appendChild(logP);
+        }
+      }
+
+      function runSquadAudit() {
+        switchTab("squad");
+        renderAllTabsContent();
+      }
+
+      function runOraclePromptOrAudit(isAuditMode) {
+        var out = $("aiOracleOutput");
+        if (!out) return;
+        var promptText = ($("synthNotesInput") ? $("synthNotesInput").value.trim() : "");
+        var prof = $("synthProfSelect") ? $("synthProfSelect").value : "Engineer";
+        var spec = $("synthSpecSelect") ? $("synthSpecSelect").value : "Amalgam (VoE)";
+        var role = $("synthRoleSelect") ? $("synthRoleSelect").value : "roam_bruiser";
+        var flags = [];
+        if ($("cPug") && $("cPug").checked) flags.push("PUG Reality");
+        if ($("cLowApm") && $("cLowApm").checked) flags.push("Low-Intensity / APM Cap");
+        if ($("cHeavyCondi") && $("cHeavyCondi").checked) flags.push("Heavy Condi/Strip Env");
+        if ($("cArmoryCap") && $("cArmoryCap").checked) flags.push("Owned Armory / Budget Cap");
+
+        var localAdvice =
+          (isAuditMode ? "[AI Build Audit & Improvement] " : "[AI Oracle Response] ") +
+          spec + " (" + prof + ") in mode '" + state.mode + "' with role '" + role + "'" +
+          (flags.length ? " | Constraints: " + flags.join(", ") : "") +
+          (promptText ? " | Request: \"" + promptText + "\"" : "") +
+          "\n• Build Check: " + state.ed.title + " (" + state.ed.gear + " | " + state.ed.weapons + " | " + state.ed.relic + " | " + state.ed.sigils + ")." +
+          "\n• Improvement Tip: Ensure at least 1 stun-break + 1 cleanse/strip tool is slotted, avoid WvW Celestial if relying on Concentration/Expertise, and adjust utility/relic swaps before big fights.";
+
+        out.textContent = localAdvice;
+
+        if (state.proxyUrl) {
+          out.textContent += "\n• Dispatching live query to Module 1 AI Bridge...";
+          window.fetch(state.proxyUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              mode: isAuditMode ? "data_audit" : "build_gen",
+              task: isAuditMode ? "data_audit" : "build_gen",
+              prompt: promptText || ("Audit and improve " + state.ed.title + " for " + prof + " " + spec + " in " + state.mode),
+              context: {
+                profession: prof,
+                spec: spec,
+                gameMode: state.mode,
+                constraints: flags,
+                currentBuild: state.ed,
+                gw2BuildId: state.buildId
+              }
+            })
+          })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var reply = (data && (data.reply || data.text || data.result)) || "";
+            if (reply) {
+              out.textContent = localAdvice + "\n\n--- Module 1 AI Reply ---\n" + reply;
+            }
+          })
+          .catch(function () {
+            out.textContent = localAdvice + "\n(Proxy request timed out or returned non-JSON; local tactical analysis shown above.)";
+          });
+        }
+      }
+
+      function populateSynthControls() {
+        var pSel = $("synthProfSelect");
+        var sSel = $("synthSpecSelect");
+        if (!pSel || !sSel) return;
+        while (pSel.firstChild) pSel.removeChild(pSel.firstChild);
+        var profs = Object.keys(PROF_CATALOG);
+        for (var i = 0; i !== profs.length; i++) {
+          var opt = document.createElement("option");
+          opt.value = profs[i];
+          opt.textContent = profs[i];
+          pSel.appendChild(opt);
+        }
+        pSel.value = "Engineer";
+        updateSynthSpecs();
+      }
+
+      function updateSynthSpecs() {
+        var pSel = $("synthProfSelect");
+        var sSel = $("synthSpecSelect");
+        if (!pSel || !sSel) return;
+        var prof = pSel.value;
+        var info = PROF_CATALOG[prof];
+        while (sSel.firstChild) sSel.removeChild(sSel.firstChild);
+        if (!info) return;
+        for (var i = 0; i !== info.specs.length; i++) {
+          var opt = document.createElement("option");
+          opt.value = info.specs[i];
+          opt.textContent = info.specs[i];
+          sSel.appendChild(opt);
+        }
+        sSel.value = info.specs[info.specs.length - 1];
+      }
+
+      function synthesizeBuildCard(prof, spec, roleKey, variantIdx) {
+        var info = PROF_CATALOG[prof] || PROF_CATALOG.Engineer;
+        var weap = info.weapons[variantIdx % info.weapons.length];
+        var roleMap = {
+          roam_bruiser: { mode: "wvw_roam", gear: "Marauder + Dragon's", relic: "Relic of the Brawler", sigils: "Cleansing + Energy", label: "WvW Roam Bruiser" },
+          zerg_dps: { mode: "wvw_zerg", gear: "Berserker + Dragon's", relic: "Relic of the Thief", sigils: "Force + Impact", label: "WvW Zerg Bomb DPS" },
+          zerg_support: { mode: "wvw_zerg", gear: "Minstrel", relic: "Relic of the Flock", sigils: "Transference + Energy", label: "WvW Zerg Stab/Heal" },
+          zerg_strip: { mode: "wvw_zerg", gear: "Trailblazer + Plaguedoctor", relic: "Relic of Cerus", sigils: "Nullification + Cleansing", label: "WvW Boon Corruptor" },
+          spvp_side: { mode: "spvp", gear: "Marauder PvP Amulet", relic: "Relic of Speed", sigils: "Energy + Cleansing", label: "sPvP Node Duelist" },
+          pve_carry: { mode: "pve_open", gear: "Celestial (Full 9-Stat PvE)", relic: "Relic of Karakosa", sigils: "Force + Energy", label: "PvE Boon Carry" }
+        };
+        var cfg = roleMap[roleKey] || roleMap.roam_bruiser;
+        var variantNames = ["Meta-Aligned Core", "High-Sustain Counter", "Off-Meta Burst Variant"];
+        if (variantIdx === 1) {
+          cfg = { mode: cfg.mode, gear: "Trailblazer + Marauder Hybrid", relic: "Relic of Nourys", sigils: "Cleansing + Absorption", label: cfg.label };
+        } else if (variantIdx === 2) {
+          cfg = { mode: cfg.mode, gear: "Viper / Grieving Hybrid", relic: "Relic of the Weaver", sigils: "Doom + Energy", label: cfg.label };
+        }
+        return {
+          id: "syn-" + Date.now() + "-" + variantIdx + "-" + Math.floor(Math.random() * 999),
+          title: spec + " — " + cfg.label + " (" + variantNames[variantIdx] + ")",
+          profession: prof,
+          spec: spec,
+          mode: cfg.mode,
+          tier: variantIdx === 0 ? "S" : "A",
+          gear: cfg.gear,
+          weapons: weap,
+          relic: cfg.relic,
+          sigils: cfg.sigils,
+          utilities: "Class Sustain Heal | Primary Stun-Break | Boon Strip / Cleanse | Mobility / Block | High-Impact Elite",
+          chatLink: "[&DQMGNyY5Rh8qDwAAbgEAAIYBAABsAQAAJgEAAAAAAAAAAAAAAAAAAAAAAAA=]"
+        };
+      }
+
+      function generateSynthBatch() {
+        var prof = $("synthProfSelect") ? $("synthProfSelect").value : "Engineer";
+        var spec = $("synthSpecSelect") ? $("synthSpecSelect").value : "Amalgam (VoE)";
+        var roleKey = $("synthRoleSelect") ? $("synthRoleSelect").value : "roam_bruiser";
+        state.synthBatch = [
+          synthesizeBuildCard(prof, spec, roleKey, 0),
+          synthesizeBuildCard(prof, spec, roleKey, 1),
+          synthesizeBuildCard(prof, spec, roleKey, 2)
+        ];
+        renderSynthBatch();
+        toast("Generated 3 tailored builds for " + spec + ".");
+      }
+
+      function generateAllClassMetaExpansion() {
+        var profs = Object.keys(PROF_CATALOG);
+        var roles = ["roam_bruiser", "zerg_dps", "zerg_support", "zerg_strip", "spvp_side", "pve_carry"];
+        var added = 0;
+        for (var i = 0; i !== profs.length; i++) {
+          var p = profs[i];
+          var specs = PROF_CATALOG[p].specs;
+          var chosenSpec = specs[(specs.length - 1 - (i % 2))];
+          var roleKey = roles[i % roles.length];
+          var b = synthesizeBuildCard(p, chosenSpec, roleKey, 0);
+          b.title = chosenSpec + " Synthesized Meta (" + p + ")";
+          state.customMeta.unshift(b);
+          added++;
+        }
+        renderMeta();
+        switchTab("meta");
+        toast("Added " + added + " new class builds to the Meta & Excellent Directory!");
+      }
+
+      function renderSynthBatch() {
+        var grid = $("synthBatchGrid");
+        if (!grid) return;
+        while (grid.firstChild) grid.removeChild(grid.firstChild);
+        for (var i = 0; i !== state.synthBatch.length; i++) {
+          var b = state.synthBatch[i];
+          var card = document.createElement("div");
+          card.className = "card";
+
+          var t = document.createElement("div");
+          t.style.fontWeight = "700";
+          t.textContent = b.title;
+
+          var d = document.createElement("div");
+          d.style.fontSize = "0.78rem";
+          d.style.color = "var(--muted)";
+          d.style.marginTop = "4px";
+          d.textContent = b.gear + " | " + b.weapons + " | " + b.relic + " | " + b.sigils;
+
+          var row = document.createElement("div");
+          row.className = "row";
+          row.style.marginTop = "8px";
+
+          var editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn btn-primary btn-sm";
+          editBtn.setAttribute("data-action", "load-synth");
+          editBtn.setAttribute("data-idx", String(i));
+          editBtn.textContent = "Load in Editor";
+
+          var pinBtn = document.createElement("button");
+          pinBtn.type = "button";
+          pinBtn.className = "btn btn-sm";
+          pinBtn.setAttribute("data-action", "pin-synth");
+          pinBtn.setAttribute("data-idx", String(i));
+          pinBtn.textContent = "Pin to Loadout";
+
+          var dirBtn = document.createElement("button");
+          dirBtn.type = "button";
+          dirBtn.className = "btn btn-sm";
+          dirBtn.setAttribute("data-action", "promote-synth");
+          dirBtn.setAttribute("data-idx", String(i));
+          dirBtn.textContent = "+ Add to Directory";
+
+          row.appendChild(editBtn);
+          row.appendChild(pinBtn);
+          row.appendChild(dirBtn);
+          card.appendChild(t);
+          card.appendChild(d);
+          card.appendChild(row);
+          grid.appendChild(card);
+        }
+      }
+
+      function renderMetaFilters() {
+        var host = $("metaFilterContainer");
+        if (!host) return;
+        while (host.firstChild) host.removeChild(host.firstChild);
+
+        var profRow = document.createElement("div");
+        profRow.className = "row";
+        profRow.style.marginBottom = "8px";
+        var profs = ["All"].concat(Object.keys(PROF_CATALOG));
+        for (var i = 0; i !== profs.length; i++) {
+          var pb = document.createElement("button");
+          pb.type = "button";
+          pb.className = state.metaProf === profs[i] ? "btn btn-primary btn-sm" : "btn btn-sm";
+          pb.setAttribute("data-action", "filter-prof");
+          pb.setAttribute("data-prof", profs[i]);
+          pb.textContent = profs[i];
+          profRow.appendChild(pb);
+        }
+
+        var tierRow = document.createElement("div");
+        tierRow.className = "row";
+        var tiers = [
+          { key: "all", label: "All Ratings (S + A)" },
+          { key: "S", label: "S • Meta Only" },
+          { key: "A", label: "A • Excellent Only" }
+        ];
+        for (var j = 0; j !== tiers.length; j++) {
+          var tb = document.createElement("button");
+          tb.type = "button";
+          tb.className = state.metaTier === tiers[j].key ? "btn btn-primary btn-sm" : "btn btn-sm";
+          tb.setAttribute("data-action", "filter-tier");
+          tb.setAttribute("data-tier", tiers[j].key);
+          tb.textContent = tiers[j].label;
+          tierRow.appendChild(tb);
+        }
+
+        var searchInput = document.createElement("input");
+        searchInput.type = "text";
+        searchInput.id = "metaSearchInput";
+        searchInput.placeholder = "Search builds by spec, weapon, relic, or role...";
+        searchInput.value = state.metaSearch;
+        searchInput.style.maxWidth = "320px";
+        tierRow.appendChild(searchInput);
+
+        host.appendChild(profRow);
+        host.appendChild(tierRow);
+      }
+
+      function renderMeta() {
+        var grid = $("metaGrid");
+        if (!grid) return;
+        while (grid.firstChild) grid.removeChild(grid.firstChild);
+        var fullList = state.customMeta.concat(BASE_META);
+        var q = (state.metaSearch || "").toLowerCase().trim();
+
+        for (var i = 0; i !== fullList.length; i++) {
+          var b = fullList[i];
+          if (state.mode !== "any" && b.mode !== state.mode) continue;
+          if (state.metaProf !== "All" && b.profession !== state.metaProf) continue;
+          if (state.metaTier !== "all" && b.tier !== state.metaTier) continue;
+          if (q) {
+            var hay = (b.title + " " + b.profession + " " + b.spec + " " + b.weapons + " " + b.relic + " " + b.gear).toLowerCase();
+            if (hay.indexOf(q) === -1) continue;
+          }
+
+          var card = document.createElement("div");
+          card.className = "card";
+          var top = document.createElement("div");
+          top.className = "flex-between";
+          var badge = document.createElement("span");
+          badge.className = b.tier === "S" ? "badge b-gold" : "badge b-sky";
+          badge.textContent = "Tier " + b.tier + (b.tier === "S" ? " • Meta" : " • Excellent");
+          var prof = document.createElement("span");
+          prof.style.fontSize = "0.75rem";
+          prof.style.color = "var(--muted)";
+          prof.textContent = b.profession + " • " + b.spec;
+          top.appendChild(badge);
+          top.appendChild(prof);
+
+          var t = document.createElement("div");
+          t.style.fontWeight = "700";
+          t.style.marginTop = "6px";
+          t.textContent = b.title;
+
+          var d = document.createElement("div");
+          d.style.fontSize = "0.78rem";
+          d.style.color = "var(--muted)";
+          d.style.marginTop = "4px";
+          d.textContent = b.gear + " | " + b.weapons + " | " + b.relic;
+
+          var btnRow = document.createElement("div");
+          btnRow.className = "row";
+          btnRow.style.marginTop = "8px";
+
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-primary btn-sm";
+          btn.setAttribute("data-action", "load-meta");
+          btn.setAttribute("data-id", b.id);
+          btn.textContent = "Load into Editor";
+
+          var pinBtn = document.createElement("button");
+          pinBtn.type = "button";
+          pinBtn.className = "btn btn-sm";
+          pinBtn.setAttribute("data-action", "pin-meta");
+          pinBtn.setAttribute("data-id", b.id);
+          pinBtn.textContent = "Pin to Loadout";
+
+          btnRow.appendChild(btn);
+          btnRow.appendChild(pinBtn);
+
+          card.appendChild(top);
+          card.appendChild(t);
+          card.appendChild(d);
+          card.appendChild(btnRow);
+          grid.appendChild(card);
+        }
+      }
+
+      function syncAllLiveApis(manual) {
+        var reHarvest = harvestSharedCredentials();
+        if (reHarvest.proxyUrl || reHarvest.gw2Key) {
+          persistHarvestedCredentials(reHarvest.proxyUrl || state.proxyUrl, reHarvest.gw2Key || state.gw2Key);
+          refreshBridgeBadge();
+        }
+        requestParentBridgeHandshake();
+        if (state.proxyUrl) {
+          pingBridgeProxy();
+        }
+        if (state.gw2Key) {
+          syncAuthenticatedGw2Account();
+        }
+        var b = $("liveBuildBadge");
+        if (b && !state.accountName) b.textContent = "GW2 API: Syncing...";
+        window.fetch("https://api.guildwars2.com/v2/build")
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (data && data.id) {
+              state.buildId = data.id;
+              if (b) {
+                b.textContent = state.accountName
+                  ? ("GW2 API: Build #" + data.id + " • " + state.accountName)
+                  : ("GW2 API: Build #" + data.id);
+                b.className = "badge b-ok";
+              }
+              if (manual) toast("Synced live GW2 Build #" + data.id);
+            }
+          })
+          .catch(function () {
+            if (b && !state.accountName) b.textContent = "GW2 API: Standby";
+          });
+      }
+
+      window.addEventListener("message", function (evt) {
+        if (!evt || !evt.data) return;
+        var originOk = isAllowedOrigin(evt.origin) || evt.origin === "" || evt.origin === "null" || (window.location.origin && evt.origin === window.location.origin);
+        if (!originOk) return;
+        var d = evt.data;
+        if (typeof d === "string") {
+          try { d = JSON.parse(d); } catch (e) { return; }
+        }
+        if (!d || typeof d !== "object") return;
+        var nested = (d.payload && typeof d.payload === "object") ? d.payload : ((d.data && typeof d.data === "object") ? d.data : d);
+        var pUrl = normalizeGasUrl(d.proxyUrl || d.gasUrl || d.aiProxy || d.scriptUrl || d.endpoint || d.url || nested.proxyUrl || nested.gasUrl || nested.aiProxy || nested.scriptUrl || nested.endpoint);
+        var tok = normalizeGw2Key(d.gw2Token || d.gw2Key || d.apiKey || d.accessToken || d.token || nested.gw2Token || nested.gw2Key || nested.apiKey || nested.accessToken || nested.token);
+        var isBridgeMsg = (
+          d.type === "TYLEX_CORE_INJECT" ||
+          d.type === "TYLEX_GW2_TOKEN" ||
+          d.type === "TYLEX_AI_BRIDGE" ||
+          d.type === "TYLEX_INIT" ||
+          d.type === "TYLEX_CONFIG" ||
+          d.type === "TYLEX_BRIDGE_RESPONSE" ||
+          Boolean(pUrl) ||
+          Boolean(tok)
+        );
+        if (isBridgeMsg) {
+          var changed = false;
+          if (pUrl && pUrl !== state.proxyUrl) {
+            changed = true;
+          }
+          if (tok && tok !== state.gw2Key) {
+            changed = true;
+          }
+          persistHarvestedCredentials(pUrl || state.proxyUrl, tok || state.gw2Key);
+          refreshBridgeBadge();
+          if (pUrl) pingBridgeProxy();
+          if (tok) syncAuthenticatedGw2Account();
+          if ($("adminMeshLog")) {
+            $("adminMeshLog").textContent = "Inbound Bridge [" + (d.type || "AUTO_INJECT") + "] accepted from " + (evt.origin || "parent") + " at " + new Date().toLocaleTimeString() + " (Proxy: " + (state.proxyUrl ? "Active" : "None") + ", GW2 Key: " + (state.gw2Key ? "Active" : "None") + ").";
+          }
+          if (changed) {
+            toast("Module 1 AI Bridge & API Key auto-connected.");
+          }
+        }
+        if (d.type === "TYLEX_SQUAD_NEEDS") {
+          if (d.mode) {
+            state.mode = d.mode;
+            if ($("globalMode")) $("globalMode").value = d.mode;
+          }
+          runSquadAudit();
+          toast("Squad composition request received from WvW Commander app.");
+        } else if (d.type === "TYLEX_ECONOMY_ALERT") {
+          switchTab("tracks");
+          renderAllTabsContent();
+        }
+      });
+
+      populateSynthControls();
+      refreshBridgeBadge();
+      renderPinned();
+      renderEditor();
+      renderMetaFilters();
+      renderMeta();
+      updateModeBanner();
+      renderAllTabsContent();
+      requestParentBridgeHandshake();
+      var bridgeRetryCount = 0;
+      var bridgeRetryTimer = window.setInterval(function () {
+        bridgeRetryCount++;
+        if (bridgeRetryCount > 8 || (state.proxyUrl && state.gw2Key)) {
+          window.clearInterval(bridgeRetryTimer);
+          return;
+        }
+        var h = harvestSharedCredentials();
+        if (h.proxyUrl || h.gw2Key) {
+          persistHarvestedCredentials(h.proxyUrl || state.proxyUrl, h.gw2Key || state.gw2Key);
+          refreshBridgeBadge();
+          if (h.gw2Key) syncAuthenticatedGw2Account();
+        }
+        requestParentBridgeHandshake();
+      }, 1200);
+
+      document.addEventListener("change", function (e) {
+        var t = e.target;
+        if (!t) return;
+        if (t.id === "globalMode") {
+          state.mode = t.value;
+          updateModeBanner();
+          renderMeta();
+        } else if (t.id === "synthProfSelect") {
+          updateSynthSpecs();
+        }
+      });
+
+      document.addEventListener("input", function (e) {
+        var t = e.target;
+        if (!t) return;
+        if (t.id === "metaSearchInput") {
+          state.metaSearch = t.value;
+          renderMeta();
+        } else if (t.getAttribute("data-ed-field")) {
+          var fld = t.getAttribute("data-ed-field");
+          state.ed[fld] = t.value;
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e && e.ctrlKey && e.shiftKey && (e.key === "A" || e.key === "a")) {
+          e.preventDefault();
+          applyAdmin(!state.adminUnlocked);
+        }
+      });
+
+      document.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        var act = btn.getAttribute("data-action");
+        var fullCatalog = state.customMeta.concat(BASE_META);
+        if (act === "tab") {
+          switchTab(btn.getAttribute("data-tab"));
+        } else if (act === "sync-apis") {
+          syncAllLiveApis(true);
+        } else if (act === "open-admin") {
+          applyAdmin(!state.adminUnlocked);
+        } else if (act === "toggle-overlay") {
+          state.overlayMode = !state.overlayMode;
+          document.body.classList.toggle("overlay-mode", state.overlayMode);
+          if ($("overlayToggleBtn")) {
+            $("overlayToggleBtn").textContent = state.overlayMode ? "Exit Overlay" : "Overlay Mode";
+          }
+          toast(state.overlayMode ? "Overlay Mode enabled." : "Overlay Mode exited.");
+        } else if (act === "mid-swap") {
+          var swKey = btn.getAttribute("data-swap");
+          var sw = MID_MATCH_SWAPS[swKey];
+          if (sw) {
+            state.ed.relic = sw.relic;
+            state.ed.sigils = sw.sigils;
+            state.ed.utilities = sw.utilities;
+            state.ed.title = state.ed.title + " [" + sw.label + "]";
+            renderEditor();
+            renderAllTabsContent();
+            toast("Applied " + sw.label + " tactical swap.");
+          }
+        } else if (act === "ai-ask-oracle") {
+          runOraclePromptOrAudit(false);
+        } else if (act === "ai-audit-editor") {
+          runOraclePromptOrAudit(true);
+        } else if (act === "save-editor-fav") {
+          state.saved.unshift(JSON.parse(JSON.stringify(state.ed)));
+          renderAllTabsContent();
+          toast("Saved build to Library.");
+        } else if (act === "load-saved") {
+          var svIdx = parseInt(btn.getAttribute("data-idx"), 10);
+          if (state.saved[svIdx]) {
+            state.ed = JSON.parse(JSON.stringify(state.saved[svIdx]));
+            renderEditor();
+            switchTab("oracle");
+          }
+        } else if (act === "export-saved-json") {
+          var blob = new Blob([JSON.stringify(state.saved, null, 2)], { type: "application/json" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "tylex-saved-builds.json";
+          a.click();
+        } else if (act === "load-op") {
+          var opIdx = parseInt(btn.getAttribute("data-idx"), 10);
+          if (OP_LAB_BUILDS[opIdx]) {
+            state.ed = JSON.parse(JSON.stringify(OP_LAB_BUILDS[opIdx]));
+            renderEditor();
+            switchTab("oracle");
+            toast("Loaded OP Lab setup into Live Editor.");
+          }
+        } else if (act === "broadcast-build") {
+          try {
+            window.parent.postMessage({ type: "TYLEX_BUILD_EXPORT", build: state.ed }, "*");
+          } catch (bErr) {}
+          toast("Broadcast current build to Depository apps.");
+        } else if (act === "unpin") {
+          unpinBuild(parseInt(btn.getAttribute("data-idx"), 10));
+        } else if (act === "clear-pins") {
+          state.pinned = [];
+          savePinnedState();
+          renderPinned();
+          toast("Cleared all pinned builds.");
+        } else if (act === "load-pinned") {
+          var pIdx = parseInt(btn.getAttribute("data-idx"), 10);
+          if (state.pinned[pIdx]) {
+            state.ed = JSON.parse(JSON.stringify(state.pinned[pIdx]));
+            renderEditor();
+            switchTab("oracle");
+          }
+        } else if (act === "pin-editor") {
+          pinBuild(state.ed);
+        } else if (act === "synth-batch") {
+          generateSynthBatch();
+        } else if (act === "synth-expand-meta") {
+          generateAllClassMetaExpansion();
+        } else if (act === "load-synth") {
+          var sIdx = parseInt(btn.getAttribute("data-idx"), 10);
+          if (state.synthBatch[sIdx]) {
+            state.ed = JSON.parse(JSON.stringify(state.synthBatch[sIdx]));
+            renderEditor();
+            toast("Loaded " + state.synthBatch[sIdx].title);
+          }
+        } else if (act === "pin-synth") {
+          var psIdx = parseInt(btn.getAttribute("data-idx"), 10);
+          if (state.synthBatch[psIdx]) pinBuild(state.synthBatch[psIdx]);
+        } else if (act === "promote-synth") {
+          var prIdx = parseInt(btn.getAttribute("data-idx"), 10);
+          if (state.synthBatch[prIdx]) {
+            state.customMeta.unshift(JSON.parse(JSON.stringify(state.synthBatch[prIdx])));
+            renderMeta();
+            toast("Added build to Meta & Excellent Directory.");
+          }
+        } else if (act === "filter-prof") {
+          state.metaProf = btn.getAttribute("data-prof");
+          renderMetaFilters();
+          renderMeta();
+        } else if (act === "filter-tier") {
+          state.metaTier = btn.getAttribute("data-tier");
+          renderMetaFilters();
+          renderMeta();
+        } else if (act === "load-meta") {
+          var id = btn.getAttribute("data-id");
+          for (var i = 0; i !== fullCatalog.length; i++) {
+            if (fullCatalog[i].id === id) {
+              state.ed = JSON.parse(JSON.stringify(fullCatalog[i]));
+              renderEditor();
+              switchTab("oracle");
+              toast("Loaded " + fullCatalog[i].title);
+              break;
+            }
+          }
+        } else if (act === "pin-meta") {
+          var pid = btn.getAttribute("data-id");
+          for (var j = 0; j !== fullCatalog.length; j++) {
+            if (fullCatalog[j].id === pid) {
+              pinBuild(fullCatalog[j]);
+              break;
+            }
+          }
+        } else if (act === "save-admin-bridge") {
+          var p = normalizeGasUrl($("adminProxyInput") ? $("adminProxyInput").value : "");
+          var k = normalizeGw2Key($("adminGw2KeyInput") ? $("adminGw2KeyInput").value : "");
+          persistHarvestedCredentials(p || state.proxyUrl, k || state.gw2Key);
+          refreshBridgeBadge();
+          requestParentBridgeHandshake();
+          if (state.proxyUrl) pingBridgeProxy();
+          if (state.gw2Key) syncAuthenticatedGw2Account();
+          toast("Bridge settings saved, synced & handshake sent.");
+        }
+      });
+
+      syncAllLiveApis(false);
+    } catch (bootErr) {
+      var bb = document.getElementById("bootErrorBanner");
+      if (bb) {
+        bb.style.display = "block";
+        bb.textContent = "Boot Error: " + (bootErr && bootErr.message ? bootErr.message : String(bootErr));
+      }
+    }
+  })();
+  </script>
+</body>
+</html>
