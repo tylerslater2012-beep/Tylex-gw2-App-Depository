@@ -46,20 +46,50 @@ jobs:
               "tylex-ai-bridge.js": "Central AI Bridge",
               "Code.gs": "Relay & Backend Script"
             };
-            let changed = [];
-            try {
-              changed = execSync("git diff --name-only HEAD~1 HEAD", { encoding: "utf8" }).split("\n").map(s => s.trim()).filter(Boolean);
-            } catch (_) {
-              changed = execSync("git show --pretty=\"\" --name-only HEAD", { encoding: "utf8" }).split("\n").map(s => s.trim()).filter(Boolean);
+            function safeGit(cmd) {
+              try { return execSync(cmd, { encoding: "utf8", stdio: ["pipe", "pipe", "ignore"] }).trim(); }
+              catch (_) { return ""; }
             }
-            const shortSha = execSync("git rev-parse --short HEAD", { encoding: "utf8" }).trim();
-            const commitSubject = execSync("git log -1 --pretty=%s", { encoding: "utf8" }).trim();
-            const commitBody = execSync("git log -1 --pretty=%b", { encoding: "utf8" });
+            let changed = [];
+            const diffPrev = safeGit("git diff --name-only HEAD~1 HEAD");
+            if (diffPrev) {
+              changed = diffPrev.split("\n").map(s => s.trim()).filter(Boolean);
+            } else {
+              const showHead = safeGit("git show --pretty=\"\" --name-only HEAD");
+              if (showHead) changed = showHead.split("\n").map(s => s.trim()).filter(Boolean);
+            }
+            const shortSha = safeGit("git rev-parse --short HEAD") || "HEAD";
+            const branchName = safeGit("git rev-parse --abbrev-ref HEAD") || (process.env.GITHUB_REF_NAME || "main");
+            const commitSubject = safeGit("git log -1 --pretty=%s") || "Repository update";
+            const commitBody = safeGit("git log -1 --pretty=%b") || "";
+            const eventName = (process.env.EVENT_NAME || "push").trim();
             const touchedModules = [...new Set(changed.map(f => moduleMap[f] || f))];
             const areaLabel = (process.env.INPUT_AREA || "").trim() || (touchedModules.length ? touchedModules.slice(0, 2).join(" & ") : "Depository");
-            const rawBulletSource = process.env.EVENT_NAME === "workflow_dispatch" ? (process.env.INPUT_BULLETS || "") : commitBody;
-            const parsedBullets = rawBulletSource.split("\n").map(l => l.trim()).filter(l => /^[-*]\s+/.test(l)).map(l => l.replace(/^[-*]\s+/, "* "));
-            const bullets = parsedBullets.length > 0 ? parsedBullets : ["* **Update Summary:** " + commitSubject, "* **Modules Updated:** " + (touchedModules.length ? touchedModules.join(", ") : "Repository files")];
+            const rawBulletSource = eventName === "workflow_dispatch" ? (process.env.INPUT_BULLETS || "") : commitBody;
+            const parsedBullets = rawBulletSource
+              .split("\n")
+              .map(l => l.trim())
+              .filter(l => /^[-*•]\s+/.test(l))
+              .map(l => "* " + l.replace(/^[-*•]\s+/, ""));
+            const nonBulletNotes = rawBulletSource
+              .split("\n")
+              .map(l => l.trim())
+              .filter(l => l && !/^[-*•]\s+/.test(l));
+            const bullets = [...parsedBullets];
+            if (bullets.length === 0) {
+              bullets.push("* **Change Summary:** " + commitSubject);
+              if (nonBulletNotes.length > 0) {
+                bullets.push("* **Implementation Details:** " + nonBulletNotes.join(" ").slice(0, 320));
+              }
+            }
+            if (touchedModules.length > 0) {
+              bullets.push("* **Affected Modules:** " + touchedModules.join(", "));
+            }
+            if (changed.length > 0) {
+              const filePreview = changed.slice(0, 6).map(f => "`" + f + "`").join(", ") + (changed.length > 6 ? " (+" + (changed.length - 6) + " more)" : "");
+              bullets.push("* **Files Modified:** " + filePreview);
+            }
+            bullets.push("* **Release Context:** Branch `" + branchName + "` via `" + eventName + "` (`" + shortSha + "`).");
             const header = "**Tylex GW2 Depository Update - " + areaLabel + " (`" + shortSha + "`)**";
             const content = [header, ...bullets].join("\n").slice(0, 1950);
             fs.writeFileSync("/tmp/discord_payload.json", JSON.stringify({ content }));
