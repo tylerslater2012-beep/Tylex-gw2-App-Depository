@@ -17421,12 +17421,18 @@ applyDynamicGw2ThemeAndBackground(false);
         if (sid2 && subIdx >= 0) openBlSubItemModal(sid2, subIdx);
         return;
       }
-      if (act === "go-contact-page") { navigateToView("contact-page"); return; }
+      if (act === "go-contact-page") {
+        navigateToView("contact-page");
+        applyGw2ApiContactAutofill(false);
+        pullContactThreadsFromRelay();
+        return;
+      }
       if (act === "go-support-page") { navigateToView("support-page"); return; }
       if (act === "submit-contact-request") {
         var cName = String((document.getElementById("contactNameInput") || {}).value || state.contactDraft.name || "").trim();
         var cEmail = String((document.getElementById("contactEmailInput") || {}).value || state.contactDraft.email || "").trim();
-        var cGw2 = String((document.getElementById("contactGw2Input") || {}).value || state.contactDraft.gw2User || "").trim();
+        var syncedAcct = getSyncedGw2AccountName();
+        var cGw2 = String((document.getElementById("contactGw2Input") || {}).value || state.contactDraft.gw2User || syncedAcct || "").trim();
         var cKind = String((document.getElementById("contactKindSelect") || {}).value || state.contactDraft.kind || "Feature Request").trim();
         var cMsg = String((document.getElementById("contactMessageArea") || {}).value || state.contactDraft.message || "").trim();
         if (!cName || !cEmail || !cMsg) {
@@ -17437,60 +17443,152 @@ applyDynamicGw2ThemeAndBackground(false);
           showToast("Please enter a valid email address.");
           return;
         }
-        state.contactRequests.unshift({
-          id: "req-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-          name: cName,
-          email: cEmail,
-          gw2User: cGw2,
-          kind: cKind,
-          message: cMsg,
-          createdAt: new Date().toLocaleString(),
-          replyText: "",
-          repliedAt: ""
-        });
-        persistContactRequests();
-        state.contactDraft = { name: "", email: "", gw2User: "", kind: "Feature Request", message: "" };
-        renderMainStage();
-        postAutomatedRelayEvent({
-          event: "contact_request",
-          name: cName,
-          email: cEmail,
-          gw2User: cGw2,
-          kind: cKind,
-          message: cMsg
-        }).then(function (relRes) {
-          showToast(relRes && relRes.sent
-            ? "Request submitted & forwarded via webhook relay."
-            : "Request saved to inbox (configure webhook relay in Admin for automatic email alerts).");
-        });
+        var hasApiLinked = Boolean(syncedAcct || (cGw2 && cGw2.indexOf(".") !== -1));
+        var proceedSubmit = function (allowGuestNoReply) {
+          var nowStr = new Date().toLocaleString();
+          var threadId = "req-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+          var newThread = normalizeContactThread({
+            id: threadId,
+            name: cName,
+            email: cEmail,
+            gw2User: cGw2,
+            apiLinked: !allowGuestNoReply && hasApiLinked,
+            kind: cKind,
+            message: cMsg,
+            createdAt: nowStr,
+            replyText: "",
+            repliedAt: "",
+            readByAdmin: false,
+            readByUser: true,
+            messages: [{
+              id: threadId + "-m1",
+              senderRole: "user",
+              author: cGw2 || cName,
+              text: cMsg,
+              at: nowStr
+            }]
+          });
+          if (!Array.isArray(state.contactRequests)) state.contactRequests = [];
+          state.contactRequests.unshift(newThread);
+          persistContactRequests();
+          updateContactBadgeUi();
+          state.contactDraft = { name: "", email: "", gw2User: syncedAcct, kind: "Feature Request", message: "" };
+          renderMainStage();
+          postAutomatedRelayEvent({
+            event: "contact_request",
+            threadId: threadId,
+            name: cName,
+            email: cEmail,
+            gw2User: cGw2,
+            apiLinked: !allowGuestNoReply && hasApiLinked,
+            kind: cKind,
+            message: cMsg,
+            messages: newThread.messages,
+            sentAt: nowStr
+          }).then(function (relRes) {
+            showToast(relRes && relRes.sent
+              ? "Request submitted & synced to inbox relay."
+              : (allowGuestNoReply ? "Sent as guest (two-way replies require a synced GW2 API account)." : "Request saved locally & queued for relay sync."));
+          });
+        };
+        if (!hasApiLinked && el.getAttribute("data-guest-confirmed") !== "1" && typeof openModal === "function") {
+          openModal(
+            "No GW2 API Key Synced — Guest Mode Notice",
+            "<div style='display:flex;flex-direction:column;gap:12px;line-height:1.5'>" +
+            "<p style='margin:0;color:var(--gold-bright);font-weight:700'>You can still send this message as a guest, but you won't receive two-way replies.</p>" +
+            "<p style='margin:0;font-size:0.86rem;color:var(--text-muted)'>Replies and follow-up chat threads are tied to a synced GW2 API account handle (<code>Name.1234</code>). Without an API key synced, your message can still be sent, but back-and-forth replies won't be delivered back to your chat inbox.</p>" +
+            "<div style='display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px'>" +
+            "<button type='button' class='btn' data-action='close-modal'>Cancel</button>" +
+            "<button type='button' class='btn btn-gold' id='confirmGuestSendBtn'>Send as Guest Anyway</button>" +
+            "</div></div>"
+          );
+          setTimeout(function () {
+            var confirmBtn = document.getElementById("confirmGuestSendBtn");
+            if (confirmBtn) {
+              confirmBtn.addEventListener("click", function () {
+                if (typeof closeModal === "function") closeModal();
+                proceedSubmit(true);
+              });
+            }
+          }, 20);
+          return;
+        }
+        proceedSubmit(false);
         return;
       }
       if (act === "send-contact-reply") {
-        if (!isOwner() || !state.adminMode) return;
         var reqId = el.getAttribute("data-req-id") || "";
-        var item = (state.contactRequests || []).find(function (x) { return x && String(x.id) === reqId; });
+        var rawItem = (state.contactRequests || []).find(function (x) { return x && String(x.id) === reqId; });
+        var item = normalizeContactThread(rawItem);
         if (!item) return;
+        var isAdm = Boolean(isOwner() && state.adminMode);
+        var acct = getSyncedGw2AccountName();
+        var canUserReply = Boolean(acct && String(item.gw2User || "").trim().toLowerCase() === acct.toLowerCase());
+        if (!isAdm && !canUserReply) {
+          showToast("Sync your GW2 API account matching " + (item.gw2User || "this thread") + " to send replies.");
+          return;
+        }
         var ta = document.querySelector('textarea[data-reply-for="' + reqId.replace(/"/g, "") + '"]');
         var rTxt = String((ta && ta.value) || (state.contactReplyDrafts && state.contactReplyDrafts[reqId]) || "").trim();
         if (!rTxt) { showToast("Enter a reply message first."); return; }
-        item.replyText = rTxt;
-        item.repliedAt = new Date().toLocaleString();
-        persistContactRequests();
-        if (item.email) {
-          var mailHref = "mailto:" + encodeURIComponent(item.email) +
-            "?subject=" + encodeURIComponent("Re: " + (item.kind || "GW2 Depository") + " — Tylex' GW2 Depository") +
-            "&body=" + encodeURIComponent(rTxt + "\n\n---\nOriginal message from " + (item.name || "") + ":\n" + (item.message || ""));
-          try { window.open(mailHref, "_blank", "noopener,noreferrer"); } catch (e) {}
+        var nowTime = new Date().toLocaleString();
+        var role = isAdm ? "admin" : "user";
+        var authorLabel = isAdm ? "Tylex (Admin)" : (acct || item.name || "Visitor");
+        item.messages = Array.isArray(item.messages) ? item.messages : [];
+        item.messages.push({
+          id: reqId + "-msg-" + Date.now(),
+          senderRole: role,
+          author: authorLabel,
+          text: rTxt,
+          at: nowTime
+        });
+        if (isAdm) {
+          item.replyText = rTxt;
+          item.repliedAt = nowTime;
+          item.readByAdmin = true;
+          item.readByUser = false;
+        } else {
+          item.readByUser = true;
+          item.readByAdmin = false;
         }
+        var idxFound = (state.contactRequests || []).findIndex(function (x) { return x && String(x.id) === reqId; });
+        if (idxFound !== -1) state.contactRequests[idxFound] = item;
+        if (state.contactReplyDrafts) state.contactReplyDrafts[reqId] = "";
+        persistContactRequests();
+        updateContactBadgeUi();
         renderMainStage();
         postAutomatedRelayEvent({
           event: "contact_reply",
+          threadId: reqId,
+          senderRole: role,
+          author: authorLabel,
           toEmail: item.email || "",
           toName: item.name || "",
+          gw2User: item.gw2User || "",
           kind: item.kind || "Request",
-          replyText: rTxt
+          replyText: rTxt,
+          messages: item.messages,
+          sentAt: nowTime
         });
-        showToast("Reply recorded for " + (item.email || item.name) + ".");
+        showToast(isAdm ? "Reply posted to chat thread." : "Follow-up message sent.");
+        return;
+      }
+      if (act === "open-email-client-reply") {
+        if (!isOwner() || !state.adminMode) return;
+        var eReqId = el.getAttribute("data-req-id") || "";
+        var eItem = normalizeContactThread((state.contactRequests || []).find(function (x) { return x && String(x.id) === eReqId; }));
+        if (eItem && eItem.email) {
+          var mailHref = "mailto:" + encodeURIComponent(eItem.email) +
+            "?subject=" + encodeURIComponent("Re: " + (eItem.kind || "GW2 Depository") + " — Tylex' GW2 Depository") +
+            "&body=" + encodeURIComponent((eItem.replyText || "") + "\n\n---\nOriginal message from " + (eItem.name || "") + ":\n" + (eItem.message || ""));
+          try { window.open(mailHref, "_blank", "noopener,noreferrer"); } catch (e) {}
+        }
+        return;
+      }
+      if (act === "sync-contact-threads") {
+        pullContactThreadsFromRelay().then(function (changed) {
+          showToast(changed ? "Synced updated feedback threads." : "Feedback threads up to date.");
+        });
         return;
       }
       if (act === "delete-contact-request") {
@@ -18929,6 +19027,177 @@ applyDynamicGw2ThemeAndBackground(false);
       SafeStore.set("tylex_dep_contact_req_v1", JSON.stringify(state.contactRequests || []));
     }
 
+    function getSyncedGw2AccountName() {
+      try {
+        if (state.account && typeof state.account.name === "string" && state.account.name.trim()) {
+          return state.account.name.trim();
+        }
+      } catch (e) {}
+      return "";
+    }
+
+    function applyGw2ApiContactAutofill(forceOverwrite) {
+      var acct = getSyncedGw2AccountName();
+      if (!acct) return;
+      if (!state.contactDraft || typeof state.contactDraft !== "object") {
+        state.contactDraft = { name: "", email: "", gw2User: "", kind: "Feature Request", message: "" };
+      }
+      if (forceOverwrite || !String(state.contactDraft.gw2User || "").trim()) {
+        state.contactDraft.gw2User = acct;
+        var gw2El = document.getElementById("contactGw2Input");
+        if (gw2El && (!String(gw2El.value || "").trim() || forceOverwrite)) gw2El.value = acct;
+      }
+      if (!String(state.contactDraft.name || "").trim()) {
+        var prefix = acct.split(".")[0] || acct;
+        state.contactDraft.name = prefix;
+        var nameEl = document.getElementById("contactNameInput");
+        if (nameEl && !String(nameEl.value || "").trim()) nameEl.value = prefix;
+      }
+    }
+
+    function normalizeContactThread(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      var id = String(raw.id || ("req-" + Date.now() + "-" + Math.floor(Math.random() * 1000)));
+      var msgs = Array.isArray(raw.messages) ? raw.messages.slice() : [];
+      if (msgs.length === 0 && raw.message) {
+        msgs.push({
+          id: id + "-m0",
+          senderRole: "user",
+          author: raw.name || raw.gw2User || "Visitor",
+          text: String(raw.message || ""),
+          at: String(raw.createdAt || "")
+        });
+      }
+      if (raw.replyText && !msgs.some(function (m) { return m && m.senderRole === "admin" && m.text === raw.replyText; })) {
+        msgs.push({
+          id: id + "-r0",
+          senderRole: "admin",
+          author: "Tylex (Admin)",
+          text: String(raw.replyText || ""),
+          at: String(raw.repliedAt || "")
+        });
+      }
+      var lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+      return {
+        id: id,
+        name: String(raw.name || "Anonymous"),
+        email: String(raw.email || ""),
+        gw2User: String(raw.gw2User || ""),
+        apiLinked: Boolean(raw.apiLinked || (raw.gw2User && String(raw.gw2User).indexOf(".") !== -1)),
+        kind: String(raw.kind || "Feature Request"),
+        message: String(raw.message || (msgs[0] && msgs[0].text) || ""),
+        createdAt: String(raw.createdAt || new Date().toLocaleString()),
+        replyText: String(raw.replyText || (lastMsg && lastMsg.senderRole === "admin" ? lastMsg.text : "") || ""),
+        repliedAt: String(raw.repliedAt || (lastMsg && lastMsg.senderRole === "admin" ? lastMsg.at : "") || ""),
+        messages: msgs,
+        readByAdmin: Boolean(raw.readByAdmin),
+        readByUser: raw.readByUser !== false
+      };
+    }
+
+    function getContactBadgeCount() {
+      var list = Array.isArray(state.contactRequests) ? state.contactRequests : [];
+      var isAdm = Boolean(typeof isOwner === "function" && isOwner() && state.adminMode);
+      var acctLower = getSyncedGw2AccountName().toLowerCase();
+      var count = 0;
+      for (var i = 0; list.length > i; i += 1) {
+        var t = normalizeContactThread(list[i]);
+        if (!t) continue;
+        var msgs = t.messages || [];
+        var last = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+        if (isAdm) {
+          if (!last || last.senderRole !== "admin" || !t.readByAdmin) count += 1;
+        } else {
+          var matchesUser = Boolean(acctLower && String(t.gw2User || "").trim().toLowerCase() === acctLower);
+          if (matchesUser && last && last.senderRole === "admin" && !t.readByUser) count += 1;
+        }
+      }
+      return count;
+    }
+
+    function updateContactBadgeUi() {
+      var btn = document.getElementById("navContactBtn");
+      if (!btn) return;
+      var cnt = getContactBadgeCount();
+      var badge = document.getElementById("contactUnreadBadge");
+      if (cnt > 0) {
+        if (!badge) {
+          badge = document.createElement("span");
+          badge.id = "contactUnreadBadge";
+          badge.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:999px;background:#ef4444;color:#ffffff;font-size:0.7rem;font-weight:800;line-height:1";
+          btn.appendChild(badge);
+        }
+        badge.textContent = String(cnt);
+      } else if (badge) {
+        badge.remove();
+      }
+    }
+
+    function mergeRemoteContactThreads(remoteThreads) {
+      if (!Array.isArray(remoteThreads) || remoteThreads.length === 0) return false;
+      var current = Array.isArray(state.contactRequests) ? state.contactRequests.map(normalizeContactThread).filter(Boolean) : [];
+      var byId = Object.create(null);
+      current.forEach(function (t) { byId[t.id] = t; });
+      var changed = false;
+      remoteThreads.forEach(function (raw) {
+        var inc = normalizeContactThread(raw);
+        if (!inc) return;
+        if (!byId[inc.id]) {
+          inc.readByAdmin = false;
+          inc.readByUser = false;
+          byId[inc.id] = inc;
+          changed = true;
+        } else {
+          var ex = byId[inc.id];
+          var existingKeys = Object.create(null);
+          (ex.messages || []).forEach(function (m) {
+            if (m) existingKeys[String(m.id || (m.senderRole + "|" + m.at + "|" + m.text))] = true;
+          });
+          (inc.messages || []).forEach(function (m) {
+            if (!m) return;
+            var k = String(m.id || (m.senderRole + "|" + m.at + "|" + m.text));
+            if (!existingKeys[k]) {
+              ex.messages.push(m);
+              if (m.senderRole === "admin") {
+                ex.replyText = m.text;
+                ex.repliedAt = m.at;
+                ex.readByUser = false;
+              } else {
+                ex.readByAdmin = false;
+              }
+              changed = true;
+            }
+          });
+        }
+      });
+      if (changed) {
+        state.contactRequests = Object.keys(byId).map(function (k) { return byId[k]; });
+        persistContactRequests();
+        updateContactBadgeUi();
+      }
+      return changed;
+    }
+
+    function pullContactThreadsFromRelay() {
+      var endpoint = (typeof getRelayEndpointUrl === "function" ? getRelayEndpointUrl() : "") ||
+        (typeof resolveLiveProxyUrl === "function" ? resolveLiveProxyUrl() : "");
+      if (!endpoint) return Promise.resolve(false);
+      var acct = getSyncedGw2AccountName();
+      var sep = endpoint.indexOf("?") === -1 ? "?" : "&";
+      var url = endpoint + sep + "action=contact_requests" + (acct ? ("&gw2User=" + encodeURIComponent(acct)) : "");
+      return fetchWithTimeout(url, { method: "GET" }, 8000).then(function (resp) {
+        if (!resp || !resp.ok) return false;
+        return resp.json().then(function (data) {
+          var list = data && (Array.isArray(data.threads) ? data.threads : (Array.isArray(data.requests) ? data.requests : []));
+          var didChange = mergeRemoteContactThreads(list);
+          if (didChange && state.activeView === "contact-page" && typeof renderMainStage === "function") {
+            renderMainStage();
+          }
+          return didChange;
+        }).catch(function () { return false; });
+      }).catch(function () { return false; });
+    }
+
     function persistSupportPayments() {
       var list = (state.siteSupport && Array.isArray(state.siteSupport.payments)) ? state.siteSupport.payments : [];
       SafeStore.set("tylex_dep_support_log_v1", JSON.stringify(list));
@@ -19045,37 +19314,96 @@ applyDynamicGw2ThemeAndBackground(false);
         "<button type='button' class='btn btn-gold' data-action='submit-contact-request'>Send Request</button>" +
         "</div></div>";
 
-      if (!showAdminInbox) {
-        return formHtml + "</section>";
+      var acctName = getSyncedGw2AccountName();
+      var acctLower = acctName.toLowerCase();
+      var normalizedList = requests.map(normalizeContactThread).filter(function (x) { return Boolean(x); });
+
+      function buildThreadChatCard(tItem, isAdminView) {
+        var rid = String(tItem.id || "");
+        var repDraft = (state.contactReplyDrafts && state.contactReplyDrafts[rid]) || "";
+        var msgs = Array.isArray(tItem.messages) ? tItem.messages : [];
+        var lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+        var hasUnread = isAdminView
+          ? (!lastMsg || lastMsg.senderRole !== "admin" || !tItem.readByAdmin)
+          : (lastMsg && lastMsg.senderRole === "admin" && !tItem.readByUser);
+
+        var chatBubblesHtml = msgs.map(function (m) {
+          var isAdmMsg = m && m.senderRole === "admin";
+          return "<div style='padding:8px 10px;border-radius:8px;border:1px solid " +
+            (isAdmMsg ? "rgba(52,211,153,0.35)" : "var(--border-subtle)") +
+            ";background:" + (isAdmMsg ? "rgba(16,185,129,0.08)" : "var(--bg-obsidian)") + "'>" +
+            "<div style='display:flex;justify-content:space-between;gap:8px;font-size:0.72rem;margin-bottom:3px'>" +
+            "<strong style='color:" + (isAdmMsg ? "#34d399" : "var(--gold-bright)") + "'>" + escapeHtml(m.author || (isAdmMsg ? "Tylex (Admin)" : "User")) + "</strong>" +
+            "<span class='sub'>" + escapeHtml(m.at || "") + "</span></div>" +
+            "<div style='font-size:0.82rem;line-height:1.45;white-space:pre-wrap'>" + escapeHtml(m.text || "") + "</div></div>";
+        }).join("");
+
+        var canReplyInThread = isAdminView || Boolean(acctLower && String(tItem.gw2User || "").trim().toLowerCase() === acctLower);
+
+        return "<article class='todo-item-card' style='flex-direction:column;align-items:stretch;gap:8px'>" +
+          "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap'>" +
+          "<div><strong style='color:var(--gold-bright)'>" + escapeHtml(tItem.name || "Anonymous") + "</strong> " +
+          "<span class='badge badge-mod-lock'>" + escapeHtml(tItem.kind || "Request") + "</span> " +
+          (hasUnread ? "<span style='display:inline-block;padding:1px 7px;border-radius:999px;background:#ef4444;color:#fff;font-size:0.7rem;font-weight:700'>NEW MESSAGE</span> " : "") +
+          (tItem.repliedAt ? "<span class='badge badge-ok'>REPLIED</span>" : "<span class='badge badge-pin'>OPEN</span>") +
+          "<div class='sub' style='font-size:0.75rem;margin-top:2px'>" +
+          (isAdminView ? ("Email: <strong>" + escapeHtml(tItem.email || "") + "</strong> • ") : "") +
+          (tItem.gw2User ? ("GW2 API Account: <strong>" + escapeHtml(tItem.gw2User) + "</strong> • ") : "Guest (No GW2 API synced) • ") +
+          escapeHtml(tItem.createdAt || "") + "</div></div>" +
+          (isAdminView
+            ? ("<div style='display:flex;gap:6px;flex-wrap:wrap'>" +
+               (tItem.email ? ("<button type='button' class='btn' style='min-height:28px;padding:2px 8px;font-size:0.74rem' data-action='open-email-client-reply' data-req-id='" + escapeHtml(rid) + "'>Email</button>") : "") +
+               "<button type='button' class='btn btn-crimson' style='min-height:28px;padding:2px 8px;font-size:0.74rem' data-action='delete-contact-request' data-req-id='" + escapeHtml(rid) + "'>Delete</button></div>")
+            : "") +
+          "</div>" +
+          "<div style='display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;padding:4px 2px'>" + chatBubblesHtml + "</div>" +
+          (canReplyInThread
+            ? ("<div style='display:flex;flex-direction:column;gap:6px'>" +
+               "<textarea data-reply-for='" + escapeHtml(rid) + "' rows='2' placeholder='Write a chat reply...' style='width:100%;background:var(--bg-obsidian);border:1px solid var(--border-subtle);border-radius:8px;padding:8px;font-size:0.8rem'>" + escapeHtml(repDraft) + "</textarea>" +
+               "<div style='display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap'>" +
+               "<button type='button' class='btn btn-emerald' style='min-height:30px;padding:3px 10px;font-size:0.76rem' data-action='send-contact-reply' data-req-id='" + escapeHtml(rid) + "'>" + (isAdminView ? "Send Chat Reply" : "Reply in Thread") + "</button>" +
+               "</div></div>")
+            : "<div class='sub' style='font-size:0.75rem'>Sync your GW2 API account (" + escapeHtml(tItem.gw2User || "Name.1234") + ") to reply back and forth on this thread.</div>") +
+          "</article>";
       }
 
-      var inboxItemsHtml = requests.length > 0
-        ? requests.map(function (reqItem) {
-            var rid = String(reqItem.id || "");
-            var repDraft = (state.contactReplyDrafts && state.contactReplyDrafts[rid]) || reqItem.replyText || "";
-            return "<article class='todo-item-card' style='flex-direction:column;align-items:stretch'>" +
-              "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap'>" +
-              "<div><strong style='color:var(--gold-bright)'>" + escapeHtml(reqItem.name || "Anonymous") + "</strong> " +
-              "<span class='badge badge-mod-lock'>" + escapeHtml(reqItem.kind || "Request") + "</span> " +
-              (reqItem.repliedAt ? "<span class='badge badge-ok'>REPLIED</span>" : "<span class='badge badge-pin'>NEW</span>") +
-              "<div class='sub' style='font-size:0.75rem;margin-top:2px'>Email: <strong>" + escapeHtml(reqItem.email || "") + "</strong>" +
-              (reqItem.gw2User ? (" • GW2: <strong>" + escapeHtml(reqItem.gw2User) + "</strong>") : "") +
-              " • " + escapeHtml(reqItem.createdAt || "") + "</div></div>" +
-              "<button type='button' class='btn btn-crimson' style='min-height:28px;padding:2px 8px;font-size:0.74rem' data-action='delete-contact-request' data-req-id='" + escapeHtml(rid) + "'>Delete</button></div>" +
-              "<div style='background:var(--bg-obsidian);border:1px solid var(--border-subtle);border-radius:8px;padding:9px 11px;font-size:0.84rem;line-height:1.45'>" + escapeHtml(reqItem.message || "") + "</div>" +
-              "<div style='display:flex;flex-direction:column;gap:6px'>" +
-              "<textarea data-reply-for='" + escapeHtml(rid) + "' rows='2' placeholder='Write reply to " + escapeHtml(reqItem.email || "sender") + "...' style='width:100%;background:var(--bg-obsidian);border:1px solid var(--border-subtle);border-radius:8px;padding:8px;font-size:0.8rem'>" + escapeHtml(repDraft) + "</textarea>" +
-              "<div style='display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap'>" +
-              "<button type='button' class='btn btn-emerald' style='min-height:30px;padding:3px 10px;font-size:0.76rem' data-action='send-contact-reply' data-req-id='" + escapeHtml(rid) + "'>Send Form Reply</button>" +
-              "</div></div></article>";
-          }).join("")
+      if (!showAdminInbox) {
+        var userThreads = acctLower
+          ? normalizedList.filter(function (x) { return String(x.gw2User || "").trim().toLowerCase() === acctLower; })
+          : [];
+        userThreads.forEach(function (ut) { ut.readByUser = true; });
+        if (userThreads.length > 0) {
+          persistContactRequests();
+          setTimeout(updateContactBadgeUi, 0);
+        }
+        var userChatHtml = "<div class='todo-add-panel' style='border-color:var(--border-strong);margin-top:12px'>" +
+          "<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap'>" +
+          "<div><strong style='color:var(--gold-bright)'>Two-Way Feedback Chat (" + (acctName ? escapeHtml(acctName) : "API Account Required") + ")</strong>" +
+          "<div class='sub'>" + (acctName ? "Synced to your GW2 API account for back-and-forth replies." : "Sync a GW2 API key to view and reply in two-way threads.") + "</div></div>" +
+          "<button type='button' class='btn' style='min-height:30px;padding:3px 10px;font-size:0.76rem' data-action='sync-contact-threads'>Sync Replies</button></div>" +
+          "<div class='todo-list-stack' style='margin-top:6px'>" +
+          (userThreads.length > 0
+            ? userThreads.map(function (ut) { return buildThreadChatCard(ut, false); }).join("")
+            : "<div class='sub'>" + (acctName ? "No feedback threads found for " + escapeHtml(acctName) + " yet." : "Guest submissions are sent one-way; link a GW2 API key to receive two-way replies.") + "</div>") +
+          "</div></div>";
+        return formHtml + userChatHtml + "</section>";
+      }
+
+      normalizedList.forEach(function (rt) { rt.readByAdmin = true; });
+      if (normalizedList.length > 0) {
+        persistContactRequests();
+        setTimeout(updateContactBadgeUi, 0);
+      }
+
+      var inboxItemsHtml = normalizedList.length > 0
+        ? normalizedList.map(function (reqItem) { return buildThreadChatCard(reqItem, true); }).join("")
         : "<div class='sub'>No messages in inbox yet.</div>";
 
       var inboxHtml = "<div class='todo-add-panel' style='border-color:var(--border-strong)'>" +
         "<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap'>" +
-        "<div><strong style='color:var(--gold-bright)'>Owner Inbox &amp; Form Replies (" + requests.length + ")</strong>" +
-        "<div class='sub'>Owner notification routing active (protected)</div></div>" +
-        "</div>" +
+        "<div><strong style='color:var(--gold-bright)'>Owner Two-Way Inbox &amp; Chat (" + normalizedList.length + ")</strong>" +
+        "<div class='sub'>Synced with GW2 API account handles &amp; relay</div></div>" +
+        "<button type='button' class='btn' style='min-height:30px;padding:3px 10px;font-size:0.76rem' data-action='sync-contact-threads'>Sync Inbox</button></div>" +
         "<div class='todo-list-stack' style='margin-top:6px'>" + inboxItemsHtml + "</div></div>";
 
       return formHtml + inboxHtml + "</section>";
