@@ -13266,6 +13266,7 @@ applyDynamicGw2ThemeAndBackground(false);
       var seenKeys = Object.create(null);
 
       function pushUniqueEntry(entry) {
+      var itemIdsToPrice = [];
         if (!entry || !entry.name) return;
         var k = (String(entry.saleType || "gemstore") + "|" + String(entry.name)).toLowerCase().replace(/\s+/g, " ").trim();
         if (seenKeys[k]) return;
@@ -13298,7 +13299,6 @@ applyDynamicGw2ThemeAndBackground(false);
       }
 
       function parseYearSafeDate(rawDateStr, fallbackYear) {
-      var itemIdsToPrice = [];
         var cleaned = String(rawDateStr || "").replace(/\s+/g, " ").trim();
         if (!cleaned) return NaN;
         var hasYr = /\b20\d{2}\b/.test(cleaned);
