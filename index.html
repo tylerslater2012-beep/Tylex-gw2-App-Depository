@@ -17604,26 +17604,52 @@ applyDynamicGw2ThemeAndBackground(false);
         showToast("Removed message from inbox.");
         return;
       }
+      if (act === "toggle-contact-thread") {
+        var togId = el.getAttribute("data-req-id") || "";
+        if (!togId) return;
+        if (!state.expandedContactThreads || typeof state.expandedContactThreads !== "object") state.expandedContactThreads = Object.create(null);
+        var nextOpen = !Boolean(state.expandedContactThreads[togId]);
+        state.expandedContactThreads[togId] = nextOpen;
+        if (nextOpen) {
+          var acctNow = typeof getSyncedGw2AccountName === "function" ? String(getSyncedGw2AccountName() || "").trim().toLowerCase() : "";
+          var isOwn = typeof isOwner === "function" && isOwner();
+          var changedRead = false;
+          state.contactRequests = (state.contactRequests || []).map(function (x) {
+            if (!x || String(x.id) !== togId) return x;
+            var c = Object.assign({}, x);
+            if (isOwn && !c.readByAdmin) { c.readByAdmin = true; changedRead = true; }
+            if (acctNow && String(c.gw2User || "").trim().toLowerCase() === acctNow && !c.readByUser) { c.readByUser = true; changedRead = true; }
+            return c;
+          });
+          if (changedRead) { persistContactRequests(); updateContactBadgeUi(); }
+        }
+        renderMainStage();
+        return;
+      }
       if (act === "archive-contact-request" || act === "unarchive-contact-request") {
         var archId = el.getAttribute("data-req-id") || "";
         var shouldArch = act === "archive-contact-request";
         var nowIso = new Date().toISOString();
-        var moParts = nowIso.slice(0, 7).split("-");
-        var ym = (moParts.length === 2 && moParts[0] && moParts[1]) ? (moParts[0] + "-" + moParts[1]) : "archived";
+        var ym = nowIso.slice(0, 7);
+        var upd = null;
         state.contactRequests = (state.contactRequests || []).map(function (x) {
           if (!x || String(x.id) !== archId) return x;
-          var copy = Object.assign({}, x);
-          copy.archived = shouldArch;
-          copy.archivedAt = shouldArch ? nowIso : "";
-          copy.archiveMonth = shouldArch ? (copy.archiveMonth || ym) : "";
-          return copy;
+          var c = Object.assign({}, x);
+          c.archived = shouldArch;
+          c.archivedAt = shouldArch ? nowIso : "";
+          c.archiveMonth = shouldArch ? (c.archiveMonth || ym) : "";
+          if (shouldArch) { c.readByAdmin = true; c.readByUser = true; }
+          upd = c;
+          return c;
         });
+        if (shouldArch && state.expandedContactThreads) state.expandedContactThreads[archId] = false;
         persistContactRequests();
         updateContactBadgeUi();
         renderMainStage();
-        if (typeof showToast === "function") {
-          showToast(shouldArch ? "Moved request to archive." : "Restored request to main inbox.");
+        if (upd && typeof postAutomatedRelayEvent === "function") {
+          postAutomatedRelayEvent({ event: "contact_archive", threadId: archId, archived: shouldArch, archivedAt: upd.archivedAt, archiveMonth: upd.archiveMonth, name: upd.name || "", email: upd.email || "", gw2User: upd.gw2User || "", kind: upd.kind || "Request", message: upd.message || "", messages: upd.messages || [] });
         }
+        if (typeof showToast === "function") showToast(shouldArch ? ("Archived under " + ym + ".") : "Restored request to active inbox.");
         return;
       }
       if (act === "select-contact-archive-month") {
@@ -18390,6 +18416,7 @@ applyDynamicGw2ThemeAndBackground(false);
     });
 
     document.body.addEventListener("change", function (ev) {
+      if (ev.target && ev.target.id === "contactArchiveMonthSelect") { state.contactArchiveMonth = String(ev.target.value || ""); renderMainStage(); return; }
       if (ev.target && ev.target.id === "apiItemLocSelect") { state.itemLocationFilter = ev.target.value || "all"; renderMainStage(); return; }
       if (ev.target && ev.target.id === "apiItemGroupBySelect") { state.itemGroupBy = ev.target.value === "container" ? "container" : "category"; state.apiItemsCatToggles = Object.create(null); renderMainStage(); return; }
       if (ev.target && ev.target.id === "apiItemSortSelect") { applyApiSortMode(ev.target.value || "value"); return; }
@@ -19153,40 +19180,35 @@ applyDynamicGw2ThemeAndBackground(false);
     function normalizeContactThread(raw) {
       if (!raw || typeof raw !== "object") return null;
       var id = String(raw.id || ("req-" + Date.now() + "-" + Math.floor(Math.random() * 1000)));
-      var msgs = Array.isArray(raw.messages) ? raw.messages.slice() : [];
-      if (msgs.length === 0 && raw.message) {
-        msgs.push({
-          id: id + "-m0",
-          senderRole: "user",
-          author: raw.name || raw.gw2User || "Visitor",
-          text: String(raw.message || ""),
-          at: String(raw.createdAt || "")
-        });
-      }
-      if (raw.replyText && !msgs.some(function (m) { return m && m.senderRole === "admin" && m.text === raw.replyText; })) {
-        msgs.push({
-          id: id + "-r0",
-          senderRole: "admin",
-          author: "Tylex (Admin)",
-          text: String(raw.replyText || ""),
-          at: String(raw.repliedAt || "")
-        });
-      }
-      var lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+      var msgs = (Array.isArray(raw.messages) ? raw.messages : []).map(function (rm, i) {
+        if (!rm || typeof rm !== "object") return null;
+        var t = String(rm.text || rm.message || rm.replyText || "").trim();
+        if (!t) return null;
+        var isA = rm.senderRole === "admin" || rm.role === "admin" || rm.senderRole === "owner" || rm.senderRole === "assistant";
+        return { id: String(rm.id || (id + "-m" + i)), senderRole: isA ? "admin" : "user", author: String(rm.author || (isA ? "Tylex (Admin)" : (raw.name || raw.gw2User || "Visitor"))), text: t, at: String(rm.at || rm.createdAt || "") };
+      }).filter(Boolean);
+      var initMsg = String(raw.message || "").trim();
+      if (!msgs.length && initMsg) msgs.push({ id: id + "-m0", senderRole: "user", author: String(raw.name || raw.gw2User || "Visitor"), text: initMsg, at: String(raw.createdAt || "") });
+      var repText = String(raw.replyText || "").trim();
+      if (repText && !msgs.some(function (m) { return m.senderRole === "admin" && m.text === repText; })) msgs.push({ id: id + "-r0", senderRole: "admin", author: "Tylex (Admin)", text: repText, at: String(raw.repliedAt || "") });
+      if (!msgs.length && !initMsg) return null;
+      var lastMsg = msgs[msgs.length - 1] || null;
+      var isArch = Boolean(raw.archived);
+      var archAt = isArch ? String(raw.archivedAt || raw.updatedAt || raw.createdAt || new Date().toISOString()) : "";
+      var moM = String(raw.archiveMonth || archAt).match(/^(\d{4}-\d{2})/);
+      var dObj = new Date(archAt || Date.now());
+      var archMo = isArch ? (moM ? moM[1] : (!isNaN(dObj.getTime()) ? dObj.toISOString().slice(0, 7) : new Date().toISOString().slice(0, 7))) : "";
       return {
-        id: id,
-        name: String(raw.name || "Anonymous"),
-        email: String(raw.email || ""),
-        gw2User: String(raw.gw2User || ""),
+        id: id, name: String(raw.name || "Anonymous"), email: String(raw.email || ""), gw2User: String(raw.gw2User || ""),
         apiLinked: Boolean(raw.apiLinked || (raw.gw2User && String(raw.gw2User).indexOf(".") !== -1)),
-        kind: String(raw.kind || "Feature Request"),
-        message: String(raw.message || (msgs[0] && msgs[0].text) || ""),
-        createdAt: String(raw.createdAt || new Date().toLocaleString()),
-        replyText: String(raw.replyText || (lastMsg && lastMsg.senderRole === "admin" ? lastMsg.text : "") || ""),
+        kind: String(raw.kind || "Feature Request"), message: initMsg || (msgs[0] ? msgs[0].text : ""),
+        createdAt: String(raw.createdAt || new Date().toLocaleString()), updatedAt: String(raw.updatedAt || raw.repliedAt || raw.createdAt || ""),
+        replyText: repText || (lastMsg && lastMsg.senderRole === "admin" ? lastMsg.text : ""),
         repliedAt: String(raw.repliedAt || (lastMsg && lastMsg.senderRole === "admin" ? lastMsg.at : "") || ""),
-        messages: msgs,
-        readByAdmin: Boolean(raw.readByAdmin),
-        readByUser: raw.readByUser !== false
+        archived: isArch, archivedAt: archAt, archiveMonth: archMo,
+        readByAdmin: isArch ? true : (typeof raw.readByAdmin === "boolean" ? raw.readByAdmin : false),
+        readByUser: isArch ? true : (typeof raw.readByUser === "boolean" ? raw.readByUser : true),
+        messages: msgs
       };
     }
 
@@ -19400,7 +19422,7 @@ applyDynamicGw2ThemeAndBackground(false);
         "<div><label class='sub' style='display:block;margin-bottom:4px'>Email *</label>" +
         "<input type='email' class='input' id='contactEmailInput' value='" + escapeHtml(dr.email || "") + "' placeholder='you@example.com' style='width:100%'/></div>" +
         "<div><label class='sub' style='display:block;margin-bottom:4px'>GW2 In-Game Username (Optional)</label>" +
-        "<input type='text' class='input' id='contactGw2Input' value='" + escapeHtml(dr.gw2User || "") + "' placeholder='e.g. Tylex.3457 or character name' style='width:100%'/></div>" +
+        (function () { var sa = getSyncedGw2AccountName(); var val = sa || dr.gw2User || ""; return "<input type='text' class='input' id='contactGw2Input' value='" + escapeHtml(val) + "' placeholder='e.g. Tylex.3457 or character name'" + (sa ? " readonly disabled aria-disabled='true' title='Locked to synced GW2 API account' style='width:100%;opacity:0.62;cursor:not-allowed;background:rgba(148,163,184,0.14)'" : " style='width:100%'") + "/></div>"; })() +
         "<div><label class='sub' style='display:block;margin-bottom:4px'>Topic</label>" +
         "<select class='select' id='contactKindSelect' style='width:100%'>" +
         ["Feature Request", "Bug Report", "General Contact"].map(function (k) {
@@ -19419,93 +19441,87 @@ applyDynamicGw2ThemeAndBackground(false);
 
       function buildThreadChatCard(tItem, isAdminView) {
         var rid = String(tItem.id || "");
+        if (!state.expandedContactThreads || typeof state.expandedContactThreads !== "object") state.expandedContactThreads = Object.create(null);
+        var isExpanded = Boolean(state.expandedContactThreads[rid]);
         var repDraft = (state.contactReplyDrafts && state.contactReplyDrafts[rid]) || "";
-        var msgs = Array.isArray(tItem.messages) ? tItem.messages : [];
+        var msgs = (Array.isArray(tItem.messages) ? tItem.messages : []).filter(function (m) { return m && String(m.text || "").trim() !== ""; });
         var lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
-        var hasUnread = isAdminView
-          ? (!lastMsg || lastMsg.senderRole !== "admin" || !tItem.readByAdmin)
-          : (lastMsg && lastMsg.senderRole === "admin" && !tItem.readByUser);
-
-        var chatBubblesHtml = msgs.map(function (m) {
-          var isAdmMsg = m && m.senderRole === "admin";
-          return "<div style='padding:8px 10px;border-radius:8px;border:1px solid " +
-            (isAdmMsg ? "rgba(52,211,153,0.35)" : "var(--border-subtle)") +
-            ";background:" + (isAdmMsg ? "rgba(16,185,129,0.08)" : "var(--bg-obsidian)") + "'>" +
-            "<div style='display:flex;justify-content:space-between;gap:8px;font-size:0.72rem;margin-bottom:3px'>" +
-            "<strong style='color:" + (isAdmMsg ? "#34d399" : "var(--gold-bright)") + "'>" + escapeHtml(m.author || (isAdmMsg ? "Tylex (Admin)" : "User")) + "</strong>" +
-            "<span class='sub'>" + escapeHtml(m.at || "") + "</span></div>" +
-            "<div style='font-size:0.82rem;line-height:1.45;white-space:pre-wrap'>" + escapeHtml(m.text || "") + "</div></div>";
-        }).join("");
-
-        var canReplyInThread = isAdminView || Boolean(acctLower && String(tItem.gw2User || "").trim().toLowerCase() === acctLower);
-
-        return "<article class='todo-item-card' style='flex-direction:column;align-items:stretch;gap:8px'>" +
-          "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap'>" +
-          "<div><strong style='color:var(--gold-bright)'>" + escapeHtml(tItem.name || "Anonymous") + "</strong> " +
+        var hasUnread = !tItem.archived && (isAdminView ? !tItem.readByAdmin : Boolean(lastMsg && lastMsg.senderRole === "admin" && !tItem.readByUser));
+        var canReply = isAdminView || Boolean(acctLower && String(tItem.gw2User || "").trim().toLowerCase() === acctLower);
+        var archBtn = (isAdminView || canReply)
+          ? ("<button type='button' class='btn' style='min-height:28px;padding:2px 8px;font-size:0.74rem' data-action='" + (tItem.archived ? "unarchive-contact-request" : "archive-contact-request") + "' data-req-id='" + escapeHtml(rid) + "'>" + (tItem.archived ? "Unarchive" : "Archive") + "</button>")
+          : "";
+        var hdr = "<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap'>" +
+          "<div data-action='toggle-contact-thread' data-req-id='" + escapeHtml(rid) + "' style='flex:1;min-width:220px;cursor:pointer;user-select:none' title='Click to open or minimize'>" +
+          "<strong style='color:var(--gold-bright)'>" + (isExpanded ? "▾ " : "▸ ") + escapeHtml(tItem.name || "Anonymous") + "</strong> " +
           "<span class='badge badge-mod-lock'>" + escapeHtml(tItem.kind || "Request") + "</span> " +
           (hasUnread ? "<span style='display:inline-block;padding:1px 7px;border-radius:999px;background:#ef4444;color:#fff;font-size:0.7rem;font-weight:700'>NEW MESSAGE</span> " : "") +
+          (tItem.archived ? ("<span class='badge'>ARCHIVED" + (tItem.archiveMonth ? (" • " + escapeHtml(tItem.archiveMonth)) : "") + "</span> ") : "") +
           (tItem.repliedAt ? "<span class='badge badge-ok'>REPLIED</span>" : "<span class='badge badge-pin'>OPEN</span>") +
+          " <span class='sub' style='font-size:0.72rem'>(" + msgs.length + " " + (msgs.length === 1 ? "msg" : "msgs") + ")</span>" +
           "<div class='sub' style='font-size:0.75rem;margin-top:2px'>" +
-          (isAdminView ? ("Email: <strong>" + escapeHtml(tItem.email || "") + "</strong> • ") : "") +
+          (isAdminView && tItem.email ? ("Email: <strong>" + escapeHtml(tItem.email) + "</strong> • ") : "") +
           (tItem.gw2User ? ("GW2 API Account: <strong>" + escapeHtml(tItem.gw2User) + "</strong> • ") : "Guest (No GW2 API synced) • ") +
           escapeHtml(tItem.createdAt || "") + "</div></div>" +
-          (isAdminView
-            ? ("<div style='display:flex;gap:6px;flex-wrap:wrap'>" +
-               (tItem.email ? ("<button type='button' class='btn' style='min-height:28px;padding:2px 8px;font-size:0.74rem' data-action='open-email-client-reply' data-req-id='" + escapeHtml(rid) + "'>Email</button>") : "") +
-               "<button type='button' class='btn btn-crimson' style='min-height:28px;padding:2px 8px;font-size:0.74rem' data-action='delete-contact-request' data-req-id='" + escapeHtml(rid) + "'>Delete</button></div>")
-            : "") +
-          "</div>" +
-          "<div style='display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;padding:4px 2px'>" + chatBubblesHtml + "</div>" +
-          (canReplyInThread
-            ? ("<div style='display:flex;flex-direction:column;gap:6px'>" +
-               "<textarea data-reply-for='" + escapeHtml(rid) + "' rows='2' placeholder='Write a chat reply...' style='width:100%;background:var(--bg-obsidian);border:1px solid var(--border-subtle);border-radius:8px;padding:8px;font-size:0.8rem'>" + escapeHtml(repDraft) + "</textarea>" +
-               "<div style='display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap'>" +
-               "<button type='button' class='btn btn-emerald' style='min-height:30px;padding:3px 10px;font-size:0.76rem' data-action='send-contact-reply' data-req-id='" + escapeHtml(rid) + "'>" + (isAdminView ? "Send Chat Reply" : "Reply in Thread") + "</button>" +
-               "</div></div>")
-            : "<div class='sub' style='font-size:0.75rem'>Sync your GW2 API account (" + escapeHtml(tItem.gw2User || "Name.1234") + ") to reply back and forth on this thread.</div>") +
+          "<div style='display:flex;gap:6px;flex-wrap:wrap;align-items:center'>" +
+          "<button type='button' class='btn' style='min-height:28px;padding:2px 8px;font-size:0.74rem' data-action='toggle-contact-thread' data-req-id='" + escapeHtml(rid) + "'>" + (isExpanded ? "Minimize" : "Open") + "</button>" +
+          archBtn +
+          (isAdminView && tItem.email ? ("<button type='button' class='btn' style='min-height:28px;padding:2px 8px;font-size:0.74rem' data-action='open-email-client-reply' data-req-id='" + escapeHtml(rid) + "'>Email</button>") : "") +
+          (isAdminView ? ("<button type='button' class='btn btn-crimson' style='min-height:28px;padding:2px 8px;font-size:0.74rem' data-action='delete-contact-request' data-req-id='" + escapeHtml(rid) + "'>Delete</button>") : "") +
+          "</div></div>";
+        if (!isExpanded) return "<article class='todo-item-card' style='flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px'>" + hdr + "</article>";
+        var bubbles = msgs.map(function (m) {
+          var isA = m && m.senderRole === "admin";
+          return "<div style='padding:8px 10px;border-radius:8px;border:1px solid " + (isA ? "rgba(52,211,153,0.35)" : "var(--border-subtle)") + ";background:" + (isA ? "rgba(16,185,129,0.08)" : "var(--bg-obsidian)") + "'><div style='display:flex;justify-content:space-between;gap:8px;font-size:0.72rem;margin-bottom:3px'><strong style='color:" + (isA ? "#34d399" : "var(--gold-bright)") + "'>" + escapeHtml(m.author || (isA ? "Tylex (Admin)" : "User")) + "</strong><span class='sub'>" + escapeHtml(m.at || "") + "</span></div><div style='font-size:0.82rem;line-height:1.45;white-space:pre-wrap'>" + escapeHtml(m.text || "") + "</div></div>";
+        }).join("");
+        return "<article class='todo-item-card' style='flex-direction:column;align-items:stretch;gap:8px'>" + hdr +
+          "<div style='display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;padding:4px 2px'>" + bubbles + "</div>" +
+          (canReply ? ("<div style='display:flex;flex-direction:column;gap:6px'><textarea data-reply-for='" + escapeHtml(rid) + "' rows='2' placeholder='Write a chat reply...' style='width:100%;background:var(--bg-obsidian);border:1px solid var(--border-subtle);border-radius:8px;padding:8px;font-size:0.8rem'>" + escapeHtml(repDraft) + "</textarea><div style='display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap'><button type='button' class='btn btn-emerald' style='min-height:30px;padding:3px 10px;font-size:0.76rem' data-action='send-contact-reply' data-req-id='" + escapeHtml(rid) + "'>" + (isAdminView ? "Send Chat Reply" : "Reply in Thread") + "</button></div></div>") : "<div class='sub' style='font-size:0.75rem'>Sync your GW2 API account (" + escapeHtml(tItem.gw2User || "Name.1234") + ") to reply back and forth on this thread.</div>") +
           "</article>";
       }
-
+      function buildArchiveBox(archivedList, isAdminView) {
+        if (!archivedList || !archivedList.length) return "";
+        var mc = Object.create(null);
+        archivedList.forEach(function (x) { var mo = x.archiveMonth || "archived"; mc[mo] = (mc[mo] || 0) + 1; });
+        var months = Object.keys(mc).sort().reverse();
+        var sel = String(state.contactArchiveMonth || "");
+        if (sel && sel !== "all" && !mc[sel]) { sel = ""; state.contactArchiveMonth = ""; }
+        var shown = sel === "all" ? archivedList : (sel ? archivedList.filter(function (x) { return (x.archiveMonth || "archived") === sel; }) : []);
+        var opts = "<option value=''" + (!sel ? " selected" : "") + ">-- Select archived month (" + archivedList.length + ") --</option>" +
+          "<option value='all'" + (sel === "all" ? " selected" : "") + ">All Archived Months (" + archivedList.length + ")</option>" +
+          months.map(function (mo) { return "<option value='" + escapeHtml(mo) + "'" + (sel === mo ? " selected" : "") + ">" + escapeHtml(mo) + " (" + mc[mo] + ")</option>"; }).join("");
+        return "<div class='todo-add-panel' style='border-color:var(--border-subtle);margin-top:12px'>" +
+          "<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap'>" +
+          "<div><strong style='color:var(--gold-bright)'>Archived Requests (" + archivedList.length + ")</strong><div class='sub'>Sorted by month (YYYY-MM).</div></div>" +
+          "<select id='contactArchiveMonthSelect' class='select' style='min-width:220px'>" + opts + "</select></div>" +
+          (shown.length ? ("<div class='todo-list-stack' style='margin-top:8px'>" + shown.map(function (x) { return buildThreadChatCard(x, isAdminView); }).join("") + "</div>") : "<div class='sub' style='margin-top:6px'>Choose a month above to view or unarchive requests.</div>") +
+          "</div>";
+      }
       if (!showAdminInbox) {
-        var userThreads = acctLower
-          ? normalizedList.filter(function (x) { return String(x.gw2User || "").trim().toLowerCase() === acctLower; })
-          : [];
-        userThreads.forEach(function (ut) { ut.readByUser = true; });
-        if (userThreads.length > 0) {
-          persistContactRequests();
-          setTimeout(updateContactBadgeUi, 0);
-        }
-        var userChatHtml = "<div class='todo-add-panel' style='border-color:var(--border-strong);margin-top:12px'>" +
+        var uAll = acctLower ? normalizedList.filter(function (x) { return String(x.gw2User || "").trim().toLowerCase() === acctLower; }) : [];
+        var uAct = uAll.filter(function (x) { return !x.archived; });
+        var uArch = uAll.filter(function (x) { return Boolean(x.archived); });
+        var uHtml = "<div class='todo-add-panel' style='border-color:var(--border-strong);margin-top:12px'>" +
           "<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap'>" +
           "<div><strong style='color:var(--gold-bright)'>Two-Way Feedback Chat (" + (acctName ? escapeHtml(acctName) : "API Account Required") + ")</strong>" +
-          "<div class='sub'>" + (acctName ? "Synced to your GW2 API account for back-and-forth replies." : "Sync a GW2 API key to view and reply in two-way threads.") + "</div></div>" +
+          "<div class='sub'>" + (acctName ? "Messages stay minimized until opened. Open a thread to clear its unread badge." : "Sync a GW2 API key to view and reply in two-way threads.") + "</div></div>" +
           "<button type='button' class='btn' style='min-height:30px;padding:3px 10px;font-size:0.76rem' data-action='sync-contact-threads'>Sync Replies</button></div>" +
           "<div class='todo-list-stack' style='margin-top:6px'>" +
-          (userThreads.length > 0
-            ? userThreads.map(function (ut) { return buildThreadChatCard(ut, false); }).join("")
-            : "<div class='sub'>" + (acctName ? "No feedback threads found for " + escapeHtml(acctName) + " yet." : "Guest submissions are sent one-way; link a GW2 API key to receive two-way replies.") + "</div>") +
+          (uAct.length ? uAct.map(function (x) { return buildThreadChatCard(x, false); }).join("") : "<div class='sub'>" + (acctName ? "No active feedback threads for " + escapeHtml(acctName) + "." : "Guest submissions are sent one-way; link a GW2 API key to receive two-way replies.") + "</div>") +
           "</div></div>";
-        return formHtml + userChatHtml + "</section>";
+        return formHtml + uHtml + buildArchiveBox(uArch, false) + "</section>";
       }
-
-      normalizedList.forEach(function (rt) { rt.readByAdmin = true; });
-      if (normalizedList.length > 0) {
-        persistContactRequests();
-        setTimeout(updateContactBadgeUi, 0);
-      }
-
-      var inboxItemsHtml = normalizedList.length > 0
-        ? normalizedList.map(function (reqItem) { return buildThreadChatCard(reqItem, true); }).join("")
-        : "<div class='sub'>No messages in inbox yet.</div>";
-
-      var inboxHtml = "<div class='todo-add-panel' style='border-color:var(--border-strong)'>" +
+      var aAct = normalizedList.filter(function (x) { return !x.archived; });
+      var aArch = normalizedList.filter(function (x) { return Boolean(x.archived); });
+      var aHtml = "<div class='todo-add-panel' style='border-color:var(--border-strong)'>" +
         "<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap'>" +
-        "<div><strong style='color:var(--gold-bright)'>Owner Two-Way Inbox &amp; Chat (" + normalizedList.length + ")</strong>" +
-        "<div class='sub'>Synced with GW2 API account handles &amp; relay</div></div>" +
+        "<div><strong style='color:var(--gold-bright)'>Owner Two-Way Inbox &amp; Chat (" + aAct.length + " Active" + (aArch.length ? (", " + aArch.length + " Archived") : "") + ")</strong>" +
+        "<div class='sub'>Messages start minimized; opening a thread marks it read and clears the red badge.</div></div>" +
         "<button type='button' class='btn' style='min-height:30px;padding:3px 10px;font-size:0.76rem' data-action='sync-contact-threads'>Sync Inbox</button></div>" +
-        "<div class='todo-list-stack' style='margin-top:6px'>" + inboxItemsHtml + "</div></div>";
-
-      return formHtml + inboxHtml + "</section>";
+        "<div class='todo-list-stack' style='margin-top:6px'>" +
+        (aAct.length ? aAct.map(function (x) { return buildThreadChatCard(x, true); }).join("") : "<div class='sub'>No active messages in inbox.</div>") +
+        "</div></div>";
+      return formHtml + aHtml + buildArchiveBox(aArch, true) + "</section>";
     }
 
     function renderSiteSupportPage() {
