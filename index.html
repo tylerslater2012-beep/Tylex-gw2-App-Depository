@@ -2072,7 +2072,7 @@
         version: "Module 2",
         fileVersion: "v2.0.0",
         category: "Trading Post & Arbitrage",
-        accessMode: "public",
+        accessMode: "whitelist",
         fileHint: "bltc-arbitrage.html",
         description: "Full 5-tab BLTC Arbitrage Terminal: Quick Buy & Sell Picks, Day Trading Flip Scanner, 76 Festival Cycles, Portfolio & All-Time Profit Tracker, and Market History.",
         trusted: true,
@@ -2773,6 +2773,10 @@
       try {
         candidates.push(localStorage.getItem("tylex_ai_proxy_url") || "");
       } catch (e) {}
+      try {
+        if (typeof BUNDLED_CONFIG !== "undefined" && BUNDLED_CONFIG && BUNDLED_CONFIG.proxyUrl) candidates.push(BUNDLED_CONFIG.proxyUrl);
+        if (window.TYLEX_BUNDLED_CONFIG && window.TYLEX_BUNDLED_CONFIG.proxyUrl) candidates.push(window.TYLEX_BUNDLED_CONFIG.proxyUrl);
+      } catch (e) {}
       for (var i = 0; candidates.length > i; i += 1) {
         var c = String(candidates[i] || "").trim().split("?")[0];
         if (isValidLiveProxyUrl(c)) return c;
@@ -2828,6 +2832,53 @@
         }
       }).catch(function () {
         // Non-blocking fallback to default online/accessMode states
+      }).finally(function () {
+        if (timer) clearTimeout(timer);
+      });
+    }
+
+    function syncLiveAccessConfig() {
+      var proxyUrl = resolveLiveProxyUrl();
+      if (!proxyUrl) return;
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+      fetch(proxyUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "get_access_config", payload: {} }),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      }).then(function (data) {
+        if (!data || !data.ok) return;
+        var changed = false;
+        if (data.accessModes && typeof data.accessModes === "object" && Array.isArray(state.apps)) {
+          state.apps.forEach(function (ap) {
+            if (!ap || !ap.id) return;
+            var mode = String(data.accessModes[ap.id] || "").toLowerCase().trim();
+            if ((mode === "public" || mode === "whitelist" || mode === "pin") && ap.accessMode !== mode) {
+              ap.accessMode = mode;
+              changed = true;
+            }
+          });
+        }
+        if (Array.isArray(data.whitelist) && !SafeStore.get("tylex_dep_whitelist_v6")) {
+          var nextWl = normalizeWhitelist(data.whitelist);
+          if (nextWl.length) {
+            state.whitelist = nextWl;
+            changed = true;
+          }
+        }
+        if (data.moduleLocks && typeof data.moduleLocks === "object" && !SafeStore.get("tylex_dep_module_locks_v2")) {
+          Object.keys(data.moduleLocks).forEach(function (mid) {
+            state.moduleLocks[mid] = Boolean(data.moduleLocks[mid]);
+          });
+          changed = true;
+        }
+        if (changed && typeof renderAll === "function") renderAll(true);
+      }).catch(function () {
+        // Non-blocking fallback when backend has no get_access_config handler
       }).finally(function () {
         if (timer) clearTimeout(timer);
       });
