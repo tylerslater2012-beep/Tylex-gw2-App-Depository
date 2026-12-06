@@ -17626,6 +17626,31 @@ applyDynamicGw2ThemeAndBackground(false);
         renderMainStage();
         return;
       }
+      if (act === "toggle-contact-status") {
+        var stId = el.getAttribute("data-req-id") || "";
+        if (!stId) return;
+        var nextClosed = false;
+        state.contactRequests = (state.contactRequests || []).map(function (x) {
+          if (!x || String(x.id) !== stId) return x;
+          var c = Object.assign({}, x);
+          nextClosed = !Boolean(c.archived || c.closed || String(c.status || "").toLowerCase() === "closed");
+          c.closed = nextClosed;
+          c.status = nextClosed ? "closed" : "open";
+          if (nextClosed) { c.readByAdmin = true; c.readByUser = true; }
+          return c;
+        });
+        try {
+          var sm = JSON.parse(localStorage.getItem("tylex_contact_status_v1") || "{}");
+          if (!sm || typeof sm !== "object") sm = {};
+          sm[stId] = nextClosed ? "closed" : "open";
+          localStorage.setItem("tylex_contact_status_v1", JSON.stringify(sm));
+        } catch (e) {}
+        persistContactRequests();
+        updateContactBadgeUi();
+        renderMainStage();
+        if (typeof showToast === "function") showToast(nextClosed ? "Marked request as Closed." : "Reopened request.");
+        return;
+      }
       if (act === "archive-contact-request" || act === "unarchive-contact-request") {
         var archId = el.getAttribute("data-req-id") || "";
         var shouldArch = act === "archive-contact-request";
@@ -17638,10 +17663,18 @@ applyDynamicGw2ThemeAndBackground(false);
           c.archived = shouldArch;
           c.archivedAt = shouldArch ? nowIso : "";
           c.archiveMonth = shouldArch ? (c.archiveMonth || ym) : "";
+          c.closed = shouldArch;
+          c.status = shouldArch ? "closed" : "open";
           if (shouldArch) { c.readByAdmin = true; c.readByUser = true; }
           upd = c;
           return c;
         });
+        try {
+          var sm2 = JSON.parse(localStorage.getItem("tylex_contact_status_v1") || "{}");
+          if (!sm2 || typeof sm2 !== "object") sm2 = {};
+          sm2[archId] = shouldArch ? "closed" : "open";
+          localStorage.setItem("tylex_contact_status_v1", JSON.stringify(sm2));
+        } catch (e) {}
         if (shouldArch && state.expandedContactThreads) state.expandedContactThreads[archId] = false;
         persistContactRequests();
         updateContactBadgeUi();
@@ -19194,6 +19227,9 @@ applyDynamicGw2ThemeAndBackground(false);
       if (!msgs.length && !initMsg) return null;
       var lastMsg = msgs[msgs.length - 1] || null;
       var isArch = Boolean(raw.archived);
+      var savedSt = "";
+      try { var sm = JSON.parse(localStorage.getItem("tylex_contact_status_v1") || "{}"); if (sm && typeof sm[id] === "string") savedSt = sm[id]; } catch (e) {}
+      var isClosed = isArch ? true : (typeof raw.closed === "boolean" ? raw.closed : (raw.status ? String(raw.status).toLowerCase() === "closed" : savedSt === "closed"));
       var archAt = isArch ? String(raw.archivedAt || raw.updatedAt || raw.createdAt || new Date().toISOString()) : "";
       var moM = String(raw.archiveMonth || archAt).match(/^(\d{4}-\d{2})/);
       var dObj = new Date(archAt || Date.now());
@@ -19206,8 +19242,9 @@ applyDynamicGw2ThemeAndBackground(false);
         replyText: repText || (lastMsg && lastMsg.senderRole === "admin" ? lastMsg.text : ""),
         repliedAt: String(raw.repliedAt || (lastMsg && lastMsg.senderRole === "admin" ? lastMsg.at : "") || ""),
         archived: isArch, archivedAt: archAt, archiveMonth: archMo,
-        readByAdmin: isArch ? true : (typeof raw.readByAdmin === "boolean" ? raw.readByAdmin : false),
-        readByUser: isArch ? true : (typeof raw.readByUser === "boolean" ? raw.readByUser : true),
+        closed: isClosed, status: isClosed ? "closed" : "open",
+        readByAdmin: (isArch || isClosed) ? true : (typeof raw.readByAdmin === "boolean" ? raw.readByAdmin : false),
+        readByUser: (isArch || isClosed) ? true : (typeof raw.readByUser === "boolean" ? raw.readByUser : true),
         messages: msgs
       };
     }
@@ -19446,8 +19483,12 @@ applyDynamicGw2ThemeAndBackground(false);
         var repDraft = (state.contactReplyDrafts && state.contactReplyDrafts[rid]) || "";
         var msgs = (Array.isArray(tItem.messages) ? tItem.messages : []).filter(function (m) { return m && String(m.text || "").trim() !== ""; });
         var lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
-        var hasUnread = !tItem.archived && (isAdminView ? !tItem.readByAdmin : Boolean(lastMsg && lastMsg.senderRole === "admin" && !tItem.readByUser));
+        var isClosed = Boolean(tItem.archived || tItem.closed || String(tItem.status || "").toLowerCase() === "closed");
+        var hasUnread = !tItem.archived && !isClosed && (isAdminView ? !tItem.readByAdmin : Boolean(lastMsg && lastMsg.senderRole === "admin" && !tItem.readByUser));
         var canReply = isAdminView || Boolean(acctLower && String(tItem.gw2User || "").trim().toLowerCase() === acctLower);
+        var statusBtn = (!tItem.archived && (isAdminView || canReply))
+          ? ("<button type='button' class='btn' style='min-height:28px;padding:2px 8px;font-size:0.74rem' data-action='toggle-contact-status' data-req-id='" + escapeHtml(rid) + "'>" + (isClosed ? "Reopen" : "Close") + "</button>")
+          : "";
         var archBtn = (isAdminView || canReply)
           ? ("<button type='button' class='btn' style='min-height:28px;padding:2px 8px;font-size:0.74rem' data-action='" + (tItem.archived ? "unarchive-contact-request" : "archive-contact-request") + "' data-req-id='" + escapeHtml(rid) + "'>" + (tItem.archived ? "Unarchive" : "Archive") + "</button>")
           : "";
@@ -19457,7 +19498,8 @@ applyDynamicGw2ThemeAndBackground(false);
           "<span class='badge badge-mod-lock'>" + escapeHtml(tItem.kind || "Request") + "</span> " +
           (hasUnread ? "<span style='display:inline-block;padding:1px 7px;border-radius:999px;background:#ef4444;color:#fff;font-size:0.7rem;font-weight:700'>NEW MESSAGE</span> " : "") +
           (tItem.archived ? ("<span class='badge'>ARCHIVED" + (tItem.archiveMonth ? (" • " + escapeHtml(tItem.archiveMonth)) : "") + "</span> ") : "") +
-          (tItem.repliedAt ? "<span class='badge badge-ok'>REPLIED</span>" : "<span class='badge badge-pin'>OPEN</span>") +
+          (isClosed ? "<span class='badge' style='background:rgba(148,163,184,0.18);color:#cbd5e1;border-color:rgba(148,163,184,0.38)'>CLOSED</span> " : "<span class='badge badge-pin'>OPEN</span> ") +
+          (tItem.repliedAt ? "<span class='badge badge-ok'>REPLIED</span>" : "") +
           " <span class='sub' style='font-size:0.72rem'>(" + msgs.length + " " + (msgs.length === 1 ? "msg" : "msgs") + ")</span>" +
           "<div class='sub' style='font-size:0.75rem;margin-top:2px'>" +
           (isAdminView && tItem.email ? ("Email: <strong>" + escapeHtml(tItem.email) + "</strong> • ") : "") +
@@ -19465,6 +19507,7 @@ applyDynamicGw2ThemeAndBackground(false);
           escapeHtml(tItem.createdAt || "") + "</div></div>" +
           "<div style='display:flex;gap:6px;flex-wrap:wrap;align-items:center'>" +
           "<button type='button' class='btn' style='min-height:28px;padding:2px 8px;font-size:0.74rem' data-action='toggle-contact-thread' data-req-id='" + escapeHtml(rid) + "'>" + (isExpanded ? "Minimize" : "Open") + "</button>" +
+          statusBtn +
           archBtn +
           (isAdminView && tItem.email ? ("<button type='button' class='btn' style='min-height:28px;padding:2px 8px;font-size:0.74rem' data-action='open-email-client-reply' data-req-id='" + escapeHtml(rid) + "'>Email</button>") : "") +
           (isAdminView ? ("<button type='button' class='btn btn-crimson' style='min-height:28px;padding:2px 8px;font-size:0.74rem' data-action='delete-contact-request' data-req-id='" + escapeHtml(rid) + "'>Delete</button>") : "") +
