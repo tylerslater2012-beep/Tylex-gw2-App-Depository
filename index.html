@@ -13249,6 +13249,7 @@ applyDynamicGw2ThemeAndBackground(false);
     }
 
     function syncBlSalesFromWikiAndNews(manualTrigger) {
+      var itemIdsToPrice = [];
       var bs = state.blSales;
       if (bs.loading) return Promise.resolve();
       if (!manualTrigger && Array.isArray(bs.items) && bs.items.length > 0 && (Date.now() - Number(bs.lastFetchedAt || 0)) < 120000) {
