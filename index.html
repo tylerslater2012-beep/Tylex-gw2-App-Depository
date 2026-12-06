@@ -13307,17 +13307,16 @@ applyDynamicGw2ThemeAndBackground(false);
           for (var pgi = 0; pages.length > pgi; pgi += 1) {
             var pg = pages[pgi];
             if (pg && Array.isArray(pg.revisions) && pg.revisions[0] && pg.revisions[0].timestamp) {
-              var tsStr = String(pg.revisions[0].timestamp).replace("T", " ").replace("Z", " UTC");
-              if (!revTs || tsStr > revTs) revTs = tsStr;
+              revTs = String(pg.revisions[0].timestamp);
+              break;
             }
           }
         } catch (e) {}
 
-        var itemIdsToPrice = [];
-
-        function ingestSmwVendorJson(smwObj, defaultCat, srcLabel) {
-          if (!smwObj || !smwObj.query || !smwObj.query.results) return;
-          var smwResults = smwObj.query.results;
+    function ingestSmwVendorJson(smwObj, defaultCat, srcLabel) {
+      try {
+        if (!smwObj || !smwObj.query || !smwObj.query.results) return;
+        var smwResults = smwObj.query.results;
           Object.keys(smwResults).forEach(function (resKey, idx) {
             var entry = smwResults[resKey];
             if (!entry || !entry.printouts) return;
@@ -13376,9 +13375,10 @@ applyDynamicGw2ThemeAndBackground(false);
               wikiUrl: sanitizeWikiHref(entry.fullurl) || buildWikiPageUrl(itemName)
             });
           });
-        }
+        } catch (e) {}
+      }
 
-        ingestSmwVendorJson(smwGemJson, "Black Lion Gem Store Discount", "GW2 Wiki (SMW Gem Store)");
+      ingestSmwVendorJson(smwGemJson, "Black Lion Gem Store Discount", "GW2 Wiki (SMW Gem Store)");
         ingestSmwVendorJson(smwBlJson, "Black Lion Trading Company Sale", "GW2 Wiki (SMW Black Lion)");
 
         try {

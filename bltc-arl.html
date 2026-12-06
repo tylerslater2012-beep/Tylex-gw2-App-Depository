@@ -1434,7 +1434,17 @@
   </div>
 
   <!-- Non-blocking AI Bridge Loader -->
-  <script src="./tylex-ai-bridge.js" defer></script>
+  <script src="./tylex-ai-bridge.js" defer>
+function postDepositoryMessage(payload) {
+  try {
+    var targetOrigin = (window.location && window.location.origin && window.location.origin !== "null") ? window.location.origin : "";
+    if (window.parent && window.parent !== window) {
+      if (targetOrigin) { window.parent.postMessage(payload, targetOrigin); }
+      else { window.parent.postMessage(payload, window.location.href || "/"); }
+    }
+  } catch (e) {}
+}
+</script>
 
   <!-- ZERO raw less-than characters anywhere inside this script block -->
   <script>
@@ -2702,7 +2712,7 @@
       function emitDepositoryBus(type, payload) {
         var msg = { type: type, source: "bltc-arl", version: state.version, payload: payload || {} };
         try { if (depositoryBus) depositoryBus.postMessage(msg); } catch (e) {}
-        try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, "*"); } catch (e) {}
+        try { if (window.parent && window.parent !== window) postDepositoryMessage(msg); } catch (e) {}
       }
 
       function handleDepositoryBusMessage(msg) {
