@@ -41,7 +41,7 @@ jobs:
             const moduleMap = {
               "index.html": "Depository Shell & Contact Inbox",
               "fishing-tracker.html": "Fishing Tracker",
-              "bltc-arl.html": "Black Lion Market Terminal",
+              "bltc-arbitrage.html": "Black Lion Market Terminal",
               "ai-admin.html": "AI & Admin Bridge",
               "tylex-ai-bridge.js": "Central AI Bridge",
               "Code.gs": "Relay & Backend Script"
