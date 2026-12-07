@@ -7721,23 +7721,55 @@ applyDynamicGw2ThemeAndBackground(false);
       ps.error = "";
       if (state.viewMode === "psna-page") renderMainStage();
 
-      var pPurge = (window.TylexFreshCache && typeof window.TylexFreshCache.purgeWikiPage === "function")
-        ? Promise.resolve(window.TylexFreshCache.purgeWikiPage("Pact_Supply_Network_Agent")).catch(function () { return null; })
-        : fetchWithTimeout(
-            WIKI_API + "?action=purge&titles=Pact_Supply_Network_Agent&format=json&origin=*",
-            { method: "POST" },
-            4500
-          ).catch(function () { return null; });
-
-      var pParse = pPurge.then(function () {
+      /* Read the wiki's cached render first (fast). Only purge the wiki cache when that render
+         predates the latest PSNA reset (00:00 / 08:00 UTC) or the user pressed Sync, then re-read
+         with a longer timeout because a fresh wiki render takes roughly 9-14 seconds. */
+      function fetchPsnaParse(timeoutMs) {
         return fetchWithTimeout(
           WIKI_API + "?action=parse&page=Pact_Supply_Network_Agent&prop=text&format=json&formatversion=2&origin=*&_t=" + Date.now(),
           { cache: "no-store" },
-          10500
+          timeoutMs
+        ).then(function (r) {
+          if (!r.ok) throw new Error("GW2 Wiki HTTP " + r.status);
+          return r.json();
+        });
+      }
+
+      function isPsnaWikiRenderStale(parseJson) {
+        var html = parseJson && parseJson.parse ? String(parseJson.parse.text || "") : "";
+        var m = html.match(/Cached time:\s*(\d{14})/);
+        if (!m) return false;
+        var s = m[1];
+        var cachedMs = Date.UTC(
+          Number(s.slice(0, 4)), Number(s.slice(4, 6)) - 1, Number(s.slice(6, 8)),
+          Number(s.slice(8, 10)), Number(s.slice(10, 12)), Number(s.slice(12, 14))
         );
-      }).then(function (r) {
-        if (!r.ok) throw new Error("GW2 Wiki HTTP " + r.status);
-        return r.json();
+        var now = new Date();
+        var midnightUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+        var lastResetMs = now.getUTCHours() >= 8 ? midnightUtc + (8 * 3600000) : midnightUtc;
+        return lastResetMs > cachedMs;
+      }
+
+      function purgePsnaWikiCache() {
+        var fc = window.TylexFreshCache;
+        if (fc && typeof fc.guardedWikiPurge === "function") {
+          return Promise.resolve(fc.guardedWikiPurge(WIKI_API, "Pact_Supply_Network_Agent", { timeoutMs: 7000 }))
+            .then(function (res) { return !(res && res.reason === "cooldown-active"); })
+            .catch(function () { return true; });
+        }
+        return fetchWithTimeout(
+          WIKI_API + "?action=purge&titles=Pact_Supply_Network_Agent&format=json&origin=*",
+          { method: "POST" },
+          7000
+        ).then(function () { return true; }).catch(function () { return true; });
+      }
+
+      var pParse = fetchPsnaParse(10500).then(function (firstJson) {
+        if (!manualTrigger && !isPsnaWikiRenderStale(firstJson)) return firstJson;
+        return purgePsnaWikiCache().then(function (attempted) {
+          if (!attempted) return firstJson;
+          return fetchPsnaParse(25000).catch(function () { return firstJson; });
+        });
       });
 
       var pRev = fetchWithTimeout(
