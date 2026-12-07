@@ -1,21 +1,13 @@
 # Security Policy
 
-## Supported Versions
+## Scope
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+This policy covers **Tylex' GW2 App Depository** hosted at `https://tylexgw2depository.com/` and the static files in this repository.
 
 ## Reporting a Vulnerability
 
-Use this section to tell people how to report a vulnerability.
+If you find a security issue (such as exposed credentials, XSS, broken CSP, or unauthorized data access):
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+- Do not post sensitive details, tokens, or private user data in public issues or pull requests.
+- Report the issue privately via the repository owner (`tylerslater2012-beep`) or the site's Contact & Support channel.
+- Include the affected URL or file path and a clear description of the impact so it can be reproduced and fixed promptly.

@@ -2527,7 +2527,8 @@ function resolveSafePostMessageOrigin() {
       }
 
       window.addEventListener("message", function (evt) {
-        if (!isAllowedOrigin(evt.origin)) return;
+        if (!evt || !isAllowedOrigin(evt.origin)) return;
+        if ((!evt.origin || evt.origin === "null") && !(window.parent && window.parent !== window && evt.source === window.parent)) return;
         handleBridgePayload(evt.data);
       });
 

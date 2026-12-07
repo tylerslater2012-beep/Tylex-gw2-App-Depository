@@ -2429,15 +2429,16 @@ function postDepositoryMessage(payload) {
       function initTylexBridgeOnce(sourceLabel) {
         if (state.bridgeInitialized || !window.TylexAI || typeof window.TylexAI.init !== "function") return;
         state.bridgeInitialized = true;
-        state.bridgeStatus = "AI Bridge: Connected (" + sourceLabel + ")";
+        var hasProxyUrl = Boolean(typeof window.TylexAI.getProxyUrl === "function" && window.TylexAI.getProxyUrl());
+        state.bridgeStatus = hasProxyUrl ? ("AI Bridge: Ready (" + sourceLabel + ")") : ("AI Bridge: Standby — No Proxy (" + sourceLabel + ")");
         var pill = document.getElementById("adminBridgeStatus");
         if (pill) pill.textContent = state.bridgeStatus;
         var bPill = document.getElementById("briefAiBrainPill");
-        if (bPill) { bPill.textContent = "Central AI Brain: Connected"; bPill.className = "bltc-pill bltc-pill-green"; }
+        if (bPill) { bPill.textContent = hasProxyUrl ? "Central AI Brain: Proxy Configured" : "Central AI Brain: Standby"; bPill.className = hasProxyUrl ? "bltc-pill bltc-pill-green" : "bltc-pill"; }
         var cPill = document.getElementById("copilotBridgePill");
-        if (cPill) { cPill.textContent = "Central AI Brain: Connected (" + sourceLabel + ")"; cPill.className = "bltc-pill bltc-pill-green"; }
+        if (cPill) { cPill.textContent = hasProxyUrl ? ("Central AI Brain: Ready (" + sourceLabel + ")") : "Central AI Brain: Standby"; cPill.className = hasProxyUrl ? "bltc-pill bltc-pill-green" : "bltc-pill"; }
         var crPill = document.getElementById("craftAiBadge");
-        if (crPill) { crPill.textContent = "Central AI Brain: Ready"; crPill.className = "bltc-pill bltc-pill-green"; }
+        if (crPill) { crPill.textContent = hasProxyUrl ? "Central AI Brain: Ready" : "Central AI Brain: Standby"; crPill.className = hasProxyUrl ? "bltc-pill bltc-pill-green" : "bltc-pill"; }
         try {
           window.TylexAI.init({
             moduleName: "Black Lion Market Terminal",
