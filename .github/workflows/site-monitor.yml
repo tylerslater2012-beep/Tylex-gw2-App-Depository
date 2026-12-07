@@ -1,0 +1,46 @@
+name: Monitor tylexgw2depository.com
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  check-site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check tylexgw2depository.com HTTP status and content
+        env:
+          TARGET_URL: "https://tylexgw2depository.com/"
+        run: |
+          BODY_FILE="/tmp/site_body.html"
+          CODE=$(curl -sS -L --max-time 15 -o "$BODY_FILE" -w "%{http_code}" "$TARGET_URL" || echo "000")
+          echo "HTTP status for $TARGET_URL: $CODE"
+          if [ "$CODE" != "200" ]; then
+            echo "ERROR: Expected HTTP 200 from $TARGET_URL, got $CODE"
+            exit 1
+          fi
+          if [ ! -s "$BODY_FILE" ] || ! grep -qiE "tylex|guild wars 2|depository" "$BODY_FILE"; then
+            echo "ERROR: Response body missing expected depository markers."
+            exit 1
+          fi
+          echo "OK: tylexgw2depository.com responded 200 with valid depository content."
+
+      - name: Notify Discord if site check fails
+        if: failure()
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_PATCH_WEBHOOK_URL }}
+          TARGET_URL: "https://tylexgw2depository.com/"
+          RUN_URL: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "DISCORD_PATCH_WEBHOOK_URL not configured; skipping alert."
+            exit 0
+          fi
+          PAYLOAD=$(node -e '
+            const msg = "**Tylex GW2 Depository Alert - Site Monitor Failed**\n* **Target:** `" + process.env.TARGET_URL + "`\n* **Run:** " + process.env.RUN_URL;
+            process.stdout.write(JSON.stringify({ content: msg }));
+          ')
+          curl -fsSL -X POST -H "Content-Type: application/json" -d "$PAYLOAD" "$WEBHOOK_URL" || true
