@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <meta name="module-version" content="v2.0.1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://render.guildwars2.com https://wiki.guildwars2.com https://tiles.guildwars2.com; connect-src 'self' https: https://api.guildwars2.com https://wiki.guildwars2.com https://api.datawars2.ie https://api.gw2efficiency.com https://gw2efficiency.com https://gw2timer.com https://script.google.com https://script.googleusercontent.com https://discord.com https://discordapp.com data: blob:; frame-src 'self' blob: data: https://ko-fi.com; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://render.guildwars2.com https://wiki.guildwars2.com https://tiles.guildwars2.com; connect-src 'self' https://api.guildwars2.com https://wiki.guildwars2.com https://api.datawars2.ie https://api.gw2efficiency.com https://gw2efficiency.com https://gw2timer.com https://script.google.com https://script.googleusercontent.com https://discord.com https://discordapp.com data: blob:; frame-src 'self' blob: data: https://ko-fi.com; object-src 'none'; base-uri 'self';" />
   <title>Tylex' GW2 App Depository — Shell &amp; Google Sites Packager (v2.0.1)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1420'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23d4af37' stroke-width='3'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23f5d76e' font-family='Georgia,serif' font-weight='700' font-size='34'%3ET%3C/text%3E%3C/svg%3E" />
   <style>
@@ -2492,86 +2492,7 @@
         expandedIds: Object.create(null)
       },
       todo: (function () {
-        var defaultTodo = [
-          {
-            id: "todo-init-1",
-            title: "Collect 3.5M Karma for Sword Legendary",
-            category: "Currency & Farming",
-            done: false,
-            notes: "Track Karma balance & daily PSNA / map conversions toward 3,500,000 Karma.",
-            itemId: 0,
-            icon: "",
-            wikiTitle: "Karma",
-            wikiUrl: "https://wiki.guildwars2.com/wiki/Karma",
-            effUrl: "https://gw2efficiency.com/currencies/karma",
-            subtasks: ["Check current Karma wallet balance in API Explorer", "Run daily PSNA & high-yield events"]
-          },
-          {
-            id: "todo-init-2",
-            title: "Collect 3k Sap & 2nd Map Currency for Sword Legendary",
-            category: "Currency & Farming",
-            done: false,
-            notes: "Gather 3,000 Sap plus the second map currency required for the Sword Legendary.",
-            itemId: 0,
-            icon: "",
-            wikiTitle: "Sap",
-            wikiUrl: "https://wiki.guildwars2.com/wiki/Special:Search?search=Sap",
-            effUrl: "https://gw2efficiency.com/",
-            subtasks: ["Farm / convert 3,000 Sap", "Farm 2nd map currency for Sword Legendary"]
-          },
-          {
-            id: "todo-init-3",
-            title: "Complete Wages of Stars",
-            category: "Legendary",
-            done: false,
-            notes: "Visions of Eternity legendary goal — track materials, currencies & completion steps.",
-            itemId: 0,
-            icon: "",
-            wikiTitle: "Wages_of_Stars",
-            wikiUrl: "https://wiki.guildwars2.com/wiki/Wages_of_Stars",
-            effUrl: "https://gw2efficiency.com/crafting/legendaries",
-            subtasks: ["Check required currencies, gifts & crafting materials on Wiki / GW2Efficiency"]
-          },
-          {
-            id: "todo-init-4",
-            title: "Craft Nevermore Legendary Skin",
-            category: "Legendary",
-            done: false,
-            notes: "Gen 2 / Nevermore legendary staff — sync recipe & component checklist from Wiki / GW2Efficiency.",
-            itemId: 0,
-            icon: "",
-            wikiTitle: "Nevermore",
-            wikiUrl: "https://wiki.guildwars2.com/wiki/Nevermore",
-            effUrl: "https://gw2efficiency.com/crafting/legendaries",
-            subtasks: ["Gather spirit wood, mystic clovers & collection/gift components"]
-          },
-          {
-            id: "todo-init-5",
-            title: "Craft Last Legendary Rune",
-            category: "Crafting",
-            done: false,
-            notes: "Complete remaining Legendary Rune crafting steps.",
-            itemId: 0,
-            icon: "",
-            wikiTitle: "Legendary_Rune",
-            wikiUrl: "https://wiki.guildwars2.com/wiki/Legendary_Rune",
-            effUrl: "https://gw2efficiency.com/crafting/legendaries",
-            subtasks: ["Check remaining rune count & materials"]
-          },
-          {
-            id: "todo-init-6",
-            title: "Craft Last 4 Legendary Sigils",
-            category: "Crafting",
-            done: false,
-            notes: "Craft final 4 Legendary Sigils.",
-            itemId: 0,
-            icon: "",
-            wikiTitle: "Legendary_Sigil",
-            wikiUrl: "https://wiki.guildwars2.com/wiki/Legendary_Sigil",
-            effUrl: "https://gw2efficiency.com/crafting/legendaries",
-            subtasks: ["Craft remaining 4 Legendary Sigils"]
-          }
-        ];
+        var defaultTodo = [];
         var savedRaw = SafeStore.get("tylex_dep_todo_v1");
         var list = defaultTodo;
         if (savedRaw) {
@@ -3088,6 +3009,7 @@
       var canFetchRepo = Boolean(
         repoFile &&
         repoFile !== "tyria-item-crafter.html" &&
+        repoFile !== "tyria-interactive-map.html" &&
         repoFile.indexOf("..") === -1 &&
         /^[a-z0-9._\/-]+\.html$/i.test(repoFile) &&
         typeof fetch === "function" &&
@@ -15394,8 +15316,8 @@ applyDynamicGw2ThemeAndBackground(false);
       return {
         id: "next-patch-" + iso,
         dateIso: iso,
-        dateLabel: label + " (Target ~16:00 UTC)",
-        title: "Upcoming / Next Patch (" + iso + ")",
+        dateLabel: label + " (Estimate — Target ~16:00 UTC)",
+        title: "Estimated Next Patch (" + iso + ")",
         build: "",
         isNextPatch: true,
         releaseKind: "next",
@@ -20095,12 +20017,49 @@ applyDynamicGw2ThemeAndBackground(false);
     }
   }
 
+  function openAiConfigIdb() {
+    return new Promise(function (resolve, reject) {
+      try {
+        if (!window.indexedDB) { reject(new Error("no-idb")); return; }
+        var req = window.indexedDB.open("tylex_ai_vault_v1", 1);
+        req.onupgradeneeded = function (ev) {
+          var db = ev.target.result;
+          if (!db.objectStoreNames.contains("cfg")) db.createObjectStore("cfg");
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error || new Error("idb-err")); };
+      } catch (e) { reject(e); }
+    });
+  }
+  function saveAiConfigIdb(k, v) {
+    openAiConfigIdb().then(function (db) {
+      try { db.transaction(["cfg"], "readwrite").objectStore("cfg").put(String(v || ""), String(k)); } catch (e) {}
+    }).catch(function () {});
+  }
+  function loadAiConfigIdb(k) {
+    return openAiConfigIdb().then(function (db) {
+      return new Promise(function (resolve) {
+        try {
+          var req = db.transaction(["cfg"], "readonly").objectStore("cfg").get(String(k));
+          req.onsuccess = function () { resolve(typeof req.result === "string" ? req.result : ""); };
+          req.onerror = function () { resolve(""); };
+        } catch (e) { resolve(""); }
+      });
+    }).catch(function () { return ""; });
+  }
+  function deleteAiConfigIdb(k) {
+    openAiConfigIdb().then(function (db) {
+      try { db.transaction(["cfg"], "readwrite").objectStore("cfg").delete(String(k)); } catch (e) {}
+    }).catch(function () {});
+  }
+
   function saveProxyUrl(url) {
     var clean = String(url || "").trim().split("?")[0];
     if (!isValidProxyUrl(clean)) return false;
     try {
       localStorage.setItem("tylex_ai_proxy_url", clean);
     } catch (e) {}
+    saveAiConfigIdb("tylex_ai_proxy_url", clean);
     if (window.TylexAI && typeof window.TylexAI.setProxyUrl === "function") {
       window.TylexAI.setProxyUrl(clean);
     }
@@ -20210,6 +20169,42 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
     return false;
   }
 
+  // Restore AI proxy URL & admin secret from IndexedDB backup if localStorage was cleared
+  (function hydrateAiConfigFromIdb() {
+    var curUrl = getSavedProxyUrl();
+    if (curUrl) {
+      saveAiConfigIdb("tylex_ai_proxy_url", curUrl);
+    } else {
+      loadAiConfigIdb("tylex_ai_proxy_url").then(function (idbUrl) {
+        if (idbUrl && isValidProxyUrl(idbUrl) && !getSavedProxyUrl()) {
+          saveProxyUrl(idbUrl);
+          pushConfigToFrames();
+        }
+      });
+    }
+    var curSec = "";
+    try { curSec = String(localStorage.getItem("tylex_ai_admin_secret") || "").trim(); } catch (e) {}
+    if (curSec) {
+      saveAiConfigIdb("tylex_ai_admin_secret", curSec);
+    } else {
+      loadAiConfigIdb("tylex_ai_admin_secret").then(function (idbSec) {
+        var cleanSec = String(idbSec || "").replace(/[\r\n\t\s]+/g, "").trim();
+        if (!cleanSec) return;
+        try {
+          if (!localStorage.getItem("tylex_ai_admin_secret")) {
+            volatileAdminSecretMem = cleanSec;
+            localStorage.setItem("tylex_ai_admin_secret", cleanSec);
+            sessionStorage.setItem("tylex_ai_admin_secret_session", cleanSec);
+            if (window.TylexAI && typeof window.TylexAI.setAdminSecret === "function") {
+              window.TylexAI.setAdminSecret(cleanSec);
+            }
+            pushConfigToFrames();
+          }
+        } catch (e) {}
+      });
+    }
+  })();
+
   // 1. Parent-to-Child Iframe Relay (Persists Proxy URL on Reload & Secret Across Tab Switches)
   window.addEventListener("message", function (evt) {
     if (!isTrustedFrameMessage(evt)) return;
@@ -20225,6 +20220,7 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
           localStorage.setItem("tylex_ai_admin_secret", volatileAdminSecretMem);
           sessionStorage.setItem("tylex_ai_admin_secret_session", volatileAdminSecretMem);
         } catch (e) {}
+        saveAiConfigIdb("tylex_ai_admin_secret", volatileAdminSecretMem);
         if (window.TylexAI && typeof window.TylexAI.setAdminSecret === "function") {
           window.TylexAI.setAdminSecret(volatileAdminSecretMem);
         }
@@ -20250,6 +20246,8 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
         localStorage.removeItem("tylex_ai_admin_secret");
         sessionStorage.removeItem("tylex_ai_admin_secret_session");
       } catch (e) {}
+      deleteAiConfigIdb("tylex_ai_proxy_url");
+      deleteAiConfigIdb("tylex_ai_admin_secret");
       pushConfigToFrames();
     }
   });
