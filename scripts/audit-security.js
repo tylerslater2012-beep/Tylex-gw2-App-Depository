@@ -93,6 +93,39 @@ for (const file of htmlFiles) {
   );
 }
 
+const jsFiles = fs.readdirSync(".").filter((f) => f.endsWith(".js"));
+
+for (const file of jsFiles) {
+  const code = fs.readFileSync(file, "utf8");
+  let jsErrs = 0;
+
+  try {
+    new Function(code);
+  } catch (err) {
+    jsErrs++;
+    console.error(`[FAIL] ${file} script syntax: ${err.message}`);
+  }
+
+  const evalOrWrite = (code.match(/\b(?:eval|new Function|document\.write)\s*\(/g) || []).length;
+  const windowNameRefs = (code.match(/\bwindow\.name\b/g) || []).length;
+  const wildcardPostMessage = (code.match(/\.postMessage\s*\([^;]*,\s*["\x27]\*["\x27]\s*\)/g) || []).length;
+
+  if (evalOrWrite > 0) {
+    failures++;
+    console.error(`[FAIL] ${file}: found ${evalOrWrite} eval/new Function/document.write calls`);
+  }
+  if (windowNameRefs > 0) {
+    failures++;
+    console.error(`[FAIL] ${file}: found window.name usage (keep secrets/tokens out of window.name)`);
+  }
+  if (wildcardPostMessage > 0) {
+    console.warn(`[WARN] ${file}: found ${wildcardPostMessage} postMessage call(s) targeting wildcard "*" (planned fix: Patch 1)`);
+  }
+
+  failures += jsErrs;
+  console.log(`[CHECK] ${file}: syntaxErrs=${jsErrs}, evalOrWrite=${evalOrWrite}, windowName=${windowNameRefs}, wildcardPostMessage=${wildcardPostMessage}`);
+}
+
 if (failures > 0) {
   console.error(`Security & stability audit failed with ${failures} issue(s).`);
   process.exit(1);
