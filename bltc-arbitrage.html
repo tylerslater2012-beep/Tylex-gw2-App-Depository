@@ -3289,6 +3289,7 @@ function postDepositoryMessage(payload) {
       var AI_PICK_COUNT = 20;
       var AI_POOL_SIZE = 60;
       var AI_COOLDOWN_MS = 20000;
+      var AI_CACHE_MS = 300000;
 
       function scoreAiCandidates() {
         var candidates = state.auditedItems.filter(function (it) {
@@ -3442,6 +3443,16 @@ function postDepositoryMessage(payload) {
         var pool = scoreAiCandidates().slice(0, AI_POOL_SIZE);
         if (pool.length === 0) return;
 
+        var cacheKey = pool.map(function (e) { return e.item.id; }).sort(function (a, b) { return a - b; }).join(",");
+        var cached = state.aiTop10Cache;
+        if (cached && cached.key === cacheKey && lt(now - cached.at, AI_CACHE_MS) && Array.isArray(cached.ranked) && cached.ranked.length > 0) {
+          state.aiTop10Ranked = cached.ranked;
+          state.aiTop10VerifiedLabel = "Central AI Brain: Ranked " + Math.min(cached.ranked.length, AI_PICK_COUNT) + " (cached)";
+          state.aiTop10Note = "Showing the AI ranking from " + Math.round((now - cached.at) / 1000) + "s ago (reused for up to 5 minutes to save AI quota). Prices and depth are live Trading Post figures.";
+          renderAiTop10();
+          return;
+        }
+
         state.aiTop10Busy = true;
         state.aiTop10LastRun = now;
         state.aiTop10VerifiedLabel = "Ranking Top " + AI_PICK_COUNT + "...";
@@ -3489,6 +3500,7 @@ function postDepositoryMessage(payload) {
           });
           if (ranked.length > 0) {
             state.aiTop10Ranked = ranked;
+            state.aiTop10Cache = { key: cacheKey, at: Date.now(), ranked: ranked };
             state.aiTop10VerifiedLabel = "Central AI Brain: Ranked " + Math.min(ranked.length, AI_PICK_COUNT);
             state.aiTop10Note = "Central AI Brain ranked these from " + candidates.length + " live terminal candidates. Prices and depth are your live Trading Post figures; the AI only orders and explains them.";
           } else {
