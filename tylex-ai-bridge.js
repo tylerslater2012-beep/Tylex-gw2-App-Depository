@@ -614,10 +614,27 @@
     }
   }
 
+  function getTrustedParentOrigin() {
+    try {
+      var ancestors = root.location && root.location.ancestorOrigins;
+      if (ancestors && ancestors.length && isTrustedOrigin(ancestors[0])) return ancestors[0];
+      if (root.document && root.document.referrer) {
+        var refOrigin = new URL(root.document.referrer).origin;
+        if (isTrustedOrigin(refOrigin)) return refOrigin;
+      }
+      if (root.location && root.location.origin && isTrustedOrigin(root.location.origin)) {
+        return root.location.origin;
+      }
+    } catch (e) {}
+    return '';
+  }
+
   function notifyParent(type, data) {
     try {
       if (root.parent && root.parent !== root) {
-        root.parent.postMessage({ type: type, payload: data }, '*');
+        var targetOrigin = getTrustedParentOrigin();
+        if (!targetOrigin) return;
+        root.parent.postMessage({ type: type, payload: data }, targetOrigin);
       }
     } catch (e) {}
   }
