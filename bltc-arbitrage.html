@@ -3121,12 +3121,12 @@ function postDepositoryMessage(payload) {
         var buyQty = raw.buys ? Number(raw.buys.quantity) : 0;
         var sellQty = raw.sells ? Number(raw.sells.quantity) : 0;
 
-        var netProfit = (buy > 0 && sell > 0) ? (Math.floor(sell * 0.85) - buy) : 0;
+        var netProfit = (buy > 0 && sell > 0) ? (calcTpFees(sell).received - buy) : 0;
         var roi = buy > 0 ? ((netProfit / buy) * 100) : 0;
-        var listingFee = sell > 0 ? Math.floor(sell * 0.05) : 0;
-        var exchangeFee = sell > 0 ? Math.floor(sell * 0.10) : 0;
+        var listingFee = sell > 0 ? calcTpFees(sell).listing : 0;
+        var exchangeFee = sell > 0 ? calcTpFees(sell).exchange : 0;
         var totalTax = listingFee + exchangeFee;
-        var breakEvenSell = buy > 0 ? Math.ceil(buy / 0.85) : 0;
+        var breakEvenSell = buy > 0 ? calcBreakEvenSell(buy) : 0;
         var spreadPct = buy > 0 ? (((sell - buy) / buy) * 100) : 0;
         var dodgy = (sellQty > 0 && lt(sellQty, 3) && roi > 120) || (buyQty === 0) || (sell > buy * 12 && buy > 0);
         var liquid = buyQty >= 20 && sellQty >= 20;
@@ -4265,13 +4265,33 @@ function postDepositoryMessage(payload) {
         renderAccountTabs();
       }
 
+      /* Trading Post fees: 5% listing + 10% exchange, each rounded up, minimum 1 copper */
+      function calcTpFees(sell) {
+        var s = Math.floor(Number(sell) || 0);
+        if (s <= 0) return { listing: 0, exchange: 0, total: 0, received: 0 };
+        var listing = Math.max(1, Math.floor((s * 5 + 99) / 100));
+        var exchange = Math.max(1, Math.floor((s * 10 + 99) / 100));
+        return { listing: listing, exchange: exchange, total: listing + exchange, received: s - listing - exchange };
+      }
+
+      function calcBreakEvenSell(buy) {
+        var b = Math.floor(Number(buy) || 0);
+        if (b <= 0) return 0;
+        var s = Math.max(1, Math.floor(b / 0.85) - 3);
+        for (var i = 0; i < 40; i += 1) {
+          if (calcTpFees(s).received >= b) return s;
+          s += 1;
+        }
+        return Math.ceil(b / 0.85);
+      }
+
       /* Order-Book Modal with Pure SVG Depth Chart, Batch Stack Calc & Live Order Ladders */
       function renderModalStackGrid(buyCopper, sellCopper) {
         var grid = document.getElementById("modalStackGrid");
         var note = document.getElementById("mStackUnitNote");
         if (!grid) return;
         clearNode(grid);
-        var unitNet = (buyCopper > 0 && sellCopper > 0) ? (Math.floor(sellCopper * 0.85) - buyCopper) : 0;
+        var unitNet = (buyCopper > 0 && sellCopper > 0) ? (calcTpFees(sellCopper).received - buyCopper) : 0;
         if (note) note.textContent = "Per-unit net profit: " + (unitNet !== 0 ? ((unitNet > 0 ? "+" : "") + formatCopper(unitNet)) : "--");
         [1, 10, 50, 250].forEach(function (qty) {
           var card = el("div", "bltc-item-card");
@@ -4413,8 +4433,8 @@ function postDepositoryMessage(payload) {
             renderModalStackGrid(b0, s0);
           }
           if (fc) {
-            var net = (b0 > 0 && s0 > 0) ? (Math.floor(s0 * 0.85) - b0) : 0;
-            var be = b0 > 0 ? Math.ceil(b0 / 0.85) : 0;
+            var net = (b0 > 0 && s0 > 0) ? (calcTpFees(s0).received - b0) : 0;
+            var be = b0 > 0 ? calcBreakEvenSell(b0) : 0;
             fc.textContent = "15% TP Fee Breakdown: Listing Fee (5%) " + formatCopper(Math.floor(s0 * 0.05)) + " + Exchange Fee (10%) " + formatCopper(Math.floor(s0 * 0.10)) + " | Break-Even Sell: " + formatCopper(be) + " → Net Flip: " + formatCopper(net);
           }
           renderDepthSvg(host, buys, sells);
