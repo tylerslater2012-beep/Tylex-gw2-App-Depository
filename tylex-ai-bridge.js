@@ -408,12 +408,24 @@
     return callProxy('help_search', {
       question: String(question || '').trim(),
       module: String(moduleOverride || runtimeState.moduleName)
-    }, { requireAdmin: true, timeoutMs: TIMEOUTS_MS.AI_TASK });
+    }, { requireAdmin: false, timeoutMs: TIMEOUTS_MS.AI_TASK });
   }
 
   // ==========================================================================
   // MISTS BIBLE SEARCH BAR HELPER
   // ==========================================================================
+  function rankFlips(params) {
+    var p = params || {};
+    var rows = Array.isArray(p.candidates) ? p.candidates.slice(0, 120) : [];
+    var wanted = Number(p.count);
+    var body = {
+      candidates: rows,
+      count: isFinite(wanted) ? Math.max(1, Math.min(25, Math.floor(wanted))) : 20
+    };
+    if (typeof p.goldBudget === 'number' && isFinite(p.goldBudget)) body.goldBudget = p.goldBudget;
+    return callProxy('rank_flips', body, { requireAdmin: false, timeoutMs: TIMEOUTS_MS.AI_TASK });
+  }
+
   function bindMistsBibleSearch(config) {
     var cfg = config || {};
     var formEl = typeof cfg.form === 'string' ? document.querySelector(cfg.form) : cfg.form;
@@ -745,6 +757,7 @@
   root.TylexAI = Object.freeze({
     version: VERSION,
     init: init,
+    rankFlips: rankFlips,
     escapeHtml: escapeHtml,
     getProxyUrl: getProxyUrl,
     setProxyUrl: setProxyUrl,

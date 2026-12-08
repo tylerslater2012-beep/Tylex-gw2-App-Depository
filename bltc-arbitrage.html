@@ -823,13 +823,13 @@
         <div class="bltc-header-row">
           <div>
             <div class="bltc-row-wrap">
-              <h3 class="bltc-col-title" style="font-size:0.9rem;">AI Top 10 Institutional Picks</h3>
+              <h3 class="bltc-col-title" style="font-size:0.9rem;">AI Top 20 Institutional Picks</h3>
               <span class="bltc-pill bltc-pill-blue" id="aiTop10StatusPill">Multi-Factor Ranked</span>
             </div>
             <span class="bltc-brief-sub">Balanced for order-book velocity, clean spreads (&ge;8 buy/sell depth), 15% TP tax net profit &amp; Tyrian seasonal confluence.</span>
           </div>
           <div class="bltc-row-wrap">
-            <button type="button" class="bltc-btn bltc-btn-primary bltc-btn-sm" data-action="verify-ai-top10">Verify Top 10 via AI</button>
+            <button type="button" class="bltc-btn bltc-btn-primary bltc-btn-sm" data-action="verify-ai-top10">Rank Top 20 via AI</button>
             <button type="button" class="bltc-btn bltc-btn-sm" id="btnToggleAiTop10" data-action="toggle-ai-top10">Collapse</button>
           </div>
         </div>
@@ -851,7 +851,7 @@
               </tr>
             </thead>
             <tbody id="aiTop10TableBody">
-              <tr><td colspan="10" class="bltc-empty">Computing AI Top 10 Picks...</td></tr>
+              <tr><td colspan="10" class="bltc-empty">Computing AI Top 20 Picks...</td></tr>
             </tbody>
           </table>
         </div>
@@ -3285,8 +3285,12 @@ function postDepositoryMessage(payload) {
         return td;
       }
 
-      /* TAB 1: QUICK PICKS + AI TOP 10 PICKS */
-      function getAiTop10Picks() {
+      /* TAB 1: QUICK PICKS + AI TOP 20 PICKS */
+      var AI_PICK_COUNT = 20;
+      var AI_POOL_SIZE = 60;
+      var AI_COOLDOWN_MS = 20000;
+
+      function scoreAiCandidates() {
         var candidates = state.auditedItems.filter(function (it) {
           if (it.dodgy) return false;
           if (lte(it.netProfit, 0)) return false;
@@ -3329,7 +3333,39 @@ function postDepositoryMessage(payload) {
           if (b.aiScore !== a.aiScore) return b.aiScore - a.aiScore;
           return b.item.netProfit - a.item.netProfit;
         });
-        return scored.slice(0, 10);
+        return scored;
+      }
+
+      function getAiTop10Picks() {
+        return scoreAiCandidates().slice(0, AI_PICK_COUNT);
+      }
+
+      function getDisplayedAiPicks() {
+        var pool = scoreAiCandidates().slice(0, AI_POOL_SIZE);
+        var ranked = state.aiTop10Ranked;
+        var out = [];
+        if (!Array.isArray(ranked) || ranked.length === 0) {
+          pool.slice(0, AI_PICK_COUNT).forEach(function (e) { out.push({ entry: e, ai: null }); });
+          return out;
+        }
+        var byId = {};
+        var used = {};
+        pool.forEach(function (e) { byId[e.item.id] = e; });
+        ranked.forEach(function (r) {
+          var e = byId[r.id];
+          if (e && !used[r.id] && lt(out.length, AI_PICK_COUNT)) {
+            used[r.id] = true;
+            out.push({ entry: e, ai: r });
+          }
+        });
+        pool.forEach(function (e) {
+          if (!lt(out.length, AI_PICK_COUNT)) return;
+          if (!used[e.item.id]) {
+            used[e.item.id] = true;
+            out.push({ entry: e, ai: null });
+          }
+        });
+        return out;
       }
 
       function renderAiTop10() {
@@ -3340,7 +3376,7 @@ function postDepositoryMessage(payload) {
         var noteEl = document.getElementById("aiTop10AiNote");
 
         if (wrap) wrap.classList.toggle("hidden", state.aiTop10Collapsed);
-        if (btn) btn.textContent = state.aiTop10Collapsed ? "Expand (10)" : "Collapse";
+        if (btn) btn.textContent = state.aiTop10Collapsed ? "Expand (" + AI_PICK_COUNT + ")" : "Collapse";
         if (pill) pill.textContent = state.aiTop10VerifiedLabel;
         if (noteEl) {
           if (state.aiTop10Note) {
@@ -3353,10 +3389,10 @@ function postDepositoryMessage(payload) {
         if (!tbody || state.aiTop10Collapsed) return;
 
         clearNode(tbody);
-        var top10 = getAiTop10Picks();
-        if (top10.length === 0) {
+        var rows = getDisplayedAiPicks();
+        if (rows.length === 0) {
           var tr0 = el("tr");
-          var td0 = el("td", "bltc-empty", state.auditedItems.length === 0 ? "Awaiting Live Sync to compute AI Top 10..." : "No items currently meet AI liquidity & spread floors.");
+          var td0 = el("td", "bltc-empty", state.auditedItems.length === 0 ? "Awaiting Live Sync to compute AI Top 20..." : "No items currently meet AI liquidity & spread floors.");
           td0.colSpan = 10;
           tr0.appendChild(td0);
           tbody.appendChild(tr0);
@@ -3364,7 +3400,8 @@ function postDepositoryMessage(payload) {
         }
 
         var needMeta = [];
-        top10.forEach(function (entry, idx) {
+        rows.forEach(function (row, idx) {
+          var entry = row.entry;
           var it = entry.item;
           if (!state.metaMap[it.id]) needMeta.push(it.id);
           var tr = el("tr");
@@ -3374,45 +3411,92 @@ function postDepositoryMessage(payload) {
           tr.appendChild(createNameTd(it.id, it.seasonal ? it.seasonal.name : null));
           tr.appendChild(createSignalTd(it.id, it));
           var tdTh = el("td");
+          tdTh.style.whiteSpace = "normal";
+          tdTh.style.minWidth = "220px";
           tdTh.appendChild(el("span", "bltc-pill " + (it.seasonal ? "bltc-pill-gold" : "bltc-pill-blue"), entry.thesis));
+          if (row.ai && row.ai.reason) tdTh.appendChild(el("div", "bltc-brief-sub", row.ai.reason));
+          if (row.ai && row.ai.risk) tdTh.appendChild(el("div", "bltc-brief-sub", "Risk: " + row.ai.risk));
           tr.appendChild(tdTh);
           tr.appendChild(el("td", "", formatCopper(it.buy)));
           tr.appendChild(el("td", "", formatCopper(it.sell)));
           tr.appendChild(el("td", "bltc-profit-pos", "+" + formatCopper(it.netProfit)));
           tr.appendChild(el("td", "", it.roi.toFixed(1) + "%"));
           tr.appendChild(el("td", "", it.buyQty.toLocaleString() + " / " + it.sellQty.toLocaleString()));
-          tr.appendChild(el("td", "", String(entry.aiScore)));
+          var scoreText = row.ai
+            ? ("AI #" + row.ai.rank + (row.ai.confidence ? (" (" + row.ai.confidence + ")") : "") + " • " + entry.aiScore)
+            : String(entry.aiScore);
+          tr.appendChild(el("td", "", scoreText));
           tbody.appendChild(tr);
         });
         if (needMeta.length > 0) hydrateItemMetadata(needMeta);
       }
 
       function verifyAiTop10WithBrain() {
-        var top10 = getAiTop10Picks();
-        if (top10.length === 0) return;
-        state.aiTop10VerifiedLabel = "Auditing Top 10...";
+        if (state.aiTop10Busy) return;
+        var now = Date.now();
+        if (lt(now - (state.aiTop10LastRun || 0), AI_COOLDOWN_MS)) {
+          state.aiTop10Note = "Please wait a few seconds before ranking again (AI request limits apply).";
+          renderAiTop10();
+          return;
+        }
+        var pool = scoreAiCandidates().slice(0, AI_POOL_SIZE);
+        if (pool.length === 0) return;
+
+        state.aiTop10Busy = true;
+        state.aiTop10LastRun = now;
+        state.aiTop10VerifiedLabel = "Ranking Top " + AI_PICK_COUNT + "...";
         renderAiTop10();
-        var itemSummary = top10.map(function (e, i) {
+
+        var candidates = pool.map(function (e) {
           var m = state.metaMap[e.item.id];
-          return "#" + (i + 1) + " " + (m ? m.name : ("Item #" + e.item.id)) + " (Net +" + formatCopper(e.item.netProfit) + ", ROI " + e.item.roi.toFixed(1) + "%, " + e.thesis + ")";
-        }).join("; ");
+          return {
+            id: e.item.id,
+            name: m && m.name ? m.name : ("Item #" + e.item.id),
+            buy: e.item.buy,
+            sell: e.item.sell,
+            profit: e.item.netProfit,
+            roi: e.item.roi,
+            supply: e.item.sellQty,
+            demand: e.item.buyQty,
+            score: e.aiScore
+          };
+        });
 
-        var payload = {
-          module: "bltc-arl",
-          version: state.version,
-          itemIds: top10.map(function (e) { return e.item.id; }),
-          recipeTree: top10.map(function (e) { return { itemId: e.item.id, aiScore: e.aiScore, thesis: e.thesis, netProfit: e.item.netProfit, roi: e.item.roi }; })
-        };
+        var call;
+        try {
+          call = (window.TylexAI && typeof window.TylexAI.rankFlips === "function")
+            ? window.TylexAI.rankFlips({ candidates: candidates, count: AI_PICK_COUNT })
+            : Promise.resolve({ ok: false, error: "Central AI bridge is not available." });
+        } catch (e) {
+          call = Promise.resolve({ ok: false, error: "Central AI bridge error." });
+        }
 
-        invokeCentralAi("Audit and rank these Top 10 GW2 Trading Post flips for 15% tax safety and liquidity: " + itemSummary, payload).then(function (resp) {
-          if (resp) {
-            state.aiTop10VerifiedLabel = "Central AI Brain: Verified";
-            var txt = typeof resp === "string" ? resp : (resp.summary || resp.message || "");
-            state.aiTop10Note = txt ? ("Central AI Brain: " + txt) : ("Central AI Brain verified all " + top10.length + " picks against live TP depth & 15% tax.");
+        Promise.resolve(call).catch(function () {
+          return { ok: false, error: "Central AI request failed." };
+        }).then(function (resp) {
+          var picks = resp && resp.ok && Array.isArray(resp.picks) ? resp.picks : [];
+          var ranked = [];
+          picks.forEach(function (p) {
+            var id = Number(p && p.id);
+            if (!isFinite(id) || lte(id, 0)) return;
+            ranked.push({
+              id: id,
+              rank: Number(p.rank) > 0 ? Number(p.rank) : (ranked.length + 1),
+              reason: String(p.reason || "").slice(0, 260),
+              risk: String(p.risk || "").slice(0, 200),
+              confidence: String(p.confidence || "").slice(0, 10)
+            });
+          });
+          if (ranked.length > 0) {
+            state.aiTop10Ranked = ranked;
+            state.aiTop10VerifiedLabel = "Central AI Brain: Ranked " + Math.min(ranked.length, AI_PICK_COUNT);
+            state.aiTop10Note = "Central AI Brain ranked these from " + candidates.length + " live terminal candidates. Prices and depth are your live Trading Post figures; the AI only orders and explains them.";
           } else {
-            state.aiTop10VerifiedLabel = "Local AI Verified (" + top10.length + "/10)";
-            state.aiTop10Note = "Local Multi-Factor Audit: Verified >=8 buy/sell order depth, clean spread ratios, and 15% TP tax net profit across all " + top10.length + " picks.";
+            state.aiTop10Ranked = null;
+            state.aiTop10VerifiedLabel = "Local Ranking (AI unavailable)";
+            state.aiTop10Note = (resp && resp.error ? String(resp.error).slice(0, 160) + " " : "") + "Showing the local multi-factor Top " + AI_PICK_COUNT + ".";
           }
+          state.aiTop10Busy = false;
           renderAiTop10();
         });
       }
