@@ -19,6 +19,8 @@
     GW2_BUILD_ID: 'tylex_gw2_build_id'
   };
 
+  var PINNED_DEPLOYMENT_ID = 'AKfycby2tmKSwGoepKPa5T5s4NTzEzF9oOvAtA6kHmkBYyqOMO7IAU6zX4eaHd6fm3H8AIwxmw';
+
   var ALLOWED_PROXY_HOSTS = [
     'script.google.com',
     'script.googleusercontent.com'
@@ -27,8 +29,7 @@
   var ALLOWED_POSTMESSAGE_HOSTS = [
     'tylexgw2depository.com',
     'www.tylexgw2depository.com',
-    'tylerslater2012-beep.github.io',
-    'sites.google.com'
+    'tylerslater2012-beep.github.io'
   ];
 
   var TIMEOUTS_MS = {
@@ -98,7 +99,11 @@
       var parsed = new URL(String(rawUrl || '').trim());
       if (parsed.protocol !== 'https:') return false;
       var host = parsed.hostname.toLowerCase();
-      return ALLOWED_PROXY_HOSTS.indexOf(host) !== -1;
+      if (ALLOWED_PROXY_HOSTS.indexOf(host) === -1) return false;
+      if (host === 'script.google.com') {
+        return parsed.pathname.indexOf('/macros/s/' + PINNED_DEPLOYMENT_ID + '/') === 0;
+      }
+      return true;
     } catch (e) {
       return false;
     }
@@ -121,7 +126,6 @@
       if (parsed.protocol !== 'https:') return false;
       var host = parsed.hostname.toLowerCase();
       if (ALLOWED_POSTMESSAGE_HOSTS.indexOf(host) !== -1) return true;
-      if (host.slice(-22) === '.googleusercontent.com') return true;
       return false;
     } catch (e) {
       return false;
@@ -159,13 +163,7 @@
       runtimeState.adminSecretMem = cleanSess;
       return cleanSess;
     }
-    var perm = SafeStore.get('tylex_ai_admin_secret', false);
-    var cleanPerm = perm ? sanitizeSecretInput(perm) : '';
-    if (cleanPerm) {
-      runtimeState.adminSecretMem = cleanPerm;
-      SafeStore.set(STORAGE_KEYS.ADMIN_SECRET_SESSION, cleanPerm, true);
-      return cleanPerm;
-    }
+    SafeStore.remove('tylex_ai_admin_secret', false);
     return '';
   }
 
@@ -174,7 +172,7 @@
     runtimeState.adminSecretMem = clean;
     if (clean) {
       SafeStore.set(STORAGE_KEYS.ADMIN_SECRET_SESSION, clean, true);
-      SafeStore.set('tylex_ai_admin_secret', clean, false);
+      SafeStore.remove('tylex_ai_admin_secret', false);
     } else {
       SafeStore.remove(STORAGE_KEYS.ADMIN_SECRET_SESSION, true);
       SafeStore.remove('tylex_ai_admin_secret', false);
@@ -197,7 +195,8 @@
       STORAGE_KEYS.ADMIN_SECRET_SESSION,
       'tylex_ai_admin_secret',
       STORAGE_KEYS.LOCAL_REPORTS,
-      STORAGE_KEYS.GW2_API_KEY
+      STORAGE_KEYS.GW2_API_KEY,
+      STORAGE_KEYS.GW2_BUILD_ID
     ];
     for (var i = 0; keysToClear.length > i; i += 1) {
       SafeStore.remove(keysToClear[i], false);
