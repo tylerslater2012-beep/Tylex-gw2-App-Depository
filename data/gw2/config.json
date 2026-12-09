@@ -1,0 +1,11 @@
+{
+  "since": "2025-10-28",
+  "maxBuildsPerRun": 40,
+  "maxAiBuildsPerRun": 30,
+  "metabattleCategories": [
+    {
+      "url": "https://metabattle.com/wiki/Category:WvW_Roaming_builds",
+      "styles": ["Roaming"]
+    }
+  ]
+}
