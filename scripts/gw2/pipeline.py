@@ -160,7 +160,7 @@ def parse_date(text):
 
 
 def patch_ledger(cfg, state, force):
-    q = urllib.parse.urlencode({"action": "query", "list": "allpages", "apprefix": "Game updates/", "aplimit": 500, "format": "json", "formatversion": 2})
+    q = urllib.parse.urlencode({"action": "query", "list": "allpages", "apprefix": "Game updates/", "apfrom": "Game updates/" + cfg["since"], "aplimit": 500, "format": "json", "formatversion": 2})
     titles = json.loads(http(WIKI + "?" + q)[0])["query"]["allpages"]
     today = datetime.date.today()
     done, records = state.setdefault("pages", {}), []
@@ -206,7 +206,7 @@ def metabattle(cfg, state):
                 continue
             code = re.search(r"\[&DQ[A-Za-z0-9+/=]{20,}\]", text)
             upd = re.search(r"last updated on\s+([A-Z][a-z]+ \d{1,2}, \d{4})", text)
-            pat = re.search(r"up to date for the\s+([A-Z][a-z]+ \d{1,2}, \d{4}) patch", text)
+            pat = re.search(r"up to date for the\s+([A-Z][a-z]+ \d{1,2}, \d{4})\s+patch", text)
             title = re.search(r"#\s*(.+?)\s{2,}", text)
             out.append({"source": "MetaBattle (CC BY-SA)", "url": "https://metabattle.com" + l, "name": urllib.parse.unquote(l.split("Build:", 1)[1]).replace("_", " "),
                         "styles": cat["styles"], "templateCode": code.group(0) if code else None,
