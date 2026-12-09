@@ -1,0 +1,45 @@
+name: GW2 data refresh
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Re-read every patch page"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gw2-data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Refresh data
+        env:
+          AI_API_URL: ${{ secrets.AI_API_URL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [ "$FORCE" = "true" ]; then python scripts/gw2/pipeline.py --force; else python scripts/gw2/pipeline.py; fi
+      - name: Publish to data-refresh branch
+        run: |
+          git config user.name "gw2-data-bot"
+          git config user.email "gw2-data-bot@users.noreply.github.com"
+          git checkout -B data-refresh
+          git add data/gw2
+          if git diff --cached --quiet; then echo "No data changes"; exit 0; fi
+          git commit -m "Refresh GW2 data"
+          git push --force origin data-refresh
