@@ -69,6 +69,36 @@
         pinSalt: "",
         pinVersion: 0,
         pinHint: ""
+      },
+      {
+        id: "ai-admin-console",
+        name: "Central AI Brain & Admin Suite",
+        version: "AI Admin Module",
+        fileVersion: "v2.2.1",
+        category: "AI & Administration",
+        accessMode: "whitelist",
+        fileHint: "ai-admin.html",
+        description: "Owner admin console for the Central AI Brain: proxy and bridge settings, diagnostics and admin tools for the Depository.",
+        trusted: true,
+        pinHash: "",
+        pinSalt: "",
+        pinVersion: 0,
+        pinHint: ""
+      },
+      {
+        id: "builds-generator-mists-bible",
+        name: "Builds Generator & The Mists Bible",
+        version: "Builds Module",
+        fileVersion: "v3.27.1",
+        category: "Builds & WvW",
+        accessMode: "public",
+        fileHint: "builds_generator_the_mists_bible.html",
+        description: "All-profession build lab and WvW playbook.",
+        trusted: true,
+        pinHash: "",
+        pinSalt: "",
+        pinVersion: 0,
+        pinHint: ""
       }
     ];
 
