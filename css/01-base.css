@@ -1,0 +1,344 @@
+/* Tylex' GW2 App Depository - stylesheet 1 of 6: Design tokens, page layout, header, apps dropdown, badges, buttons, admin workbench, vault cards, tables.
+   Linked from index.html. The files are applied in number order; keep that order.
+   Moved unchanged from the old single-file index.html (style lines 1-341). */
+    /* Design tokens: obsidian/gold Guild Wars 2 theme */
+    :root {
+      --bg-obsidian: #080b11;
+      --bg-panel: #0f1420;
+      --bg-card: #141b2b;
+      --bg-elevated: #1b2438;
+      --border-subtle: rgba(245, 215, 110, 0.34);
+      --border-strong: rgba(250, 204, 21, 0.72);
+      --gold: #facc15;
+      --gold-bright: #fef08a;
+      --crimson: #9e2a2b;
+      --crimson-bright: #f87171;
+      --emerald: #2ea06c;
+      --emerald-bright: #6ee7b7;
+      --sky: #bae6fd;
+      --amber: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --radius: 11px;
+      --shadow-card: 0 8px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #070a10;
+      background-image: none;
+      color: var(--text-main);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    /* Removed fixed mask-image body::before to prevent scroll software-compositing stutter */
+
+
+    #gw2ScenicBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: #070a10;
+      background-position: center top;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 1;
+      contain: strict;
+      will-change: transform;
+      transform: translateZ(0);
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    /* Shell layout: centered on Depository pages, full-bleed when viewing an App */
+    .dep-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .dep-shell.app-full-bleed {
+      max-width: 100%;
+      padding: 8px 10px;
+      gap: 8px;
+      min-height: 100vh;
+    }
+
+    /* Consolidated Single Top Navigation Header */
+    .suite-header {
+      background: linear-gradient(135deg, rgba(20, 27, 43, 0.96), rgba(13, 18, 29, 0.98));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+    }
+    .suite-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .suite-title {
+      margin: 2px 0 0;
+      font-size: 1.24rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--gold-bright);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .suite-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+    .nav-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 9px 14px;
+      min-height: 40px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .nav-btn:hover { border-color: var(--gold-bright); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(158, 42, 43, 0.24));
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
+    /* Apps Dropdown with Hover Bridge */
+    .apps-dd-wrap { position: relative; display: inline-block; }
+    .apps-dd-menu {
+      display: none;
+      position: fixed;
+      top: 68px;
+      right: 16px;
+      min-width: 280px;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100vh - 90px);
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--gold-bright);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78);
+      z-index: 950;
+    }
+    .apps-dd-wrap:hover .apps-dd-menu,
+    .apps-dd-wrap.open .apps-dd-menu { display: block; }
+    .apps-dd-wrap::after {
+      content: "";
+      position: fixed;
+      top: 40px;
+      right: 12px;
+      width: 280px;
+      height: 36px;
+      background: transparent;
+      display: none;
+      z-index: 940;
+    }
+    .apps-dd-wrap:hover::after,
+    .apps-dd-wrap.open::after { display: block; }
+    .apps-dd-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 10px;
+      min-height: 40px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .apps-dd-item:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-subtle);
+      color: var(--gold-bright);
+    }
+    .apps-dd-sep { height: 1px; background: var(--border-subtle); margin: 4px 2px; }
+
+    /* Badges & Buttons */
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-bright);
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-btn {
+      cursor: pointer;
+    }
+    .badge-btn:hover { border-color: var(--gold-bright); background: rgba(212, 175, 55, 0.24); }
+    .badge-ok { background: rgba(46, 160, 108, 0.18); border-color: rgba(72, 213, 151, 0.5); color: var(--emerald-bright); }
+    .badge-lock { background: rgba(158, 42, 43, 0.24); border-color: rgba(224, 82, 84, 0.55); color: #fecdd3; }
+    .badge-pin { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; }
+    .badge-mod-lock { background: rgba(14, 116, 144, 0.42); border-color: rgba(125, 211, 252, 0.65); color: var(--sky); }
+    .sub { color: var(--text-muted); font-size: 0.82rem; }
+
+    .input, .select {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 9px 11px;
+      min-height: 40px;
+      font-size: 0.84rem;
+      min-width: 190px;
+    }
+    .input:focus, .select:focus { outline: none; border-color: var(--gold-bright); }
+
+    .btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 12px;
+      min-height: 38px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .btn:hover { border-color: var(--gold-bright); background: #232e47; }
+    .btn-gold { background: linear-gradient(135deg, #b88c24, #d4af37); color: #090d14; border-color: var(--gold-bright); font-weight: 700; }
+    .btn-emerald { background: linear-gradient(135deg, #1d7a51, var(--emerald)); color: #ecfdf5; border-color: var(--emerald-bright); font-weight: 700; }
+    .btn-sky { background: rgba(2, 132, 199, 0.34); color: #f0f9ff; border-color: rgba(125, 211, 252, 0.72); font-weight: 700; }
+    .btn-amber { background: rgba(245, 158, 11, 0.2); color: #fde68a; border-color: rgba(245, 158, 11, 0.55); font-weight: 700; }
+    .btn-crimson { background: linear-gradient(135deg, #7a1f20, var(--crimson)); border-color: var(--crimson-bright); color: #fff; }
+
+    /* Owner Admin & Packager Workbench */
+    .admin-workbench {
+      background: linear-gradient(135deg, rgba(32, 18, 26, 0.95), rgba(19, 14, 24, 0.98));
+      border: 1px solid rgba(224, 82, 84, 0.65);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+    }
+    .admin-workbench.open { display: flex; }
+    .admin-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .admin-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mod-lock-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      align-items: center;
+    }
+    .mod-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .mod-pill.unlocked { border-color: var(--emerald-bright); background: rgba(46, 160, 108, 0.16); color: var(--emerald-bright); }
+    .mod-pill.locked { border-color: rgba(125, 211, 252, 0.65); color: var(--sky); }
+
+    /* Vault, Audit Strip & Directory Cards */
+    .vault-card, .dir-card, .api-explorer-shell, .audit-strip-card {
+      background: rgba(15, 20, 32, 0.74);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .api-explorer-shell { border-color: var(--border-strong); gap: 14px; }
+    .audit-strip-card { border-color: rgba(56, 189, 248, 0.35); gap: 10px; }
+    .audit-pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .vault-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .vault-grid, .api-snap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .tele-tile, .snap-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .tele-label { font-size: 0.69rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    .tele-val { font-size: 0.96rem; font-weight: 700; color: var(--gold-bright); word-break: break-word; }
+    .tele-sub { font-size: 0.74rem; color: var(--text-muted); }
+
+    /* Tables & Subtabs */
+    .app-page-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 4px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .subtab-bar { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px; }
+    .subtab-btn { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px 13px; min-height: 38px; font-size: 0.82rem; font-weight: 700; }
+    .subtab-btn.active { background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(56, 189, 248, 0.18)); border-color: var(--gold-bright); color: var(--gold-bright); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 9px; background: var(--bg-card); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.06); white-space: nowrap; }
+    th { color: var(--gold-bright); background: rgba(212, 175, 55, 0.08); }
+    .gold-amt { color: var(--gold-bright); font-weight: 700; }
+    .em-amt { color: var(--emerald-bright); font-weight: 700; }
+    .sky-amt { color: var(--sky); font-weight: 700; }
+    .item-icon { width: 26px; height: 26px; border-radius: 5px; border: 1px solid var(--border-subtle); object-fit: cover; background: var(--bg-obsidian); vertical-align: middle; }
+    .clickable-row { cursor: pointer; transition: background 0.14s ease; }
+    .clickable-row:hover { background: rgba(212, 175, 55, 0.11); }
+    .ach-bit-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px; margin-top: 8px; }
+    .ach-bit-item { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 7px; padding: 6px 9px; font-size: 0.78rem; display: flex; align-items: center; gap: 6px; }
+    .ach-bit-item.done { border-color: rgba(72, 213, 151, 0.5); color: var(--emerald-bright); }
+
+    /* Live GW2 Wiki Event Timers Page */
