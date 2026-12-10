@@ -1,0 +1,156 @@
+/* Tylex' GW2 App Depository - stylesheet 5 of 6: To Do List and Daily Tasks pages.
+   Linked from index.html. The files are applied in number order; keep that order.
+   Moved unchanged from the old single-file index.html (style lines 922-1074). */
+    .todo-shell {
+      background: rgba(15, 20, 32, 0.84);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .todo-add-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .todo-search-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .todo-cand-card {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .daily-condensed-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 8px;
+      padding: 10px 12px 12px;
+    }
+    .daily-cond-card {
+      background: linear-gradient(145deg, rgba(18, 25, 40, 0.95), rgba(13, 19, 31, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      min-height: 50px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+    .daily-cond-card:hover {
+      border-color: rgba(245, 215, 110, 0.72);
+      background: linear-gradient(145deg, rgba(26, 36, 56, 0.98), rgba(18, 25, 40, 0.98));
+    }
+    .daily-cond-card.is-done {
+      opacity: 0.76;
+      border-color: rgba(72, 213, 151, 0.48);
+      background: linear-gradient(145deg, rgba(17, 34, 32, 0.88), rgba(13, 24, 25, 0.95));
+    }
+    .daily-cond-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .daily-cond-icon-wrap {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: rgba(8, 12, 20, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--gold-bright);
+    }
+    .daily-cond-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #f3e2a8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+    .daily-cond-sub {
+      font-size: 0.71rem;
+      color: #a4b2c9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+    .daily-cond-card.is-done .daily-cond-title {
+      text-decoration: line-through;
+      color: var(--emerald-bright);
+    }
+    .todo-list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .todo-item-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.14s ease, opacity 0.14s ease;
+    }
+    .todo-item-card:hover { border-color: var(--border-strong); }
+    .todo-item-card.is-done {
+      opacity: 0.72;
+      border-color: rgba(72, 213, 151, 0.45);
+      background: linear-gradient(135deg, rgba(18, 32, 30, 0.85), rgba(18, 25, 38, 0.94));
+    }
+    .todo-item-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+      cursor: pointer;
+    }
+    .todo-item-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+    .todo-item-card.is-done .todo-item-title {
+      text-decoration: line-through;
+      color: var(--emerald-bright);
+    }
+    .todo-item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    /* App Directory & Full-Bleed App Container */
