@@ -2,40 +2,49 @@
 
 ## Goal
 
-Split the roughly 5 MB `index.html` into smaller, easier-to-review files
-without changing how the live site looks or works. Keep the Map and Wiki
-buttons, links between apps, and existing direct URLs working.
+Keep the site in small, easy-to-review files without changing how the live
+site looks or works. Keep the Map and Wiki buttons, links between apps, and
+existing direct URLs working.
 
-A file split alone does not make the site faster. To improve first load,
-identify what the landing page does not need immediately, defer loading it
-where practical, and measure the result before claiming a speed gain.
+## Status
+
+The roughly 5 MB `index.html` has been split. `STRUCTURE.md` is the map of
+the result: which file holds what, how the page starts, and the rules for
+editing the parts. Read it before changing the shell.
 
 ## File layout
 
-- `index.html`: Current starting point. Keep the page shell and shared
-  navigation here during the initial split.
+- `index.html`: Page skeleton (header, navigation, admin workbench, pop-up
+  window, footer) and links to the files below.
+- `css/`: The stylesheets, applied in number order.
+- `js/shell-loader.js`: Downloads the shell parts, joins them in order into
+  one private function and runs them. Holds the list of parts.
+- `js/shell/`: The shell script, one file per section.
+- `js/shell-hook.js`: The AI bridge / module script hook.
+- `assets/themes/`: Theme background pictures, one file per theme.
+- `STRUCTURE.md`: The file map and editing rules.
 - `PROJECT-NOTES.md`: This plan, verification checklist, and open questions.
 - `.github/copilot-instructions.md`: Rules for Copilot when working in this
   repository.
-- Extracted files: Choose paths after mapping the existing code. Keep modules
-  small enough to review comfortably. Do not introduce a new build system
-  as part of the first extraction.
+- Module `.html` files in the repo root: unchanged by the split.
 
-## Refactor plan
+There is no build system. Do not introduce one without the owner's approval.
 
-1. Map the app sections, embedded data, shared code, and navigation in
-   `index.html`. Note which sections depend on the same data, element IDs,
-   event handlers, or initialization order.
-2. Pick one small, self-contained section for the first pull request.
-   Move it without changing behavior or data. Treat any later change to
-   when files load as a separate task, so regressions are easier to trace.
-3. Review the diff for unexpected changes, then test the branch in a
+## Working on the split files
+
+1. Find the file in `STRUCTURE.md` and change only that file where possible.
+2. Move or change one section per pull request, so regressions are easy to
+   trace.
+3. Run `node scripts/audit-security.js`. It must end with "OK".
+4. Review the diff for unexpected changes, then test the branch in a
    browser preview before merging. Record what passed and what was not
    tested in the pull request.
-4. Repeat one section at a time. If embedded data is a good candidate for
-   extraction, preserve its structure and values, and verify that every
-   app using it still works. Do not migrate a backend database as part of
-   this refactor.
+
+Possible later tasks (each needs the owner's approval first):
+
+- Cut the single long click handler in `js/shell/38-click-actions.js` into
+  one handler per page.
+- Load a page's part only when that page is first opened.
 
 ## Before merging each pull request
 
@@ -61,8 +70,5 @@ where practical, and measure the result before claiming a speed gain.
 
 ## Open questions
 
-- Which section has the fewest dependencies and is best for the first move?
-- Which embedded data is shared across apps, and which belongs to just one?
-- Which existing URLs, section IDs, and Map/Wiki link parameters need to
-  stay unchanged?
 - How will we preview and test each branch before it reaches the live site?
+- Should the shell version number be raised for the split release?
