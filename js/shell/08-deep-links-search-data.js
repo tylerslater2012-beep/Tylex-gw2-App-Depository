@@ -1,0 +1,307 @@
+/* ============================================================================
+   Tylex' GW2 App Depository - shell part 08 of 44: deep-links-search-data
+   Deep links between modules; Universal Search categories and wiki search sync.
+   Loaded by js/shell-loader.js, which joins every part, in order, into ONE
+   private function. Names defined in any part can be used in every other part.
+   Do not wrap this file in a function of its own.
+   Moved from the old single-file index.html, lines 3302-3600.
+   ============================================================================ */
+    /* Cross-Module Deep-Link Contract (TYLEX_GW2_DEEP_LINK) for Achievement Hunter & Future Modules */
+    function findAchievementHunterApp() {
+      for (var i = 0; state.apps.length > i; i += 1) {
+        var a = state.apps[i];
+        if (!a) continue;
+        if (Array.isArray(a.handles) && a.handles.indexOf("achievement") !== -1) return a;
+        var hay = (String(a.id || "") + " " + String(a.name || "") + " " + String(a.category || "") + " " + String(a.fileHint || "")).toLowerCase();
+        if (hay.indexOf("achievement") !== -1 || hay.indexOf("collection hunter") !== -1 || hay.indexOf("ach-hunter") !== -1) return a;
+      }
+      return null;
+    }
+
+    function findCraftGuideApp() {
+      for (var i = 0; state.apps.length > i; i += 1) {
+        var a = state.apps[i];
+        if (!a) continue;
+        if (Array.isArray(a.handles) && (a.handles.indexOf("craft") !== -1 || a.handles.indexOf("crafting") !== -1)) return a;
+        var hay = (String(a.id || "") + " " + String(a.name || "") + " " + String(a.category || "") + " " + String(a.fileHint || "")).toLowerCase();
+        if (hay.indexOf("craft guide") !== -1 || hay.indexOf("craft ledger") !== -1 || hay.indexOf("crafting") !== -1) return a;
+      }
+      return null;
+    }
+
+    function handleOpenInCraftGuide(todoId) {
+      var list = state.todo.items || [];
+      var item = list.find(function (x) { return x && x.id === todoId; });
+      if (!item) return;
+      var mc = computeTodoMaterialsCost(item);
+      var craftApp = findCraftGuideApp();
+      if (craftApp && isAppPayloadReady(craftApp) && isAppUnlocked(craftApp)) {
+        state.pendingDeepLink = {
+          targetAppId: craftApp.id,
+          entityType: "craft-guide",
+          todoId: item.id,
+          title: item.title,
+          itemId: Number(item.itemId || 0),
+          useOwnedMaterials: item.useOwnedMaterials !== false,
+          materialsCost: mc,
+          queuedAt: Date.now()
+        };
+        state.activeAppId = craftApp.id;
+        state.viewMode = "app-page";
+        state.pinErrorMsg = "";
+        var awCg = document.getElementById("appsDdWrap");
+        if (awCg) awCg.classList.remove("open");
+        renderAll();
+        dispatchPendingDeepLink();
+        showToast("Opening " + item.title + " in " + craftApp.name + "...");
+        return;
+      }
+      openTodoDetailModal(todoId);
+      showToast(craftApp
+        ? ("Craft module (" + craftApp.name + ") is locked or awaiting HTML attachment — showing full recipe & cost breakdown here.")
+        : "Craft Guide module not added yet — showing full recipe & cost breakdown here.");
+    }
+
+    function isAppPayloadReady(app) {
+      if (!app) return false;
+      var st = state.payloadStatus[app.id];
+      return st === "BUNDLED" || st === "ATTACHED (IDB)" || st === "REPO FILE";
+    }
+
+    function findInteractiveMapApp() {
+      for (var i = 0; state.apps.length > i; i += 1) {
+        var a = state.apps[i];
+        if (!a) continue;
+        if (a.id === "tyria-interactive-map" || (Array.isArray(a.handles) && (a.handles.indexOf("map") !== -1 || a.handles.indexOf("world-map") !== -1))) return a;
+        var hay = (String(a.id || "") + " " + String(a.name || "") + " " + String(a.category || "") + " " + String(a.fileHint || "")).toLowerCase();
+        if (hay.indexOf("interactive map") !== -1 || hay.indexOf("world map") !== -1 || hay.indexOf("tyria-interactive-map") !== -1) return a;
+      }
+      return null;
+    }
+
+    function routeDeepLinkToModule(targetApp, linkObj, fallbackTitle, fallbackHtml) {
+      if (targetApp && isAppPayloadReady(targetApp) && isAppUnlocked(targetApp)) {
+        state.pendingDeepLink = Object.assign({
+          targetAppId: targetApp.id,
+          queuedAt: Date.now()
+        }, linkObj || {});
+        state.activeAppId = targetApp.id;
+        state.viewMode = "app-page";
+        state.pinErrorMsg = "";
+        var aw = document.getElementById("appsDdWrap");
+        if (aw) aw.classList.remove("open");
+        renderAll();
+        dispatchPendingDeepLink();
+        return true;
+      }
+      openModal(fallbackTitle || "Module Standby", fallbackHtml || (
+        "<div style='display:flex;flex-direction:column;gap:10px'>" +
+        "<div class='sub'>The target module is either locked or awaiting its standalone .html attachment in Owner Admin Mode.</div>" +
+        "<div style='display:flex;justify-content:flex-end'><button type='button' class='btn btn-gold' data-action='close-modal'>OK</button></div></div>"
+      ));
+      return false;
+    }
+
+    function handleShowItemOnMap(itemId, itemName, layerKey, defaultQty) {
+      var idN = Number(itemId || 0);
+      var nmStr = String(itemName || (idN > 0 && state.itemCatalog[idN] ? state.itemCatalog[idN].name : "") || ("Item #" + idN));
+      var mapApp = findInteractiveMapApp();
+      var lKey = layerKey || "vendors";
+      var qQty = Math.max(1, Number(defaultQty || 1));
+      var ok = routeDeepLinkToModule(
+        mapApp,
+        {
+          entityType: "map-npc-vendor",
+          itemId: idN,
+          itemName: nmStr,
+          layerKey: lKey,
+          enableLayers: [lKey, "waypoints"],
+          defaultQty: qQty,
+          query: nmStr
+        },
+        "Show on Map — " + nmStr,
+        "<div style='display:flex;flex-direction:column;gap:10px'>" +
+        "<div class='sub'>Target: <strong style='color:var(--gold-bright)'>" + escapeHtml(nmStr) + "</strong>" + (idN > 0 ? (" (#" + idN + ")") : "") + " • Requested Layer: <code>" + escapeHtml(lKey) + "</code> • Multi-buy Qty: <strong>" + qQty + "</strong>.</div>" +
+        "<div class='sub'>Attach and unlock the <strong>Tyria &amp; Expansions Interactive Map</strong> module in Admin Mode to highlight matching NPCs, vendor costs, multi-buy totals, and nearest waypoints on the map.</div>" +
+        "<div style='display:flex;justify-content:flex-end'><button type='button' class='btn btn-gold' data-action='close-modal'>Close</button></div></div>"
+      );
+      if (ok) showToast("Opening " + nmStr + " on Interactive Map (" + lKey + " layer)...");
+    }
+
+    function handleOpenItemInCrafter(itemId, itemName, qty) {
+      var idN = Number(itemId || 0);
+      var nmStr = String(itemName || (idN > 0 && state.itemCatalog[idN] ? state.itemCatalog[idN].name : "") || ("Item #" + idN));
+      var craftApp = findCraftGuideApp();
+      var qNum = Math.max(1, Number(qty || 1));
+      var ok = routeDeepLinkToModule(
+        craftApp,
+        {
+          entityType: "craft-item",
+          itemId: idN,
+          itemName: nmStr,
+          qty: qNum,
+          query: nmStr
+        },
+        "Item Crafter — " + nmStr,
+        "<div style='display:flex;flex-direction:column;gap:10px'>" +
+        "<div class='sub'>Target Item: <strong style='color:var(--gold-bright)'>" + escapeHtml(nmStr) + "</strong>" + (idN > 0 ? (" (#" + idN + ")") : "") + " • Qty: <strong>" + qNum + "</strong>.</div>" +
+        "<div class='sub'>Attach and unlock the <strong>GW2 Recursive Item Crafter</strong> module in Admin Mode to run full owned-vs-buy breakdowns, refining/component/gift steps, non-tradable paths, and NPC multi-buy calculations.</div>" +
+        "<div style='display:flex;justify-content:flex-end'><button type='button' class='btn btn-gold' data-action='close-modal'>Close</button></div></div>"
+      );
+      if (ok) showToast("Opening " + nmStr + " in Item Crafter...");
+    }
+
+    var ITEM_SEARCH_CATEGORIES = [
+      { key: "all", label: "Everything" },
+      { key: "achievement", label: "Achievements" },
+      { key: "collection", label: "Collections" },
+      { key: "item", label: "All Items" },
+      { key: "npc", label: "NPCs & Vendors" },
+      { key: "waypoint", label: "Waypoints" },
+      { key: "location", label: "Locations & Maps" },
+      { key: "heropoint", label: "Hero Points" },
+      { key: "CraftingMaterial", label: "Crafting Materials" },
+      { key: "Consumable", label: "Consumables & Food" },
+      { key: "Weapon", label: "Weapons" },
+      { key: "Armor", label: "Armor" },
+      { key: "Trinket", label: "Trinkets" },
+      { key: "UpgradeComponent", label: "Upgrades, Runes & Infusions" }
+    ];
+
+    var stateWikiSearchCache = Object.create(null);
+
+    function normalizeSearchCategoryLabel(itemType) {
+      var t = String(itemType || "");
+      if (t === "Bag") return "Container";
+      if (t === "Gathering" || t === "Tool" || t === "JadeTechModule" || t === "PowerCore" || t === "Relic") return "Gizmo";
+      if (t === "Junk" || t === "Key" || t === "MiniPet" || t === "CraftingRecipe") return "Trophy";
+      return t || "Item";
+    }
+
+    function classifyWikiEntityType(titleStr, snippetStr) {
+      var tLow = String(titleStr || "").toLowerCase();
+      var sLow = String(snippetStr || "").toLowerCase();
+      if (tLow.indexOf("collection") !== -1 || sLow.indexOf("collection achievement") !== -1 || sLow.indexOf("is a collection") !== -1) {
+        return { kind: "collection", catKey: "collection", typeLabel: "Collection", mapLayer: "pois" };
+      }
+      if (tLow.indexOf("achievement") !== -1 || sLow.indexOf("achievement") !== -1) {
+        return { kind: "achievement", catKey: "achievement", typeLabel: "Achievement", mapLayer: "pois" };
+      }
+      if (tLow.indexOf("hero challenge") !== -1 || tLow.indexOf("hero point") !== -1 || sLow.indexOf("hero challenge") !== -1 || sLow.indexOf("hero point") !== -1) {
+        return { kind: "heropoint", catKey: "heropoint", typeLabel: "Hero Point", mapLayer: "heropoints" };
+      }
+      if (tLow.indexOf("waypoint") !== -1 || sLow.indexOf("waypoint") !== -1) {
+        return { kind: "waypoint", catKey: "waypoint", typeLabel: "Waypoint", mapLayer: "waypoints" };
+      }
+      if (tLow.indexOf("merchant") !== -1 || tLow.indexOf("vendor") !== -1 || tLow.indexOf("trader") !== -1 || tLow.indexOf("trainer") !== -1 || tLow.indexOf("npc") !== -1 || sLow.indexOf("is a merchant") !== -1 || sLow.indexOf("sells ") !== -1 || sLow.indexOf("vendor") !== -1) {
+        return { kind: "npc", catKey: "npc", typeLabel: "NPC / Vendor", mapLayer: "vendors" };
+      }
+      return { kind: "location", catKey: "location", typeLabel: "Location / Guide", mapLayer: "pois" };
+    }
+
+    function matchesSearchCategory(entry, catKey) {
+      if (!catKey || catKey === "all") return true;
+      var k = entry && entry.kind ? entry.kind : "item";
+      if (catKey === "item") return k === "item";
+      if (k === "achievement" || k === "collection" || k === "npc" || k === "waypoint" || k === "location" || k === "heropoint") {
+        return entry.catKey === catKey;
+      }
+      return entry.catKey === catKey;
+    }
+
+    function syncWikiEntitiesAndDetails(queryStr) {
+      var q = String(queryStr || "").trim();
+      if (2 > q.length) return Promise.resolve([]);
+      var cacheKey = q.toLowerCase();
+      if (stateWikiSearchCache[cacheKey]) return Promise.resolve(stateWikiSearchCache[cacheKey]);
+
+      var qSearch = q;
+      var qLow = q.toLowerCase();
+      if (qLow.indexOf("waypoint") === -1 && qLow.indexOf("hero") === -1 && qLow.indexOf("npc") === -1) {
+        qSearch = q;
+      }
+
+      var apiUrl = WIKI_API + "?action=query&generator=search&gsrsearch=" + encodeURIComponent(qSearch) +
+        "&gsrlimit=12&prop=extracts|pageimages&exintro=1&explaintext=1&exsentences=2&piprop=thumbnail&pithumbsize=48&format=json&formatversion=2&origin=*";
+
+      return fetchWithTimeout(apiUrl, {}, 8500)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var pages = (j && j.query && Array.isArray(j.query.pages)) ? j.query.pages : [];
+          var parsedCards = [];
+          for (var i = 0; pages.length > i; i += 1) {
+            var pg = pages[i];
+            if (!pg || !pg.title || pg.missing) continue;
+            var title = String(pg.title || "").trim();
+            var extract = String(pg.extract || "").replace(/\s+/g, " ").trim();
+            var info = classifyWikiEntityType(title, extract);
+            var thumbUrl = (pg.thumbnail && pg.thumbnail.source && isValidRenderUrl(pg.thumbnail.source))
+              ? pg.thumbnail.source
+              : FALLBACK_ICON;
+            parsedCards.push({
+              kind: info.kind,
+              id: 0,
+              name: title,
+              rarity: info.kind === "heropoint" ? "Ascended" : (info.kind === "waypoint" ? "Rare" : "Fine"),
+              type: info.typeLabel,
+              catKey: info.catKey,
+              mapLayer: info.mapLayer,
+              description: extract || (info.typeLabel + " on GW2 Wiki."),
+              icon: thumbUrl,
+              sellPrice: 0,
+              buyPrice: 0,
+              owned: 0,
+              hasRecipe: false,
+              wikiUrl: buildWikiPageUrl(title)
+            });
+          }
+          stateWikiSearchCache[cacheKey] = parsedCards;
+          return parsedCards;
+        })
+        .catch(function () { return []; });
+    }
+
+    function buildLocalItemCards(idsList, catKey) {
+      var cards = [];
+      (idsList || []).forEach(function (idN) {
+        var m = state.itemCatalog[idN] || {};
+        if (!matchesSearchCategory({ kind: "item", catKey: normalizeSearchCategoryLabel(m.type) }, catKey)) return;
+        var tp = state.tpPrices[idN] || null;
+        var sellP = tp && tp.sells ? Number(tp.sells.unit_price || 0) : 0;
+        var buyP = tp && tp.buys ? Number(tp.buys.unit_price || 0) : 0;
+        var owned = countOwnedItemQtyAcrossAccount(idN);
+        var hasRec = Boolean(findRecipeForItemId(idN) || (m.details && Number(m.details.recipe_id || 0) > 0));
+        var desc = String(m.description || "").trim();
+        if (!desc) {
+          var subBits = [];
+          if (m.level) subBits.push("Lv." + m.level);
+          if (m.details && m.details.type) subBits.push(String(m.details.type));
+          if (hasRec) subBits.push("Craftable recipe");
+          if (owned > 0) subBits.push("Owned: " + owned.toLocaleString());
+          desc = subBits.length > 0 ? subBits.join(" • ") : ((m.rarity || "Basic") + " " + (m.type || "Item"));
+        }
+        var rawIcon = m.icon ? String(m.icon).trim() : "";
+        if (!rawIcon && m.id) {
+          var dwId = Number(m.id);
+          if (dwId > 0) rawIcon = "";
+        }
+        cards.push({
+          kind: "item",
+          id: idN,
+          name: m.name || ("Item #" + idN),
+          rarity: m.rarity || "Basic",
+          type: m.type || "Item",
+          catKey: normalizeSearchCategoryLabel(m.type),
+          mapLayer: "vendors",
+          description: desc,
+          icon: isValidRenderUrl(rawIcon) ? rawIcon : FALLBACK_ICON,
+          sellPrice: sellP,
+          buyPrice: buyP,
+          owned: owned,
+          hasRecipe: hasRec,
+          wikiUrl: "https://wiki.guildwars2.com/wiki/Special:Search?search=" + encodeURIComponent(m.name || ("Item " + idN))
+        });
+      });
+      return cards;
+    }
+

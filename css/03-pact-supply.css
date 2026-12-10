@@ -1,0 +1,201 @@
+/* Tylex' GW2 App Depository - stylesheet 3 of 6: Pact Supply (PSNA) page.
+   Linked from index.html. The files are applied in number order; keep that order.
+   Moved unchanged from the old single-file index.html (style lines 534-731). */
+    .psna-shell {
+      background: rgba(15, 20, 32, 0.84);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .psna-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .psna-progress-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .psna-progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .psna-progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--emerald-bright));
+      transition: width 0.25s ease;
+    }
+    .psna-route-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .psna-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 12px;
+    }
+    .psna-agent-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.16s ease, opacity 0.16s ease;
+    }
+    .psna-agent-card.visited {
+      border-color: rgba(72, 213, 151, 0.55);
+      background: linear-gradient(135deg, rgba(20, 34, 32, 0.9), rgba(18, 25, 36, 0.95));
+      opacity: 0.86;
+    }
+    .psna-wp-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(27, 36, 56, 0.95));
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 12px;
+      min-height: 42px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      text-align: left;
+    }
+    .psna-wp-btn:hover { border-color: var(--gold-bright); filter: brightness(1.08); }
+    .psna-wp-code {
+      font-family: monospace;
+      font-size: 0.82rem;
+      background: rgba(8, 11, 17, 0.72);
+      border: 1px solid var(--border-subtle);
+      padding: 3px 7px;
+      border-radius: 6px;
+      color: var(--emerald-bright);
+      flex-shrink: 0;
+    }
+    .psna-dir-box {
+      background: rgba(8, 11, 17, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      line-height: 1.42;
+      color: var(--text-main);
+    }
+    .psna-day-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .psna-day-pill {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 5px 10px;
+      min-height: 32px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .psna-day-pill.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(46, 160, 108, 0.2));
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+    .psna-row-active { background: rgba(46, 160, 108, 0.14); }
+    .psna-row-next { background: rgba(245, 158, 11, 0.09); }
+    .psna-offer-box {
+      background: rgba(15, 20, 32, 0.72);
+      border: 1px dashed rgba(212, 175, 55, 0.28);
+      border-radius: 7px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+    .mbrp-week-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 7px;
+    }
+    .mbrp-week-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 8px 10px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .mbrp-week-pill:hover { border-color: var(--gold-bright); }
+    .mbrp-week-pill.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(46, 160, 108, 0.16));
+      border-color: var(--gold-bright);
+    }
+    .mbrp-week-pill.is-now { border-color: rgba(72, 213, 151, 0.65); }
+    .mbrp-drop-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .mbrp-drop-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(8, 11, 17, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.73rem;
+    }
+    .mbrp-expand-panel {
+      background: rgba(8, 11, 17, 0.62);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .psna-spotted-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 11px;
+    }
+    .psna-spot-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+    }
+    .psna-spot-card.is-needed {
+      border-color: rgba(245, 158, 11, 0.72);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+    .psna-spot-card.is-unlocked {
+      border-color: rgba(72, 213, 151, 0.45);
+    }
+
+    /* API Explorer: Tabbed Storage Switcher & Collapsible Categories */

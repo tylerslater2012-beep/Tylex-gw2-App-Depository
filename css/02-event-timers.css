@@ -1,0 +1,195 @@
+/* Tylex' GW2 App Depository - stylesheet 2 of 6: Event Timers page.
+   Linked from index.html. The files are applied in number order; keep that order.
+   Moved unchanged from the old single-file index.html (style lines 342-533). */
+    .et-shell {
+      background: rgba(15, 20, 32, 0.84);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .et-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+    }
+    .et-controls-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .et-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--text-main);
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 6px 9px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .et-spotlight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 8px;
+    }
+    .et-spot-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .et-spot-card.live { border-color: rgba(72, 213, 151, 0.6); background: rgba(46, 160, 108, 0.08); }
+    .et-spot-card.soon { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.07); }
+    .et-timeline-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      background: #0b101a;
+      position: relative;
+    }
+    .et-timeline-inner { min-width: 820px; position: relative; }
+    .et-ruler-row {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      background: #121a2a;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .et-ruler-label {
+      padding: 8px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-right: 1px solid var(--border-subtle);
+    }
+    .et-ruler-track { position: relative; height: 32px; }
+    .et-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-left: 1px dashed rgba(212, 175, 55, 0.25);
+      padding: 7px 0 0 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .et-cat-head {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.16), rgba(20, 27, 43, 0.85));
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .et-row {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      min-height: 40px;
+    }
+    .et-row:hover { background: rgba(255, 255, 255, 0.02); }
+    .et-row-head {
+      padding: 6px 8px;
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(15, 20, 32, 0.88);
+    }
+    .et-row-head a { color: var(--text-main); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .et-row-head a:hover { color: var(--gold-bright); text-decoration: underline; }
+    .et-hide-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      min-height: 22px;
+      flex-shrink: 0;
+    }
+    .et-hide-btn:hover { border-color: rgba(224, 82, 84, 0.55); color: #fecdd3; }
+    .et-track { position: relative; min-height: 40px; overflow: hidden; }
+    .et-seg {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      border-radius: 5px;
+      border: 1px solid rgba(8, 11, 17, 0.55);
+      padding: 3px 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #0b0f17;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      text-align: left;
+    }
+    .et-seg:hover { filter: brightness(1.08); outline: 1px solid var(--gold-bright); z-index: 6; }
+    .et-seg.is-empty { opacity: 0.28; cursor: default; }
+    .et-seg.is-empty:hover { filter: none; outline: none; }
+    .et-seg-time { font-size: 0.66rem; font-weight: 800; opacity: 0.85; flex-shrink: 0; }
+    .et-seg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .et-seg-wp {
+      font-family: monospace;
+      font-size: 0.64rem;
+      background: rgba(8, 11, 17, 0.22);
+      padding: 1px 4px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .et-now-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+      z-index: 15;
+      pointer-events: none;
+    }
+    .et-now-flag {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 0 0 6px 6px;
+      white-space: nowrap;
+    }
+
+    /* Daily Pact Supply Network Agent (PSNA) Page */
