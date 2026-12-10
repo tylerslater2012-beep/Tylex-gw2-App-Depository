@@ -12,7 +12,7 @@
         id: "bltc-arb-terminal",
         name: "Black Lion Market & Arbitrage Terminal",
         version: "Module 2",
-        fileVersion: "v5.10.2",
+        fileVersion: "v2.0.0",
         category: "Trading Post & Arbitrage",
         accessMode: "whitelist",
         fileHint: "bltc-arbitrage.html",
@@ -42,7 +42,7 @@
         id: "tyria-interactive-map",
         name: "Tyria & Expansions Interactive Map",
         version: "Map Module",
-        fileVersion: "v5.10.2",
+        fileVersion: "v1.0.0",
         category: "Interactive World Map",
         accessMode: "public",
         fileHint: "tyria-interactive-map.html",
@@ -58,7 +58,7 @@
         id: "tyria-item-crafter",
         name: "GW2 Recursive Item Crafter & Acquisition Guide",
         version: "Crafter Module",
-        fileVersion: "v5.10.2",
+        fileVersion: "v1.0.0",
         category: "Crafting & Acquisition",
         accessMode: "public",
         fileHint: "tyria-item-crafter.html",
@@ -75,7 +75,7 @@
     function normalizeAppRecord(a) {
       var rec = Object.assign({}, a || {});
       if (!rec.fileVersion) {
-        if (rec.id === "bltc-arb-terminal") rec.fileVersion = "v5.10.2";
+        if (rec.id === "bltc-arb-terminal") rec.fileVersion = "v2.0.0";
         else if (rec.id === "fishing-tracker-full") rec.fileVersion = "v5.10.2";
         else rec.fileVersion = rec.version || "v1.0.0";
       }
