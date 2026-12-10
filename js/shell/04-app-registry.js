@@ -27,7 +27,7 @@
         id: "fishing-tracker-full",
         name: "GW2 Live Fishing Map Completion Tracker",
         version: "Module 3",
-        fileVersion: "v5.10.1",
+        fileVersion: "v5.11.0",
         category: "Fishing & Exploration",
         accessMode: "public",
         fileHint: "fishing-tracker.html",
@@ -76,7 +76,7 @@
       var rec = Object.assign({}, a || {});
       if (!rec.fileVersion) {
         if (rec.id === "bltc-arb-terminal") rec.fileVersion = "v2.0.0";
-        else if (rec.id === "fishing-tracker-full") rec.fileVersion = "v5.10.1";
+        else if (rec.id === "fishing-tracker-full") rec.fileVersion = "v5.11.0";
         else rec.fileVersion = rec.version || "v1.0.0";
       }
       if (rec.accessMode !== "whitelist" && rec.accessMode !== "pin") rec.accessMode = "public";

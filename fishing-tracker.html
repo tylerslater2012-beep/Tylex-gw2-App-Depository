@@ -709,7 +709,7 @@
         <span class="badge">Ready &mdash; Connect GW2 API Key (auto-syncs via Depository when embedded)</span>
       </div>
       <div class="badges-row">
-        <span class="badge" id="appVersionBadge">v5.10.1 &bull; Audited</span>
+        <span class="badge" id="appVersionBadge">v5.11.0 &bull; Audited</span>
         <button type="button" id="btnManualRefresh" class="btn btn-ghost btn-sm" disabled>Refresh Now</button>
         <button type="button" id="btnResetLocalChecks" class="btn btn-ghost btn-sm">Reset Local Checkoffs</button>
         <button type="button" id="btnToggleApiPanel" class="btn btn-gold btn-sm">API Key Controls</button>
@@ -1005,6 +1005,7 @@
         </div>
       </div>
       <div class="routes-grid" id="profitableRoutesGrid"></div>
+      <div class="panel-section" id="measuredRatesPanel" style="margin-top:1rem;"></div>
     </div>
 
     <!-- TAB 3: DAILY CATCH & ENVIRONMENT DIAGNOSTICS -->
@@ -1170,7 +1171,7 @@
     'use strict';
 
     /* Comparison & Sanitizer-Safe Helpers (zero raw less-than characters in inline script) */
-    const APP_VERSION = 'v5.10.1';
+    const APP_VERSION = 'v5.11.0';
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const LT = String.fromCharCode(60);
     const GT = String.fromCharCode(62);
@@ -1486,18 +1487,36 @@
       'Kryptis Eel': { map: 'Horn of Maguuma', hole: 'Nayos Fish', bait: 'Leech', time: 'Any Time' },
       'Cloudskipper': { map: 'Horn of Maguuma', hole: 'Skywatch Fish', bait: 'Lightning Bug', time: 'Day' },
       'Bastion Koi': { map: 'Horn of Maguuma', hole: 'Amnytas Fish', bait: 'Freshwater Minnows', time: 'Dawn / Dusk' },
-      'Autumn Salmon': { map: 'Lowland Shore', hole: 'Lowland Fish', bait: 'Freshwater Minnows', time: 'Day' },
-      'River Otterfish': { map: 'Lowland Shore', hole: 'Lowland Fish', bait: 'Freshwater Minnows', time: 'Dawn / Dusk' },
-      'Kodan Char': { map: 'Lowland Shore', hole: 'Lowland Fish', bait: 'Nightcrawlers', time: 'Any Time' },
-      'Timberline Trout': { map: 'Lowland Shore', hole: 'Lowland Fish', bait: 'Freshwater Minnows', time: 'Night' },
-      'Syntri Snapper': { map: 'Janthir Syntri', hole: 'Offshore Fish', bait: 'Sardines', time: 'Any Time' },
-      'Titan-Scaled Bass': { map: 'Janthir Syntri', hole: 'Coastal Fish', bait: 'Mackerel', time: 'Night' },
-      'Sulfur Ray': { map: 'Janthir Syntri', hole: 'Offshore Fish', bait: 'Sardines', time: 'Day' },
-      'Mursaat Eel': { map: 'Janthir Syntri', hole: 'Coastal Fish', bait: 'Glow Worm', time: 'Dawn / Dusk' },
+      /* Janthir Fisher collection - verified vs GW2 Wiki (Janthir_Fisher); 'Higher Chance' notes are wiki hints, not stored fields */
+      'Lowland Grunt': { map: 'Lowland Shore', hole: 'Freshwater / Brackish Water', bait: 'Any Bait', time: 'Any Time' }, /* Day higher */
+      'Shaderock Salamander': { map: 'Lowland Shore', hole: 'Saltwater / Brackish Water', bait: 'Any Bait', time: 'Any Time' },
+      'Mohawk Bream': { map: 'Lowland Shore', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Day higher */
+      'Spectacled Lumper': { map: 'Lowland Shore', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Night higher */
+      'Violet Screamer': { map: 'Lowland Shore', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Night higher */
+      'Viperfish': { map: 'Lowland Shore', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Night higher */
+      'Juvenile Frogfish': { map: 'Janthir Syntri', hole: 'Freshwater / Brackish Water', bait: 'Any Bait', time: 'Any Time' }, /* Night higher */
+      'Flowerhead': { map: 'Janthir Syntri', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Day higher */
+      'Queen Parrotfish': { map: 'Janthir Syntri', hole: 'Saltwater', bait: 'Any Bait', time: 'Any Time' },
+      'Indigo Drakefish': { map: 'Janthir Syntri', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' },
+      'Longhorn Boxfish': { map: 'Janthir Syntri', hole: 'Saltwater / Brackish Water', bait: 'Any Bait', time: 'Any Time' },
+      'Mouse-Eared Octopus': { map: 'Janthir Syntri', hole: 'Saltwater', bait: 'Any Bait', time: 'Any Time' }, /* Night higher */
       'Mist-Touched Carp': { map: 'Mistburned Barrens', hole: 'Freshwater Fish', bait: 'Freshwater Minnows', time: 'Any Time' },
       'Ashen Pike': { map: 'Mistburned Barrens', hole: 'Lake Fish', bait: 'Nightcrawlers', time: 'Night' },
-      'Castoran Sailfin': { map: 'Castora', hole: 'Castoran Reef', bait: 'Shrimpling', time: 'Day' },
-      'Eternity Ray': { map: 'Castora', hole: 'Castoran Reef', bait: 'Sardines', time: 'Night' },
+      /* Castora Fisher collection - verified vs GW2 Wiki (Castora_Fisher). SS = Shipwreck Strand, SW = Starlit Weald. */
+      'Castoran Milkfish': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Castora-wide */
+      'Castoran Sea Bass': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Castora-wide */
+      'Great Bearded Goatfish': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
+      'Bluefin Barratuna': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
+      'Seaweed-Cutting Scythetail': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Castora-wide */
+      'Bearded Sunfish': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Castora-wide */
+      'Ruby-Scaled Goatfish': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
+      'Sapphire-Scaled Moonfish': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
+      'Emerald-Scaled Grouper': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
+      'Castoran Bicorn': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Day' }, /* Castora-wide */
+      'Illustrious Opah': { map: 'Castora', hole: 'Any / Open Water', bait: 'Shrimpling', time: 'Night' }, /* Castora-wide */
+      'Elusive Boxcrab': { map: 'Castora', hole: 'Any / Open Water', bait: 'Sparkfly Larva', time: 'Any Time' }, /* Castora-wide */
+      'Secret Squid': { map: 'Castora', hole: 'Any / Open Water', bait: 'Nightcrawlers', time: 'Any Time' }, /* SS */
+      'Illusive Jellycrab': { map: 'Castora', hole: 'Any / Open Water', bait: 'Nightcrawlers', time: 'Any Time' }, /* SW (Starlit Weald) */
       'Red Herring': { map: 'World Class', hole: 'Open Water', bait: 'Any Bait', time: 'Any Time' },
       'Silver Bichir': { map: 'World Class', hole: 'Open Water', bait: 'Any Bait', time: 'Any Time' },
       'Bluefin Tuna': { map: 'Saltwater', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' },
@@ -1516,7 +1535,7 @@
     /* 9 Profitable Farming Routes with Interactive SVG Maps */
     const PROFITABLE_ROUTES_DATA = [
       {
-        id: 'kourna', name: 'Eastern Front Coastal Loop', mapName: 'Crystal Desert', zoneLabel: 'Domain of Kourna', waypoint: '[&BE8KAAA=]', bait: 'Scorpion', holeType: 'Desert Fish (Coastal)', timeWindow: 'Day', cycleType: 'tyria', ambergrisPerHrPeak: 14.5, ambergrisPerHrAvg: 9.8, flawlessPerHr: 42, crustaceanPerHr: 12, jerkyPerHr: 14,
+        id: 'kourna', name: 'Eastern Front Coastal Loop', mapName: 'Crystal Desert', zoneLabel: 'Domain of Kourna', waypoint: '[&BE8KAAA=]', bait: 'Scorpion', holeType: 'Desert Fish (Coastal)', timeWindow: 'Day', cycleType: 'tyria', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
         steps: ['Waypoint to Allied Encampment [&BE8KAAA=] and spawn Skiff.', 'Equip Scorpion bait and Redfish Sushi (+150 FP).', 'Sweep the 4 eastern Desert Fish holes clockwise for Bone-Plated Sturgeon & Vundu.', 'Restock Scorpion bait at the Allied Encampment Fishmonger.'],
         mapConfig: {
           themeBg: '#1a140d', waterColor: '#102a3a',
@@ -1534,7 +1553,7 @@
         }
       },
       {
-        id: 'kaineng', name: 'Inner Canals & Docks Night Loop', mapName: 'New Kaineng City', zoneLabel: 'New Kaineng City', waypoint: '[&BBkNAAA=]', bait: 'Mackerel / Glow Worm', holeType: 'Channel & Deep Water Fish', timeWindow: 'Night', cycleType: 'cantha', ambergrisPerHrPeak: 11.4, ambergrisPerHrAvg: 8.1, flawlessPerHr: 36, crustaceanPerHr: 18, jerkyPerHr: 12,
+        id: 'kaineng', name: 'Inner Canals & Docks Night Loop', mapName: 'New Kaineng City', zoneLabel: 'New Kaineng City', waypoint: '[&BBkNAAA=]', bait: 'Mackerel / Glow Worm', holeType: 'Channel & Deep Water Fish', timeWindow: 'Night', cycleType: 'cantha', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
         steps: ['Start at Lutgardis Plaza [&BBkNAAA=] during Canthan Night.', 'Use Mackerel in Channel holes and Glow Worm in Deep Water outer harbor.', 'Loop central canals and outer harbor shelf for Goblin Shark & Vampire Squid.'],
         mapConfig: {
           themeBg: '#0d161a', waterColor: '#0e2933',
@@ -1552,7 +1571,7 @@
         }
       },
       {
-        id: 'seitung', name: 'Jaya Bluffs & Harbor Loop', mapName: 'Seitung Province', zoneLabel: 'Seitung Province', waypoint: '[&BGUNAAA=]', bait: 'Shrimpling / Sardines', holeType: 'Coastal & Offshore Fish', timeWindow: 'Any Time', cycleType: 'cantha', ambergrisPerHrPeak: 9.2, ambergrisPerHrAvg: 7.9, flawlessPerHr: 33, crustaceanPerHr: 22, jerkyPerHr: 10,
+        id: 'seitung', name: 'Jaya Bluffs & Harbor Loop', mapName: 'Seitung Province', zoneLabel: 'Seitung Province', waypoint: '[&BGUNAAA=]', bait: 'Shrimpling / Sardines', holeType: 'Coastal & Offshore Fish', timeWindow: 'Any Time', cycleType: 'cantha', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
         steps: ['Waypoint to Seitung Harbor [&BGUNAAA=] and launch Skiff south.', 'Sweep Coastal Fish holes with Shrimpling, then swing south to Offshore holes with Sardines.', 'Restock at Seitung Harbor Fishmonger.'],
         mapConfig: {
           themeBg: '#0f1916', waterColor: '#0e2f38',
@@ -1570,7 +1589,7 @@
         }
       },
       {
-        id: 'echovald', name: 'Kropa River & Mori Lake Loop', mapName: 'The Echovald Wilds', zoneLabel: 'The Echovald Wilds', waypoint: '[&BMwMAAA=]', bait: 'Freshwater Minnows / Mackerel', holeType: 'Grotto & Lake Fish', timeWindow: 'Day', cycleType: 'cantha', ambergrisPerHrPeak: 9.6, ambergrisPerHrAvg: 7.4, flawlessPerHr: 31, crustaceanPerHr: 14, jerkyPerHr: 11,
+        id: 'echovald', name: 'Kropa River & Mori Lake Loop', mapName: 'The Echovald Wilds', zoneLabel: 'The Echovald Wilds', waypoint: '[&BMwMAAA=]', bait: 'Freshwater Minnows / Mackerel', holeType: 'Grotto & Lake Fish', timeWindow: 'Day', cycleType: 'cantha', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
         steps: ['Waypoint to Mori Village [&BMwMAAA=] and drop into the river.', 'Farm Lake Fish holes with Freshwater Minnows during Day for Emerald Koi & Snakehead.', 'Loop north into Grotto holes with Mackerel for Goliath Tigerfish.'],
         mapConfig: {
           themeBg: '#0e1712', waterColor: '#0c2624',
@@ -1586,7 +1605,7 @@
         }
       },
       {
-        id: 'dragonsend', name: 'Jade Sea Quarry & Cavern Loop', mapName: "Dragon's End", zoneLabel: "Dragon's End", waypoint: '[&BKIMAAA=]', bait: 'Glow Worm / Sardines', holeType: 'Cavern & Quarry Fish', timeWindow: 'Night', cycleType: 'cantha', ambergrisPerHrPeak: 10.6, ambergrisPerHrAvg: 7.7, flawlessPerHr: 35, crustaceanPerHr: 16, jerkyPerHr: 12,
+        id: 'dragonsend', name: 'Jade Sea Quarry & Cavern Loop', mapName: "Dragon's End", zoneLabel: "Dragon's End", waypoint: '[&BKIMAAA=]', bait: 'Glow Worm / Sardines', holeType: 'Cavern & Quarry Fish', timeWindow: 'Night', cycleType: 'cantha', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
         steps: ["Join a fresh Dragon's End map at [&BKIMAAA=] with high Skiff stacks.", 'Equip Glow Worm for Cavern holes and Sardines for Quarry pools.', 'Farm Voidfin, Blind Cavefish, and Jade Sea Sturgeon before meta starts.'],
         mapConfig: {
           themeBg: '#0c181a', waterColor: '#0c2c30',
@@ -1602,7 +1621,7 @@
         }
       },
       {
-        id: 'desert_isles', name: 'Amnoon Bay & Sandswept Reef Loop', mapName: 'Desert Isles', zoneLabel: 'Desert Isles (Crystal Oasis)', waypoint: '[&BHcKAAA=]', bait: 'Sardines / Shrimpling', holeType: 'Offshore & Coastal Fish', timeWindow: 'Day', cycleType: 'tyria', ambergrisPerHrPeak: 10.1, ambergrisPerHrAvg: 7.9, flawlessPerHr: 34, crustaceanPerHr: 20, jerkyPerHr: 11,
+        id: 'desert_isles', name: 'Amnoon Bay & Sandswept Reef Loop', mapName: 'Desert Isles', zoneLabel: 'Desert Isles (Crystal Oasis)', waypoint: '[&BHcKAAA=]', bait: 'Sardines / Shrimpling', holeType: 'Offshore & Coastal Fish', timeWindow: 'Day', cycleType: 'tyria', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
         steps: ['Waypoint to Sandswept Isles / Amnoon Coast [&BHcKAAA=].', 'Alternate between Coastal Fish (Shrimpling) and Offshore Fish (Sardines).', 'Target Tiger Shark, Swordfish, and Giant Trevally during Tyrian Day.'],
         mapConfig: {
           themeBg: '#1b160e', waterColor: '#0e2d3d',
@@ -1618,7 +1637,7 @@
         }
       },
       {
-        id: 'soto_amnytas', name: 'Skywatch & Amnytas Riftwater Loop', mapName: 'Horn of Maguuma', zoneLabel: 'Horn of Maguuma (SotO)', waypoint: '[&BB8OAAA=]', bait: 'Lightning Bug / Glow Worm', holeType: 'Skywatch & Amnytas Fish', timeWindow: 'Any Time', cycleType: 'cantha', ambergrisPerHrPeak: 9.0, ambergrisPerHrAvg: 7.6, flawlessPerHr: 32, crustaceanPerHr: 15, jerkyPerHr: 10,
+        id: 'soto_amnytas', name: 'Skywatch & Amnytas Riftwater Loop', mapName: 'Horn of Maguuma', zoneLabel: 'Horn of Maguuma (SotO)', waypoint: '[&BB8OAAA=]', bait: 'Lightning Bug / Glow Worm', holeType: 'Skywatch & Amnytas Fish', timeWindow: 'Any Time', cycleType: 'cantha', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
         steps: ['Waypoint to Skywatch Archipelago [&BB8OAAA=] and glide to the central reservoir.', 'Use Lightning Bug bait for Skywatch holes and Glow Worm in Amnytas pools.', 'Consistent all-day farm with strong Avid Horn of Maguuma synergy.'],
         mapConfig: {
           themeBg: '#151221', waterColor: '#11223a',
@@ -1633,8 +1652,8 @@
         }
       },
       {
-        id: 'janthir', name: "Autumn's Vale & Harvest Shore Loop", mapName: 'Lowland Shore', zoneLabel: 'Lowland Shore (Janthir)', waypoint: '[&BCIPAAA=]', bait: 'Freshwater Minnows', holeType: 'Lowland Fish', timeWindow: 'Day', cycleType: 'cantha', ambergrisPerHrPeak: 9.4, ambergrisPerHrAvg: 7.5, flawlessPerHr: 33, crustaceanPerHr: 15, jerkyPerHr: 10,
-        steps: ['Waypoint to Harvest Den [&BCIPAAA=] in Lowland Shore.', 'Equip Freshwater Minnows during Day/Dawn for Autumn Salmon & River Otterfish.', 'Hand in Daily Catch to Bending Reed right beside the river loop.'],
+        id: 'janthir', name: "Autumn's Vale & Harvest Shore Loop", mapName: 'Lowland Shore', zoneLabel: 'Lowland Shore (Janthir)', waypoint: '[&BCIPAAA=]', bait: 'Freshwater Minnows', holeType: 'Lowland Fish', timeWindow: 'Day', cycleType: 'cantha', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
+        steps: ['Waypoint to Harvest Den [&BCIPAAA=] in Lowland Shore.', 'Any bait works for every Janthir Fisher fish (wiki). Day favours Lowland Grunt and Mohawk Bream; Night favours Spectacled Lumper, Violet Screamer and Viperfish.', 'Hand in Daily Catch to Bending Reed right beside the river loop.'],
         mapConfig: {
           themeBg: '#171410', waterColor: '#112c36',
           landPaths: ['M 0,0 L 340,0 L 310,165 L 220,240 L 260,440 L 0,440 Z'],
@@ -1643,14 +1662,14 @@
           nodes: [
             { id: 'jw_wp1', type: 'wp', code: '[&BCIPAAA=]', x: 245, y: 120, title: 'Harvest Den WP', hole: 'River Launch', targetFish: 'Launch Skiff into river', bait: 'Freshwater Minnows', time: 'Day' },
             { id: 'jw_fm1', type: 'fm', code: '[&BC4PAAA=]', x: 215, y: 295, title: 'Bending Reed (Daily Catch)', hole: 'Daily Catch NPC', targetFish: 'Turn in Lowland Daily Catch (+1 Ambergris)', bait: 'Vendor', time: 'Daily' },
-            { id: 'jw_h1', type: 'hole', num: 1, x: 365, y: 85, title: 'Hole #1: North Falls Pool', hole: 'Lowland Fish', targetFish: 'Autumn Salmon, Kodan Char', bait: 'Freshwater Minnows', time: 'Day' },
-            { id: 'jw_h2', type: 'hole', num: 2, x: 465, y: 145, title: 'Hole #2: Timberline Eddy', hole: 'Lowland Fish', targetFish: 'River Otterfish, Timberline Trout', bait: 'Freshwater Minnows', time: 'Dawn / Dusk' },
-            { id: 'jw_h3', type: 'hole', num: 3, x: 345, y: 365, title: 'Hole #3: Vale Outflow', hole: 'Lowland Fish', targetFish: 'Autumn Salmon, Kodan Char', bait: 'Nightcrawlers', time: 'Any Time' }
+            { id: 'jw_h1', type: 'hole', num: 1, x: 365, y: 85, title: 'Hole #1: North Falls Pool', hole: 'Lowland Fish', targetFish: 'Lowland Shore collection fish (hole-specific spawns not verified)', bait: 'Any Bait', time: 'Any Time' },
+            { id: 'jw_h2', type: 'hole', num: 2, x: 465, y: 145, title: 'Hole #2: Timberline Eddy', hole: 'Lowland Fish', targetFish: 'Lowland Shore collection fish (hole-specific spawns not verified)', bait: 'Any Bait', time: 'Any Time' },
+            { id: 'jw_h3', type: 'hole', num: 3, x: 345, y: 365, title: 'Hole #3: Vale Outflow', hole: 'Lowland Fish', targetFish: 'Lowland Shore collection fish (hole-specific spawns not verified)', bait: 'Any Bait', time: 'Any Time' }
           ]
         }
       },
       {
-        id: 'orr_sirens', name: "Siren's Landing & Orrian Reef Loop", mapName: 'Orr', zoneLabel: "Orr (Siren's Landing)", waypoint: '[&BBsDAAA=]', bait: 'Sardines / Glow Worm', holeType: 'Orrian & Offshore Fish', timeWindow: 'Night', cycleType: 'tyria', ambergrisPerHrPeak: 9.8, ambergrisPerHrAvg: 7.3, flawlessPerHr: 32, crustaceanPerHr: 19, jerkyPerHr: 11,
+        id: 'orr_sirens', name: "Siren's Landing & Orrian Reef Loop", mapName: 'Orr', zoneLabel: "Orr (Siren's Landing)", waypoint: '[&BBsDAAA=]', bait: 'Sardines / Glow Worm', holeType: 'Orrian & Offshore Fish', timeWindow: 'Night', cycleType: 'tyria', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
         steps: ['Waypoint to Orr coast [&BBsDAAA=] during Tyrian Night.', 'Use Glow Worm in Orrian Fish holes and Sardines offshore.', 'High-density coastal spawns for Spectral Jellyfish, Drowned Angler, and Orrian Coelacanth.'],
         mapConfig: {
           themeBg: '#121514', waterColor: '#0c2429',
@@ -1817,10 +1836,10 @@
       const cc = getCycleInfo(true);
       const missing = state.allFishItems.filter(f => !f.caught && !shouldHideMapByExpansion(f.map));
       const catchableNow = missing.filter(f => isFishCatchableNow(f, tc, cc));
-      const rankMetric = x => (x.m.hasLive && Number.isFinite(x.m.netCopperPerHr)) ? x.m.netCopperPerHr : x.m.ambRate;
+      const rankMetric = x => measuredRankValue(x.m);
       const enrRoutes = PROFITABLE_ROUTES_DATA.map(r => ({ route: r, m: computeRouteGph(r) }))
         .sort((a, b) => rankMetric(b) - rankMetric(a));
-      const topRoute = enrRoutes[0];
+      const topRoute = (enrRoutes[0] && rankMetric(enrRoutes[0]) >= 0) ? enrRoutes[0] : null;
       const mast42 = state.accountMasteriesMap[42] ? (Number(state.accountMasteriesMap[42].level || 0) + 1) : 0;
       const mast43 = state.accountMasteriesMap[43] ? (Number(state.accountMasteriesMap[43].level || 0) + 1) : 0;
       return {
@@ -3104,12 +3123,89 @@
       return { stdMissing, avidMissing, totalMissing: stdMissing + avidMissing };
     }
 
+    /* ---- Measured Route Rates: pure helpers (real account snapshots only) ---- */
+    const MEASURED_ACTIVE_KEY = 'gw2_fishing_measured_active_v1';
+    const MEASURED_SESSIONS_KEY = 'gw2_fishing_measured_sessions_v1';
+    const MEASURED_ITEM_IDS = [96347, 95673, 97075];
+    const MEASURED_MIN_HOURS = 5 / 60;
+    const MEASURED_MAX_SESSIONS = 200;
+
+    function measuredLoadJson(key, fallback) {
+      try {
+        const raw = SafeStore.getItem(key);
+        if (!raw) return fallback;
+        const v = JSON.parse(raw);
+        return v === null || v === undefined ? fallback : v;
+      } catch (_) { return fallback; }
+    }
+
+    function measuredLoadSessions() {
+      const arr = measuredLoadJson(MEASURED_SESSIONS_KEY, []);
+      return Array.isArray(arr) ? arr.filter(s => s && typeof s.routeId === 'string' && s.deltas && Number.isFinite(s.hours) && s.hours > 0) : [];
+    }
+
+    function measuredLoadActive() {
+      const a = measuredLoadJson(MEASURED_ACTIVE_KEY, null);
+      if (!a || typeof a !== 'object' || typeof a.routeId !== 'string' || !Number.isFinite(a.startMs) || !a.counts) return null;
+      return a;
+    }
+
+    function measuredCountsFromMaterials(list) {
+      const out = { 96347: 0, 95673: 0, 97075: 0 };
+      if (!Array.isArray(list)) return out;
+      list.forEach(m => {
+        if (m && MEASURED_ITEM_IDS.indexOf(Number(m.id)) !== -1 && Number.isFinite(Number(m.count))) out[Number(m.id)] = Number(m.count);
+      });
+      return out;
+    }
+
+    /* Returns { ok:true, session } or { ok:false, reason } */
+    function measuredBuildSession(active, endCounts, nowMs) {
+      const hours = (nowMs - active.startMs) / 3600000;
+      if (!Number.isFinite(hours) || isLt(hours, MEASURED_MIN_HOURS)) return { ok: false, reason: 'Session too short (minimum 5 minutes).' };
+      const deltas = {};
+      for (let i = 0; i !== MEASURED_ITEM_IDS.length; i++) {
+        const id = MEASURED_ITEM_IDS[i];
+        const d = Number(endCounts[id]) - Number(active.counts[id]);
+        if (!Number.isFinite(d)) return { ok: false, reason: 'Invalid material counts.' };
+        if (isLt(d, 0)) return { ok: false, reason: 'Materials decreased during the session (spent or sold); measurement is invalid.' };
+        deltas[id] = d;
+      }
+      return { ok: true, session: { routeId: active.routeId, startMs: active.startMs, endMs: nowMs, hours: hours, deltas: deltas } };
+    }
+
+    function measuredAggregate(sessions, routeId, prices) {
+      const rows = (sessions || []).filter(s => s && s.routeId === routeId);
+      if (rows.length === 0) return null;
+      let hours = 0, amb = 0, flaw = 0, crus = 0;
+      rows.forEach(s => {
+        hours += Number(s.hours);
+        amb += Number(s.deltas[96347]);
+        flaw += Number(s.deltas[95673]);
+        crus += Number(s.deltas[97075]);
+      });
+      if (!Number.isFinite(hours) || !(hours > 0)) return null;
+      const ambPerHr = amb / hours, flawPerHr = flaw / hours, crusPerHr = crus / hours;
+      const p = prices || {};
+      const havePrices = [96347, 95673, 97075].every(id => Number.isFinite(p[id]) && p[id] > 0);
+      const gross = havePrices ? (ambPerHr * p[96347] + flawPerHr * p[95673] + crusPerHr * p[97075]) * 0.85 : null;
+      return { sessions: rows.length, hours: hours, ambPerHr: ambPerHr, flawPerHr: flawPerHr, crusPerHr: crusPerHr, grossCopperPerHr: Number.isFinite(gross) ? gross : null };
+    }
+
+    function measuredRankValue(m) {
+      if (Number.isFinite(m.netCopperPerHr)) return m.netCopperPerHr;
+      if (m.measured && Number.isFinite(m.measured.grossCopperPerHr)) return m.measured.grossCopperPerHr;
+      return Number.isFinite(m.ambRate) ? m.ambRate : -1;
+    }
+    /* ---- end Measured helpers ---- */
+
     function computeRouteGph(r) {
       const tc = getCycleInfo(false), cc = getCycleInfo(true), ap = r.cycleType === 'cantha' ? cc.phase : tc.phase;
       const peak = r.timeWindow === 'Day'
         ? (ap === 'Day' || ap === 'Dawn' || ap === 'Dusk')
         : (r.timeWindow === 'Night' ? (ap === 'Night' || ap === 'Dawn' || ap === 'Dusk') : true);
-      const rate = peak ? r.ambergrisPerHrPeak : r.ambergrisPerHrAvg;
+      const hasRates = [r.ambergrisPerHrPeak, r.ambergrisPerHrAvg, r.flawlessPerHr, r.crustaceanPerHr, r.jerkyPerHr].every(Number.isFinite);
+      const rate = hasRates ? (peak ? r.ambergrisPerHrPeak : r.ambergrisPerHrAvg) : null;
       const ambP = state.tpPrices[96347];
       const flawP = state.tpPrices[95673];
       const crusP = state.tpPrices[97075];
@@ -3117,7 +3213,7 @@
       const jerkyP = state.tpPrices[99955];
       const hasLive = hasAllLiveTpPrices();
       let net = null;
-      if (hasLive) {
+      if (hasLive && hasRates) {
         const gross = (rate * ambP * 0.85) + (r.flawlessPerHr * flawP * 0.85) + (r.crustaceanPerHr * crusP * 0.85);
         let cost = (sushiP * 1.5) + (jerkyP * r.jerkyPerHr);
         if (state.routeCostPreset === 'BUDGET_GEAR') cost = (jerkyP * Math.max(4, Math.round(r.jerkyPerHr * 0.5)));
@@ -3125,7 +3221,8 @@
         const calc = gross - cost;
         net = Number.isFinite(calc) ? Math.max(0, calc) : null;
       }
-      return { isPeakNow: peak, netCopperPerHr: net, hasLive, ambRate: rate, synergy: getRouteSynergy(r.mapName) };
+      const measured = measuredAggregate(measuredLoadSessions(), r.id, state.tpPrices);
+      return { isPeakNow: peak, netCopperPerHr: net, hasLive, hasRates, ambRate: rate, measured, synergy: getRouteSynergy(r.mapName) };
     }
 
     /* Dynamic GW2 In-Game Map Snippet Cropper (/v2/continents/{1|2}/floors/1 -> continent_rect -> cropped 800x440 canvas snippet) */
@@ -3661,9 +3758,8 @@
       enr.sort((a, b) => {
         if (state.routesSort === 'PEAK_FIRST' && a.metrics.isPeakNow !== b.metrics.isPeakNow) return a.metrics.isPeakNow ? -1 : 1;
         if (state.routesSort === 'SYNERGY_DESC' && a.metrics.synergy.totalMissing !== b.metrics.synergy.totalMissing) return b.metrics.synergy.totalMissing - a.metrics.synergy.totalMissing;
-        const ag = a.metrics.hasLive ? a.metrics.netCopperPerHr : a.metrics.ambRate;
-        const bg = b.metrics.hasLive ? b.metrics.netCopperPerHr : b.metrics.ambRate;
-        return bg - ag;
+        const rk = mt => measuredRankValue(mt);
+        return rk(b.metrics) - rk(a.metrics);
       });
 
       const cards = enr.map((e, i) => {
@@ -3672,7 +3768,7 @@
           ? el('span', { className: 'badge badge-emerald', text: syn.stdMissing + ' Std \u2022 ' + syn.avidMissing + ' Avid Needed' })
           : el('span', { className: 'badge', text: 'Map Complete / Pure Gold' });
         const subChildren = [
-          r.holeType + ' \u2022 ~' + m.ambRate.toFixed(1) + ' Ambergris/hr \u2022 ',
+          r.holeType + ' \u2022 ' + (Number.isFinite(m.ambRate) ? '~' + m.ambRate.toFixed(1) + ' Ambergris/hr' : (m.measured ? '~' + m.measured.ambPerHr.toFixed(1) + ' Ambergris/hr (measured, ' + m.measured.sessions + ' sessions)' : 'Rate: -- (no verified data)')) + ' \u2022 ',
           m.isPeakNow
             ? el('span', { style: { color: 'var(--emerald)', fontWeight: '700' }, text: 'Peak Active' })
             : 'Off-Peak'
@@ -3685,8 +3781,8 @@
               el('div', { className: 'route-subtitle' }, subChildren)
             ]),
             el('div', { className: 'gph-box' }, [
-              el('div', { className: 'gph-main', text: m.hasLive ? (formatGw2Gold(m.netCopperPerHr) + '/hr') : '--/hr' }),
-              el('div', { className: 'gph-sub', text: m.hasLive ? 'Net Live TP' : 'Awaiting Live TP' })
+              el('div', { className: 'gph-main', text: Number.isFinite(m.netCopperPerHr) ? formatGw2Gold(m.netCopperPerHr) + '/hr' : (m.measured && Number.isFinite(m.measured.grossCopperPerHr) ? formatGw2Gold(m.measured.grossCopperPerHr) + '/hr' : '--/hr') }),
+              el('div', { className: 'gph-sub', text: Number.isFinite(m.netCopperPerHr) ? 'Net Live TP' : (m.measured && Number.isFinite(m.measured.grossCopperPerHr) ? 'Measured gross' : (m.hasLive ? 'Rates unverified' : 'Awaiting Live TP')) })
             ])
           ]),
           el('div', { className: 'badges-row' }, [
@@ -3708,6 +3804,200 @@
       const curRoute = PROFITABLE_ROUTES_DATA.find(r => r.id === state.selectedRouteId) || PROFITABLE_ROUTES_DATA[0];
       const curNode = curRoute?.mapConfig?.nodes?.find(n => n.id === state.selectedNodeId) || curRoute?.mapConfig?.nodes?.[0] || null;
       syncRouteToDepositoryAndMap(curRoute, curNode, false);
+      renderMeasuredPanel();
+    }
+
+    /* ============================================================
+       MEASURED ROUTE RATES PANEL (Tab 2, additive)
+       ============================================================ */
+    const measuredUi = { busy: false, msg: '', msgBad: false, clearArmedUntil: 0, clearTimer: null, tick: null, routeId: '', scopeBlockedKey: '' };
+
+    function measuredCanStart() {
+      return Boolean(state.apiKey) && measuredUi.scopeBlockedKey !== state.apiKey;
+    }
+
+    function measuredFormatElapsed(ms) {
+      const t = Math.max(0, Math.floor(ms / 1000));
+      const pad = n => (isLt(n, 10) ? '0' : '') + n;
+      return pad(Math.floor(t / 3600)) + ':' + pad(Math.floor((t % 3600) / 60)) + ':' + pad(t % 60);
+    }
+
+    function measuredTickElapsed() {
+      const act = measuredLoadActive();
+      const node = document.getElementById('measuredElapsed');
+      if (!act) {
+        if (measuredUi.tick) { clearInterval(measuredUi.tick); measuredUi.tick = null; }
+        if (node) node.textContent = '--';
+        return;
+      }
+      if (node) node.textContent = measuredFormatElapsed(Date.now() - act.startMs);
+    }
+
+    function measuredSyncTimer() {
+      if (measuredLoadActive()) {
+        if (!measuredUi.tick) measuredUi.tick = setInterval(measuredTickElapsed, 1000);
+      } else if (measuredUi.tick) {
+        clearInterval(measuredUi.tick);
+        measuredUi.tick = null;
+      }
+    }
+
+    function measuredFetchCounts() {
+      if (!state.apiKey) return Promise.reject(new Error('No API key'));
+      const url = 'https://api.guildwars2.com/v2/account/materials?access_token=' + encodeURIComponent(state.apiKey) + '&_t=' + Date.now();
+      return apiGetJson(url, 9000).then(list => measuredCountsFromMaterials(list));
+    }
+
+    function measuredHandleFetchError(err) {
+      const m = String((err && err.message) || '');
+      if (m.indexOf('HTTP 401') !== -1 || m.indexOf('HTTP 403') !== -1) {
+        measuredUi.scopeBlockedKey = state.apiKey;
+        return 'Connect a GW2 API key with the inventories scope to measure rates';
+      }
+      return 'Could not read account materials: ' + (m || 'request failed');
+    }
+
+    function measuredStartSession() {
+      if (measuredUi.busy || !measuredCanStart()) return;
+      if (measuredLoadActive()) { measuredUi.msg = 'A session is already active.'; measuredUi.msgBad = true; renderMeasuredPanel(); return; }
+      const route = PROFITABLE_ROUTES_DATA.find(r => r.id === measuredUi.routeId) || PROFITABLE_ROUTES_DATA[0];
+      measuredUi.busy = true;
+      measuredUi.msg = 'Reading materials...';
+      measuredUi.msgBad = false;
+      renderMeasuredPanel();
+      measuredFetchCounts().then(counts => {
+        SafeStore.setItem(MEASURED_ACTIVE_KEY, JSON.stringify({ routeId: route.id, startMs: Date.now(), counts: counts }));
+        measuredUi.msg = 'Session started on ' + route.name + '.';
+        measuredUi.msgBad = false;
+      }).catch(err => {
+        measuredUi.msg = measuredHandleFetchError(err);
+        measuredUi.msgBad = true;
+      }).finally(() => {
+        measuredUi.busy = false;
+        measuredSyncTimer();
+        renderMeasuredPanel();
+      });
+    }
+
+    function measuredEndSession() {
+      const act = measuredLoadActive();
+      if (measuredUi.busy || !act) return;
+      measuredUi.busy = true;
+      measuredUi.msg = 'Reading materials...';
+      measuredUi.msgBad = false;
+      renderMeasuredPanel();
+      measuredFetchCounts().then(counts => {
+        const res = measuredBuildSession(act, counts, Date.now());
+        if (!res.ok) {
+          measuredUi.msg = 'Session rejected: ' + res.reason + ' (session still active)';
+          measuredUi.msgBad = true;
+          return;
+        }
+        const all = measuredLoadSessions();
+        all.push(res.session);
+        SafeStore.setItem(MEASURED_SESSIONS_KEY, JSON.stringify(all.slice(-MEASURED_MAX_SESSIONS)));
+        SafeStore.removeItem(MEASURED_ACTIVE_KEY);
+        measuredUi.msg = 'Session saved.';
+        measuredUi.msgBad = false;
+      }).catch(err => {
+        measuredUi.msg = measuredHandleFetchError(err) + ' (session still active)';
+        measuredUi.msgBad = true;
+      }).finally(() => {
+        measuredUi.busy = false;
+        measuredSyncTimer();
+        renderMeasuredPanel();
+        renderProfitableRoutesTab();
+      });
+    }
+
+    function measuredClearData() {
+      if (isLt(Date.now(), measuredUi.clearArmedUntil)) {
+        if (measuredUi.clearTimer) { clearTimeout(measuredUi.clearTimer); measuredUi.clearTimer = null; }
+        measuredUi.clearArmedUntil = 0;
+        SafeStore.removeItem(MEASURED_SESSIONS_KEY);
+        measuredUi.msg = 'Measured data cleared.';
+        measuredUi.msgBad = false;
+        renderMeasuredPanel();
+        renderProfitableRoutesTab();
+        return;
+      }
+      measuredUi.clearArmedUntil = Date.now() + 5000;
+      measuredUi.clearTimer = setTimeout(() => {
+        measuredUi.clearArmedUntil = 0;
+        measuredUi.clearTimer = null;
+        renderMeasuredPanel();
+      }, 5000);
+      renderMeasuredPanel();
+    }
+
+    function renderMeasuredPanel() {
+      const host = document.getElementById('measuredRatesPanel');
+      if (!host) return;
+      if (!measuredUi.routeId) measuredUi.routeId = (PROFITABLE_ROUTES_DATA[0] || {}).id || '';
+      const act = measuredLoadActive();
+      const canStart = measuredCanStart();
+      const armed = isLt(Date.now(), measuredUi.clearArmedUntil);
+      const fmt = (v, d) => Number.isFinite(v) ? v.toFixed(d) : '--';
+
+      const sel = el('select', { id: 'measuredRouteSelect', className: 'styled-select', 'aria-label': 'Measured route' },
+        PROFITABLE_ROUTES_DATA.map(r => el('option', { value: r.id, text: r.zoneLabel + ': ' + r.name })));
+      sel.value = act ? act.routeId : measuredUi.routeId;
+      sel.disabled = Boolean(act);
+
+      const sessions = measuredLoadSessions();
+      const rows = PROFITABLE_ROUTES_DATA.map(r => ({ r: r, a: measuredAggregate(sessions, r.id, state.tpPrices) })).filter(x => x.a);
+      const headers = ['Route', 'Sessions', 'Hours', 'Ambergris/hr', 'Fillet/hr', 'Crustacean/hr', 'Measured gross/hr'];
+      const table = el('table', { style: { width: '100%' } }, [
+        el('thead', null, [el('tr', null, headers.map(h => el('th', { text: h })))]),
+        el('tbody', null, rows.length === 0
+          ? [el('tr', null, [el('td', { colspan: '7', style: { padding: '0.6rem 0.95rem', color: 'var(--text-muted)' }, text: 'No measured sessions yet (--)' })])]
+          : rows.map(x => el('tr', null, [
+            x.r.zoneLabel + ': ' + x.r.name,
+            String(x.a.sessions),
+            fmt(x.a.hours, 2),
+            fmt(x.a.ambPerHr, 1),
+            fmt(x.a.flawPerHr, 1),
+            fmt(x.a.crusPerHr, 1),
+            Number.isFinite(x.a.grossCopperPerHr) ? formatGw2Gold(x.a.grossCopperPerHr) + '/hr' : '--'
+          ].map(c => el('td', { style: { padding: '0.5rem 0.95rem' }, text: c })))))
+      ]);
+
+      const children = [
+        el('h3', { style: { fontSize: '0.95rem', fontWeight: '800', color: 'var(--gold)' }, text: 'Measured Route Rates' }),
+        el('p', { style: { fontSize: '0.78rem', color: 'var(--text-muted)' }, text: 'Rates come only from before/after snapshots of your own account materials (Ambergris, Flawless Fish Fillet, Crustacean Meat). Measured gross (before food and bait costs).' }),
+        el('p', { style: { fontSize: '0.78rem', color: 'var(--text-muted)' }, text: 'Ambergris from Daily Catch hand-ins during a session counts toward the measurement.' })
+      ];
+      if (!canStart && !act) {
+        children.push(el('p', { className: 'badge', text: 'Connect a GW2 API key with the inventories scope to measure rates' }));
+      }
+      children.push(el('div', { className: 'badges-row', style: { margin: '0.5rem 0' } }, [
+        sel,
+        el('button', { type: 'button', className: 'btn btn-gold btn-sm', dataset: { measuredAction: 'start' }, disabled: !canStart || measuredUi.busy || Boolean(act), text: 'Start Session' }),
+        el('button', { type: 'button', className: 'btn btn-sky btn-sm', dataset: { measuredAction: 'end' }, disabled: !act || measuredUi.busy, text: 'End Session' }),
+        el('span', { className: 'badge', text: 'Elapsed: ' }, [el('strong', { id: 'measuredElapsed', text: act ? measuredFormatElapsed(Date.now() - act.startMs) : '--' })]),
+        el('button', { type: 'button', className: 'btn btn-sm', dataset: { measuredAction: 'clear' }, text: armed ? 'Click again to confirm (5s)' : 'Clear Measured Data' })
+      ]));
+      if (measuredUi.msg) children.push(el('p', { style: { fontSize: '0.8rem', color: measuredUi.msgBad ? 'var(--rose, #f87171)' : 'var(--emerald)' }, text: measuredUi.msg }));
+      children.push(el('div', { className: 'karma-table-wrap' }, [table]));
+      host.replaceChildren(...children);
+    }
+
+    function initMeasuredRates() {
+      const host = document.getElementById('measuredRatesPanel');
+      if (!host) return;
+      host.addEventListener('click', ev => {
+        const btn = ev.target.closest('[data-measured-action]');
+        if (!btn || btn.disabled) return;
+        const a = btn.dataset.measuredAction;
+        if (a === 'start') measuredStartSession();
+        else if (a === 'end') measuredEndSession();
+        else if (a === 'clear') measuredClearData();
+      });
+      host.addEventListener('change', ev => {
+        if (ev.target && ev.target.id === 'measuredRouteSelect') measuredUi.routeId = ev.target.value;
+      });
+      measuredSyncTimer();
+      renderMeasuredPanel();
     }
 
     /* ============================================================
@@ -4343,6 +4633,7 @@ function loadLiveGW2Data(isBg, preloadedAccount) {
         if (!isBg) showToast('API Error: ' + (err?.message || 'Connection failed'), true);
       }).finally(() => {
         state.inFlightAccount = false;
+        renderMeasuredPanel();
       });
     }
 
@@ -5009,6 +5300,7 @@ function wireCollapsiblePanel(sectionId, headerId, stopPropId) {
 
     function boot() {
       try {
+        initMeasuredRates();
         const setChk = (id, v) => { const node = document.getElementById(id); if (node) node.checked = Boolean(v); };
         const smEl = document.getElementById('sortMapsSelect');
         if (smEl) smEl.value = state.filters.sortMaps || 'AVID_FEWEST';
@@ -5072,6 +5364,7 @@ function wireCollapsiblePanel(sectionId, headerId, stopPropId) {
             return;
           }
           state.apiKey = key;
+          measuredUi.scopeBlockedKey = '';
           state.isDemo = false;
           SafeStore.setItem('gw2_api_key', key);
           SafeStore.setItem('tylex_gw2_api_key', key);
@@ -5102,6 +5395,7 @@ function wireCollapsiblePanel(sectionId, headerId, stopPropId) {
           if (vBtn) vBtn.textContent = 'View API';
           applyAutoHideApiPanel(false);
           document.getElementById('apiControlPanel')?.classList.remove('hidden');
+          renderMeasuredPanel();
           populateFilterDropdowns();
           updateAccountBanner();
           renderAll();
