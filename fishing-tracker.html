@@ -709,7 +709,7 @@
         <span class="badge">Ready &mdash; Connect GW2 API Key (auto-syncs via Depository when embedded)</span>
       </div>
       <div class="badges-row">
-        <span class="badge" id="appVersionBadge">v5.10.1 &bull; Audited</span>
+        <span class="badge" id="appVersionBadge">v5.10.2 &bull; Audited</span>
         <button type="button" id="btnManualRefresh" class="btn btn-ghost btn-sm" disabled>Refresh Now</button>
         <button type="button" id="btnResetLocalChecks" class="btn btn-ghost btn-sm">Reset Local Checkoffs</button>
         <button type="button" id="btnToggleApiPanel" class="btn btn-gold btn-sm">API Key Controls</button>
@@ -1170,7 +1170,7 @@
     'use strict';
 
     /* Comparison & Sanitizer-Safe Helpers (zero raw less-than characters in inline script) */
-    const APP_VERSION = 'v5.10.1';
+    const APP_VERSION = 'v5.10.2';
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const LT = String.fromCharCode(60);
     const GT = String.fromCharCode(62);
@@ -1496,8 +1496,21 @@
       'Mursaat Eel': { map: 'Janthir Syntri', hole: 'Coastal Fish', bait: 'Glow Worm', time: 'Dawn / Dusk' },
       'Mist-Touched Carp': { map: 'Mistburned Barrens', hole: 'Freshwater Fish', bait: 'Freshwater Minnows', time: 'Any Time' },
       'Ashen Pike': { map: 'Mistburned Barrens', hole: 'Lake Fish', bait: 'Nightcrawlers', time: 'Night' },
-      'Castoran Sailfin': { map: 'Castora', hole: 'Castoran Reef', bait: 'Shrimpling', time: 'Day' },
-      'Eternity Ray': { map: 'Castora', hole: 'Castoran Reef', bait: 'Sardines', time: 'Night' },
+      /* Castora Fisher collection - verified vs GW2 Wiki (Castora_Fisher). SS = Shipwreck Strand, SW = Starlit Weald. */
+      'Castoran Milkfish': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Castora-wide */
+      'Castoran Sea Bass': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Castora-wide */
+      'Great Bearded Goatfish': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
+      'Bluefin Barratuna': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
+      'Seaweed-Cutting Scythetail': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Castora-wide */
+      'Bearded Sunfish': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Castora-wide */
+      'Ruby-Scaled Goatfish': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
+      'Sapphire-Scaled Moonfish': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
+      'Emerald-Scaled Grouper': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
+      'Castoran Bicorn': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Day' }, /* Castora-wide */
+      'Illustrious Opah': { map: 'Castora', hole: 'Any / Open Water', bait: 'Shrimpling', time: 'Night' }, /* Castora-wide */
+      'Elusive Boxcrab': { map: 'Castora', hole: 'Any / Open Water', bait: 'Sparkfly Larva', time: 'Any Time' }, /* Castora-wide */
+      'Secret Squid': { map: 'Castora', hole: 'Any / Open Water', bait: 'Nightcrawlers', time: 'Any Time' }, /* SS */
+      'Illusive Jellycrab': { map: 'Castora', hole: 'Any / Open Water', bait: 'Nightcrawlers', time: 'Any Time' }, /* SW (Starlit Weald) */
       'Red Herring': { map: 'World Class', hole: 'Open Water', bait: 'Any Bait', time: 'Any Time' },
       'Silver Bichir': { map: 'World Class', hole: 'Open Water', bait: 'Any Bait', time: 'Any Time' },
       'Bluefin Tuna': { map: 'Saltwater', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' },
