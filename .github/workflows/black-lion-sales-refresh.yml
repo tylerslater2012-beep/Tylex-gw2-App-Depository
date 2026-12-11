@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: black-lion-sales-refresh
@@ -23,7 +24,10 @@ jobs:
           python-version: "3.12"
       - name: Refresh confirmed Black Lion sales
         run: python scripts/gw2/black_lion_sales.py
-      - name: Publish to black-lion-sales-data branch
+      - name: Publish data branch and merge data-only PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           git config user.name "gw2-data-bot"
           git config user.email "gw2-data-bot@users.noreply.github.com"
@@ -32,3 +36,14 @@ jobs:
           if git diff --cached --quiet; then echo "No data changes"; exit 0; fi
           git commit -m "Refresh Black Lion sales data"
           git push --force origin black-lion-sales-data
+          files=$(gh api "repos/$REPO/compare/main...black-lion-sales-data" --jq '[.files[].filename] | join(",")')
+          if [ "$files" != "data/black-lion-sales.json" ]; then
+            echo "::error::Unexpected changed files: $files"
+            exit 1
+          fi
+          pr=$(gh pr list --head black-lion-sales-data --base main --state open --json number --jq '.[0].number // empty')
+          if [ -z "$pr" ]; then
+            gh pr create --base main --head black-lion-sales-data --title "Refresh Black Lion sales data" --body "Automated data-only update from the Black Lion sales refresh workflow. Only data/black-lion-sales.json changes."
+            pr=$(gh pr list --head black-lion-sales-data --base main --state open --json number --jq '.[0].number')
+          fi
+          gh pr merge "$pr" --squash || gh pr merge "$pr" --squash --auto || echo "::warning::Could not merge PR $pr automatically; it is left open for review."
