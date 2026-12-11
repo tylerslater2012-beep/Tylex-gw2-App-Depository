@@ -215,8 +215,14 @@ def metabattle(cfg, state):
     return out
 
 
+UNCHANGED = re.compile(r"\bunchanged\.?\s*$", re.I)
+FIX_ONLY = re.compile(r"^[^:]*:\s*Fixed an issue[^.]*\.\s*$")
+
+
 def audit(builds, ledger):
+    real = [r for r in ledger if r["date"] and not UNCHANGED.search(r["text"])]
     latest = max([r["date"] for r in ledger if r["date"]] or ["0000"])
+    balance = max([r["date"] for r in real if set(r["modes"]) & {"wvw", "all"} and not FIX_ONLY.match(r["text"])] or ["0000"])
     res = []
     for b in builds:
         r = b.get("resolved")
@@ -224,13 +230,15 @@ def audit(builds, ledger):
             continue
         names = {s["name"] for s in r["specializations"] if s.get("name")} | {t for s in r["specializations"] for t in s["traits"] if t} | {v for v in r["skills"].values() if v}
         names = {n.lower() for n in names}
-        since = b.get("lastUpdated") or "0000"
-        hits = [e for e in ledger if e["name"] and e["name"].lower() in names and e["date"] > since
+        known = [d for d in (b.get("lastUpdated"), b.get("upToDateForPatch")) if d]
+        since = max(known) if known else None
+        hits = [] if since is None else [e for e in real if e["name"] and e["name"].lower() in names and e["date"] > since
                 and set(e["modes"]) & {"wvw", "all"} and e["profession"] in (r["profession"], "General", None)]
         res.append({"name": b["name"], "url": b["url"], "lastUpdated": b.get("lastUpdated"), "upToDateForPatch": b.get("upToDateForPatch"),
-                    "behindLatestPatch": bool(b.get("upToDateForPatch") and b["upToDateForPatch"] < latest),
+                    "baselineKnown": since is not None,
+                    "behindLatestPatch": bool(b.get("upToDateForPatch") and b["upToDateForPatch"] < balance),
                     "changesSinceLastUpdate": [{"date": h["date"], "name": h["name"], "text": h["text"], "modes": h["modes"], "sourceUrl": h["sourceUrl"]} for h in hits]})
-    return res, latest
+    return res, latest, balance
 
 
 def ai_notes(entry):
@@ -276,7 +284,7 @@ def main():
     for b in builds:
         if b.get("decoded"):
             b["resolved"] = resolve(b["decoded"], ref, names)
-    report, latest = audit(builds, ledger)
+    report, latest, balance = audit(builds, ledger)
     for e in report[:cfg["maxAiBuildsPerRun"]]:
         e["aiNotes"] = ai_notes(e)
         e["aiNotesStatus"] = "AI-generated, unverified" if e["aiNotes"] else None
@@ -285,7 +293,7 @@ def main():
     stamp = datetime.datetime.utcnow().isoformat() + "Z"
     write("patch-ledger.json", {"generated": stamp, "gameBuild": build_id, "latestPatchDate": latest, "records": ledger})
     write("builds.json", {"generated": stamp, "gameBuild": build_id, "builds": builds})
-    write("audit.json", {"generated": stamp, "gameBuild": build_id, "latestPatchDate": latest, "audits": report})
+    write("audit.json", {"generated": stamp, "gameBuild": build_id, "latestPatchDate": latest, "latestBalancePatchDate": balance, "audits": report})
     state["gameBuild"] = build_id
     write("state.json", state)
     print("ok build=%s ledger=%d builds=%d audits=%d" % (build_id, len(ledger), len(builds), len(report)))
