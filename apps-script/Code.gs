@@ -1,6 +1,6 @@
 /**
  * Tylex Central AI Brain - Apps Script web app
- * Version 2026.12.08-ai-brain-secured
+ * Version 2026.12.11-admin-ping
  *
  * Script Properties used (set in Project Settings > Script Properties, never in code):
  *   TYLEX_ADMIN_SECRET      required. Admin secret sent by ai-admin.html / bridge as "secret".
@@ -10,7 +10,7 @@
  *   TYLEX_GITHUB_OWNER / TYLEX_GITHUB_REPO / TYLEX_GITHUB_BRANCH   optional overrides.
  *   TYLEX_DISCORD_BOT_TOKEN / TYLEX_DISCORD_USER_ID                 optional (DM alerts).
  */
-var TYLEX_PROXY_VERSION = "2026.12.08-ai-brain-secured";
+var TYLEX_PROXY_VERSION = "2026.12.11-admin-ping";
 var TYLEX_THREADS_PROP_KEY = "TYLEX_CONTACT_THREADS_V1";
 var TYLEX_REPORTS_PROP_KEY = "TYLEX_CLIENT_REPORTS_V1";
 var TYLEX_MAX_THREADS = 250;
@@ -45,7 +45,7 @@ var PUBLIC_AI_ACTIONS = {
 var ADMIN_ACTIONS = {
   audit_recipe_tp: true, audit_collection_achievement: true, discover_op_builds: true,
   github_commit_file: true, commit_module_html: true, sync_module_file: true,
-  purge_blank_threads: true, test_discord: true
+  purge_blank_threads: true, test_discord: true, admin_ping: true
 };
 var CONTACT_ACTIONS = { "": true, contact_request: true, contact_reply: true, contact_archive: true };
 
@@ -132,6 +132,10 @@ function doPost(e) {
 
     if (ADMIN_ACTIONS[action] && !admin) {
       return jsonResponse_({ ok: false, status: "UNAUTHORIZED", error: "Admin secret required for action: " + action });
+    }
+
+    if (action === "admin_ping") {
+      return jsonResponse_({ ok: true, admin: true, service: "tylex-ai-proxy", version: TYLEX_PROXY_VERSION, timestamp: new Date().toISOString() });
     }
 
     if (action === "github_commit_file" || action === "commit_module_html" || action === "sync_module_file") {
