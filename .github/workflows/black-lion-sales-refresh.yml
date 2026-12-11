@@ -1,0 +1,34 @@
+name: Black Lion sales refresh
+
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: black-lion-sales-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Refresh confirmed Black Lion sales
+        run: python scripts/gw2/black_lion_sales.py
+      - name: Publish to black-lion-sales-data branch
+        run: |
+          git config user.name "gw2-data-bot"
+          git config user.email "gw2-data-bot@users.noreply.github.com"
+          git checkout -B black-lion-sales-data
+          git add data/black-lion-sales.json
+          if git diff --cached --quiet; then echo "No data changes"; exit 0; fi
+          git commit -m "Refresh Black Lion sales data"
+          git push --force origin black-lion-sales-data
