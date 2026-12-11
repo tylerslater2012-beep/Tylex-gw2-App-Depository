@@ -53,7 +53,6 @@
       var seenKeys = Object.create(null);
 
       function pushUniqueEntry(entry) {
-      var itemIdsToPrice = [];
         if (!entry || !entry.name) return;
         var k = (String(entry.saleType || "gemstore") + "|" + String(entry.name)).toLowerCase().replace(/\s+/g, " ").trim();
         if (seenKeys[k]) return;
