@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tylex GW2 Depository data refresh. Standard library only. See scripts/gw2/README.md."""
-import base64, datetime, html, html.parser, json, os, re, struct, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, datetime, html, html.parser, json, os, re, struct, sys, time, urllib.parse, urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA = os.path.join(ROOT, "data", "gw2")
@@ -182,7 +182,7 @@ def patch_ledger(cfg, state, force):
         try:
             body = http(WIKI + "?" + urllib.parse.urlencode({"action": "parse", "page": t["title"], "prop": "text", "format": "json", "formatversion": 2}))[0]
             text = json.loads(body)["parse"]["text"]
-        except (urllib.error.URLError, KeyError, ValueError) as e:
+        except (OSError, KeyError, ValueError) as e:
             print("warning: skipping %s (%s); keeping previous records" % (t["title"], e), file=sys.stderr)
             records += old.get(t["title"], [])
             continue
