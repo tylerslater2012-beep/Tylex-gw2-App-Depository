@@ -234,9 +234,11 @@ def audit(builds, ledger):
         since = max(known) if known else None
         hits = [] if since is None else [e for e in real if e["name"] and e["name"].lower() in names and e["date"] > since
                 and set(e["modes"]) & {"wvw", "all"} and e["profession"] in (r["profession"], "General", None)]
+        nonfix = [h for h in hits if not FIX_ONLY.match(h["text"])]
+        behind = bool(nonfix) or bool(b.get("upToDateForPatch") and b["upToDateForPatch"] < balance)
         res.append({"name": b["name"], "url": b["url"], "lastUpdated": b.get("lastUpdated"), "upToDateForPatch": b.get("upToDateForPatch"),
                     "baselineKnown": since is not None,
-                    "behindLatestPatch": bool(b.get("upToDateForPatch") and b["upToDateForPatch"] < balance),
+                    "behindLatestPatch": behind,
                     "changesSinceLastUpdate": [{"date": h["date"], "name": h["name"], "text": h["text"], "modes": h["modes"], "sourceUrl": h["sourceUrl"]} for h in hits]})
     return res, latest, balance
 
@@ -285,8 +287,8 @@ def main():
         if b.get("decoded"):
             b["resolved"] = resolve(b["decoded"], ref, names)
     report, latest, balance = audit(builds, ledger)
-    for e in report[:cfg["maxAiBuildsPerRun"]]:
-        e["aiNotes"] = ai_notes(e)
+    for i, e in enumerate(report):
+        e["aiNotes"] = ai_notes(e) if i < cfg["maxAiBuildsPerRun"] else None
         e["aiNotesStatus"] = "AI-generated, unverified" if e["aiNotes"] else None
     for b in builds:
         b.pop("decoded", None)
