@@ -179,9 +179,15 @@ def patch_ledger(cfg, state, force):
             records += old[t["title"]]
             continue
         time.sleep(0.5)
-        body = http(WIKI + "?" + urllib.parse.urlencode({"action": "parse", "page": t["title"], "prop": "text", "format": "json", "formatversion": 2}))[0]
+        try:
+            body = http(WIKI + "?" + urllib.parse.urlencode({"action": "parse", "page": t["title"], "prop": "text", "format": "json", "formatversion": 2}))[0]
+            text = json.loads(body)["parse"]["text"]
+        except (OSError, KeyError, ValueError) as e:
+            print("warning: skipping %s (%s); keeping previous records" % (t["title"], e), file=sys.stderr)
+            records += old.get(t["title"], [])
+            continue
         parser = Notes()
-        parser.feed(json.loads(body)["parse"]["text"])
+        parser.feed(text)
         for it in parser.items:
             name = it["text"].split(":", 1)[0].strip() if ":" in it["text"][:90] else None
             records.append({"page": t["title"], "date": parse_date(it["section"]) or page_date, "profession": it["profession"], "spec": it["spec"],
