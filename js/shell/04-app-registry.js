@@ -151,6 +151,19 @@
       return clean;
     }
 
+    var DEFAULTS_ALREADY_OFFERED = ["bltc-arb-terminal", "fishing-tracker-full", "tyria-interactive-map", "tyria-item-crafter"];
+
+    function loadOfferedDefaultIds() {
+      var raw = SafeStore.get("tylex_dep_offered_defaults_v1");
+      if (raw) {
+        try {
+          var ids = JSON.parse(raw);
+          if (Array.isArray(ids)) return ids.map(String);
+        } catch (e) {}
+      }
+      return DEFAULTS_ALREADY_OFFERED.slice();
+    }
+
     function loadApps() {
       var raw = SafeStore.get("tylex_dep_apps_v6");
       var base = Array.isArray(BUNDLED_CONFIG.apps) && BUNDLED_CONFIG.apps.length ? BUNDLED_CONFIG.apps : DEFAULT_APPS;
@@ -160,7 +173,7 @@
         if (Array.isArray(arr) && arr.length > 0) {
           var defById = Object.create(null);
           base.forEach(function (d) { if (d && d.id) defById[d.id] = d; });
-          return arr.map(function (item) {
+          var out = arr.map(function (item) {
             var rec = normalizeAppRecord(item);
             var def = defById[rec.id];
             if (def && def.fileVersion && compareModuleSemver(def.fileVersion, rec.fileVersion) > 0) {
@@ -169,6 +182,25 @@
             }
             return rec;
           });
+          var haveId = Object.create(null);
+          var haveHint = Object.create(null);
+          out.forEach(function (r) {
+            if (r && r.id) haveId[r.id] = true;
+            if (r && r.fileHint) haveHint[r.fileHint] = true;
+          });
+          var offered = loadOfferedDefaultIds();
+          var added = false;
+          base.forEach(function (d) {
+            if (!d || !d.id || haveId[d.id] || (d.fileHint && haveHint[d.fileHint]) || offered.indexOf(d.id) !== -1) return;
+            out.push(normalizeAppRecord(d));
+            offered.push(d.id);
+            added = true;
+          });
+          if (added) {
+            saveApps(out);
+            SafeStore.set("tylex_dep_offered_defaults_v1", JSON.stringify(offered));
+          }
+          return out;
         }
       } catch (e) {}
       return base.map(normalizeAppRecord);
