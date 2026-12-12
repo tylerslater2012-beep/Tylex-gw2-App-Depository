@@ -1,10 +1,14 @@
 /* ============================================================================
    Tylex' GW2 App Depository - shell part 19c: home-api-snapshot-card
-   Home page snapshot card, using cached account data and an independent toggle.
+   Home page snapshot card (account value, liquid gold, characters and worth).
+   Uses cached account data only. It replaces the old GW2Efficiency-style bar on Home.
+   The card is always expanded. Its HTML is cached and rebuilt only when the account
+   data changes (or after 2 minutes), so redraws and DOM changes stay cheap.
    Loaded as part of the shared private shell scope.
    ============================================================================ */
-    var HOME_API_SNAPSHOT_CARD_KEY = "tylex_home_api_snap_card_v1";
     var homeApiSnapshotInjectQueued = false;
+    var HOME_API_SNAPSHOT_MAX_AGE_MS = 120000;
+    var homeApiSnapshotCache = { sig: "", at: 0, html: "" };
 
     function renderHomeCharacterWorthSnapshot() {
       var m = computeGw2EfficiencyAccountModel();
@@ -35,36 +39,58 @@
         "\x3c/tbody>\x3c/table>\x3c/div>\x3c/div>";
     }
 
-    function renderHomeApiSnapshotCard() {
+    function homeApiSnapshotSignature() {
+      try {
+        var parts = [state.account ? "1" : "0"];
+        ["bankItems", "sharedInventory", "materialItems", "bltcCurrentBuys", "bltcCurrentSells", "deliveryItems", "legendaryArmory"].forEach(function (k) {
+          parts.push(Array.isArray(state[k]) ? state[k].length : 0);
+        });
+        parts.push(Number(state.deliveryCoins || 0));
+        parts.push(state.tpPrices ? Object.keys(state.tpPrices).length : 0);
+        var ci = state.characterInventories;
+        parts.push(ci && typeof ci === "object" ? Object.keys(ci).length : 0);
+        return parts.join("|");
+      } catch (e) {
+        return "unsigned-" + Date.now();
+      }
+    }
+
+    function buildHomeApiSnapshotHtml() {
       var savedCollapse = homeQolState.collapseApiSnap;
-      var snapshot;
+      var snapshot = "";
       try {
         homeQolState.collapseApiSnap = false;
         snapshot = renderApiPageSnapshotInner();
       } finally {
         homeQolState.collapseApiSnap = savedCollapse;
       }
-      var collapsed = SafeStore.get(HOME_API_SNAPSHOT_CARD_KEY) === "1";
+      return "\x3csection id='homeApiSnapshotCard' class='vault-card'>" + snapshot + renderHomeCharacterWorthSnapshot() + "\x3c/section>";
+    }
+
+    function renderHomeApiSnapshotCard() {
+      var sig = homeApiSnapshotSignature();
+      var now = Date.now();
+      var c = homeApiSnapshotCache;
+      if (!c.html || c.sig !== sig || now - c.at > HOME_API_SNAPSHOT_MAX_AGE_MS) {
+        c.html = buildHomeApiSnapshotHtml();
+        c.sig = sig;
+        c.at = now;
+      }
       var holder = document.createElement("div");
-      holder.innerHTML = "\x3csection id='homeApiSnapshotCard' class='vault-card'>" +
-        "\x3cbutton type='button' class='btn' data-action='home-api-snapshot-card-toggle' aria-expanded='" + escapeHtml(String(!collapsed)) + "'>" +
-        escapeHtml(collapsed ? "Expand" : "Collapse") + "\x3c/button>" + snapshot +
-        (collapsed ? "" : renderHomeCharacterWorthSnapshot()) + "\x3c/section>";
-      var card = holder.firstChild;
-      var grid = card && card.querySelector(".api-snap-grid");
-      if (collapsed && grid) grid.parentNode.removeChild(grid);
-      return card;
+      holder.innerHTML = c.html;
+      return holder.firstChild;
     }
 
     function injectHomeApiSnapshotCard() {
       homeApiSnapshotInjectQueued = false;
       try {
         if (state.viewMode !== "home") return;
+        var existing = document.getElementById("homeApiSnapshotCard");
+        if (existing && existing.isConnected && existing.nextElementSibling && existing.nextElementSibling.style.display === "none") return;
         var link = document.querySelector(".vault-card a[href='https://gw2efficiency.com/account/overview']");
         var header = link && link.parentNode && link.parentNode.parentNode;
         var section = header && header.parentNode;
         if (!section || !header.nextElementSibling || !header.nextElementSibling.classList.contains("api-snap-grid")) return;
-        var existing = document.getElementById("homeApiSnapshotCard");
         if (existing && existing.nextElementSibling === header) return;
         var card = renderHomeApiSnapshotCard();
         if (!card) return;
@@ -78,7 +104,7 @@
     }
 
     function queueHomeApiSnapshotInject() {
-      if (homeApiSnapshotInjectQueued) return;
+      if (homeApiSnapshotInjectQueued || state.viewMode !== "home") return;
       homeApiSnapshotInjectQueued = true;
       if (typeof requestAnimationFrame === "function") requestAnimationFrame(injectHomeApiSnapshotCard);
       else setTimeout(injectHomeApiSnapshotCard, 0);
@@ -88,15 +114,4 @@
       if (typeof MutationObserver === "function" && document.body) {
         new MutationObserver(queueHomeApiSnapshotInject).observe(document.body, { childList: true, subtree: true });
       }
-      document.addEventListener("click", function (ev) {
-        try {
-          var target = ev && ev.target;
-          var button = target && target.closest ? target.closest("[data-action='home-api-snapshot-card-toggle']") : null;
-          var card = document.getElementById("homeApiSnapshotCard");
-          if (state.viewMode !== "home" || !button || !card || !card.contains(button)) return;
-          SafeStore.set(HOME_API_SNAPSHOT_CARD_KEY, SafeStore.get(HOME_API_SNAPSHOT_CARD_KEY) === "1" ? "0" : "1");
-          card.parentNode.removeChild(card);
-          injectHomeApiSnapshotCard();
-        } catch (e) {}
-      });
     } catch (e) {}
