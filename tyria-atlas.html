@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="referrer" content="no-referrer">
+<meta name="module-version" content="v1.2.2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; script-src 'self' 'unsafe-inline' https://tylexgw2depository.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.guildwars2.com https://tiles1.guildwars2.com https://tiles2.guildwars2.com https://tiles3.guildwars2.com https://tiles4.guildwars2.com https://render.guildwars2.com https://wiki.guildwars2.com https://tylexgw2depository.com; connect-src 'self' https://api.guildwars2.com https://wiki.guildwars2.com https://tiles.guildwars2.com https://tiles1.guildwars2.com https://tiles2.guildwars2.com https://tiles3.guildwars2.com https://tiles4.guildwars2.com https://script.google.com https://script.googleusercontent.com https://tylexgw2depository.com; object-src 'none'; base-uri 'self';">
-<title>Tylex' Tyria Interactive Atlas v1.2.1</title>
+<title>Tylex' Tyria Interactive Atlas v1.2.2</title>
 <style>
 :root {
   --tylex-bg: #0b101b;
@@ -924,7 +925,7 @@ html.tylex-embedded, body.tylex-embedded {
     </div>
     <div class="status-group">
       <span id="footer-tyria-clock">Tyria: --</span>
-      <span class="mono">Tyria Atlas v1.2.1</span>
+      <span class="mono">Tyria Atlas v1.2.2</span>
     </div>
   </footer>
 </div>
@@ -940,7 +941,7 @@ html.tylex-embedded, body.tylex-embedded {
   window.TYLEX_MODULE_META = Object.freeze({
     id: "tyria-atlas",
     moduleName: "Tyria Interactive Atlas",
-    version: "1.2.1",
+    version: "1.2.2",
     status: "online",
     visibility: "public",
     locked: false,
@@ -2653,7 +2654,7 @@ html.tylex-embedded, body.tylex-embedded {
     var snippet = {
       type: "TYLEX_FISHING_ROUTE_SNIPPET",
       source: "tyria-atlas",
-      version: "1.2.1",
+      version: "1.2.2",
       routeId: route.id,
       name: route.name,
       zone: route.zone,
@@ -3400,7 +3401,7 @@ html.tylex-embedded, body.tylex-embedded {
   }
 
   /* ------------------------------------------------------------------
-   * 11b. POP-OUT WINDOWS, MULTI-SCREEN & WINDOW REGISTRY (v1.2.1)
+   * 11b. POP-OUT WINDOWS, MULTI-SCREEN & WINDOW REGISTRY (v1.2.2)
    * ------------------------------------------------------------------ */
   var POPOUT_NAME = "TylexTyriaAtlas";
   var POPOUT_GEOM_KEY = "tylex_atlas_popout_geom";
@@ -3435,7 +3436,7 @@ html.tylex-embedded, body.tylex-embedded {
       windowId: WINDOW_ID,
       popped: IS_POPPED,
       visible: document.visibilityState === "visible",
-      version: "1.2.1"
+      version: "1.2.2"
     });
   }
 
@@ -3469,6 +3470,10 @@ html.tylex-embedded, body.tylex-embedded {
 
   function buildPopoutUrl() {
     var base = String(window.location.href).split("#")[0].split("?")[0];
+    /* Inside the Shell the Atlas runs as srcdoc (about:srcdoc), so use the public file URL instead. */
+    if (window.location.protocol !== "https:" && window.location.protocol !== "http:") {
+      base = "https://tylexgw2depository.com/tyria-atlas.html";
+    }
     var p = new URLSearchParams();
     p.set("cont", String(state.continentId));
     p.set("floor", String(state.floorId));
@@ -3610,7 +3615,7 @@ html.tylex-embedded, body.tylex-embedded {
       safePostToParent({
         type: "TYLEX_APP_HEALTH",
         module: "tyria-atlas",
-        version: "1.2.1",
+        version: "1.2.2",
         status: "online",
         buildId: buildId,
         patchChanged: patchAlert,
@@ -4042,7 +4047,7 @@ html.tylex-embedded, body.tylex-embedded {
       bridgeInitialized = true;
       window.TylexAI.init({
         moduleName: "Tyria Interactive Atlas",
-        version: "1.2.1",
+        version: "1.2.2",
         mountHelpButton: true,
         autoCaptureErrors: true
       });
@@ -4153,7 +4158,7 @@ html.tylex-embedded, body.tylex-embedded {
     ensureTylexBridgeLoaded();
     revealScreenButton();
     trackPopoutGeometry();
-    atlasBusSend({ type: "TYLEX_ATLAS_READY", windowId: WINDOW_ID, popped: IS_POPPED, version: "1.2.1" });
+    atlasBusSend({ type: "TYLEX_ATLAS_READY", windowId: WINDOW_ID, popped: IS_POPPED, version: "1.2.2" });
 
     /* Live TP prices for Ambergris + resource clusters (60s staggered refresh) */
     var priceIds = [96347];
