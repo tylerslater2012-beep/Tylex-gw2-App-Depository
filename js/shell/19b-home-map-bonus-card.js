@@ -2,6 +2,7 @@
    Tylex' GW2 App Depository - shell part 19b: home-map-bonus-card
    Home page card: this week's top Map Bonus zone, value per reward, optional gold per hour.
    Reads cached Map Bonus data only (state.mbrp); it never fetches anything itself.
+   Places itself directly under the daily strip on the Home page, so 14-home-page.js is untouched.
    Loaded by js/shell-loader.js, which joins every part, in order, into ONE
    private function. Names defined in any part can be used in every other part.
    Do not wrap this file in a function of its own.
@@ -72,6 +73,37 @@
         perHourHtml +
         "\x3cbutton type='button' class='btn' style='min-height:32px;padding:4px 10px;font-size:0.76rem' data-action='go-psna-page'>Open Map Bonus &rarr;\x3c/button>" +
         "\x3c/div>\x3c/div>";
+    }
+
+    var homeMbrpInjectQueued = false;
+
+    function injectHomeMapBonusCard() {
+      homeMbrpInjectQueued = false;
+      try {
+        if (state.viewMode !== "home") return;
+        var cd = document.getElementById("homeDailyResetCd");
+        if (!cd || !cd.parentNode || !cd.parentNode.parentNode || !cd.parentNode.parentNode.parentNode) return;
+        var strip = cd.parentNode.parentNode.parentNode;
+        if (!strip.parentNode) return;
+        var existing = document.getElementById("homeMbrpCard");
+        if (existing && existing.previousSibling === strip) return;
+        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+        var holder = document.createElement("div");
+        holder.innerHTML = renderHomeMapBonusCard();
+        var card = holder.firstChild;
+        if (card) strip.parentNode.insertBefore(card, strip.nextSibling);
+      } catch (e) {}
+    }
+
+    function queueHomeMapBonusInject() {
+      if (homeMbrpInjectQueued) return;
+      homeMbrpInjectQueued = true;
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(injectHomeMapBonusCard);
+      else setTimeout(injectHomeMapBonusCard, 0);
+    }
+
+    if (typeof MutationObserver === "function" && document.body) {
+      new MutationObserver(queueHomeMapBonusInject).observe(document.body, { childList: true, subtree: true });
     }
 
     document.addEventListener("change", function (ev) {
