@@ -43,6 +43,7 @@
     "17-pact-supply-spotted-sync.js",
     "18-pact-supply-item-resolve.js",
     "19-map-bonus-rewards.js",
+    "19b-home-map-bonus-card.js",
     "20-pact-supply-pages.js",
     "21-todo-data-sync.js",
     "22-todo-search-modals.js",
