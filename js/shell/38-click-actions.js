@@ -142,21 +142,6 @@
         renderMainStage();
         return;
       }
-      if (act === "home-toggle-section") {
-        var sec = el.getAttribute("data-sec") || "";
-        if (sec === "eff") {
-          homeQolState.collapseEffTable = !homeQolState.collapseEffTable;
-          SafeStore.set("tylex_home_col_eff_v1", homeQolState.collapseEffTable ? "1" : "0");
-        } else if (sec === "char") {
-          homeQolState.collapseCharTable = !homeQolState.collapseCharTable;
-          SafeStore.set("tylex_home_col_char_v1", homeQolState.collapseCharTable ? "1" : "0");
-        } else if (sec === "snap") {
-          homeQolState.collapseApiSnap = !homeQolState.collapseApiSnap;
-          SafeStore.set("tylex_home_col_snap_v1", homeQolState.collapseApiSnap ? "1" : "0");
-        }
-        renderMainStage();
-        return;
-      }
       if (act === "home-jump-char") {
         var cNm = el.getAttribute("data-char-name") || "";
         state.apiSubTab = "items";
