@@ -1,0 +1,1607 @@
+{
+ "generated": "2026-12-12T13:36:28.300965Z",
+ "gameBuild": 211604,
+ "latestPatchDate": "2026-12-08",
+ "latestBalancePatchDate": "2026-12-08",
+ "audits": [
+  {
+   "name": "Amalgam - Celestial Amalgam Roamer",
+   "url": "https://metabattle.com/wiki/Build:Amalgam_-_Celestial_Amalgam_Roamer",
+   "lastUpdated": "2026-10-07",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Antiquary - Lucky Shot Roamer",
+   "url": "https://metabattle.com/wiki/Build:Antiquary_-_Lucky_Shot_Roamer",
+   "lastUpdated": "2025-12-13",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-02-03",
+     "name": "Emergency Jade Shield",
+     "text": "Emergency Jade Shield: Fixed an issue that prevented this skill from being successfully used in quick succession.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-02-03"
+    },
+    {
+     "date": "2026-02-03",
+     "name": "Prodigious Pincher",
+     "text": "Prodigious Pincher: Fixed an issue that prevented this trait from granting stacks if a skill's aftercast animation was canceled early.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-02-03"
+    },
+    {
+     "date": "2026-02-24",
+     "name": "Scoundrel's Luck",
+     "text": "Scoundrel's Luck: This trait now grants Scoundrel's Luck when you use Skritt Swipe instead of on artifact use.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-02-24"
+    },
+    {
+     "date": "2026-11-10",
+     "name": "Assassin's Reward",
+     "text": "Assassin's Reward: This trait has been reworked and moved to the top master trait slot, replacing Guarded Initiation. Deft Initiation heals you.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-11-10"
+    },
+    {
+     "date": "2026-11-10",
+     "name": "Sharp Initiation",
+     "text": "Sharp Initiation: This trait replaces Assassin's Reward in the top grandmaster trait slot. Deft Initiation deals damage to the affected foe.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-11-10"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Berserker - Burnzerker Roamer",
+   "url": "https://metabattle.com/wiki/Build:Berserker_-_Burnzerker_Roamer",
+   "lastUpdated": "2025-11-16",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-09-29",
+     "name": "Cleansing Ire",
+     "text": "Cleansing Ire: Paragon chants now only cleanse one condition in PvP and WvW.",
+     "modes": [
+      "pvp",
+      "wvw"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-09-29"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Berserker - Defensive Condizerker Roamer",
+   "url": "https://metabattle.com/wiki/Build:Berserker_-_Defensive_Condizerker_Roamer",
+   "lastUpdated": "2026-06-05",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Berserker - Defensive Gunzerker Roamer",
+   "url": "https://metabattle.com/wiki/Build:Berserker_-_Defensive_Gunzerker_Roamer",
+   "lastUpdated": "2026-11-01",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Bladesworn - Defense Bladesworn Roamer",
+   "url": "https://metabattle.com/wiki/Build:Bladesworn_-_Defense_Bladesworn_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Bladesworn - Power Shoutsworn Roamer",
+   "url": "https://metabattle.com/wiki/Build:Bladesworn_-_Power_Shoutsworn_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Bladesworn - Stancesworn Roamer",
+   "url": "https://metabattle.com/wiki/Build:Bladesworn_-_Stancesworn_Roamer",
+   "lastUpdated": "2026-09-13",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Catalyst - Celestial D/D Roamer",
+   "url": "https://metabattle.com/wiki/Build:Catalyst_-_Celestial_D/D_Roamer",
+   "lastUpdated": "2026-06-05",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Catalyst - Celestial Hammer Roamer",
+   "url": "https://metabattle.com/wiki/Build:Catalyst_-_Celestial_Hammer_Roamer",
+   "lastUpdated": "2026-01-18",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Catalyst - Celestial S/D Signet Cata Roamer",
+   "url": "https://metabattle.com/wiki/Build:Catalyst_-_Celestial_S/D_Signet_Cata_Roamer",
+   "lastUpdated": "2026-08-25",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-12-08",
+     "name": "Vicious Empowerment",
+     "text": "Vicious Empowerment: Fixed an issue that caused this trait to apply its effects to the wrong target.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-12-08"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Catalyst - Celestial S/F Roamer",
+   "url": "https://metabattle.com/wiki/Build:Catalyst_-_Celestial_S/F_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Catalyst - Fresh Air Cata Roamer",
+   "url": "https://metabattle.com/wiki/Build:Catalyst_-_Fresh_Air_Cata_Roamer",
+   "lastUpdated": "2026-02-10",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Catalyst - LR Catalyst Roamer",
+   "url": "https://metabattle.com/wiki/Build:Catalyst_-_LR_Catalyst_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Catalyst - Power D/D Earth Cata Roamer",
+   "url": "https://metabattle.com/wiki/Build:Catalyst_-_Power_D/D_Earth_Cata_Roamer",
+   "lastUpdated": "2025-06-22",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-02-24",
+     "name": "Empowering Auras",
+     "text": "Empowering Auras: Reduced the damage increase per stack from 2% to 1% in WvW only.",
+     "modes": [
+      "wvw"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-02-24"
+    },
+    {
+     "date": "2026-06-02",
+     "name": "Signet of Earth",
+     "text": "Signet of Earth: Fixed an issue that caused this skill to grant toughness when paired with the Written in Stone trait.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-06-02"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Chronomancer - Celestial Chrono Roamer",
+   "url": "https://metabattle.com/wiki/Build:Chronomancer_-_Celestial_Chrono_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Chronomancer - Power Shatter Chrono Roamer",
+   "url": "https://metabattle.com/wiki/Build:Chronomancer_-_Power_Shatter_Chrono_Roamer",
+   "lastUpdated": "2026-11-18",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-12-08",
+     "name": "Time Bomb",
+     "text": "Time Bomb: Fixed an issue that caused the damage increase to fail when applied by multiple players simultaneously.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-12-08"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Chronomancer - Spear Chrono Roamer",
+   "url": "https://metabattle.com/wiki/Build:Chronomancer_-_Spear_Chrono_Roamer",
+   "lastUpdated": "2025-02-24",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-12-08",
+     "name": "Time Bomb",
+     "text": "Time Bomb: Fixed an issue that caused the damage increase to fail when applied by multiple players simultaneously.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-12-08"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Conduit - Big Burst Zerk Roamer",
+   "url": "https://metabattle.com/wiki/Build:Conduit_-_Big_Burst_Zerk_Roamer",
+   "lastUpdated": "2025-11-07",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-11-10",
+     "name": "Gladiator's Defense",
+     "text": "Gladiator's Defense: This skill has been reworked. Break stun and block incoming attacks. After which, the conduit also retaliates with an attack to nearby enemies. During the blocking phase, if an attack is blocked, the retaliation attack deals increased damage and inflicts weakness. If Legendary Dwarf Stance is equipped, gain aegis after blocking.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-11-10"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Conduit - Condition Mallyx Roamer",
+   "url": "https://metabattle.com/wiki/Build:Conduit_-_Condition_Mallyx_Roamer",
+   "lastUpdated": "2026-06-05",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Conduit - Condition Shiro Roamer",
+   "url": "https://metabattle.com/wiki/Build:Conduit_-_Condition_Shiro_Roamer",
+   "lastUpdated": "2026-07-15",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-11-10",
+     "name": "Gladiator's Defense",
+     "text": "Gladiator's Defense: This skill has been reworked. Break stun and block incoming attacks. After which, the conduit also retaliates with an attack to nearby enemies. During the blocking phase, if an attack is blocked, the retaliation attack deals increased damage and inflicts weakness. If Legendary Dwarf Stance is equipped, gain aegis after blocking.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-11-10"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Conduit - Power Jalis Roamer",
+   "url": "https://metabattle.com/wiki/Build:Conduit_-_Power_Jalis_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Conduit - Power Shiro Conduit Roamer",
+   "url": "https://metabattle.com/wiki/Build:Conduit_-_Power_Shiro_Conduit_Roamer",
+   "lastUpdated": "2026-06-05",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Daredevil - A/P Upper Hand Outnumbered Roamer",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_A/P_Upper_Hand_Outnumbered_Roamer",
+   "lastUpdated": "2024-05-17",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-11-10",
+     "name": "Assassin's Reward",
+     "text": "Assassin's Reward: This trait has been reworked and moved to the top master trait slot, replacing Guarded Initiation. Deft Initiation heals you.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-11-10"
+    },
+    {
+     "date": "2026-12-08",
+     "name": "Deadly Ambition",
+     "text": "Deadly Ambition: Fixed an issue that prevented this trait from properly applying poison.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-12-08"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Daredevil - Acro Speardevil Roamer",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Acro_Speardevil_Roamer",
+   "lastUpdated": "2025-01-27",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2025-11-18",
+     "name": "Bountiful Theft",
+     "text": "Bountiful Theft: Fixed an issue that prevented Skritt Swipe from stealing aegis from opponents properly while this trait was equipped.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2025-11-18"
+    },
+    {
+     "date": "2026-11-10",
+     "name": "Assassin's Reward",
+     "text": "Assassin's Reward: This trait has been reworked and moved to the top master trait slot, replacing Guarded Initiation. Deft Initiation heals you.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-11-10"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Daredevil - Celestial P/P Roamer",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Celestial_P/P_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Daredevil - Celestial SA A/P Roamer",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Celestial_SA_A/P_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Daredevil - Condi D/D Permadodge Roamer",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Condi_D/D_Permadodge_Roamer",
+   "lastUpdated": "2026-11-18",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Daredevil - Condition Axedevil Roamer",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Condition_Axedevil_Roamer",
+   "lastUpdated": "2024-03-04",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2025-11-18",
+     "name": "Bountiful Theft",
+     "text": "Bountiful Theft: Fixed an issue that prevented Skritt Swipe from stealing aegis from opponents properly while this trait was equipped.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2025-11-18"
+    },
+    {
+     "date": "2026-12-08",
+     "name": "Deadly Ambition",
+     "text": "Deadly Ambition: Fixed an issue that prevented this trait from properly applying poison.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-12-08"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Daredevil - Power Axedevil Roamer",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Power_Axedevil_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Daredevil - Power S/D Roamer",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Power_S/D_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Daredevil - Power Scepter Roamer",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Power_Scepter_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Daredevil - SA D/P Roamer",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_SA_D/P_Roamer",
+   "lastUpdated": "2026-06-05",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Deadeye - Malicious Oneshot Roamer",
+   "url": "https://metabattle.com/wiki/Build:Deadeye_-_Malicious_Oneshot_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Deadeye - Poisonous Rifle Roamer",
+   "url": "https://metabattle.com/wiki/Build:Deadeye_-_Poisonous_Rifle_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Deadeye - SA Rifle Roamer",
+   "url": "https://metabattle.com/wiki/Build:Deadeye_-_SA_Rifle_Roamer",
+   "lastUpdated": "2026-08-08",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Dragonhunter - Meditrapper Roamer",
+   "url": "https://metabattle.com/wiki/Build:Dragonhunter_-_Meditrapper_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Dragonhunter - Radiant Trapper Roamer",
+   "url": "https://metabattle.com/wiki/Build:Dragonhunter_-_Radiant_Trapper_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Dragonhunter - Stealth Trapper Roamer",
+   "url": "https://metabattle.com/wiki/Build:Dragonhunter_-_Stealth_Trapper_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Druid - Celestial Eclipse Roamer",
+   "url": "https://metabattle.com/wiki/Build:Druid_-_Celestial_Eclipse_Roamer",
+   "lastUpdated": "2026-10-05",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Druid - Power Daze Druid Roamer",
+   "url": "https://metabattle.com/wiki/Build:Druid_-_Power_Daze_Druid_Roamer",
+   "lastUpdated": "2026-07-18",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Druid - Stealth Trapper",
+   "url": "https://metabattle.com/wiki/Build:Druid_-_Stealth_Trapper",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Druid - Wilderness Daze Druid Roamer",
+   "url": "https://metabattle.com/wiki/Build:Druid_-_Wilderness_Daze_Druid_Roamer",
+   "lastUpdated": "2026-07-18",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Elementalist - S/F Fresh Air Roamer",
+   "url": "https://metabattle.com/wiki/Build:Elementalist_-_S/F_Fresh_Air_Roamer",
+   "lastUpdated": "2026-02-10",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Engineer - Core Spear Elixir Roamer",
+   "url": "https://metabattle.com/wiki/Build:Engineer_-_Core_Spear_Elixir_Roamer",
+   "lastUpdated": "2026-10-04",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Evoker - Celestial D/D Toad Roamer",
+   "url": "https://metabattle.com/wiki/Build:Evoker_-_Celestial_D/D_Toad_Roamer",
+   "lastUpdated": "2026-12-10",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Evoker - Celestial Hammer Toad Roamer",
+   "url": "https://metabattle.com/wiki/Build:Evoker_-_Celestial_Hammer_Toad_Roamer",
+   "lastUpdated": "2026-06-01",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Evoker - Scepter Harevoker Roamer",
+   "url": "https://metabattle.com/wiki/Build:Evoker_-_Scepter_Harevoker_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Evoker - Spear Harevoker Roamer",
+   "url": "https://metabattle.com/wiki/Build:Evoker_-_Spear_Harevoker_Roamer",
+   "lastUpdated": "2026-04-24",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Galeshot - Galeburst Roamer",
+   "url": "https://metabattle.com/wiki/Build:Galeshot_-_Galeburst_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Guardian - Radiant Greatsword Roamer",
+   "url": "https://metabattle.com/wiki/Build:Guardian_-_Radiant_Greatsword_Roamer",
+   "lastUpdated": "2026-09-23",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Harbinger - Celestial Elixir Roamer",
+   "url": "https://metabattle.com/wiki/Build:Harbinger_-_Celestial_Elixir_Roamer",
+   "lastUpdated": "2026-12-03",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Harbinger - Celestial Signet Roamer",
+   "url": "https://metabattle.com/wiki/Build:Harbinger_-_Celestial_Signet_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Harbinger - Condition Elixir Roamer",
+   "url": "https://metabattle.com/wiki/Build:Harbinger_-_Condition_Elixir_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Harbinger - MM Harbinger Roamer",
+   "url": "https://metabattle.com/wiki/Build:Harbinger_-_MM_Harbinger_Roamer",
+   "lastUpdated": "2025-06-28",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Harbinger - Power Elixir Roamer",
+   "url": "https://metabattle.com/wiki/Build:Harbinger_-_Power_Elixir_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Harbinger - Spear Vampbringer Roamer",
+   "url": "https://metabattle.com/wiki/Build:Harbinger_-_Spear_Vampbringer_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Herald - Celestial Herald Roamer",
+   "url": "https://metabattle.com/wiki/Build:Herald_-_Celestial_Herald_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Herald - Condition Mallyx Roamer",
+   "url": "https://metabattle.com/wiki/Build:Herald_-_Condition_Mallyx_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Herald - Hybrid Mallyx Roamer",
+   "url": "https://metabattle.com/wiki/Build:Herald_-_Hybrid_Mallyx_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Herald - Hybrid Shiro Roamer",
+   "url": "https://metabattle.com/wiki/Build:Herald_-_Hybrid_Shiro_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Herald - Shiro Roamer",
+   "url": "https://metabattle.com/wiki/Build:Herald_-_Shiro_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Holosmith - Boon Roamer",
+   "url": "https://metabattle.com/wiki/Build:Holosmith_-_Boon_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Holosmith - Celestial Elixir Holo Roamer",
+   "url": "https://metabattle.com/wiki/Build:Holosmith_-_Celestial_Elixir_Holo_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Holosmith - Explosive Roamer",
+   "url": "https://metabattle.com/wiki/Build:Holosmith_-_Explosive_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Holosmith - Prot Holo Roamer",
+   "url": "https://metabattle.com/wiki/Build:Holosmith_-_Prot_Holo_Roamer",
+   "lastUpdated": "2025-02-24",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Holosmith - Tools Holo Roamer",
+   "url": "https://metabattle.com/wiki/Build:Holosmith_-_Tools_Holo_Roamer",
+   "lastUpdated": "2026-04-24",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Luminary - Radiant GS Luminary Roamer",
+   "url": "https://metabattle.com/wiki/Build:Luminary_-_Radiant_GS_Luminary_Roamer",
+   "lastUpdated": "2026-11-11",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Mechanist - Celestial Mecha Roamer",
+   "url": "https://metabattle.com/wiki/Build:Mechanist_-_Celestial_Mecha_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Mechanist - Condition Mecha Roamer",
+   "url": "https://metabattle.com/wiki/Build:Mechanist_-_Condition_Mecha_Roamer",
+   "lastUpdated": "2026-07-16",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Mechanist - Rifle Mecha Roamer",
+   "url": "https://metabattle.com/wiki/Build:Mechanist_-_Rifle_Mecha_Roamer",
+   "lastUpdated": "2026-07-16",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Mesmer - Core Shatter Roamer",
+   "url": "https://metabattle.com/wiki/Build:Mesmer_-_Core_Shatter_Roamer",
+   "lastUpdated": "2026-11-18",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Mirage - Celestial Daze Spammer Roamer",
+   "url": "https://metabattle.com/wiki/Build:Mirage_-_Celestial_Daze_Spammer_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Mirage - Celestial Signet Roamer",
+   "url": "https://metabattle.com/wiki/Build:Mirage_-_Celestial_Signet_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Mirage - Chaotic Condition Roamer",
+   "url": "https://metabattle.com/wiki/Build:Mirage_-_Chaotic_Condition_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Mirage - Confusion Burst Mirage Roamer",
+   "url": "https://metabattle.com/wiki/Build:Mirage_-_Confusion_Burst_Mirage_Roamer",
+   "lastUpdated": "2026-11-15",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Mirage - Shaper of Chaos Mirage Roamer",
+   "url": "https://metabattle.com/wiki/Build:Mirage_-_Shaper_of_Chaos_Mirage_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Mirage - Shatter Mirage",
+   "url": "https://metabattle.com/wiki/Build:Mirage_-_Shatter_Mirage",
+   "lastUpdated": "2026-11-18",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Mirage - Spear Mirage Roamer",
+   "url": "https://metabattle.com/wiki/Build:Mirage_-_Spear_Mirage_Roamer",
+   "lastUpdated": "2025-01-21",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-06-02",
+     "name": "Fencer's Finesse",
+     "text": "Fencer's Finesse: Fixed an issue that caused Phantasmal Lancer to trigger this trait.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-06-02"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Necromancer - Core Condi Roamer",
+   "url": "https://metabattle.com/wiki/Build:Necromancer_-_Core_Condi_Roamer",
+   "lastUpdated": "2026-01-16",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Necromancer - Core MM Roamer",
+   "url": "https://metabattle.com/wiki/Build:Necromancer_-_Core_MM_Roamer",
+   "lastUpdated": "2026-07-18",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Necromancer - Core Signet Roamer",
+   "url": "https://metabattle.com/wiki/Build:Necromancer_-_Core_Signet_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Necromancer - Core Sustain",
+   "url": "https://metabattle.com/wiki/Build:Necromancer_-_Core_Sustain",
+   "lastUpdated": "2023-11-28",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-11-10",
+     "name": "Signet of Vampirism",
+     "text": "Signet of Vampirism: This skill no longer applies a mark to enemies and instead grants effect stacks to the user. Effect stacks are expended upon striking a foe to siphon health from the foe, healing the user.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-11-10"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Paragon - Spear Paragon Roamer",
+   "url": "https://metabattle.com/wiki/Build:Paragon_-_Spear_Paragon_Roamer",
+   "lastUpdated": "2026-07-12",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-09-29",
+     "name": "Cleansing Ire",
+     "text": "Cleansing Ire: Paragon chants now only cleanse one condition in PvP and WvW.",
+     "modes": [
+      "pvp",
+      "wvw"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-09-29"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Ranger - Core Longbow Roamer",
+   "url": "https://metabattle.com/wiki/Build:Ranger_-_Core_Longbow_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Reaper - Celestial Reaper Roamer",
+   "url": "https://metabattle.com/wiki/Build:Reaper_-_Celestial_Reaper_Roamer",
+   "lastUpdated": "2026-09-29",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Reaper - Greatsword Roamer",
+   "url": "https://metabattle.com/wiki/Build:Reaper_-_Greatsword_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Reaper - Power Curses Roamer",
+   "url": "https://metabattle.com/wiki/Build:Reaper_-_Power_Curses_Roamer",
+   "lastUpdated": "2026-06-01",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Reaper - Spite Spear Roamer",
+   "url": "https://metabattle.com/wiki/Build:Reaper_-_Spite_Spear_Roamer",
+   "lastUpdated": "2026-09-26",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Renegade - Celestial Renegade Roamer",
+   "url": "https://metabattle.com/wiki/Build:Renegade_-_Celestial_Renegade_Roamer",
+   "lastUpdated": "2025-04-16",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2025-10-28",
+     "name": "Beguiling Haze",
+     "text": "Beguiling Haze: All versions of this skill now use ground targeting. While Legendary Assassin Stance is equipped, this skill now gains increased damage and removes boons if only one enemy was struck.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2025-10-28"
+    },
+    {
+     "date": "2025-10-28",
+     "name": "Gladiator's Defense",
+     "text": "Gladiator's Defense: Reduced the additional energy drain when breaking a stun from 20 seconds to 10 seconds.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2025-10-28"
+    },
+    {
+     "date": "2025-10-28",
+     "name": "Twin Moon Sweep",
+     "text": "Twin Moon Sweep: Reduced the cooldown from 10 seconds to 3 seconds.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2025-10-28"
+    },
+    {
+     "date": "2026-11-10",
+     "name": "Gladiator's Defense",
+     "text": "Gladiator's Defense: This skill has been reworked. Break stun and block incoming attacks. After which, the conduit also retaliates with an attack to nearby enemies. During the blocking phase, if an attack is blocked, the retaliation attack deals increased damage and inflicts weakness. If Legendary Dwarf Stance is equipped, gain aegis after blocking.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-11-10"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Renegade - Shortbow Shiro Roamer",
+   "url": "https://metabattle.com/wiki/Build:Renegade_-_Shortbow_Shiro_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Ritualist - Blood Power Ritualist Roamer",
+   "url": "https://metabattle.com/wiki/Build:Ritualist_-_Blood_Power_Ritualist_Roamer",
+   "lastUpdated": "2026-08-08",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Scourge - World Corrupter",
+   "url": "https://metabattle.com/wiki/Build:Scourge_-_World_Corrupter",
+   "lastUpdated": "2025-03-23",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Scrapper - Explosive Hammer Roamer",
+   "url": "https://metabattle.com/wiki/Build:Scrapper_-_Explosive_Hammer_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Scrapper - Flamethrower Scrapper Roamer",
+   "url": "https://metabattle.com/wiki/Build:Scrapper_-_Flamethrower_Scrapper_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Scrapper - Mortar Spammer Roamer",
+   "url": "https://metabattle.com/wiki/Build:Scrapper_-_Mortar_Spammer_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Scrapper - Superspeed Grenadier Roamer",
+   "url": "https://metabattle.com/wiki/Build:Scrapper_-_Superspeed_Grenadier_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Soulbeast - Boonbeast Roamer",
+   "url": "https://metabattle.com/wiki/Build:Soulbeast_-_Boonbeast_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Soulbeast - Condition Stancebeast Roamer",
+   "url": "https://metabattle.com/wiki/Build:Soulbeast_-_Condition_Stancebeast_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Soulbeast - Condition Trapper SB Roamer",
+   "url": "https://metabattle.com/wiki/Build:Soulbeast_-_Condition_Trapper_SB_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Soulbeast - Poisonbeast Roamer",
+   "url": "https://metabattle.com/wiki/Build:Soulbeast_-_Poisonbeast_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Soulbeast - Power Melee Stancebeast Roamer",
+   "url": "https://metabattle.com/wiki/Build:Soulbeast_-_Power_Melee_Stancebeast_Roamer",
+   "lastUpdated": "2025-12-07",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Soulbeast - Sic 'Em Roamer",
+   "url": "https://metabattle.com/wiki/Build:Soulbeast_-_Sic_%27Em_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Soulbeast - Staff Stancebeast Roamer",
+   "url": "https://metabattle.com/wiki/Build:Soulbeast_-_Staff_Stancebeast_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Specter - Celestial Scepter Roamer",
+   "url": "https://metabattle.com/wiki/Build:Specter_-_Celestial_Scepter_Roamer",
+   "lastUpdated": "2026-09-03",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-12-08",
+     "name": "Deadly Ambition",
+     "text": "Deadly Ambition: Fixed an issue that prevented this trait from properly applying poison.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-12-08"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Specter - Power Scepter Roamer",
+   "url": "https://metabattle.com/wiki/Build:Specter_-_Power_Scepter_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Specter - Power Sword/Dagger Roamer",
+   "url": "https://metabattle.com/wiki/Build:Specter_-_Power_Sword/Dagger_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Spellbreaker - Condibreaker Roamer",
+   "url": "https://metabattle.com/wiki/Build:Spellbreaker_-_Condibreaker_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Spellbreaker - Greatsword Spellbreaker Roamer",
+   "url": "https://metabattle.com/wiki/Build:Spellbreaker_-_Greatsword_Spellbreaker_Roamer",
+   "lastUpdated": "2025-03-15",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-11-10",
+     "name": "Destruction of the Empowered",
+     "text": "Destruction of the Empowered: This trait now scales up to 5 boons only. Increased the damage increase per boon from 3% to 4%.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-11-10"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Spellbreaker - Magebane Roamer",
+   "url": "https://metabattle.com/wiki/Build:Spellbreaker_-_Magebane_Roamer",
+   "lastUpdated": "2026-01-23",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Spellbreaker - Spearbreaker Roamer",
+   "url": "https://metabattle.com/wiki/Build:Spellbreaker_-_Spearbreaker_Roamer",
+   "lastUpdated": "2026-08-08",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Spellbreaker - Staffbreaker Roamer",
+   "url": "https://metabattle.com/wiki/Build:Spellbreaker_-_Staffbreaker_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Tempest - Condition Auroamancer",
+   "url": "https://metabattle.com/wiki/Build:Tempest_-_Condition_Auroamancer",
+   "lastUpdated": "2024-05-16",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-06-02",
+     "name": "Signet of Earth",
+     "text": "Signet of Earth: Fixed an issue that caused this skill to grant toughness when paired with the Written in Stone trait.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-06-02"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Tempest - Lightning Overload Roamer",
+   "url": "https://metabattle.com/wiki/Build:Tempest_-_Lightning_Overload_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Thief - Condition Preparation Roamer",
+   "url": "https://metabattle.com/wiki/Build:Thief_-_Condition_Preparation_Roamer",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "baselineKnown": false,
+   "behindLatestPatch": false,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Thief - Core P/D Roamer",
+   "url": "https://metabattle.com/wiki/Build:Thief_-_Core_P/D_Roamer",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-12-08",
+     "name": "Deadly Ambition",
+     "text": "Deadly Ambition: Fixed an issue that prevented this trait from properly applying poison.",
+     "modes": [
+      "all"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-12-08"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Thief - Power S/D Roamer",
+   "url": "https://metabattle.com/wiki/Build:Thief_-_Power_S/D_Roamer",
+   "lastUpdated": "2026-11-18",
+   "upToDateForPatch": "2026-11-10",
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  },
+  {
+   "name": "Troubadour - Power Spear Troubadour Roamer",
+   "url": "https://metabattle.com/wiki/Build:Troubadour_-_Power_Spear_Troubadour_Roamer",
+   "lastUpdated": "2026-01-20",
+   "upToDateForPatch": null,
+   "baselineKnown": true,
+   "behindLatestPatch": true,
+   "changesSinceLastUpdate": [
+    {
+     "date": "2026-11-10",
+     "name": "Tale of the August Queen",
+     "text": "Tale of the August Queen: Increased the cooldown from 75 seconds to 90 seconds in WvW only.",
+     "modes": [
+      "wvw"
+     ],
+     "sourceUrl": "https://wiki.guildwars2.com/wiki/Game_updates/2026-11-10"
+    }
+   ],
+   "aiNotes": null,
+   "aiNotesStatus": null
+  }
+ ]
+}

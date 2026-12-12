@@ -1,0 +1,7020 @@
+{
+ "generated": "2026-12-12T13:36:28.300965Z",
+ "gameBuild": 211604,
+ "builds": [
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Amalgam_-_Celestial_Amalgam_Roamer",
+   "name": "Amalgam - Celestial Amalgam Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQMGHRUnSyeAHQAAhR0AAIYAAACCHQAAex0AAAAAAAAAAAAAAAAAAAAAAAADCQE2AFcAAA==]",
+   "lastUpdated": "2026-10-07",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Engineer",
+    "specializations": [
+     {
+      "id": 6,
+      "name": "Explosives",
+      "elite": false,
+      "traits": [
+       "Grenadier",
+       "Blast Shield",
+       "Grand Entrance"
+      ]
+     },
+     {
+      "id": 21,
+      "name": "Tools",
+      "elite": false,
+      "traits": [
+       "Power Wrench",
+       "Streamlined Kits",
+       "Adrenal Implant"
+      ]
+     },
+     {
+      "id": 75,
+      "name": "Amalgam",
+      "elite": true,
+      "traits": [
+       "Hardened Chrome",
+       "Carbolic Composition",
+       "New Genes"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Mitotic State",
+     "util1": "Solid State",
+     "util2": "Grenade Kit",
+     "util3": "Liquid State",
+     "elite": "Flux State"
+    },
+    "codeWeapons": [
+     "Spear",
+     "Pistol",
+     "Shield"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Antiquary_-_Lucky_Shot_Roamer",
+   "name": "Antiquary - Lucky Shot Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQU2FywvTRcKAW8daB0zAWAdYB1YABkBnwEoAAAAAAAAAAAAAAAAAAAAAAADVgA2AGsAAA==]",
+   "lastUpdated": "2025-12-13",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 54,
+      "name": "Acrobatics",
+      "elite": false,
+      "traits": [
+       "Pain Response",
+       "Assassin's Reward",
+       "Sharp Initiation"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Pressure Striking",
+       "Sleight of Hand"
+      ]
+     },
+     {
+      "id": 77,
+      "name": "Antiquary",
+      "elite": true,
+      "traits": [
+       "Prolific Plunderer",
+       "Scoundrel's Luck",
+       "Prodigious Pincher"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Withdraw",
+     "util1": "Emergency Jade Shield",
+     "util2": "Canach-Coin Toss",
+     "util3": "Shadowstep",
+     "elite": "Dagger Storm"
+    },
+    "codeWeapons": [
+     "Scepter",
+     "Pistol",
+     "Shortbow"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Berserker_-_Burnzerker_Roamer",
+   "name": "Berserker - Burnzerker Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQIWKTM+Ei+nAKcAagBqAKESrQDcEqgAnADuAAAAAAAAAAAAAAAAAAAAAAADNQBaAGYAAA==]",
+   "lastUpdated": "2025-11-16",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Warrior",
+    "specializations": [
+     {
+      "id": 22,
+      "name": "Defense",
+      "elite": false,
+      "traits": [
+       "Shield Master",
+       "Resilient Roll",
+       "Cleansing Ire"
+      ]
+     },
+     {
+      "id": 51,
+      "name": "Discipline",
+      "elite": false,
+      "traits": [
+       "Warrior's Sprint",
+       "Brawler's Recovery",
+       "Burst Mastery"
+      ]
+     },
+     {
+      "id": 18,
+      "name": "Berserker",
+      "elite": true,
+      "traits": [
+       "Savage Instinct",
+       "Dead or Alive",
+       "King of Fires"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Mending",
+     "util1": "\"Shake It Off!\"",
+     "util2": "Sundering Leap",
+     "util3": "Shattering Blow",
+     "elite": "Signet of Rage"
+    },
+    "codeWeapons": [
+     "Mace",
+     "Sword",
+     "Torch"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Berserker_-_Defensive_Condizerker_Roamer",
+   "name": "Berserker - Defensive Condizerker Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQIWKzM+Ej+nAKcAagBqAKESrQDcEqgAnADuAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": "2026-06-05",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Warrior",
+    "specializations": [
+     {
+      "id": 22,
+      "name": "Defense",
+      "elite": false,
+      "traits": [
+       "Cull the Weak",
+       "Resilient Roll",
+       "Cleansing Ire"
+      ]
+     },
+     {
+      "id": 51,
+      "name": "Discipline",
+      "elite": false,
+      "traits": [
+       "Warrior's Sprint",
+       "Brawler's Recovery",
+       "Burst Mastery"
+      ]
+     },
+     {
+      "id": 18,
+      "name": "Berserker",
+      "elite": true,
+      "traits": [
+       "Savage Instinct",
+       "Dead or Alive",
+       "Eternal Champion"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Mending",
+     "util1": "\"Shake It Off!\"",
+     "util2": "Sundering Leap",
+     "util3": "Shattering Blow",
+     "elite": "Signet of Rage"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Berserker_-_Defensive_Gunzerker_Roamer",
+   "name": "Berserker - Defensive Gunzerker Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQIWKTM6Ej+nAKcAagBqAKESrQCpAKgAnADuAAAAAAAAAAAAAAAAAAAAAAADNQA2AFUAAA==]",
+   "lastUpdated": "2026-11-01",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Warrior",
+    "specializations": [
+     {
+      "id": 22,
+      "name": "Defense",
+      "elite": false,
+      "traits": [
+       "Shield Master",
+       "Resilient Roll",
+       "Cleansing Ire"
+      ]
+     },
+     {
+      "id": 51,
+      "name": "Discipline",
+      "elite": false,
+      "traits": [
+       "Warrior's Sprint",
+       "Destruction of the Empowered",
+       "Burst Mastery"
+      ]
+     },
+     {
+      "id": 18,
+      "name": "Berserker",
+      "elite": true,
+      "traits": [
+       "Savage Instinct",
+       "Dead or Alive",
+       "Eternal Champion"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Mending",
+     "util1": "\"Shake It Off!\"",
+     "util2": "Sundering Leap",
+     "util3": "Signet of Might",
+     "elite": "Signet of Rage"
+    },
+    "codeWeapons": [
+     "Mace",
+     "Pistol",
+     "Rifle"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Bladesworn_-_Defense_Bladesworn_Roamer",
+   "name": "Bladesworn - Defense Bladesworn Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQIELhYpRCb/GnAAagAAAKgAAACyAAAA/BoAAAAAAAAAAAAAAAAAAAAAAAACBQA2AAA=]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Warrior",
+    "specializations": [
+     {
+      "id": 4,
+      "name": "Strength",
+      "elite": false,
+      "traits": [
+       "Restorative Strength",
+       "Great Fortitude",
+       "Might Makes Right"
+      ]
+     },
+     {
+      "id": 22,
+      "name": "Defense",
+      "elite": false,
+      "traits": [
+       "Shield Master",
+       "Resilient Roll",
+       "Cleansing Ire"
+      ]
+     },
+     {
+      "id": 68,
+      "name": "Bladesworn",
+      "elite": true,
+      "traits": [
+       "Sharp as the Wind",
+       "Unshakable Mountain",
+       "Unyielding Dragon"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Combat Stimulant",
+     "util1": "\"Shake It Off!\"",
+     "util2": "\"For Great Justice!\"",
+     "util3": "Balanced Stance",
+     "elite": "Tactical Reload"
+    },
+    "codeWeapons": [
+     "Axe",
+     "Pistol"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Bladesworn_-_Power_Shoutsworn_Roamer",
+   "name": "Bladesworn - Power Shoutsworn Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQIELgslRCX/GqcAagCoAKgArwBxAKkA/BqcAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Warrior",
+    "specializations": [
+     {
+      "id": 4,
+      "name": "Strength",
+      "elite": false,
+      "traits": [
+       "Restorative Strength",
+       "Great Fortitude",
+       "Might Makes Right"
+      ]
+     },
+     {
+      "id": 11,
+      "name": "Tactics",
+      "elite": false,
+      "traits": [
+       "Leg Specialist",
+       "Warrior's Cunning",
+       "Vigorous Shouts"
+      ]
+     },
+     {
+      "id": 68,
+      "name": "Bladesworn",
+      "elite": true,
+      "traits": [
+       "Unseen Sword",
+       "Unshakable Mountain",
+       "Unyielding Dragon"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Combat Stimulant",
+     "util1": "\"Shake It Off!\"",
+     "util2": "\"For Great Justice!\"",
+     "util3": "Endure Pain",
+     "elite": "Tactical Reload"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Bladesworn_-_Stancesworn_Roamer",
+   "name": "Bladesworn - Stancesworn Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQIEPRYZRCr/Gv8arQCtAHEAsgCyAHEA/Br8GgAAAAAAAAAAAAAAAAAAAAADBQA2AFoAAA==]",
+   "lastUpdated": "2026-09-13",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Warrior",
+    "specializations": [
+     {
+      "id": 4,
+      "name": "Strength",
+      "elite": false,
+      "traits": [
+       "Brave Stride",
+       "Great Fortitude",
+       "Aggressive Onslaught"
+      ]
+     },
+     {
+      "id": 22,
+      "name": "Defense",
+      "elite": false,
+      "traits": [
+       "Shield Master",
+       "Resilient Roll",
+       "Last Stand"
+      ]
+     },
+     {
+      "id": 68,
+      "name": "Bladesworn",
+      "elite": true,
+      "traits": [
+       "Sharp as the Wind",
+       "Fierce as Fire",
+       "Unyielding Dragon"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Combat Stimulant",
+     "util1": "Bull's Charge",
+     "util2": "Endure Pain",
+     "util3": "Balanced Stance",
+     "elite": "Tactical Reload"
+    },
+    "codeWeapons": [
+     "Axe",
+     "Pistol",
+     "Sword"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Catalyst_-_Celestial_D/D_Roamer",
+   "name": "Catalyst - Celestial D/D Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQYfKSUeQx90AHUAHAFPAZAAkADvGusA9xoAAAAAAAAAAAAAAAAAAAAAAAACLwAzAAA=]",
+   "lastUpdated": "2026-06-05",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Elementalist",
+    "specializations": [
+     {
+      "id": 31,
+      "name": "Fire",
+      "elite": false,
+      "traits": [
+       "Burning Precision",
+       "Smothering Auras",
+       "Pyromancer's Puissance"
+      ]
+     },
+     {
+      "id": 37,
+      "name": "Arcane",
+      "elite": false,
+      "traits": [
+       "Renewing Stamina",
+       "Final Shielding",
+       "Evasive Arcana"
+      ]
+     },
+     {
+      "id": 67,
+      "name": "Catalyst",
+      "elite": true,
+      "traits": [
+       "Energized Elements",
+       "Spectacular Sphere",
+       "Elemental Synergy"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of Restoration",
+     "util1": "Signet of Air",
+     "util2": "Lightning Flash",
+     "util3": "Fortified Earth",
+     "elite": "Elemental Celerity"
+    },
+    "codeWeapons": [
+     "Dagger",
+     "Hammer"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Catalyst_-_Celestial_Hammer_Roamer",
+   "name": "Catalyst - Celestial Hammer Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQYfKyUeQx90AHQAHAHvGpAA6wDvGo4A9xr3GgAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": "2026-01-18",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Elementalist",
+    "specializations": [
+     {
+      "id": 31,
+      "name": "Fire",
+      "elite": false,
+      "traits": [
+       "Burning Fire",
+       "Smothering Auras",
+       "Pyromancer's Puissance"
+      ]
+     },
+     {
+      "id": 37,
+      "name": "Arcane",
+      "elite": false,
+      "traits": [
+       "Renewing Stamina",
+       "Final Shielding",
+       "Evasive Arcana"
+      ]
+     },
+     {
+      "id": 67,
+      "name": "Catalyst",
+      "elite": true,
+      "traits": [
+       "Energized Elements",
+       "Spectacular Sphere",
+       "Elemental Synergy"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of Restoration",
+     "util1": "Signet of Air",
+     "util2": "Lightning Flash",
+     "util3": "Fortified Earth",
+     "elite": "Elemental Celerity"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Catalyst_-_Celestial_S/D_Signet_Cata_Roamer",
+   "name": "Catalyst - Celestial S/D Signet Cata Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQYfKRorQz50AHUAjwDrAJEAkQAcARwB9xr3GgAAAAAAAAAAAAAAAAAAAAADVgAvADMAAA==]",
+   "lastUpdated": "2026-08-25",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Elementalist",
+    "specializations": [
+     {
+      "id": 31,
+      "name": "Fire",
+      "elite": false,
+      "traits": [
+       "Burning Precision",
+       "Smothering Auras",
+       "Pyromancer's Puissance"
+      ]
+     },
+     {
+      "id": 26,
+      "name": "Earth",
+      "elite": false,
+      "traits": [
+       "Elemental Shielding",
+       "Rock Solid",
+       "Written in Stone"
+      ]
+     },
+     {
+      "id": 67,
+      "name": "Catalyst",
+      "elite": true,
+      "traits": [
+       "Vicious Empowerment",
+       "Spectacular Sphere",
+       "Sphere Specialist"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of Restoration",
+     "util1": "Signet of Water",
+     "util2": "Signet of Earth",
+     "util3": "Signet of Air",
+     "elite": "Elemental Celerity"
+    },
+    "codeWeapons": [
+     "Scepter",
+     "Dagger",
+     "Hammer"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Catalyst_-_Celestial_S/F_Roamer",
+   "name": "Catalyst - Celestial S/F Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQYfKSUZQx90AHUA7xpPAZAAkAAcAesA9xqWAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Elementalist",
+    "specializations": [
+     {
+      "id": 31,
+      "name": "Fire",
+      "elite": false,
+      "traits": [
+       "Burning Precision",
+       "Smothering Auras",
+       "Pyromancer's Puissance"
+      ]
+     },
+     {
+      "id": 37,
+      "name": "Arcane",
+      "elite": false,
+      "traits": [
+       "Arcane Precision",
+       "Elemental Lockdown",
+       "Evasive Arcana"
+      ]
+     },
+     {
+      "id": 67,
+      "name": "Catalyst",
+      "elite": true,
+      "traits": [
+       "Energized Elements",
+       "Spectacular Sphere",
+       "Elemental Synergy"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of Restoration",
+     "util1": "Fortified Earth",
+     "util2": "Lightning Flash",
+     "util3": "Signet of Air",
+     "elite": "Elemental Celerity"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Catalyst_-_Fresh_Air_Cata_Roamer",
+   "name": "Catalyst - Fresh Air Cata Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQYpKiU+Qz/+GnUATwFPAZAAkADvGusA9xoAAAAAAAAAAAAAAAAAAAAAAAADVgAxAAkBAA==]",
+   "lastUpdated": "2026-02-10",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Elementalist",
+    "specializations": [
+     {
+      "id": 41,
+      "name": "Air",
+      "elite": false,
+      "traits": [
+       "One with Air",
+       "Raging Storm",
+       "Fresh Air"
+      ]
+     },
+     {
+      "id": 37,
+      "name": "Arcane",
+      "elite": false,
+      "traits": [
+       "Renewing Stamina",
+       "Final Shielding",
+       "Bountiful Power"
+      ]
+     },
+     {
+      "id": 67,
+      "name": "Catalyst",
+      "elite": true,
+      "traits": [
+       "Energized Elements",
+       "Spectacular Sphere",
+       "Sphere Specialist"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Soothing Water",
+     "util1": "Armor of Earth",
+     "util2": "Lightning Flash",
+     "util3": "Fortified Earth",
+     "elite": "Elemental Celerity"
+    },
+    "codeWeapons": [
+     "Scepter",
+     "Focus",
+     "Spear"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Catalyst_-_LR_Catalyst_Roamer",
+   "name": "Catalyst - LR Catalyst Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQYpOiUaQx50AHUAHAFPAZAAkADmAOsA9xoAAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Elementalist",
+    "specializations": [
+     {
+      "id": 41,
+      "name": "Air",
+      "elite": false,
+      "traits": [
+       "One with Air",
+       "Raging Storm",
+       "Lightning Rod"
+      ]
+     },
+     {
+      "id": 37,
+      "name": "Arcane",
+      "elite": false,
+      "traits": [
+       "Renewing Stamina",
+       "Elemental Lockdown",
+       "Evasive Arcana"
+      ]
+     },
+     {
+      "id": 67,
+      "name": "Catalyst",
+      "elite": true,
+      "traits": [
+       "Vicious Empowerment",
+       "Spectacular Sphere",
+       "Elemental Synergy"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of Restoration",
+     "util1": "Signet of Air",
+     "util2": "Lightning Flash",
+     "util3": "Conjure Earth Shield",
+     "elite": "Elemental Celerity"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Catalyst_-_Power_D/D_Earth_Cata_Roamer",
+   "name": "Catalyst - Power D/D Earth Cata Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQYaLyUeQxV0AHUAcwBPAZAAkQCRABwB9xqWAAAAAAAAAAAAAAAAAAAAAAAEWgAvAFYAMQAA]",
+   "lastUpdated": "2025-06-22",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Elementalist",
+    "specializations": [
+     {
+      "id": 26,
+      "name": "Earth",
+      "elite": false,
+      "traits": [
+       "Elemental Shielding",
+       "Earthen Blessing",
+       "Written in Stone"
+      ]
+     },
+     {
+      "id": 37,
+      "name": "Arcane",
+      "elite": false,
+      "traits": [
+       "Renewing Stamina",
+       "Final Shielding",
+       "Evasive Arcana"
+      ]
+     },
+     {
+      "id": 67,
+      "name": "Catalyst",
+      "elite": true,
+      "traits": [
+       "Hardened Auras",
+       "Empowering Auras",
+       "Elemental Synergy"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of Restoration",
+     "util1": "Glyph of Elemental Power",
+     "util2": "Lightning Flash",
+     "util3": "Signet of Earth",
+     "elite": "Elemental Celerity"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Dagger",
+     "Scepter",
+     "Focus"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Chronomancer_-_Celestial_Chrono_Roamer",
+   "name": "Chronomancer - Celestial Chrono Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQctNRgtKB/wEiMPkxKGAWUBjwEEE2kBsxK8AQAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Mesmer",
+    "specializations": [
+     {
+      "id": 45,
+      "name": "Chaos",
+      "elite": false,
+      "traits": [
+       "Method of Madness",
+       "Auspicious Anguish",
+       "Bountiful Disillusionment"
+      ]
+     },
+     {
+      "id": 24,
+      "name": "Illusions",
+      "elite": false,
+      "traits": [
+       "Shatter Storm",
+       "Maim the Disillusioned",
+       "Master of Fragmentation"
+      ]
+     },
+     {
+      "id": 40,
+      "name": "Chronomancer",
+      "elite": true,
+      "traits": [
+       "All's Well That Ends Well",
+       "Time Bomb",
+       "Stretched Time"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Well of Eternity",
+     "util1": "Well of Precognition",
+     "util2": "Blink",
+     "util3": "Well of Calamity",
+     "elite": "Gravity Well"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Chronomancer_-_Power_Shatter_Chrono_Roamer",
+   "name": "Chronomancer - Power Shatter Chrono Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQcKJRc7KC4jDw8BggGCAWUBZgGDAYMBsxKaAQAAAAAAAAAAAAAAAAAAAAADWgBXADIAAA==]",
+   "lastUpdated": "2026-11-18",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Mesmer",
+    "specializations": [
+     {
+      "id": 10,
+      "name": "Domination",
+      "elite": false,
+      "traits": [
+       "Bountiful Blades",
+       "Shattered Concentration",
+       "Mental Anguish"
+      ]
+     },
+     {
+      "id": 23,
+      "name": "Inspiration",
+      "elite": false,
+      "traits": [
+       "Focal Feedback",
+       "Ego Restoration",
+       "Blurred Inscriptions"
+      ]
+     },
+     {
+      "id": 40,
+      "name": "Chronomancer",
+      "elite": true,
+      "traits": [
+       "Time Catches Up",
+       "Time Bomb",
+       "Seize the Moment"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of the Ether",
+     "util1": "Signet of Illusions",
+     "util2": "Blink",
+     "util3": "Signet of Midnight",
+     "elite": "Gravity Well"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Shield",
+     "Greatsword"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Chronomancer_-_Spear_Chrono_Roamer",
+   "name": "Chronomancer - Spear Chrono Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQcBFhgpKC4PAW4BggFmAWUBawGDAYMBmgGaAQAAAAAAAAAAAAAAAAAAAAADCQEvAFcAAA==]",
+   "lastUpdated": "2025-02-24",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Mesmer",
+    "specializations": [
+     {
+      "id": 1,
+      "name": "Dueling",
+      "elite": false,
+      "traits": [
+       "Mental Gymnastics",
+       "Blinding Dissipation",
+       "Superiority Complex"
+      ]
+     },
+     {
+      "id": 24,
+      "name": "Illusions",
+      "elite": false,
+      "traits": [
+       "Shatter Storm",
+       "Phantasmal Haste",
+       "Master of Fragmentation"
+      ]
+     },
+     {
+      "id": 40,
+      "name": "Chronomancer",
+      "elite": true,
+      "traits": [
+       "Time Catches Up",
+       "Time Bomb",
+       "Seize the Moment"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Mirror",
+     "util1": "Signet of Illusions",
+     "util2": "Blink",
+     "util3": "Signet of Midnight",
+     "elite": "Mass Invisibility"
+    },
+    "codeWeapons": [
+     "Spear",
+     "Dagger",
+     "Shield"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Conduit_-_Big_Burst_Zerk_Roamer",
+   "name": "Conduit - Big Burst Zerk Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQkPPQMpTzncEdwRBhIGEisSKxLUEdQRyhHKEQIIAgDUEQYSKxIAAAAAAAACWgAyAAA=]",
+   "lastUpdated": "2025-11-07",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Revenant",
+    "specializations": [
+     {
+      "id": 15,
+      "name": "Devastation",
+      "elite": false,
+      "traits": [
+       "Aggressive Arrival",
+       "Thrill of Combat",
+       "Dance of Death"
+      ]
+     },
+     {
+      "id": 3,
+      "name": "Invocation",
+      "elite": false,
+      "traits": [
+       "Cleansing Channel",
+       "Rapid Flow",
+       "Charged Mists"
+      ]
+     },
+     {
+      "id": 79,
+      "name": "Conduit",
+      "elite": true,
+      "traits": [
+       "Conductive Armaments",
+       "Expanded Consciousness",
+       "Found Purpose"
+      ]
+     }
+    ],
+    "legends": [
+     "Assassin",
+     "Entity",
+     "Assassin",
+     null
+    ],
+    "skills": {
+     "heal": "Shielding Hands",
+     "util1": "Hex-Eater Vortex",
+     "util2": "Gladiator's Defense",
+     "util3": "Beguiling Haze",
+     "elite": "Twin Moon Sweep"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Greatsword"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Conduit_-_Condition_Mallyx_Roamer",
+   "name": "Conduit - Condition Mallyx Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQkONgkbTxncEdwRBhIGEisSKxLUEdQRyhHKEQMEAwQGEisS1BEGEisS1BECWgBZAAA=]",
+   "lastUpdated": "2026-06-05",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Revenant",
+    "specializations": [
+     {
+      "id": 14,
+      "name": "Corruption",
+      "elite": false,
+      "traits": [
+       "Demonic Defiance",
+       "Abyssal Chill",
+       "Permeating Pestilence"
+      ]
+     },
+     {
+      "id": 9,
+      "name": "Retribution",
+      "elite": false,
+      "traits": [
+       "Spiritual Reckoning",
+       "Resolute Evasion",
+       "Vicious Reprisal"
+      ]
+     },
+     {
+      "id": 79,
+      "name": "Conduit",
+      "elite": true,
+      "traits": [
+       "Conductive Armaments",
+       "Expanded Consciousness",
+       "Mistfire"
+      ]
+     }
+    ],
+    "legends": [
+     "Dwarf",
+     "Demon",
+     "Dwarf",
+     "Demon"
+    ],
+    "skills": {
+     "heal": "Shielding Hands",
+     "util1": "Hex-Eater Vortex",
+     "util2": "Gladiator's Defense",
+     "util3": "Beguiling Haze",
+     "elite": "Twin Moon Sweep"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Staff"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Conduit_-_Condition_Shiro_Roamer",
+   "name": "Conduit - Condition Shiro Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQkOFgMbTyvcEdwRBhIGEisSKxLUEdQRyhHKEQQCAwQGEisS1BEGEisS1BEDCQE1AFcAAA==]",
+   "lastUpdated": "2026-07-15",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Revenant",
+    "specializations": [
+     {
+      "id": 14,
+      "name": "Corruption",
+      "elite": false,
+      "traits": [
+       "Demonic Defiance",
+       "Abyssal Chill",
+       "Diabolic Inferno"
+      ]
+     },
+     {
+      "id": 3,
+      "name": "Invocation",
+      "elite": false,
+      "traits": [
+       "Glaring Resolve",
+       "Rapid Flow",
+       "Song of the Mists"
+      ]
+     },
+     {
+      "id": 79,
+      "name": "Conduit",
+      "elite": true,
+      "traits": [
+       "Lingering Determination",
+       "Expanded Consciousness",
+       "Enhanced Embodiment"
+      ]
+     }
+    ],
+    "legends": [
+     "Demon",
+     "Assassin",
+     "Dwarf",
+     "Demon"
+    ],
+    "skills": {
+     "heal": "Shielding Hands",
+     "util1": "Hex-Eater Vortex",
+     "util2": "Gladiator's Defense",
+     "util3": "Beguiling Haze",
+     "elite": "Twin Moon Sweep"
+    },
+    "codeWeapons": [
+     "Spear",
+     "Mace",
+     "Shield"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Conduit_-_Power_Jalis_Roamer",
+   "name": "Conduit - Power Jalis Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQkJGwM5TxncEdwRBhIGEisSKxLUEdQRyhHKEQMCAwAGEisS1BEAAAAAAAADWgBXADIAAA==]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Revenant",
+    "specializations": [
+     {
+      "id": 9,
+      "name": "Retribution",
+      "elite": false,
+      "traits": [
+       "Spiritual Reckoning",
+       "Resolute Evasion",
+       "Vicious Reprisal"
+      ]
+     },
+     {
+      "id": 3,
+      "name": "Invocation",
+      "elite": false,
+      "traits": [
+       "Cleansing Channel",
+       "Rapid Flow",
+       "Roiling Mists"
+      ]
+     },
+     {
+      "id": 79,
+      "name": "Conduit",
+      "elite": true,
+      "traits": [
+       "Conductive Armaments",
+       "Expanded Consciousness",
+       "Mistfire"
+      ]
+     }
+    ],
+    "legends": [
+     "Dwarf",
+     "Assassin",
+     "Dwarf",
+     null
+    ],
+    "skills": {
+     "heal": "Shielding Hands",
+     "util1": "Hex-Eater Vortex",
+     "util2": "Gladiator's Defense",
+     "util3": "Beguiling Haze",
+     "elite": "Twin Moon Sweep"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Shield",
+     "Greatsword"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Conduit_-_Power_Shiro_Conduit_Roamer",
+   "name": "Conduit - Power Shiro Conduit Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQkJGQM5TyncEdwR1BHUESsSKxIGEgYSyhHKEQgCCALUESsSBhLUESsSBhI=]",
+   "lastUpdated": "2026-06-05",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Revenant",
+    "specializations": [
+     {
+      "id": 9,
+      "name": "Retribution",
+      "elite": false,
+      "traits": [
+       "Planar Protection",
+       "Resolute Evasion",
+       "Vicious Reprisal"
+      ]
+     },
+     {
+      "id": 3,
+      "name": "Invocation",
+      "elite": false,
+      "traits": [
+       "Cleansing Channel",
+       "Rapid Flow",
+       "Roiling Mists"
+      ]
+     },
+     {
+      "id": 79,
+      "name": "Conduit",
+      "elite": true,
+      "traits": [
+       "Conductive Armaments",
+       "Expanded Consciousness",
+       "Enhanced Embodiment"
+      ]
+     }
+    ],
+    "legends": [
+     "Entity",
+     "Assassin",
+     "Entity",
+     "Assassin"
+    ],
+    "skills": {
+     "heal": "Shielding Hands",
+     "util1": "Beguiling Haze",
+     "util2": "Gladiator's Defense",
+     "util3": "Hex-Eater Vortex",
+     "elite": "Twin Moon Sweep"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_A/P_Upper_Hand_Outnumbered_Roamer",
+   "name": "Daredevil - A/P Upper Hand Outnumbered Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUcGzYnBxaUEgoBWAAZARkBVwG2EjQB7hIoAAAAAAAAAAAAAAAAAAAAAAADLwAFADYAAA==]",
+   "lastUpdated": "2024-05-17",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 28,
+      "name": "Deadly Arts",
+      "elite": false,
+      "traits": [
+       "Deadly Ambition",
+       "Panic Strike",
+       "Potent Poison"
+      ]
+     },
+     {
+      "id": 54,
+      "name": "Acrobatics",
+      "elite": false,
+      "traits": [
+       "Pain Response",
+       "Assassin's Reward",
+       "Upper Hand"
+      ]
+     },
+     {
+      "id": 7,
+      "name": "Daredevil",
+      "elite": true,
+      "traits": [
+       "Escapist's Fortitude",
+       "Staff Master",
+       "Lotus Training"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Channeled Vigor",
+     "util1": "Shadowstep",
+     "util2": "Roll for Initiative",
+     "util3": "Bandit's Defense",
+     "elite": "Impact Strike"
+    },
+    "codeWeapons": [
+     "Dagger",
+     "Axe",
+     "Pistol"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Acro_Speardevil_Roamer",
+   "name": "Daredevil - Acro Speardevil Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQU2JywnBykKAQwBWAAZAbYSNAFXAVcB7hIOAQAAAAAAAAAAAAAAAAAAAAACCQFrAAA=]",
+   "lastUpdated": "2025-01-27",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 54,
+      "name": "Acrobatics",
+      "elite": false,
+      "traits": [
+       "Pain Response",
+       "Assassin's Reward",
+       "Upper Hand"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Bountiful Theft",
+       "Sleight of Hand"
+      ]
+     },
+     {
+      "id": 7,
+      "name": "Daredevil",
+      "elite": true,
+      "traits": [
+       "Marauder's Resilience",
+       "Havoc Specialist",
+       "Unhindered Combatant"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Withdraw",
+     "util1": "Shadowstep",
+     "util2": "Bandit's Defense",
+     "util3": "Signet of Agility",
+     "elite": "Impact Strike"
+    },
+    "codeWeapons": [
+     "Spear",
+     "Shortbow"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Celestial_P/P_Roamer",
+   "name": "Daredevil - Celestial P/P Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUUKiwnBzoMAQoBNAE0AVgAVgFZAVcBnwEoAAAAAAAAAAAAAAAAAAAAAAADNgBaAC8AAA==]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 20,
+      "name": "Shadow Arts",
+      "elite": false,
+      "traits": [
+       "Shadow's Embrace",
+       "Leeching Venoms",
+       "Shadow's Rejuvenation"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Bountiful Theft",
+       "Sleight of Hand"
+      ]
+     },
+     {
+      "id": 7,
+      "name": "Daredevil",
+      "elite": true,
+      "traits": [
+       "Escapist's Fortitude",
+       "Havoc Specialist",
+       "Bounding Dodger"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Hide in Shadows",
+     "util1": "Blinding Powder",
+     "util2": "Shadowstep",
+     "util3": "Smoke Screen",
+     "elite": "Dagger Storm"
+    },
+    "codeWeapons": [
+     "Pistol",
+     "Sword",
+     "Dagger"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Celestial_SA_A/P_Roamer",
+   "name": "Daredevil - Celestial SA A/P Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUUKiwnBzoMAQoBNAE0AVgAGQFXAVcBnwEOAQAAAAAAAAAAAAAAAAAAAAAEBQA2AFoALwAA]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 20,
+      "name": "Shadow Arts",
+      "elite": false,
+      "traits": [
+       "Shadow's Embrace",
+       "Leeching Venoms",
+       "Shadow's Rejuvenation"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Bountiful Theft",
+       "Sleight of Hand"
+      ]
+     },
+     {
+      "id": 7,
+      "name": "Daredevil",
+      "elite": true,
+      "traits": [
+       "Escapist's Fortitude",
+       "Havoc Specialist",
+       "Bounding Dodger"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Hide in Shadows",
+     "util1": "Blinding Powder",
+     "util2": "Shadowstep",
+     "util3": "Signet of Agility",
+     "elite": "Dagger Storm"
+    },
+    "codeWeapons": [
+     "Axe",
+     "Pistol",
+     "Sword",
+     "Dagger"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Condi_D/D_Permadodge_Roamer",
+   "name": "Daredevil - Condi D/D Permadodge Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQU2Jyw1BxqFAAoBGQE0AVgAGQG2ElcBnwEOAQAAAAAAAAAAAAAAAAAAAAADWgAvAGsAAA==]",
+   "lastUpdated": "2026-11-18",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 54,
+      "name": "Acrobatics",
+      "elite": false,
+      "traits": [
+       "Pain Response",
+       "Assassin's Reward",
+       "Upper Hand"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Uncatchable",
+       "Bountiful Theft",
+       "Deadly Ambush"
+      ]
+     },
+     {
+      "id": 7,
+      "name": "Daredevil",
+      "elite": true,
+      "traits": [
+       "Escapist's Fortitude",
+       "Havoc Specialist",
+       "Lotus Training"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of Malice",
+     "util1": "Roll for Initiative",
+     "util2": "Shadowstep",
+     "util3": "Bandit's Defense",
+     "elite": "Dagger Storm"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Dagger",
+     "Shortbow"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Condition_Axedevil_Roamer",
+   "name": "Daredevil - Condition Axedevil Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUcGywnBxoKAQwBGQEZAVgAWAFXAVcBnwEOAQAAAAAAAAAAAAAAAAAAAAADBQAvAFoAAA==]",
+   "lastUpdated": "2024-03-04",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 28,
+      "name": "Deadly Arts",
+      "elite": false,
+      "traits": [
+       "Deadly Ambition",
+       "Panic Strike",
+       "Potent Poison"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Bountiful Theft",
+       "Sleight of Hand"
+      ]
+     },
+     {
+      "id": 7,
+      "name": "Daredevil",
+      "elite": true,
+      "traits": [
+       "Escapist's Fortitude",
+       "Havoc Specialist",
+       "Lotus Training"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Withdraw",
+     "util1": "Roll for Initiative",
+     "util2": "Shadowstep",
+     "util3": "Signet of Agility",
+     "elite": "Dagger Storm"
+    },
+    "codeWeapons": [
+     "Axe",
+     "Dagger",
+     "Sword"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Power_Axedevil_Roamer",
+   "name": "Daredevil - Power Axedevil Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUjGSwnByoMAQwBNAEZAVgAWAFXAVcBnwEOAQAAAAAAAAAAAAAAAAAAAAAEBQA2AFoALwAA]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 35,
+      "name": "Critical Strikes",
+      "elite": false,
+      "traits": [
+       "Assassin's Fury",
+       "Practiced Tolerance",
+       "No Quarter"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Bountiful Theft",
+       "Sleight of Hand"
+      ]
+     },
+     {
+      "id": 7,
+      "name": "Daredevil",
+      "elite": true,
+      "traits": [
+       "Escapist's Fortitude",
+       "Havoc Specialist",
+       "Unhindered Combatant"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Hide in Shadows",
+     "util1": "Blinding Powder",
+     "util2": "Shadowstep",
+     "util3": "Signet of Agility",
+     "elite": "Dagger Storm"
+    },
+    "codeWeapons": [
+     "Axe",
+     "Pistol",
+     "Sword",
+     "Dagger"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Power_Deadly_Spear_Roaming",
+   "name": "Daredevil - Power Deadly Spear Roaming",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": null,
+   "lastUpdated": "2025-12-07",
+   "upToDateForPatch": null
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Power_S/D_Roamer",
+   "name": "Daredevil - Power S/D Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQU2KywnBzkKAQAAGQEAAFgAAABXAQAAnwEAAAAAAAAAAAAAAAAAAAAAAAAEBQA2AFoALwAA]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 54,
+      "name": "Acrobatics",
+      "elite": false,
+      "traits": [
+       "Pain Response",
+       "Swindler's Equilibrium",
+       "Upper Hand"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Bountiful Theft",
+       "Sleight of Hand"
+      ]
+     },
+     {
+      "id": 7,
+      "name": "Daredevil",
+      "elite": true,
+      "traits": [
+       "Marauder's Resilience",
+       "Havoc Specialist",
+       "Bounding Dodger"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Withdraw",
+     "util1": "Roll for Initiative",
+     "util2": "Shadowstep",
+     "util3": "Signet of Agility",
+     "elite": "Dagger Storm"
+    },
+    "codeWeapons": [
+     "Axe",
+     "Pistol",
+     "Sword",
+     "Dagger"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_Power_Scepter_Roamer",
+   "name": "Daredevil - Power Scepter Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUjGywnBykKAQoBGQE0AVgAVgFXAVcBnwEoAAAAAAAAAAAAAAAAAAAAAAADVgAvAFoAAA==]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 35,
+      "name": "Critical Strikes",
+      "elite": false,
+      "traits": [
+       "Twin Fangs",
+       "Practiced Tolerance",
+       "No Quarter"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Bountiful Theft",
+       "Sleight of Hand"
+      ]
+     },
+     {
+      "id": 7,
+      "name": "Daredevil",
+      "elite": true,
+      "traits": [
+       "Marauder's Resilience",
+       "Havoc Specialist",
+       "Unhindered Combatant"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Withdraw",
+     "util1": "Roll for Initiative",
+     "util2": "Shadowstep",
+     "util3": "Signet of Agility",
+     "elite": "Dagger Storm"
+    },
+    "codeWeapons": [
+     "Scepter",
+     "Dagger",
+     "Sword"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Daredevil_-_SA_D/P_Roamer",
+   "name": "Daredevil - SA D/P Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUUKiwnBykMAQAAVwEAAFgAAAA0AQAAnwEAAAAAAAAAAAAAAAAAAAAAAAAEWgAvAAUANgAA]",
+   "lastUpdated": "2026-06-05",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 20,
+      "name": "Shadow Arts",
+      "elite": false,
+      "traits": [
+       "Shadow's Embrace",
+       "Leeching Venoms",
+       "Shadow's Rejuvenation"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Bountiful Theft",
+       "Sleight of Hand"
+      ]
+     },
+     {
+      "id": 7,
+      "name": "Daredevil",
+      "elite": true,
+      "traits": [
+       "Marauder's Resilience",
+       "Havoc Specialist",
+       "Unhindered Combatant"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Hide in Shadows",
+     "util1": "Signet of Agility",
+     "util2": "Shadowstep",
+     "util3": "Blinding Powder",
+     "elite": "Dagger Storm"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Dagger",
+     "Axe",
+     "Pistol"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Deadeye_-_Malicious_Oneshot_Roamer",
+   "name": "Deadeye - Malicious Oneshot Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUUKyMrOiUMAQwBWAFYAVYBVgEzATMBPRY9FgAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 20,
+      "name": "Shadow Arts",
+      "elite": false,
+      "traits": [
+       "Hidden Thief",
+       "Leeching Venoms",
+       "Shadow's Rejuvenation"
+      ]
+     },
+     {
+      "id": 35,
+      "name": "Critical Strikes",
+      "elite": false,
+      "traits": [
+       "Twin Fangs",
+       "Practiced Tolerance",
+       "Hidden Killer"
+      ]
+     },
+     {
+      "id": 58,
+      "name": "Deadeye",
+      "elite": true,
+      "traits": [
+       "Malicious Intent",
+       "Silent Scope",
+       "Be Quick or Be Killed"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Hide in Shadows",
+     "util1": "Infiltrator's Signet",
+     "util2": "Signet of Shadows",
+     "util3": "Assassin's Signet",
+     "elite": "Shadow Meld"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Deadeye_-_Poisonous_Rifle_Roamer",
+   "name": "Deadeye - Poisonous Rifle Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUcGxQrOhUMAQoBIBcgF1gANAE0AVcBPRY9FgAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 28,
+      "name": "Deadly Arts",
+      "elite": false,
+      "traits": [
+       "Deadly Ambition",
+       "Panic Strike",
+       "Potent Poison"
+      ]
+     },
+     {
+      "id": 20,
+      "name": "Shadow Arts",
+      "elite": false,
+      "traits": [
+       "Hidden Thief",
+       "Leeching Venoms",
+       "Shadow's Rejuvenation"
+      ]
+     },
+     {
+      "id": 58,
+      "name": "Deadeye",
+      "elite": true,
+      "traits": [
+       "Malicious Intent",
+       "Silent Scope",
+       "Maleficent Seven"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Hide in Shadows",
+     "util1": "Mercy",
+     "util2": "Shadowstep",
+     "util3": "Blinding Powder",
+     "elite": "Shadow Meld"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Deadeye_-_SA_Rifle_Roamer",
+   "name": "Deadeye - SA Rifle Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUUKiwnOiUKAQoBIBcgF1gANAEfFlcBnwE9FgAAAAAAAAAAAAAAAAAAAAADVQBaAC8AAA==]",
+   "lastUpdated": "2026-08-08",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 20,
+      "name": "Shadow Arts",
+      "elite": false,
+      "traits": [
+       "Shadow's Embrace",
+       "Leeching Venoms",
+       "Shadow's Rejuvenation"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Bountiful Theft",
+       "Sleight of Hand"
+      ]
+     },
+     {
+      "id": 58,
+      "name": "Deadeye",
+      "elite": true,
+      "traits": [
+       "Malicious Intent",
+       "Silent Scope",
+       "Be Quick or Be Killed"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Withdraw",
+     "util1": "Mercy",
+     "util2": "Shadowstep",
+     "util3": "Shadow Gust",
+     "elite": "Dagger Storm"
+    },
+    "codeWeapons": [
+     "Rifle",
+     "Sword",
+     "Dagger"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Dragonhunter_-_Meditrapper_Roamer",
+   "name": "Dragonhunter - Meditrapper Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQENJi41Gzu8EgMBeAEAAEcBAAD+EgAANwEAAAAAAAAAAAAAAAAAAAAAAAADWgBXACMAAA==]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Guardian",
+    "specializations": [
+     {
+      "id": 13,
+      "name": "Valor",
+      "elite": false,
+      "traits": [
+       "Smiter's Boon",
+       "Stalwart Defender",
+       "Monk's Focus"
+      ]
+     },
+     {
+      "id": 46,
+      "name": "Virtues",
+      "elite": false,
+      "traits": [
+       "Unscathed Contender",
+       "Inspiring Virtue",
+       "Indomitable Courage"
+      ]
+     },
+     {
+      "id": 27,
+      "name": "Dragonhunter",
+      "elite": true,
+      "traits": [
+       "Soaring Devastation",
+       "Zealot's Aggression",
+       "Big Game Hunter"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Purification",
+     "util1": "Smite Condition",
+     "util2": "Judge's Intervention",
+     "util3": "Test of Faith",
+     "elite": "Renewed Focus"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Shield",
+     "Longbow"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Dragonhunter_-_Radiant_Trapper_Roamer",
+   "name": "Dragonhunter - Radiant Trapper Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQEQPy41Gzm8EgMBihI2AQQBBAH+Ei0BNwE3AQAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Guardian",
+    "specializations": [
+     {
+      "id": 16,
+      "name": "Radiance",
+      "elite": false,
+      "traits": [
+       "Healer's Resolution",
+       "Retribution",
+       "Righteous Instincts"
+      ]
+     },
+     {
+      "id": 46,
+      "name": "Virtues",
+      "elite": false,
+      "traits": [
+       "Unscathed Contender",
+       "Inspiring Virtue",
+       "Indomitable Courage"
+      ]
+     },
+     {
+      "id": 27,
+      "name": "Dragonhunter",
+      "elite": true,
+      "traits": [
+       "Hunter's Premonition",
+       "Zealot's Aggression",
+       "Big Game Hunter"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Purification",
+     "util1": "Procession of Blades",
+     "util2": "Contemplation of Purity",
+     "util3": "Test of Faith",
+     "elite": "Renewed Focus"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Dragonhunter_-_Stealth_Trapper_Roamer",
+   "name": "Dragonhunter - Stealth Trapper Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQEQPy41Gzm8EgMBihI2AQQBBAH+Ei0BNwE3AQAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Guardian",
+    "specializations": [
+     {
+      "id": 16,
+      "name": "Radiance",
+      "elite": false,
+      "traits": [
+       "Healer's Resolution",
+       "Retribution",
+       "Righteous Instincts"
+      ]
+     },
+     {
+      "id": 46,
+      "name": "Virtues",
+      "elite": false,
+      "traits": [
+       "Unscathed Contender",
+       "Inspiring Virtue",
+       "Indomitable Courage"
+      ]
+     },
+     {
+      "id": 27,
+      "name": "Dragonhunter",
+      "elite": true,
+      "traits": [
+       "Hunter's Premonition",
+       "Zealot's Aggression",
+       "Big Game Hunter"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Purification",
+     "util1": "Procession of Blades",
+     "util2": "Contemplation of Purity",
+     "util3": "Test of Faith",
+     "elite": "Renewed Focus"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Druid_-_Celestial_Eclipse_Roamer",
+   "name": "Druid - Celestial Eclipse Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQQeHiE2BTWhAHgAqwGrAbsAvgDmEhsAwADtAC49AQsAAAAAAAAAAAAAAAADWgBnADUAAA==]",
+   "lastUpdated": "2026-10-05",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Ranger",
+    "specializations": [
+     {
+      "id": 30,
+      "name": "Skirmishing",
+      "elite": false,
+      "traits": [
+       "Primal Reflexes",
+       "Hidden Barbs",
+       "Quick Draw"
+      ]
+     },
+     {
+      "id": 33,
+      "name": "Wilderness Survival",
+      "elite": false,
+      "traits": [
+       "Oakheart Salve",
+       "Ambidexterity",
+       "Poison Master"
+      ]
+     },
+     {
+      "id": 5,
+      "name": "Druid",
+      "elite": true,
+      "traits": [
+       "Druidic Clarity",
+       "Celestial Shadow",
+       "Eclipse"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Healing Spring",
+     "util1": "Signet of Stone",
+     "util2": "\"Protect Me!\"",
+     "util3": "Glyph of Equality",
+     "elite": "Entangle"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Warhorn",
+     "Mace"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Druid_-_Power_Daze_Druid_Roamer",
+   "name": "Druid - Power Daze Druid Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQQILyArBTd5AHkAwgC7AOYSqwG7ALgAtBLtADsuKhUAAAAAAAAAAAAAAAACMgAzAAA=]",
+   "lastUpdated": "2026-07-18",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Ranger",
+    "specializations": [
+     {
+      "id": 8,
+      "name": "Marksmanship",
+      "elite": false,
+      "traits": [
+       "Clarion Bond",
+       "Moment of Clarity",
+       "Remorseless"
+      ]
+     },
+     {
+      "id": 32,
+      "name": "Beastmastery",
+      "elite": false,
+      "traits": [
+       "Resounding Timbre",
+       "Bestial Rage",
+       "Zephyr's Speed"
+      ]
+     },
+     {
+      "id": 5,
+      "name": "Druid",
+      "elite": true,
+      "traits": [
+       "Blood Moon",
+       "Celestial Shadow",
+       "Eclipse"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "\"We Heal As One!\"",
+     "util1": "Signet of Renewal",
+     "util2": "Glyph of Equality",
+     "util3": "\"Protect Me!\"",
+     "elite": "Glyph of the Stars"
+    },
+    "codeWeapons": [
+     "Greatsword",
+     "Hammer"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Druid_-_Stealth_Trapper",
+   "name": "Druid - Stealth Trapper",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQQeHyElBTehAHgAuACrARsAvgC+ABsAwADtAC45AQsAAAAAAAAAAAAAAAADBQAvAGsAAA==]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Ranger",
+    "specializations": [
+     {
+      "id": 30,
+      "name": "Skirmishing",
+      "elite": false,
+      "traits": [
+       "Trapper's Expertise",
+       "Hidden Barbs",
+       "Quick Draw"
+      ]
+     },
+     {
+      "id": 33,
+      "name": "Wilderness Survival",
+      "elite": false,
+      "traits": [
+       "Child of Earth",
+       "Ambidexterity",
+       "Wilderness Knowledge"
+      ]
+     },
+     {
+      "id": 5,
+      "name": "Druid",
+      "elite": true,
+      "traits": [
+       "Blood Moon",
+       "Celestial Shadow",
+       "Eclipse"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Healing Spring",
+     "util1": "Lightning Reflexes",
+     "util2": "Spike Trap",
+     "util3": "Flame Trap",
+     "elite": "Entangle"
+    },
+    "codeWeapons": [
+     "Axe",
+     "Dagger",
+     "Shortbow"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Druid_-_Wilderness_Daze_Druid_Roamer",
+   "name": "Druid - Wilderness Daze Druid Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQQILyEaBTWhAHkAqwG7ALsAqwHmErgAtBLtAEQuKhUAAAAAAAAAAAAAAAADWgBnADUAAA==]",
+   "lastUpdated": "2026-07-18",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Ranger",
+    "specializations": [
+     {
+      "id": 8,
+      "name": "Marksmanship",
+      "elite": false,
+      "traits": [
+       "Clarion Bond",
+       "Moment of Clarity",
+       "Remorseless"
+      ]
+     },
+     {
+      "id": 33,
+      "name": "Wilderness Survival",
+      "elite": false,
+      "traits": [
+       "Oakheart Salve",
+       "Survival Instincts",
+       "Carnivore"
+      ]
+     },
+     {
+      "id": 5,
+      "name": "Druid",
+      "elite": true,
+      "traits": [
+       "Druidic Clarity",
+       "Celestial Shadow",
+       "Eclipse"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Healing Spring",
+     "util1": "Signet of Stone",
+     "util2": "\"Protect Me!\"",
+     "util3": "Glyph of Equality",
+     "elite": "Glyph of the Stars"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Warhorn",
+     "Mace"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Elementalist_-_S/F_Fresh_Air_Roamer",
+   "name": "Elementalist - S/F Fresh Air Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQYfKykqJT50AHUATwH2AJAA6wAcAY4AlgCWAAAAAAAAAAAAAAAAAAAAAAADVgAxAAkBAA==]",
+   "lastUpdated": "2026-02-10",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Elementalist",
+    "specializations": [
+     {
+      "id": 31,
+      "name": "Fire",
+      "elite": false,
+      "traits": [
+       "Burning Fire",
+       "Smothering Auras",
+       "Pyromancer's Puissance"
+      ]
+     },
+     {
+      "id": 41,
+      "name": "Air",
+      "elite": false,
+      "traits": [
+       "One with Air",
+       "Raging Storm",
+       "Fresh Air"
+      ]
+     },
+     {
+      "id": 37,
+      "name": "Arcane",
+      "elite": false,
+      "traits": [
+       "Renewing Stamina",
+       "Final Shielding",
+       "Bountiful Power"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of Restoration",
+     "util1": "Armor of Earth",
+     "util2": "Lightning Flash",
+     "util3": "Signet of Air",
+     "elite": "Tornado"
+    },
+    "codeWeapons": [
+     "Scepter",
+     "Focus",
+     "Spear"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Engineer_-_Core_Spear_Elixir_Roamer",
+   "name": "Engineer - Core Spear Elixir Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQMGLR0ZJj4UARQBXwEAAIYAAABeAQAAiQEAAAAAAAAAAAAAAAAAAAAAAAADawA2AFcAAA==]",
+   "lastUpdated": "2026-10-04",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Engineer",
+    "specializations": [
+     {
+      "id": 6,
+      "name": "Explosives",
+      "elite": false,
+      "traits": [
+       "Grenadier",
+       "Blast Shield",
+       "Shrapnel"
+      ]
+     },
+     {
+      "id": 29,
+      "name": "Alchemy",
+      "elite": false,
+      "traits": [
+       "Invigorating Speed",
+       "Boiling Point",
+       "HGH"
+      ]
+     },
+     {
+      "id": 38,
+      "name": "Firearms",
+      "elite": false,
+      "traits": [
+       "Sanguine Array",
+       "No Scope",
+       "Incendiary Powder"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Elixir H",
+     "util1": "Elixir U",
+     "util2": "Grenade Kit",
+     "util3": "Elixir S",
+     "elite": "Supply Crate"
+    },
+    "codeWeapons": [
+     "Shortbow",
+     "Pistol",
+     "Shield"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Evoker_-_Celestial_D/D_Toad_Roamer",
+   "name": "Evoker - Celestial D/D Toad Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQYaOiU7UB51AGIdTwFPAZAA9gByHXIdah2WAAAAAAAAAAAAAAAAAAAAAAADCQFWAC8AAA==]",
+   "lastUpdated": "2026-12-10",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Elementalist",
+    "specializations": [
+     {
+      "id": 26,
+      "name": "Earth",
+      "elite": false,
+      "traits": [
+       "Serrated Stones",
+       "Rock Solid",
+       "Stone Heart"
+      ]
+     },
+     {
+      "id": 37,
+      "name": "Arcane",
+      "elite": false,
+      "traits": [
+       "Arcane Restoration",
+       "Elemental Lockdown",
+       "Bountiful Power"
+      ]
+     },
+     {
+      "id": 80,
+      "name": "Evoker",
+      "elite": true,
+      "traits": [
+       "Altruistic Aspect",
+       "Elemental Dynamo",
+       "Galvanic Enchantment"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Ether Renewal",
+     "util1": "Armor of Earth",
+     "util2": "Lightning Flash",
+     "util3": "Toad's Fortitude",
+     "elite": "Elemental Procession"
+    },
+    "codeWeapons": [
+     "Spear",
+     "Scepter",
+     "Dagger"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Evoker_-_Celestial_Hammer_Toad_Roamer",
+   "name": "Evoker - Celestial Hammer Toad Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQYaOiU7UB51AGIdTwFPAZAA9gByHXIdah2WAAAAAAAAAAAAAAAAAAAAAAADCQFWAC8AAA==]",
+   "lastUpdated": "2026-06-01",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Elementalist",
+    "specializations": [
+     {
+      "id": 26,
+      "name": "Earth",
+      "elite": false,
+      "traits": [
+       "Serrated Stones",
+       "Rock Solid",
+       "Stone Heart"
+      ]
+     },
+     {
+      "id": 37,
+      "name": "Arcane",
+      "elite": false,
+      "traits": [
+       "Arcane Restoration",
+       "Elemental Lockdown",
+       "Bountiful Power"
+      ]
+     },
+     {
+      "id": 80,
+      "name": "Evoker",
+      "elite": true,
+      "traits": [
+       "Altruistic Aspect",
+       "Elemental Dynamo",
+       "Galvanic Enchantment"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Ether Renewal",
+     "util1": "Armor of Earth",
+     "util2": "Lightning Flash",
+     "util3": "Toad's Fortitude",
+     "elite": "Elemental Procession"
+    },
+    "codeWeapons": [
+     "Spear",
+     "Scepter",
+     "Dagger"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Evoker_-_Scepter_Harevoker_Roamer",
+   "name": "Evoker - Scepter Harevoker Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQYpKiU+UBZiHXUATwFPAZAAkABxHesAah0AAAAAAAAAAAAAAAAAAAAAAAADVgAxAAkBAA==]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Elementalist",
+    "specializations": [
+     {
+      "id": 41,
+      "name": "Air",
+      "elite": false,
+      "traits": [
+       "One with Air",
+       "Raging Storm",
+       "Fresh Air"
+      ]
+     },
+     {
+      "id": 37,
+      "name": "Arcane",
+      "elite": false,
+      "traits": [
+       "Renewing Stamina",
+       "Final Shielding",
+       "Bountiful Power"
+      ]
+     },
+     {
+      "id": 80,
+      "name": "Evoker",
+      "elite": true,
+      "traits": [
+       "Altruistic Aspect",
+       "Familiar's Focus",
+       "Galvanic Enchantment"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Rejuvenate",
+     "util1": "Armor of Earth",
+     "util2": "Lightning Flash",
+     "util3": "Hare's Agility",
+     "elite": "Elemental Procession"
+    },
+    "codeWeapons": [
+     "Scepter",
+     "Focus",
+     "Spear"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Evoker_-_Spear_Harevoker_Roamer",
+   "name": "Evoker - Spear Harevoker Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQYpNiU6UBV1AHUATwFPAU4BkABxHesAah0AAAAAAAAAAAAAAAAAAAAAAAADCQFWAC8AAA==]",
+   "lastUpdated": "2026-04-24",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Elementalist",
+    "specializations": [
+     {
+      "id": 41,
+      "name": "Air",
+      "elite": false,
+      "traits": [
+       "One with Air",
+       "Inscription",
+       "Lightning Rod"
+      ]
+     },
+     {
+      "id": 37,
+      "name": "Arcane",
+      "elite": false,
+      "traits": [
+       "Renewing Stamina",
+       "Elemental Lockdown",
+       "Bountiful Power"
+      ]
+     },
+     {
+      "id": 80,
+      "name": "Evoker",
+      "elite": true,
+      "traits": [
+       "Fiery Might",
+       "Familiar's Focus",
+       "Galvanic Enchantment"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Ether Renewal",
+     "util1": "Armor of Earth",
+     "util2": "Arcane Wave",
+     "util3": "Hare's Agility",
+     "elite": "Elemental Procession"
+    },
+    "codeWeapons": [
+     "Spear",
+     "Scepter",
+     "Dagger"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Galeshot_-_Galeburst_Roamer",
+   "name": "Galeshot - Galeburst Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQQIKx46ThlUHQAAqwEAALsAAAB1HQAAWx0AAAsuAAAAAAAAAAAAAAAAAAADCQFaADUAAA==]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Ranger",
+    "specializations": [
+     {
+      "id": 8,
+      "name": "Marksmanship",
+      "elite": false,
+      "traits": [
+       "Clarion Bond",
+       "Farsighted",
+       "Remorseless"
+      ]
+     },
+     {
+      "id": 30,
+      "name": "Skirmishing",
+      "elite": false,
+      "traits": [
+       "Primal Reflexes",
+       "Strider's Strength",
+       "Vicious Quarry"
+      ]
+     },
+     {
+      "id": 78,
+      "name": "Galeshot",
+      "elite": true,
+      "traits": [
+       "Joy of Movement",
+       "Perilous Skies",
+       "Cloudburst"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Soothing Breeze",
+     "util1": "Signet of Stone",
+     "util2": "\"Protect Me!\"",
+     "util3": "Whirlwind",
+     "elite": "Perfect Storm"
+    },
+    "codeWeapons": [
+     "Spear",
+     "Sword",
+     "Mace"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Guardian_-_Radiant_Greatsword_Roamer",
+   "name": "Guardian - Radiant Greatsword Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQEqOhA+DSomDwMBBAE2AUcBBAF4AS0BNwE3AQAAAAAAAAAAAAAAAAAAAAADMgBaADEAAA==]",
+   "lastUpdated": "2026-09-23",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Guardian",
+    "specializations": [
+     {
+      "id": 42,
+      "name": "Zeal",
+      "elite": false,
+      "traits": [
+       "Fiery Wrath",
+       "Zealous Blade",
+       "Furious Focus"
+      ]
+     },
+     {
+      "id": 16,
+      "name": "Radiance",
+      "elite": false,
+      "traits": [
+       "Right-Hand Strength",
+       "Retribution",
+       "Righteous Instincts"
+      ]
+     },
+     {
+      "id": 13,
+      "name": "Valor",
+      "elite": false,
+      "traits": [
+       "Smiter's Boon",
+       "Redemption",
+       "Monk's Focus"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Litany of Wrath",
+     "util1": "Contemplation of Purity",
+     "util2": "Judge's Intervention",
+     "util3": "Smite Condition",
+     "elite": "Renewed Focus"
+    },
+    "codeWeapons": [
+     "Greatsword",
+     "Sword",
+     "Focus"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Harbinger_-_Celestial_Elixir_Roamer",
+   "name": "Harbinger - Celestial Elixir Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQgnGgIvQDfnGqIAvQH6ANcaMAGLAL0B6BqSAAAAAAAAAAAAAAAAAAAAAAADWQA2AGYAAA==]",
+   "lastUpdated": "2026-12-03",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 39,
+      "name": "Curses",
+      "elite": false,
+      "traits": [
+       "Plague Sending",
+       "Path of Corruption",
+       "Weakening Shroud"
+      ]
+     },
+     {
+      "id": 2,
+      "name": "Death Magic",
+      "elite": false,
+      "traits": [
+       "Shrouded Removal",
+       "Deadly Strength",
+       "Corrupter's Fervor"
+      ]
+     },
+     {
+      "id": 64,
+      "name": "Harbinger",
+      "elite": true,
+      "traits": [
+       "Septic Corruption",
+       "Implacable Foe",
+       "Doom Approaches"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Elixir of Promise",
+     "util1": "Spectral Walk",
+     "util2": "Elixir of Ignorance",
+     "util3": "Corrosive Poison Cloud",
+     "elite": "Elixir of Ambition"
+    },
+    "codeWeapons": [
+     "Staff",
+     "Pistol",
+     "Torch"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Harbinger_-_Celestial_Signet_Roamer",
+   "name": "Harbinger - Celestial Signet Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQgCOzU9QCooDwAA9QBzAW8BgQDXGnYB6BqSAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 2,
+      "name": "Death Magic",
+      "elite": false,
+      "traits": [
+       "Shrouded Removal",
+       "Dark Defense",
+       "Unholy Sanctuary"
+      ]
+     },
+     {
+      "id": 53,
+      "name": "Spite",
+      "elite": false,
+      "traits": [
+       "Spiteful Talisman",
+       "Signets of Suffering",
+       "Spiteful Spirit"
+      ]
+     },
+     {
+      "id": 64,
+      "name": "Harbinger",
+      "elite": true,
+      "traits": [
+       "Bolstering Brew",
+       "Twisted Medicine",
+       "Deathly Haste"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of Vampirism",
+     "util1": "Plague Signet",
+     "util2": "Signet of Undeath",
+     "util3": "Elixir of Ignorance",
+     "elite": "Elixir of Ambition"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Harbinger_-_Condition_Elixir_Roamer",
+   "name": "Harbinger - Condition Elixir Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQgyOicaQC7nGqIA6xr6AC4BdwG9Ab0B6BqSAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 50,
+      "name": "Soul Reaping",
+      "elite": false,
+      "traits": [
+       "Soul Marks",
+       "Vital Persistence",
+       "Dhuumfire"
+      ]
+     },
+     {
+      "id": 39,
+      "name": "Curses",
+      "elite": false,
+      "traits": [
+       "Plague Sending",
+       "Path of Corruption",
+       "Weakening Shroud"
+      ]
+     },
+     {
+      "id": 64,
+      "name": "Harbinger",
+      "elite": true,
+      "traits": [
+       "Bolstering Brew",
+       "Dark Gunslinger",
+       "Deathly Haste"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Elixir of Promise",
+     "util1": "Elixir of Bliss",
+     "util2": "Summon Flesh Wurm",
+     "util3": "Spectral Walk",
+     "elite": "Elixir of Ambition"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Harbinger_-_MM_Harbinger_Roamer",
+   "name": "Harbinger - MM Harbinger Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQgTPgIVQCqbAJsA1xpwAeQAQAFwAeQA6BqVAAAAAAAAAAAAAAAAAAAAAAACLwBZAAA=]",
+   "lastUpdated": "2025-06-28",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 19,
+      "name": "Blood Magic",
+      "elite": false,
+      "traits": [
+       "Overflowing Thirst",
+       "Vampiric Presence",
+       "Transfusion"
+      ]
+     },
+     {
+      "id": 2,
+      "name": "Death Magic",
+      "elite": false,
+      "traits": [
+       "Flesh of the Master",
+       "Necromantic Corruption",
+       "Death Nova"
+      ]
+     },
+     {
+      "id": 64,
+      "name": "Harbinger",
+      "elite": true,
+      "traits": [
+       "Bolstering Brew",
+       "Twisted Medicine",
+       "Deathly Haste"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Summon Blood Fiend",
+     "util1": "Elixir of Ignorance",
+     "util2": "Summon Bone Minions",
+     "util3": "Summon Shadow Fiend",
+     "elite": "Elixir of Ambition"
+    },
+    "codeWeapons": [
+     "Dagger",
+     "Staff"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Harbinger_-_Power_Elixir_Roamer",
+   "name": "Harbinger - Power Elixir Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQgyJicaQCXnGqIA+gD6AC4BMAG9Ab0B6BqSAAAAAAAAAAAAAAAAAAAAAAADBQAxAFkAAA==]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 50,
+      "name": "Soul Reaping",
+      "elite": false,
+      "traits": [
+       "Soul Marks",
+       "Soul Barbs",
+       "Death Perception"
+      ]
+     },
+     {
+      "id": 39,
+      "name": "Curses",
+      "elite": false,
+      "traits": [
+       "Plague Sending",
+       "Path of Corruption",
+       "Weakening Shroud"
+      ]
+     },
+     {
+      "id": 64,
+      "name": "Harbinger",
+      "elite": true,
+      "traits": [
+       "Wicked Corruption",
+       "Implacable Foe",
+       "Deathly Haste"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Elixir of Promise",
+     "util1": "Spectral Armor",
+     "util2": "Summon Flesh Wurm",
+     "util3": "Spectral Walk",
+     "elite": "Elixir of Ambition"
+    },
+    "codeWeapons": [
+     "Axe",
+     "Focus",
+     "Staff"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Harbinger_-_Spear_Vampbringer_Roamer",
+   "name": "Harbinger - Spear Vampbringer Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQgnGhMfQCbnGucavQG9Adca1xrrGtQa6BroGgAAAAAAAAAAAAAAAAAAAAACWgAJAQA=]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 39,
+      "name": "Curses",
+      "elite": false,
+      "traits": [
+       "Plague Sending",
+       "Path of Corruption",
+       "Weakening Shroud"
+      ]
+     },
+     {
+      "id": 19,
+      "name": "Blood Magic",
+      "elite": false,
+      "traits": [
+       "Blood Renewal",
+       "Vampiric Presence",
+       "Blood Bank"
+      ]
+     },
+     {
+      "id": 64,
+      "name": "Harbinger",
+      "elite": true,
+      "traits": [
+       "Bolstering Brew",
+       "Implacable Foe",
+       "Deathly Haste"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Elixir of Promise",
+     "util1": "Spectral Walk",
+     "util2": "Elixir of Ignorance",
+     "util3": "Elixir of Bliss",
+     "elite": "Elixir of Ambition"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Spear"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Herald_-_Celestial_Herald_Roamer",
+   "name": "Herald - Celestial Herald Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQkOFQkbNC/cEdwRBhIGEisSKxLUEdQRyhHKEQECAgEGEisS1BEGEisS1BEDCQE1AFcAAA==]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Revenant",
+    "specializations": [
+     {
+      "id": 14,
+      "name": "Corruption",
+      "elite": false,
+      "traits": [
+       "Acolyte of Torment",
+       "Abyssal Chill",
+       "Diabolic Inferno"
+      ]
+     },
+     {
+      "id": 9,
+      "name": "Retribution",
+      "elite": false,
+      "traits": [
+       "Spiritual Reckoning",
+       "Resolute Evasion",
+       "Vicious Reprisal"
+      ]
+     },
+     {
+      "id": 52,
+      "name": "Herald",
+      "elite": true,
+      "traits": [
+       "Rising Momentum",
+       "Hardening Persistence",
+       "Draconic Echo"
+      ]
+     }
+    ],
+    "legends": [
+     "Dragon",
+     "Assassin",
+     "Assassin",
+     "Dragon"
+    ],
+    "skills": {
+     "heal": "Shielding Hands",
+     "util1": "Hex-Eater Vortex",
+     "util2": "Gladiator's Defense",
+     "util3": "Beguiling Haze",
+     "elite": "Twin Moon Sweep"
+    },
+    "codeWeapons": [
+     "Spear",
+     "Mace",
+     "Shield"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Herald_-_Condition_Mallyx_Roamer",
+   "name": "Herald - Condition Mallyx Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQkOFgMXNC/cEdwRBhIGEisSKxLUEdQRyhHKEQQBAQQGEisS1BEGEisS1BE=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Revenant",
+    "specializations": [
+     {
+      "id": 14,
+      "name": "Corruption",
+      "elite": false,
+      "traits": [
+       "Demonic Defiance",
+       "Abyssal Chill",
+       "Diabolic Inferno"
+      ]
+     },
+     {
+      "id": 3,
+      "name": "Invocation",
+      "elite": false,
+      "traits": [
+       "Glaring Resolve",
+       "Spirit Boon",
+       "Song of the Mists"
+      ]
+     },
+     {
+      "id": 52,
+      "name": "Herald",
+      "elite": true,
+      "traits": [
+       "Rising Momentum",
+       "Hardening Persistence",
+       "Draconic Echo"
+      ]
+     }
+    ],
+    "legends": [
+     "Demon",
+     "Dragon",
+     "Dragon",
+     "Demon"
+    ],
+    "skills": {
+     "heal": "Shielding Hands",
+     "util1": "Hex-Eater Vortex",
+     "util2": "Gladiator's Defense",
+     "util3": "Beguiling Haze",
+     "elite": "Twin Moon Sweep"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Herald_-_Hybrid_Mallyx_Roamer",
+   "name": "Herald - Hybrid Mallyx Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQkOJgMdNC/cEQAABhIAACsSAADUEQAAyhEAABANAAAGEisS1BEAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Revenant",
+    "specializations": [
+     {
+      "id": 14,
+      "name": "Corruption",
+      "elite": false,
+      "traits": [
+       "Demonic Defiance",
+       "Abyssal Chill",
+       "Fiendish Tenacity"
+      ]
+     },
+     {
+      "id": 3,
+      "name": "Invocation",
+      "elite": false,
+      "traits": [
+       "Cleansing Channel",
+       "Incensed Response",
+       "Song of the Mists"
+      ]
+     },
+     {
+      "id": 52,
+      "name": "Herald",
+      "elite": true,
+      "traits": [
+       "Rising Momentum",
+       "Hardening Persistence",
+       "Draconic Echo"
+      ]
+     }
+    ],
+    "legends": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "skills": {
+     "heal": "Shielding Hands",
+     "util1": "Hex-Eater Vortex",
+     "util2": "Gladiator's Defense",
+     "util3": "Beguiling Haze",
+     "elite": "Twin Moon Sweep"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Herald_-_Hybrid_Shiro_Roamer",
+   "name": "Herald - Hybrid Shiro Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQkOFQk9NC3cEdwRBhIGEisSKxLUEdQRyhHKEQIBAQIGEisS1BEAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Revenant",
+    "specializations": [
+     {
+      "id": 14,
+      "name": "Corruption",
+      "elite": false,
+      "traits": [
+       "Acolyte of Torment",
+       "Abyssal Chill",
+       "Diabolic Inferno"
+      ]
+     },
+     {
+      "id": 9,
+      "name": "Retribution",
+      "elite": false,
+      "traits": [
+       "Planar Protection",
+       "Dwarven Battle Training",
+       "Steadfast Rejuvenation"
+      ]
+     },
+     {
+      "id": 52,
+      "name": "Herald",
+      "elite": true,
+      "traits": [
+       "Elder's Respite",
+       "Hardening Persistence",
+       "Draconic Echo"
+      ]
+     }
+    ],
+    "legends": [
+     "Assassin",
+     "Dragon",
+     "Dragon",
+     "Assassin"
+    ],
+    "skills": {
+     "heal": "Shielding Hands",
+     "util1": "Hex-Eater Vortex",
+     "util2": "Gladiator's Defense",
+     "util3": "Beguiling Haze",
+     "elite": "Twin Moon Sweep"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Herald_-_Shiro_Roamer",
+   "name": "Herald - Shiro Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQkPOQMZNCvcEdwRBhIGEisSKxLUEdQRyhHKEQIBAQIGEisS1BEAAAAAAAACWgBZAAA=]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Revenant",
+    "specializations": [
+     {
+      "id": 15,
+      "name": "Devastation",
+      "elite": false,
+      "traits": [
+       "Aggressive Arrival",
+       "Notoriety",
+       "Dance of Death"
+      ]
+     },
+     {
+      "id": 3,
+      "name": "Invocation",
+      "elite": false,
+      "traits": [
+       "Cleansing Channel",
+       "Rapid Flow",
+       "Song of the Mists"
+      ]
+     },
+     {
+      "id": 52,
+      "name": "Herald",
+      "elite": true,
+      "traits": [
+       "Rising Momentum",
+       "Shining Aspects",
+       "Draconic Echo"
+      ]
+     }
+    ],
+    "legends": [
+     "Assassin",
+     "Dragon",
+     "Dragon",
+     "Assassin"
+    ],
+    "skills": {
+     "heal": "Shielding Hands",
+     "util1": "Hex-Eater Vortex",
+     "util2": "Gladiator's Defense",
+     "util3": "Beguiling Haze",
+     "elite": "Twin Moon Sweep"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Staff"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Holosmith_-_Boon_Roamer",
+   "name": "Holosmith - Boon Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQMvHR0WOS4UAQAAlQEAAAEBAABfAQAAmAEAAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Engineer",
+    "specializations": [
+     {
+      "id": 47,
+      "name": "Inventions",
+      "elite": false,
+      "traits": [
+       "Over Shield",
+       "Mecha Legs",
+       "Anticorrosion Plating"
+      ]
+     },
+     {
+      "id": 29,
+      "name": "Alchemy",
+      "elite": false,
+      "traits": [
+       "Protection Injection",
+       "Comeback Cure",
+       "HGH"
+      ]
+     },
+     {
+      "id": 57,
+      "name": "Holosmith",
+      "elite": true,
+      "traits": [
+       "Prismatic Converter",
+       "Crystal Configuration: Zephyr",
+       "Enhanced Capacity Storage Unit"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Elixir H",
+     "util1": "Elixir Gun",
+     "util2": "Elixir B",
+     "util3": "Elixir U",
+     "elite": "Elite Mortar Kit"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Holosmith_-_Celestial_Elixir_Holo_Roamer",
+   "name": "Holosmith - Celestial Elixir Holo Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQMGHh0dOR8UASoPXwFeAZUBigHlFl8B+RISAQAAAAAAAAAAAAAAAAAAAAADNgBXADMAAA==]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Engineer",
+    "specializations": [
+     {
+      "id": 6,
+      "name": "Explosives",
+      "elite": false,
+      "traits": [
+       "Short Fuse",
+       "Blast Shield",
+       "Grand Entrance"
+      ]
+     },
+     {
+      "id": 29,
+      "name": "Alchemy",
+      "elite": false,
+      "traits": [
+       "Invigorating Speed",
+       "Blast Zone",
+       "HGH"
+      ]
+     },
+     {
+      "id": 57,
+      "name": "Holosmith",
+      "elite": true,
+      "traits": [
+       "Solar Focusing Lens",
+       "Crystal Configuration: Zephyr",
+       "Thermal Release Valve"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Elixir H",
+     "util1": "Elixir U",
+     "util2": "Elixir Gun",
+     "util3": "Photon Wall",
+     "elite": null
+    },
+    "codeWeapons": [
+     "Pistol",
+     "Shield",
+     "Hammer"
+    ],
+    "unresolved": 1
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Holosmith_-_Explosive_Roamer",
+   "name": "Holosmith - Explosive Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQMGPR0aOS4UAQAAXgEAAF8BAACGAAAAiQEAAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Engineer",
+    "specializations": [
+     {
+      "id": 6,
+      "name": "Explosives",
+      "elite": false,
+      "traits": [
+       "Grenadier",
+       "Blast Shield",
+       "Big Boomer"
+      ]
+     },
+     {
+      "id": 29,
+      "name": "Alchemy",
+      "elite": false,
+      "traits": [
+       "Protection Injection",
+       "Boiling Point",
+       "HGH"
+      ]
+     },
+     {
+      "id": 57,
+      "name": "Holosmith",
+      "elite": true,
+      "traits": [
+       "Prismatic Converter",
+       "Crystal Configuration: Zephyr",
+       "Enhanced Capacity Storage Unit"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Elixir H",
+     "util1": "Elixir S",
+     "util2": "Elixir U",
+     "util3": "Grenade Kit",
+     "elite": "Supply Crate"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Holosmith_-_Prot_Holo_Roamer",
+   "name": "Holosmith - Prot Holo Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQMvHR0ZOS4UARQBXwFeAZUBLxY1Fo0B+RISAQAAAAAAAAAAAAAAAAAAAAADNgBXAAkBAA==]",
+   "lastUpdated": "2025-02-24",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Engineer",
+    "specializations": [
+     {
+      "id": 47,
+      "name": "Inventions",
+      "elite": false,
+      "traits": [
+       "Over Shield",
+       "Mecha Legs",
+       "Anticorrosion Plating"
+      ]
+     },
+     {
+      "id": 29,
+      "name": "Alchemy",
+      "elite": false,
+      "traits": [
+       "Invigorating Speed",
+       "Boiling Point",
+       "HGH"
+      ]
+     },
+     {
+      "id": 57,
+      "name": "Holosmith",
+      "elite": true,
+      "traits": [
+       "Prismatic Converter",
+       "Crystal Configuration: Zephyr",
+       "Enhanced Capacity Storage Unit"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Elixir H",
+     "util1": "Elixir U",
+     "util2": "Elixir Gun",
+     "util3": "Hard Light Arena",
+     "elite": null
+    },
+    "codeWeapons": [
+     "Pistol",
+     "Shield",
+     "Spear"
+    ],
+    "unresolved": 1
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Holosmith_-_Tools_Holo_Roamer",
+   "name": "Holosmith - Tools Holo Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQMGFhUZOS5VFioPEwFeAaMAigHlFl8B+RISAQAAAAAAAAAAAAAAAAAAAAADWgBXADMAAA==]",
+   "lastUpdated": "2026-04-24",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Engineer",
+    "specializations": [
+     {
+      "id": 6,
+      "name": "Explosives",
+      "elite": false,
+      "traits": [
+       "Short Fuse",
+       "Aim-Assisted Rocket",
+       "Grand Entrance"
+      ]
+     },
+     {
+      "id": 21,
+      "name": "Tools",
+      "elite": false,
+      "traits": [
+       "Static Discharge",
+       "Lock On",
+       "Kinetic Battery"
+      ]
+     },
+     {
+      "id": 57,
+      "name": "Holosmith",
+      "elite": true,
+      "traits": [
+       "Prismatic Converter",
+       "Crystal Configuration: Zephyr",
+       "Enhanced Capacity Storage Unit"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Coolant Blast",
+     "util1": "Slick Shoes",
+     "util2": "Rifle Turret",
+     "util3": "Photon Wall",
+     "elite": null
+    },
+    "codeWeapons": [
+     "Sword",
+     "Shield",
+     "Hammer"
+    ],
+    "unresolved": 1
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Luminary_-_Radiant_GS_Luminary_Roamer",
+   "name": "Luminary - Radiant GS Luminary Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQEqORA+US1hHQMBVx02AUcBBAFWHS0BNwE3AQAAAAAAAAAAAAAAAAAAAAADWgAxADIAAA==]",
+   "lastUpdated": "2026-11-11",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Guardian",
+    "specializations": [
+     {
+      "id": 42,
+      "name": "Zeal",
+      "elite": false,
+      "traits": [
+       "Wrathful Spirit",
+       "Zealous Blade",
+       "Furious Focus"
+      ]
+     },
+     {
+      "id": 16,
+      "name": "Radiance",
+      "elite": false,
+      "traits": [
+       "Right-Hand Strength",
+       "Retribution",
+       "Righteous Instincts"
+      ]
+     },
+     {
+      "id": 81,
+      "name": "Luminary",
+      "elite": true,
+      "traits": [
+       "Shimmering Stances",
+       "Empowered Armaments",
+       "Sovereign of Light"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Resolute Stance",
+     "util1": "Stalwart Stance",
+     "util2": "Judge's Intervention",
+     "util3": "Effulgent Stance",
+     "elite": "Renewed Focus"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Focus",
+     "Greatsword"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Mechanist_-_Celestial_Mecha_Roamer",
+   "name": "Mechanist - Celestial Mecha Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQMdGy8tRjoNGyoPXwFeAZUBigEQG18B+RISAQAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Engineer",
+    "specializations": [
+     {
+      "id": 29,
+      "name": "Alchemy",
+      "elite": false,
+      "traits": [
+       "Health Insurance",
+       "Boiling Point",
+       "HGH"
+      ]
+     },
+     {
+      "id": 47,
+      "name": "Inventions",
+      "elite": false,
+      "traits": [
+       "Over Shield",
+       "Mecha Legs",
+       "Bunker Down"
+      ]
+     },
+     {
+      "id": 70,
+      "name": "Mechanist",
+      "elite": true,
+      "traits": [
+       "Mech Arms: High-Impact Drivers",
+       "Mech Frame: Channeling Conduits",
+       "Mech Core: J-Drive"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Rectifier Signet",
+     "util1": "Elixir U",
+     "util2": "Elixir Gun",
+     "util3": "Shift Signet",
+     "elite": null
+    },
+    "codeWeapons": [],
+    "unresolved": 1
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Mechanist_-_Condition_Mecha_Roamer",
+   "name": "Mechanist - Condition Mecha Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQMmOS8dRjoNGxQBjQFfARAbXgEOGwAACRsAAAAAAAAAAAAAAAAAAAAAAAABCQEA]",
+   "lastUpdated": "2026-07-16",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Engineer",
+    "specializations": [
+     {
+      "id": 38,
+      "name": "Firearms",
+      "elite": false,
+      "traits": [
+       "Chemical Rounds",
+       "Thermal Vision",
+       "Incendiary Powder"
+      ]
+     },
+     {
+      "id": 47,
+      "name": "Inventions",
+      "elite": false,
+      "traits": [
+       "Over Shield",
+       "Mecha Legs",
+       "Anticorrosion Plating"
+      ]
+     },
+     {
+      "id": 70,
+      "name": "Mechanist",
+      "elite": true,
+      "traits": [
+       "Mech Arms: High-Impact Drivers",
+       "Mech Frame: Channeling Conduits",
+       "Mech Core: J-Drive"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Rectifier Signet",
+     "util1": "Rocket Boots",
+     "util2": "Shift Signet",
+     "util3": "Superconducting Signet",
+     "elite": "Overclock Signet"
+    },
+    "codeWeapons": [
+     "Spear"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Mechanist_-_Rifle_Mecha_Roamer",
+   "name": "Mechanist - Rifle Mecha Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQMGNx0aRjsNGyoPXwFeARobigEQG18BCRsSAQAAAAAAAAAAAAAAAAAAAAADNgBXAGsAAA==]",
+   "lastUpdated": "2026-07-16",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Engineer",
+    "specializations": [
+     {
+      "id": 6,
+      "name": "Explosives",
+      "elite": false,
+      "traits": [
+       "Glass Cannon",
+       "Aim-Assisted Rocket",
+       "Big Boomer"
+      ]
+     },
+     {
+      "id": 29,
+      "name": "Alchemy",
+      "elite": false,
+      "traits": [
+       "Protection Injection",
+       "Boiling Point",
+       "HGH"
+      ]
+     },
+     {
+      "id": 70,
+      "name": "Mechanist",
+      "elite": true,
+      "traits": [
+       "Mech Arms: Jade Cannons",
+       "Mech Frame: Channeling Conduits",
+       "Mech Core: J-Drive"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Rectifier Signet",
+     "util1": "Elixir U",
+     "util2": "Force Signet",
+     "util3": "Shift Signet",
+     "elite": "Overclock Signet"
+    },
+    "codeWeapons": [
+     "Pistol",
+     "Shield",
+     "Shortbow"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Mesmer_-_Core_Shatter_Roamer",
+   "name": "Mesmer - Core Shatter Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQcKJQEaFzsPAQAAggEAAGUBAACDAQAAmgEAAAAAAAAAAAAAAAAAAAAAAAADWQBaADYAAA==]",
+   "lastUpdated": "2026-11-18",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Mesmer",
+    "specializations": [
+     {
+      "id": 10,
+      "name": "Domination",
+      "elite": false,
+      "traits": [
+       "Bountiful Blades",
+       "Shattered Concentration",
+       "Mental Anguish"
+      ]
+     },
+     {
+      "id": 1,
+      "name": "Dueling",
+      "elite": false,
+      "traits": [
+       "Mental Gymnastics",
+       "Wandering Mind",
+       "Superiority Complex"
+      ]
+     },
+     {
+      "id": 23,
+      "name": "Inspiration",
+      "elite": false,
+      "traits": [
+       "Focal Feedback",
+       "Ego Restoration",
+       "Blurred Inscriptions"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Mirror",
+     "util1": "Signet of Illusions",
+     "util2": "Blink",
+     "util3": "Signet of Midnight",
+     "elite": "Mass Invisibility"
+    },
+    "codeWeapons": [
+     "Staff",
+     "Sword",
+     "Pistol"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Mirage_-_Celestial_Daze_Spammer_Roamer",
+   "name": "Mirage - Celestial Daze Spammer Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQcKNwE7OxruFW4BihZmAWUBawFnAYMBRheaAQAAAAAAAAAAAAAAAAAAAAADWQBaADYAAA==]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Mesmer",
+    "specializations": [
+     {
+      "id": 10,
+      "name": "Domination",
+      "elite": false,
+      "traits": [
+       "Rending Shatter",
+       "Shattered Concentration",
+       "Power Block"
+      ]
+     },
+     {
+      "id": 1,
+      "name": "Dueling",
+      "elite": false,
+      "traits": [
+       "Duelist's Discipline",
+       "Wandering Mind",
+       "Deceptive Evasion"
+      ]
+     },
+     {
+      "id": 59,
+      "name": "Mirage",
+      "elite": true,
+      "traits": [
+       "Renewing Oasis",
+       "Mirage Mantle",
+       "Infinite Horizon"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "False Oasis",
+     "util1": "Illusionary Ambush",
+     "util2": "Blink",
+     "util3": "Mantra of Distraction",
+     "elite": "Jaunt"
+    },
+    "codeWeapons": [
+     "Staff",
+     "Sword",
+     "Pistol"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Mirage_-_Celestial_Signet_Roamer",
+   "name": "Mirage - Celestial Signet Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQctPhc7OxYjD24BggGKFmUBZgGAAYMBRheaAQAAAAAAAAAAAAAAAAAAAAADWQAFAGYAAA==]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Mesmer",
+    "specializations": [
+     {
+      "id": 45,
+      "name": "Chaos",
+      "elite": false,
+      "traits": [
+       "Illusionary Defense",
+       "Chaotic Interruption",
+       "Bountiful Disillusionment"
+      ]
+     },
+     {
+      "id": 23,
+      "name": "Inspiration",
+      "elite": false,
+      "traits": [
+       "Focal Feedback",
+       "Ego Restoration",
+       "Blurred Inscriptions"
+      ]
+     },
+     {
+      "id": 59,
+      "name": "Mirage",
+      "elite": true,
+      "traits": [
+       "Renewing Oasis",
+       "Desert Distortion",
+       "Infinite Horizon"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of the Ether",
+     "util1": "Signet of Illusions",
+     "util2": "Blink",
+     "util3": "Signet of Inspiration",
+     "elite": "Jaunt"
+    },
+    "codeWeapons": [
+     "Staff",
+     "Axe",
+     "Torch"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Mirage_-_Chaotic_Condition_Roamer",
+   "name": "Mirage - Chaotic Condition Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQcBOy0+OxruFW4BihYAAGUBAAAYAQAARhcAAAAAAAAAAAAAAAAAAAAAAAADWgA2AFkAAA==]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Mesmer",
+    "specializations": [
+     {
+      "id": 1,
+      "name": "Dueling",
+      "elite": false,
+      "traits": [
+       "Duelist's Discipline",
+       "Wandering Mind",
+       "Deceptive Evasion"
+      ]
+     },
+     {
+      "id": 45,
+      "name": "Chaos",
+      "elite": false,
+      "traits": [
+       "Illusionary Defense",
+       "Chaotic Interruption",
+       "Bountiful Disillusionment"
+      ]
+     },
+     {
+      "id": 59,
+      "name": "Mirage",
+      "elite": true,
+      "traits": [
+       "Renewing Oasis",
+       "Mirage Mantle",
+       "Infinite Horizon"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "False Oasis",
+     "util1": "Illusionary Ambush",
+     "util2": "Blink",
+     "util3": "Arcane Thievery",
+     "elite": "Jaunt"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Pistol",
+     "Staff"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Mirage_-_Confusion_Burst_Mirage_Roamer",
+   "name": "Mirage - Confusion Burst Mirage Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQcBJhg/Oy/uFQAAggEAAGUBAACDAQAARhcAAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": "2026-11-15",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Mesmer",
+    "specializations": [
+     {
+      "id": 1,
+      "name": "Dueling",
+      "elite": false,
+      "traits": [
+       "Mental Gymnastics",
+       "Blinding Dissipation",
+       "Ineptitude"
+      ]
+     },
+     {
+      "id": 24,
+      "name": "Illusions",
+      "elite": false,
+      "traits": [
+       "The Pledge",
+       "Maim the Disillusioned",
+       "Malicious Sorcery"
+      ]
+     },
+     {
+      "id": 59,
+      "name": "Mirage",
+      "elite": true,
+      "traits": [
+       "Riddle of Sand",
+       "Phantom Pain",
+       "Elusive Mind"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "False Oasis",
+     "util1": "Signet of Illusions",
+     "util2": "Blink",
+     "util3": "Signet of Midnight",
+     "elite": "Jaunt"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Mirage_-_Shaper_of_Chaos_Mirage_Roamer",
+   "name": "Mirage - Shaper of Chaos Mirage Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQctGRg/OyvuFW4BfwEYAWUBZgGDAYMBRheaAQAAAAAAAAAAAAAAAAAAAAADBQBmAFkAAA==]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Mesmer",
+    "specializations": [
+     {
+      "id": 45,
+      "name": "Chaos",
+      "elite": false,
+      "traits": [
+       "Method of Madness",
+       "Chaotic Transference",
+       "Shaper of Chaos"
+      ]
+     },
+     {
+      "id": 24,
+      "name": "Illusions",
+      "elite": false,
+      "traits": [
+       "The Pledge",
+       "Maim the Disillusioned",
+       "Malicious Sorcery"
+      ]
+     },
+     {
+      "id": 59,
+      "name": "Mirage",
+      "elite": true,
+      "traits": [
+       "Riddle of Sand",
+       "Mirage Mantle",
+       "Elusive Mind"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "False Oasis",
+     "util1": "Feedback",
+     "util2": "Blink",
+     "util3": "Signet of Midnight",
+     "elite": "Jaunt"
+    },
+    "codeWeapons": [
+     "Axe",
+     "Torch",
+     "Staff"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Mirage_-_Shatter_Mirage",
+   "name": "Mirage - Shatter Mirage",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQcKNQE6OxXuFW4BggFmAWUBawFnAYMBRheaAQAAAAAAAAAAAAAAAAAAAAADWQBaADYAAA==]",
+   "lastUpdated": "2026-11-18",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Mesmer",
+    "specializations": [
+     {
+      "id": 10,
+      "name": "Domination",
+      "elite": false,
+      "traits": [
+       "Bountiful Blades",
+       "Shattered Concentration",
+       "Power Block"
+      ]
+     },
+     {
+      "id": 1,
+      "name": "Dueling",
+      "elite": false,
+      "traits": [
+       "Mental Gymnastics",
+       "Wandering Mind",
+       "Deceptive Evasion"
+      ]
+     },
+     {
+      "id": 59,
+      "name": "Mirage",
+      "elite": true,
+      "traits": [
+       "Self-Deception",
+       "Desert Distortion",
+       "Infinite Horizon"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "False Oasis",
+     "util1": "Signet of Illusions",
+     "util2": "Blink",
+     "util3": "Mantra of Distraction",
+     "elite": "Jaunt"
+    },
+    "codeWeapons": [
+     "Staff",
+     "Sword",
+     "Pistol"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Mirage_-_Spear_Mirage_Roamer",
+   "name": "Mirage - Spear Mirage Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQctNgEeOxpuAW4BggFmAWUBawGKFoMBRheaAQAAAAAAAAAAAAAAAAAAAAADCQFaAFcAAA==]",
+   "lastUpdated": "2025-01-21",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Mesmer",
+    "specializations": [
+     {
+      "id": 45,
+      "name": "Chaos",
+      "elite": false,
+      "traits": [
+       "Illusionary Defense",
+       "Auspicious Anguish",
+       "Bountiful Disillusionment"
+      ]
+     },
+     {
+      "id": 1,
+      "name": "Dueling",
+      "elite": false,
+      "traits": [
+       "Mental Gymnastics",
+       "Fencer's Finesse",
+       "Superiority Complex"
+      ]
+     },
+     {
+      "id": 59,
+      "name": "Mirage",
+      "elite": true,
+      "traits": [
+       "Renewing Oasis",
+       "Mirage Mantle",
+       "Infinite Horizon"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Ether Feast",
+     "util1": "Signet of Illusions",
+     "util2": "Blink",
+     "util3": "Illusionary Ambush",
+     "elite": "Jaunt"
+    },
+    "codeWeapons": [
+     "Spear",
+     "Sword",
+     "Shield"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Necromancer_-_Core_Condi_Roamer",
+   "name": "Necromancer - Core Condi Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQgnKhM/Mj6iAKIA9QB1AWwBdgGLAHcBkgAAAAAAAAAAAAAAAAAAAAAAAAADWQA2AFoAAA==]",
+   "lastUpdated": "2026-01-16",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 39,
+      "name": "Curses",
+      "elite": false,
+      "traits": [
+       "Plague Sending",
+       "Path of Corruption",
+       "Terror"
+      ]
+     },
+     {
+      "id": 19,
+      "name": "Blood Magic",
+      "elite": false,
+      "traits": [
+       "Blood Renewal",
+       "Vampiric Presence",
+       "Transfusion"
+      ]
+     },
+     {
+      "id": 50,
+      "name": "Soul Reaping",
+      "elite": false,
+      "traits": [
+       "Soul Marks",
+       "Fear of Death",
+       "Dhuumfire"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Consume Conditions",
+     "util1": "Plague Signet",
+     "util2": "Spectral Ring",
+     "util3": "Corrosive Poison Cloud",
+     "elite": "Plaguelands"
+    },
+    "codeWeapons": [
+     "Staff",
+     "Pistol",
+     "Sword"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Necromancer_-_Core_MM_Roamer",
+   "name": "Necromancer - Core MM Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQgnGgIVEz+bAJsAvQFwAeQAQAFwAeQAegGVAAAAAAAAAAAAAAAAAAAAAAADWQBWAC8AAA==]",
+   "lastUpdated": "2026-07-18",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 39,
+      "name": "Curses",
+      "elite": false,
+      "traits": [
+       "Plague Sending",
+       "Path of Corruption",
+       "Weakening Shroud"
+      ]
+     },
+     {
+      "id": 2,
+      "name": "Death Magic",
+      "elite": false,
+      "traits": [
+       "Flesh of the Master",
+       "Necromantic Corruption",
+       "Death Nova"
+      ]
+     },
+     {
+      "id": 19,
+      "name": "Blood Magic",
+      "elite": false,
+      "traits": [
+       "Blood Renewal",
+       "Vampiric Presence",
+       "Transfusion"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Summon Blood Fiend",
+     "util1": "Spectral Walk",
+     "util2": "Summon Bone Minions",
+     "util3": "Summon Shadow Fiend",
+     "elite": "Lich Form"
+    },
+    "codeWeapons": [
+     "Staff",
+     "Scepter",
+     "Dagger"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Necromancer_-_Core_Signet_Roamer",
+   "name": "Necromancer - Core Signet Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQg1HgI/MiYoD6IA+gD6APUAMAFvAb0BegGSAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 53,
+      "name": "Spite",
+      "elite": false,
+      "traits": [
+       "Malicious Swarm",
+       "Signets of Suffering",
+       "Dread"
+      ]
+     },
+     {
+      "id": 2,
+      "name": "Death Magic",
+      "elite": false,
+      "traits": [
+       "Shrouded Removal",
+       "Deadly Strength",
+       "Unholy Sanctuary"
+      ]
+     },
+     {
+      "id": 50,
+      "name": "Soul Reaping",
+      "elite": false,
+      "traits": [
+       "Soul Marks",
+       "Soul Barbs",
+       "Death Perception"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of Vampirism",
+     "util1": "Spectral Armor",
+     "util2": "Plague Signet",
+     "util3": "Signet of Undeath",
+     "elite": "Lich Form"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Necromancer_-_Core_Sustain",
+   "name": "Necromancer - Core Sustain",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQgTPQI7MhsoDygPdAF0AXYBgQBvAXYBlQCSAAAAAAAAAAAAAAAAAAAAAAAELwBnAAUAMQAA]",
+   "lastUpdated": "2023-11-28",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 19,
+      "name": "Blood Magic",
+      "elite": false,
+      "traits": [
+       "Ritual of Life",
+       "Vampiric Presence",
+       "Transfusion"
+      ]
+     },
+     {
+      "id": 2,
+      "name": "Death Magic",
+      "elite": false,
+      "traits": [
+       "Shrouded Removal",
+       "Dark Defense",
+       "Unholy Sanctuary"
+      ]
+     },
+     {
+      "id": 50,
+      "name": "Soul Reaping",
+      "elite": false,
+      "traits": [
+       "Speed of Shadows",
+       "Vital Persistence",
+       "Eternal Life"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of Vampirism",
+     "util1": "Well of Power",
+     "util2": "Signet of the Locust",
+     "util3": "Signet of Undeath",
+     "elite": "Summon Flesh Golem"
+    },
+    "codeWeapons": [
+     "Dagger",
+     "Warhorn",
+     "Axe",
+     "Focus"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Paragon_-_Spear_Paragon_Roamer",
+   "name": "Paragon - Spear Paragon Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQIEKxYrSimnAAAAagAAAK0AAACyAAAAfAEAAAAAAAAAAAAAAAAAAAAAAAADLwBXADIAAA==]",
+   "lastUpdated": "2026-07-12",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Warrior",
+    "specializations": [
+     {
+      "id": 4,
+      "name": "Strength",
+      "elite": false,
+      "traits": [
+       "Peak Performance",
+       "Forceful Greatsword",
+       "Might Makes Right"
+      ]
+     },
+     {
+      "id": 22,
+      "name": "Defense",
+      "elite": false,
+      "traits": [
+       "Cull the Weak",
+       "Resilient Roll",
+       "Cleansing Ire"
+      ]
+     },
+     {
+      "id": 74,
+      "name": "Paragon",
+      "elite": true,
+      "traits": [
+       "Call to Action",
+       "Invigorating Tempo",
+       "Brisk Pacing"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Mending",
+     "util1": "\"Shake It Off!\"",
+     "util2": "Bull's Charge",
+     "util3": "Balanced Stance",
+     "elite": "Rampage"
+    },
+    "codeWeapons": [
+     "Dagger",
+     "Shield",
+     "Greatsword"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Ranger_-_Core_Longbow_Roamer",
+   "name": "Ranger - Core Longbow Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQQILyEtICt4AHgAuwAAAJYBAAC4AAAA7QAAAC47AAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Ranger",
+    "specializations": [
+     {
+      "id": 8,
+      "name": "Marksmanship",
+      "elite": false,
+      "traits": [
+       "Clarion Bond",
+       "Moment of Clarity",
+       "Remorseless"
+      ]
+     },
+     {
+      "id": 33,
+      "name": "Wilderness Survival",
+      "elite": false,
+      "traits": [
+       "Child of Earth",
+       "Empathic Bond",
+       "Wilderness Knowledge"
+      ]
+     },
+     {
+      "id": 32,
+      "name": "Beastmastery",
+      "elite": false,
+      "traits": [
+       "Resounding Timbre",
+       "Bestial Rage",
+       "Zephyr's Speed"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Troll Unguent",
+     "util1": "\"Protect Me!\"",
+     "util2": "Quickening Zephyr",
+     "util3": "Lightning Reflexes",
+     "elite": "\"Strength of the Pack!\""
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Reaper_-_Celestial_Reaper_Roamer",
+   "name": "Reaper - Celestial Reaper Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQgnGgIvIirBEqIA8RL6AKYSMAHrEr0BAxOSAAAAAAAAAAAAAAAAAAAAAAADWQA2AGYAAA==]",
+   "lastUpdated": "2026-09-29",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 39,
+      "name": "Curses",
+      "elite": false,
+      "traits": [
+       "Plague Sending",
+       "Path of Corruption",
+       "Weakening Shroud"
+      ]
+     },
+     {
+      "id": 2,
+      "name": "Death Magic",
+      "elite": false,
+      "traits": [
+       "Shrouded Removal",
+       "Deadly Strength",
+       "Corrupter's Fervor"
+      ]
+     },
+     {
+      "id": 34,
+      "name": "Reaper",
+      "elite": true,
+      "traits": [
+       "Chilling Nova",
+       "Chilling Victory",
+       "Deathly Chill"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "\"Your Soul Is Mine!\"",
+     "util1": "\"You Are All Weaklings!\"",
+     "util2": "\"Suffer!\"",
+     "util3": "\"Nothing Can Save You!\"",
+     "elite": "\"Chilled to the Bone!\""
+    },
+    "codeWeapons": [
+     "Staff",
+     "Pistol",
+     "Torch"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Reaper_-_Greatsword_Roamer",
+   "name": "Reaper - Greatsword Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQgnGhMvIjbBEsES+gD6AL0BvQEuAfUAAxMDEwAAAAAAAAAAAAAAAAAAAAADBQAvAFkAAA==]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 39,
+      "name": "Curses",
+      "elite": false,
+      "traits": [
+       "Plague Sending",
+       "Path of Corruption",
+       "Weakening Shroud"
+      ]
+     },
+     {
+      "id": 19,
+      "name": "Blood Magic",
+      "elite": false,
+      "traits": [
+       "Blood Renewal",
+       "Vampiric Presence",
+       "Unholy Martyr"
+      ]
+     },
+     {
+      "id": 34,
+      "name": "Reaper",
+      "elite": true,
+      "traits": [
+       "Chilling Nova",
+       "Soul Eater",
+       "Reaper's Onslaught"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "\"Your Soul Is Mine!\"",
+     "util1": "Spectral Armor",
+     "util2": "Spectral Walk",
+     "util3": "Summon Flesh Wurm",
+     "elite": "\"Chilled to the Bone!\""
+    },
+    "codeWeapons": [
+     "Axe",
+     "Dagger",
+     "Staff"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Reaper_-_Power_Curses_Roamer",
+   "name": "Reaper - Power Curses Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQgnGgIvIjbBEqIAvQH6AKYSMAHxEr0BAxOSAAAAAAAAAAAAAAAAAAAAAAADWQAFAC8AAA==]",
+   "lastUpdated": "2026-06-01",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 39,
+      "name": "Curses",
+      "elite": false,
+      "traits": [
+       "Plague Sending",
+       "Path of Corruption",
+       "Weakening Shroud"
+      ]
+     },
+     {
+      "id": 2,
+      "name": "Death Magic",
+      "elite": false,
+      "traits": [
+       "Shrouded Removal",
+       "Deadly Strength",
+       "Corrupter's Fervor"
+      ]
+     },
+     {
+      "id": 34,
+      "name": "Reaper",
+      "elite": true,
+      "traits": [
+       "Chilling Nova",
+       "Soul Eater",
+       "Reaper's Onslaught"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "\"Your Soul Is Mine!\"",
+     "util1": "Spectral Walk",
+     "util2": "\"Suffer!\"",
+     "util3": "\"You Are All Weaklings!\"",
+     "elite": "\"Chilled to the Bone!\""
+    },
+    "codeWeapons": [
+     "Staff",
+     "Axe",
+     "Dagger"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Reaper_-_Spite_Spear_Roamer",
+   "name": "Reaper - Spite Spear Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQg1HhMfIhfBEqIAbAG9AfUAphLxEvESAxMDEwAAAAAAAAAAAAAAAAAAAAADWQAFADEAAA==]",
+   "lastUpdated": "2026-09-26",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 53,
+      "name": "Spite",
+      "elite": false,
+      "traits": [
+       "Malicious Swarm",
+       "Signets of Suffering",
+       "Dread"
+      ]
+     },
+     {
+      "id": 19,
+      "name": "Blood Magic",
+      "elite": false,
+      "traits": [
+       "Blood Renewal",
+       "Vampiric Presence",
+       "Blood Bank"
+      ]
+     },
+     {
+      "id": 34,
+      "name": "Reaper",
+      "elite": true,
+      "traits": [
+       "Relentless Pursuit",
+       "Soul Eater",
+       "Blighter's Boon"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "\"Your Soul Is Mine!\"",
+     "util1": "Spectral Ring",
+     "util2": "Plague Signet",
+     "util3": "\"You Are All Weaklings!\"",
+     "elite": "\"Chilled to the Bone!\""
+    },
+    "codeWeapons": [
+     "Staff",
+     "Axe",
+     "Focus"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Renegade_-_Celestial_Renegade_Roamer",
+   "name": "Renegade - Celestial Renegade Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQkMKwMpPx/cEdwRBhIGEisSKxLUEdQRyhHKEQIFAgPUESsSBhIGEisS1BECCQFZAAA=]",
+   "lastUpdated": "2025-04-16",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Revenant",
+    "specializations": [
+     {
+      "id": 12,
+      "name": "Salvation",
+      "elite": false,
+      "traits": [
+       "Eluding Nullification",
+       "Resilient Spirit",
+       "Unyielding Devotion"
+      ]
+     },
+     {
+      "id": 3,
+      "name": "Invocation",
+      "elite": false,
+      "traits": [
+       "Cleansing Channel",
+       "Rapid Flow",
+       "Charged Mists"
+      ]
+     },
+     {
+      "id": 63,
+      "name": "Renegade",
+      "elite": true,
+      "traits": [
+       "Wrought-Iron Will",
+       "All for One",
+       "Vindication"
+      ]
+     }
+    ],
+    "legends": [
+     "Assassin",
+     "Renegade",
+     "Assassin",
+     "Dwarf"
+    ],
+    "skills": {
+     "heal": "Shielding Hands",
+     "util1": "Hex-Eater Vortex",
+     "util2": "Gladiator's Defense",
+     "util3": "Beguiling Haze",
+     "elite": "Twin Moon Sweep"
+    },
+    "codeWeapons": [
+     "Spear",
+     "Staff"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Renegade_-_Shortbow_Shiro_Roamer",
+   "name": "Renegade - Shortbow Shiro Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQkJGQMpPxfcEdwRBhIGEisSKxLUEdQRyhHKEQIDAgMGEisS1BEGEisS1BECawBZAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Revenant",
+    "specializations": [
+     {
+      "id": 9,
+      "name": "Retribution",
+      "elite": false,
+      "traits": [
+       "Planar Protection",
+       "Resolute Evasion",
+       "Vicious Reprisal"
+      ]
+     },
+     {
+      "id": 3,
+      "name": "Invocation",
+      "elite": false,
+      "traits": [
+       "Cleansing Channel",
+       "Rapid Flow",
+       "Charged Mists"
+      ]
+     },
+     {
+      "id": 63,
+      "name": "Renegade",
+      "elite": true,
+      "traits": [
+       "Wrought-Iron Will",
+       "Bold Reversal",
+       "Vindication"
+      ]
+     }
+    ],
+    "legends": [
+     "Assassin",
+     "Dwarf",
+     "Assassin",
+     "Dwarf"
+    ],
+    "skills": {
+     "heal": "Shielding Hands",
+     "util1": "Hex-Eater Vortex",
+     "util2": "Gladiator's Defense",
+     "util3": "Beguiling Haze",
+     "elite": "Twin Moon Sweep"
+    },
+    "codeWeapons": [
+     "Shortbow",
+     "Staff"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Ritualist_-_Blood_Power_Ritualist_Roamer",
+   "name": "Ritualist - Blood Power Ritualist Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQgTPzImTDmiAAAAvQG9AWQdAACLAAAAfR0AAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": "2026-08-08",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 19,
+      "name": "Blood Magic",
+      "elite": false,
+      "traits": [
+       "Blood Renewal",
+       "Vampiric Presence",
+       "Transfusion"
+      ]
+     },
+     {
+      "id": 50,
+      "name": "Soul Reaping",
+      "elite": false,
+      "traits": [
+       "Soul Marks",
+       "Soul Barbs",
+       "Death Perception"
+      ]
+     },
+     {
+      "id": 76,
+      "name": "Ritualist",
+      "elite": true,
+      "traits": [
+       "Wandering Spirits",
+       "Empowering Spirits",
+       "Soul Twisting"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Consume Conditions",
+     "util1": "Spectral Walk",
+     "util2": "Weapon of Warding",
+     "util3": "Corrosive Poison Cloud",
+     "elite": "Xinrae's Weapon"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Scourge_-_World_Corrupter",
+   "name": "Scourge - World Corrupter",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQgnPQIvPCV+FgAAMAEAAHMBAAByFgAAYBcAAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": "2025-03-23",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Necromancer",
+    "specializations": [
+     {
+      "id": 39,
+      "name": "Curses",
+      "elite": false,
+      "traits": [
+       "Insidious Disruption",
+       "Parasitic Contagion",
+       "Lingering Curse"
+      ]
+     },
+     {
+      "id": 2,
+      "name": "Death Magic",
+      "elite": false,
+      "traits": [
+       "Shrouded Removal",
+       "Deadly Strength",
+       "Corrupter's Fervor"
+      ]
+     },
+     {
+      "id": 60,
+      "name": "Scourge",
+      "elite": true,
+      "traits": [
+       "Abrasive Grit",
+       "Feed from Corruption",
+       "Demonic Lore"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Sand Flare",
+     "util1": "Corrupt Boon",
+     "util2": "Well of Corruption",
+     "util3": "Trail of Anguish",
+     "elite": "Ghastly Breach"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Scrapper_-_Explosive_Hammer_Roamer",
+   "name": "Scrapper - Explosive Hammer Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQMGGR0ZKzcUASoPXwFeAYYAigEBAV8BgxISAQAAAAAAAAAAAAAAAAAAAAABMwAA]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Engineer",
+    "specializations": [
+     {
+      "id": 6,
+      "name": "Explosives",
+      "elite": false,
+      "traits": [
+       "Grenadier",
+       "Explosive Temper",
+       "Grand Entrance"
+      ]
+     },
+     {
+      "id": 29,
+      "name": "Alchemy",
+      "elite": false,
+      "traits": [
+       "Invigorating Speed",
+       "Boiling Point",
+       "HGH"
+      ]
+     },
+     {
+      "id": 43,
+      "name": "Scrapper",
+      "elite": true,
+      "traits": [
+       "Mass Momentum",
+       "Rapid Regeneration",
+       "Applied Force"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Elixir H",
+     "util1": "Elixir U",
+     "util2": "Grenade Kit",
+     "util3": "Elixir B",
+     "elite": "Sneak Gyro"
+    },
+    "codeWeapons": [
+     "Hammer"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Scrapper_-_Flamethrower_Scrapper_Roamer",
+   "name": "Scrapper - Flamethrower Scrapper Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQMmHx0VKz8UARQBXwFfAZMBXgEBAcwSiQGDEgAAAAAAAAAAAAAAAAAAAAADVQBaAFcAAA==]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Engineer",
+    "specializations": [
+     {
+      "id": 38,
+      "name": "Firearms",
+      "elite": false,
+      "traits": [
+       "High Caliber",
+       "No Scope",
+       "Heavy Metal"
+      ]
+     },
+     {
+      "id": 29,
+      "name": "Alchemy",
+      "elite": false,
+      "traits": [
+       "Invigorating Speed",
+       "Comeback Cure",
+       "HGH"
+      ]
+     },
+     {
+      "id": 43,
+      "name": "Scrapper",
+      "elite": true,
+      "traits": [
+       "Mass Momentum",
+       "Object in Motion",
+       "Applied Force"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Elixir H",
+     "util1": "Elixir U",
+     "util2": "Flamethrower",
+     "util3": "Elixir B",
+     "elite": "Supply Crate"
+    },
+    "codeWeapons": [
+     "Rifle",
+     "Sword",
+     "Shield"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Scrapper_-_Mortar_Spammer_Roamer",
+   "name": "Scrapper - Mortar Spammer Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQMGPh0aKy0UARQBXwFfAQ4TXgHMEswSmAGDEgAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Engineer",
+    "specializations": [
+     {
+      "id": 6,
+      "name": "Explosives",
+      "elite": false,
+      "traits": [
+       "Short Fuse",
+       "Blast Shield",
+       "Big Boomer"
+      ]
+     },
+     {
+      "id": 29,
+      "name": "Alchemy",
+      "elite": false,
+      "traits": [
+       "Protection Injection",
+       "Boiling Point",
+       "HGH"
+      ]
+     },
+     {
+      "id": 43,
+      "name": "Scrapper",
+      "elite": true,
+      "traits": [
+       "Gyroscopic Acceleration",
+       "Object in Motion",
+       "Kinetic Accelerators"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Elixir H",
+     "util1": "Elixir U",
+     "util2": "Bulwark Gyro",
+     "util3": "Purge Gyro",
+     "elite": "Elite Mortar Kit"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Scrapper_-_Superspeed_Grenadier_Roamer",
+   "name": "Scrapper - Superspeed Grenadier Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQMGGRUaKyXZEioPJxNeAYYAigETAV8BgxISAQAAAAAAAAAAAAAAAAAAAAADMwBaAFcAAA==]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Engineer",
+    "specializations": [
+     {
+      "id": 6,
+      "name": "Explosives",
+      "elite": false,
+      "traits": [
+       "Grenadier",
+       "Explosive Temper",
+       "Grand Entrance"
+      ]
+     },
+     {
+      "id": 21,
+      "name": "Tools",
+      "elite": false,
+      "traits": [
+       "Reactive Lenses",
+       "Lock On",
+       "Kinetic Battery"
+      ]
+     },
+     {
+      "id": 43,
+      "name": "Scrapper",
+      "elite": true,
+      "traits": [
+       "Gyroscopic Acceleration",
+       "Rapid Regeneration",
+       "Kinetic Accelerators"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Medic Gyro",
+     "util1": "Blast Gyro",
+     "util2": "Grenade Kit",
+     "util3": "Slick Shoes",
+     "elite": "Sneak Gyro"
+    },
+    "codeWeapons": [
+     "Hammer",
+     "Sword",
+     "Shield"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Soulbeast_-_Boonbeast_Roamer",
+   "name": "Soulbeast - Boonbeast Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQQZLiEpNyV4AHgA+hYAADQWAACWAQAA7QAAAC4eAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Ranger",
+    "specializations": [
+     {
+      "id": 25,
+      "name": "Nature Magic",
+      "elite": false,
+      "traits": [
+       "Wellspring",
+       "Windborne Notes",
+       "Protective Ward"
+      ]
+     },
+     {
+      "id": 33,
+      "name": "Wilderness Survival",
+      "elite": false,
+      "traits": [
+       "Child of Earth",
+       "Survival Instincts",
+       "Wilderness Knowledge"
+      ]
+     },
+     {
+      "id": 55,
+      "name": "Soulbeast",
+      "elite": true,
+      "traits": [
+       "Fresh Reinforcement",
+       "Second Skin",
+       "Leader of the Pack"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Troll Unguent",
+     "util1": "Dolyak Stance",
+     "util2": "Moa Stance",
+     "util3": "Quickening Zephyr",
+     "elite": "\"Strength of the Pack!\""
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Soulbeast_-_Condition_Stancebeast_Roamer",
+   "name": "Soulbeast - Condition Stancebeast Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQQhNh4eNy8uF3gA+hb6FrsAuwABFwEXwADtACwdLxMAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Ranger",
+    "specializations": [
+     {
+      "id": 33,
+      "name": "Wilderness Survival",
+      "elite": false,
+      "traits": [
+       "Oakheart Salve",
+       "Ambidexterity",
+       "Poison Master"
+      ]
+     },
+     {
+      "id": 30,
+      "name": "Skirmishing",
+      "elite": false,
+      "traits": [
+       "Primal Reflexes",
+       "Hidden Barbs",
+       "Quick Draw"
+      ]
+     },
+     {
+      "id": 55,
+      "name": "Soulbeast",
+      "elite": true,
+      "traits": [
+       "Unstoppable Union",
+       "Predator's Cunning",
+       "Leader of the Pack"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Bear Stance",
+     "util1": "Dolyak Stance",
+     "util2": "\"Protect Me!\"",
+     "util3": "Griffon Stance",
+     "elite": "Entangle"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Soulbeast_-_Condition_Trapper_SB_Roamer",
+   "name": "Soulbeast - Condition Trapper SB Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQQhNhk2Nx+hAHgA+harARsAvgC4ABsAwADtACwIAQsAAAAAAAAAAAAAAAADawAFAC8AAA==]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Ranger",
+    "specializations": [
+     {
+      "id": 33,
+      "name": "Wilderness Survival",
+      "elite": false,
+      "traits": [
+       "Oakheart Salve",
+       "Ambidexterity",
+       "Poison Master"
+      ]
+     },
+     {
+      "id": 25,
+      "name": "Nature Magic",
+      "elite": false,
+      "traits": [
+       "Wellspring",
+       "Evasive Purity",
+       "Invigorating Bond"
+      ]
+     },
+     {
+      "id": 55,
+      "name": "Soulbeast",
+      "elite": true,
+      "traits": [
+       "Unstoppable Union",
+       "Predator's Cunning",
+       "Eternal Bond"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Healing Spring",
+     "util1": "Dolyak Stance",
+     "util2": "Spike Trap",
+     "util3": "Lightning Reflexes",
+     "elite": "Entangle"
+    },
+    "codeWeapons": [
+     "Shortbow",
+     "Axe",
+     "Dagger"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Soulbeast_-_Poisonbeast_Roamer",
+   "name": "Soulbeast - Poisonbeast Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQQhNiAVNx8uFy4X+harAbsAwgABF7gA7QDtAEcIAQsAAAAAAAAAAAAAAAACawAvAAA=]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Ranger",
+    "specializations": [
+     {
+      "id": 33,
+      "name": "Wilderness Survival",
+      "elite": false,
+      "traits": [
+       "Oakheart Salve",
+       "Ambidexterity",
+       "Poison Master"
+      ]
+     },
+     {
+      "id": 32,
+      "name": "Beastmastery",
+      "elite": false,
+      "traits": [
+       "Go for the Eyes",
+       "Wilting Strike",
+       "Beastly Warden"
+      ]
+     },
+     {
+      "id": 55,
+      "name": "Soulbeast",
+      "elite": true,
+      "traits": [
+       "Unstoppable Union",
+       "Predator's Cunning",
+       "Eternal Bond"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Bear Stance",
+     "util1": "Dolyak Stance",
+     "util2": "\"Protect Me!\"",
+     "util3": "Griffon Stance",
+     "elite": "\"Strength of the Pack!\""
+    },
+    "codeWeapons": [
+     "Shortbow",
+     "Dagger"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Soulbeast_-_Power_Melee_Stancebeast_Roamer",
+   "name": "Soulbeast - Power Melee Stancebeast Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQQeOiAtNxouFwAA+hYAALsAAAABFwAALhYAABkuAAAAAAAAAAAAAAAAAAADWgBnADUAAA==]",
+   "lastUpdated": "2025-12-07",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Ranger",
+    "specializations": [
+     {
+      "id": 30,
+      "name": "Skirmishing",
+      "elite": false,
+      "traits": [
+       "Primal Reflexes",
+       "Strider's Strength",
+       "Vicious Quarry"
+      ]
+     },
+     {
+      "id": 32,
+      "name": "Beastmastery",
+      "elite": false,
+      "traits": [
+       "Go for the Eyes",
+       "Honed Axes",
+       "Zephyr's Speed"
+      ]
+     },
+     {
+      "id": 55,
+      "name": "Soulbeast",
+      "elite": true,
+      "traits": [
+       "Live Fast",
+       "Essence of Speed",
+       "Eternal Bond"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Bear Stance",
+     "util1": "Dolyak Stance",
+     "util2": "\"Protect Me!\"",
+     "util3": "Griffon Stance",
+     "elite": "One Wolf Pack"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Warhorn",
+     "Mace"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Soulbeast_-_Sic_%27Em_Roamer",
+   "name": "Soulbeast - Sic 'Em Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQQgLx46NxouFwAA+hYAAKUBAAC7AAAALhYAAAIuAAAAAAAAAAAAAAAAAAADWgBnACMAAA==]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Ranger",
+    "specializations": [
+     {
+      "id": 32,
+      "name": "Beastmastery",
+      "elite": false,
+      "traits": [
+       "Resounding Timbre",
+       "Honed Axes",
+       "Zephyr's Speed"
+      ]
+     },
+     {
+      "id": 30,
+      "name": "Skirmishing",
+      "elite": false,
+      "traits": [
+       "Primal Reflexes",
+       "Strider's Strength",
+       "Vicious Quarry"
+      ]
+     },
+     {
+      "id": 55,
+      "name": "Soulbeast",
+      "elite": true,
+      "traits": [
+       "Live Fast",
+       "Essence of Speed",
+       "Eternal Bond"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Bear Stance",
+     "util1": "Dolyak Stance",
+     "util2": "\"Sic 'Em!\"",
+     "util3": "\"Protect Me!\"",
+     "elite": "One Wolf Pack"
+    },
+    "codeWeapons": [
+     "Sword",
+     "Warhorn",
+     "Longbow"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Soulbeast_-_Staff_Stancebeast_Roamer",
+   "name": "Soulbeast - Staff Stancebeast Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQQeOiAqNykuF3kAlgGaAKUBwgD6FrgALhbtAC47AQsAAAAAAAAAAAAAAAACIwAyAAA=]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Ranger",
+    "specializations": [
+     {
+      "id": 30,
+      "name": "Skirmishing",
+      "elite": false,
+      "traits": [
+       "Primal Reflexes",
+       "Strider's Strength",
+       "Vicious Quarry"
+      ]
+     },
+     {
+      "id": 32,
+      "name": "Beastmastery",
+      "elite": false,
+      "traits": [
+       "Natural Healing",
+       "Bestial Rage",
+       "Zephyr's Speed"
+      ]
+     },
+     {
+      "id": 55,
+      "name": "Soulbeast",
+      "elite": true,
+      "traits": [
+       "Fresh Reinforcement",
+       "Essence of Speed",
+       "Leader of the Pack"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Bear Stance",
+     "util1": "Quickening Zephyr",
+     "util2": "\"Sic 'Em!\"",
+     "util3": "Dolyak Stance",
+     "elite": "One Wolf Pack"
+    },
+    "codeWeapons": [
+     "Longbow",
+     "Greatsword"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Specter_-_Celestial_Scepter_Roamer",
+   "name": "Specter - Celestial Scepter Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUcGywnRy4KAQwBCBsZAVgAWAEZAVcBERsOAQAAAAAAAAAAAAAAAAAAAAABLwAA]",
+   "lastUpdated": "2026-09-03",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 28,
+      "name": "Deadly Arts",
+      "elite": false,
+      "traits": [
+       "Deadly Ambition",
+       "Panic Strike",
+       "Potent Poison"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Bountiful Theft",
+       "Sleight of Hand"
+      ]
+     },
+     {
+      "id": 71,
+      "name": "Specter",
+      "elite": true,
+      "traits": [
+       "Shallow Grave",
+       "Traversing Dusk",
+       "Hungering Darkness"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Withdraw",
+     "util1": "Well of Bounty",
+     "util2": "Shadowstep",
+     "util3": "Roll for Initiative",
+     "elite": "Shadowfall"
+    },
+    "codeWeapons": [
+     "Dagger"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Specter_-_Power_Scepter_Roamer",
+   "name": "Specter - Power Scepter Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUjGiwnRyoKAQwBWAEZAVgAWAFXAVcBERsOAQAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 35,
+      "name": "Critical Strikes",
+      "elite": false,
+      "traits": [
+       "Signets of Power",
+       "Practiced Tolerance",
+       "No Quarter"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Bountiful Theft",
+       "Sleight of Hand"
+      ]
+     },
+     {
+      "id": 71,
+      "name": "Specter",
+      "elite": true,
+      "traits": [
+       "Shallow Grave",
+       "Amplified Siphoning",
+       "Hungering Darkness"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Withdraw",
+     "util1": "Infiltrator's Signet",
+     "util2": "Shadowstep",
+     "util3": "Signet of Agility",
+     "elite": "Shadowfall"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Specter_-_Power_Sword/Dagger_Roamer",
+   "name": "Specter - Power Sword/Dagger Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUjGywnRy4KAQwBBRsZAVgAWAEIG1cBERsOAQAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 35,
+      "name": "Critical Strikes",
+      "elite": false,
+      "traits": [
+       "Twin Fangs",
+       "Practiced Tolerance",
+       "No Quarter"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Bountiful Theft",
+       "Sleight of Hand"
+      ]
+     },
+     {
+      "id": 71,
+      "name": "Specter",
+      "elite": true,
+      "traits": [
+       "Shallow Grave",
+       "Traversing Dusk",
+       "Hungering Darkness"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Withdraw",
+     "util1": "Well of Tears",
+     "util2": "Shadowstep",
+     "util3": "Well of Bounty",
+     "elite": "Shadowfall"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Spellbreaker_-_Condibreaker_Roamer",
+   "name": "Spellbreaker - Condibreaker Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQIWKzM9PSqnAKcAagAAAK0BAABxAAAAnAAAAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Warrior",
+    "specializations": [
+     {
+      "id": 22,
+      "name": "Defense",
+      "elite": false,
+      "traits": [
+       "Cull the Weak",
+       "Resilient Roll",
+       "Cleansing Ire"
+      ]
+     },
+     {
+      "id": 51,
+      "name": "Discipline",
+      "elite": false,
+      "traits": [
+       "Crack Shot",
+       "Brawler's Recovery",
+       "Burst Mastery"
+      ]
+     },
+     {
+      "id": 61,
+      "name": "Spellbreaker",
+      "elite": true,
+      "traits": [
+       "Guard Counter",
+       "Resilient Counter",
+       "Resolute Counter"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Mending",
+     "util1": "\"Shake It Off!\"",
+     "util2": "Banner of Defense",
+     "util3": "Endure Pain",
+     "elite": "Signet of Rage"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Spellbreaker_-_Greatsword_Spellbreaker_Roamer",
+   "name": "Spellbreaker - Greatsword Spellbreaker Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQIEGjM6PTenAKcAagBqAK0ArQCyAHEAfAGcAAAAAAAAAAAAAAAAAAAAAAACWQAyAAA=]",
+   "lastUpdated": "2025-03-15",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Warrior",
+    "specializations": [
+     {
+      "id": 4,
+      "name": "Strength",
+      "elite": false,
+      "traits": [
+       "Restorative Strength",
+       "Forceful Greatsword",
+       "Berserker's Power"
+      ]
+     },
+     {
+      "id": 51,
+      "name": "Discipline",
+      "elite": false,
+      "traits": [
+       "Warrior's Sprint",
+       "Destruction of the Empowered",
+       "Burst Mastery"
+      ]
+     },
+     {
+      "id": 61,
+      "name": "Spellbreaker",
+      "elite": true,
+      "traits": [
+       "No Escape",
+       "Loss Aversion",
+       "Magebane Tether"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Mending",
+     "util1": "\"Shake It Off!\"",
+     "util2": "Bull's Charge",
+     "util3": "Balanced Stance",
+     "elite": "Rampage"
+    },
+    "codeWeapons": [
+     "Staff",
+     "Greatsword"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Spellbreaker_-_Magebane_Roamer",
+   "name": "Spellbreaker - Magebane Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQIWKzM+PTenAKcAagBqAK0ArQCyAHEAfAGcAAAAAAAAAAAAAAAAAAAAAAACMgBZAAA=]",
+   "lastUpdated": "2026-01-23",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Warrior",
+    "specializations": [
+     {
+      "id": 22,
+      "name": "Defense",
+      "elite": false,
+      "traits": [
+       "Cull the Weak",
+       "Resilient Roll",
+       "Cleansing Ire"
+      ]
+     },
+     {
+      "id": 51,
+      "name": "Discipline",
+      "elite": false,
+      "traits": [
+       "Warrior's Sprint",
+       "Brawler's Recovery",
+       "Burst Mastery"
+      ]
+     },
+     {
+      "id": 61,
+      "name": "Spellbreaker",
+      "elite": true,
+      "traits": [
+       "No Escape",
+       "Loss Aversion",
+       "Magebane Tether"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Mending",
+     "util1": "\"Shake It Off!\"",
+     "util2": "Bull's Charge",
+     "util3": "Balanced Stance",
+     "elite": "Rampage"
+    },
+    "codeWeapons": [
+     "Greatsword",
+     "Staff"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Spellbreaker_-_Spearbreaker_Roamer",
+   "name": "Spellbreaker - Spearbreaker Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQIWKzM6PTenAKcAagBqAK0AcQCyALIAfAGcAAAAAAAAAAAAAAAAAAAAAAACCQEyAAA=]",
+   "lastUpdated": "2026-08-08",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Warrior",
+    "specializations": [
+     {
+      "id": 22,
+      "name": "Defense",
+      "elite": false,
+      "traits": [
+       "Cull the Weak",
+       "Resilient Roll",
+       "Cleansing Ire"
+      ]
+     },
+     {
+      "id": 51,
+      "name": "Discipline",
+      "elite": false,
+      "traits": [
+       "Warrior's Sprint",
+       "Destruction of the Empowered",
+       "Burst Mastery"
+      ]
+     },
+     {
+      "id": 61,
+      "name": "Spellbreaker",
+      "elite": true,
+      "traits": [
+       "No Escape",
+       "Loss Aversion",
+       "Magebane Tether"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Mending",
+     "util1": "\"Shake It Off!\"",
+     "util2": "Bull's Charge",
+     "util3": "Balanced Stance",
+     "elite": "Rampage"
+    },
+    "codeWeapons": [
+     "Spear",
+     "Greatsword"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Spellbreaker_-_Staffbreaker_Roamer",
+   "name": "Spellbreaker - Staffbreaker Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQIWKzM+PTenAKcAagBqAK0AcQCyALIAfAGcAAAAAAAAAAAAAAAAAAAAAAADLwBXAFkAAA==]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Warrior",
+    "specializations": [
+     {
+      "id": 22,
+      "name": "Defense",
+      "elite": false,
+      "traits": [
+       "Cull the Weak",
+       "Resilient Roll",
+       "Cleansing Ire"
+      ]
+     },
+     {
+      "id": 51,
+      "name": "Discipline",
+      "elite": false,
+      "traits": [
+       "Warrior's Sprint",
+       "Brawler's Recovery",
+       "Burst Mastery"
+      ]
+     },
+     {
+      "id": 61,
+      "name": "Spellbreaker",
+      "elite": true,
+      "traits": [
+       "No Escape",
+       "Loss Aversion",
+       "Magebane Tether"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Mending",
+     "util1": "\"Shake It Off!\"",
+     "util2": "Bull's Charge",
+     "util3": "Balanced Stance",
+     "elite": "Rampage"
+    },
+    "codeWeapons": [
+     "Dagger",
+     "Shield",
+     "Staff"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Tempest_-_Condition_Auroamancer",
+   "name": "Tempest - Condition Auroamancer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQYfKRonMD90AAAAkQAAAHQSAAAcAQAAJgAAAAAAAAAAAAAAAAAAAAAAAAADVgAvADEAAA==]",
+   "lastUpdated": "2024-05-16",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Elementalist",
+    "specializations": [
+     {
+      "id": 31,
+      "name": "Fire",
+      "elite": false,
+      "traits": [
+       "Burning Precision",
+       "Smothering Auras",
+       "Pyromancer's Puissance"
+      ]
+     },
+     {
+      "id": 26,
+      "name": "Earth",
+      "elite": false,
+      "traits": [
+       "Elemental Shielding",
+       "Strength of Stone",
+       "Written in Stone"
+      ]
+     },
+     {
+      "id": 48,
+      "name": "Tempest",
+      "elite": true,
+      "traits": [
+       "Unstable Conduit",
+       "Invigorating Torrents",
+       "Elemental Bastion"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of Restoration",
+     "util1": "Signet of Earth",
+     "util2": "\"Aftershock!\"",
+     "util3": "Signet of Air",
+     "elite": "Glyph of Elementals"
+    },
+    "codeWeapons": [
+     "Scepter",
+     "Dagger",
+     "Focus"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Tempest_-_Lightning_Overload_Roamer",
+   "name": "Tempest - Lightning Overload Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQYpKREVMBt1AAAA6wAAAJAAAAB0EgAAlgAAAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Elementalist",
+    "specializations": [
+     {
+      "id": 41,
+      "name": "Air",
+      "elite": false,
+      "traits": [
+       "Zephyr's Boon",
+       "Raging Storm",
+       "Fresh Air"
+      ]
+     },
+     {
+      "id": 17,
+      "name": "Water",
+      "elite": false,
+      "traits": [
+       "Soothing Ice",
+       "Soothing Disruption",
+       "Cleansing Water"
+      ]
+     },
+     {
+      "id": 48,
+      "name": "Tempest",
+      "elite": true,
+      "traits": [
+       "Unstable Conduit",
+       "Harmonious Conduit",
+       "Transcendent Tempest"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Ether Renewal",
+     "util1": "Mist Form",
+     "util2": "Lightning Flash",
+     "util3": "\"Aftershock!\"",
+     "elite": "Tornado"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Thief_-_Condition_Preparation_Roamer",
+   "name": "Thief - Condition Preparation Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUcGxQrLD8MAQwBVAEZAQsBVwE+ATQBnwEoAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": null,
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 28,
+      "name": "Deadly Arts",
+      "elite": false,
+      "traits": [
+       "Deadly Ambition",
+       "Panic Strike",
+       "Potent Poison"
+      ]
+     },
+     {
+      "id": 20,
+      "name": "Shadow Arts",
+      "elite": false,
+      "traits": [
+       "Hidden Thief",
+       "Leeching Venoms",
+       "Shadow's Rejuvenation"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Pressure Striking",
+       "Deadly Ambush"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Hide in Shadows",
+     "util1": "Prepare Pitfall",
+     "util2": "Prepare Thousand Needles",
+     "util3": "Skale Venom",
+     "elite": "Dagger Storm"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Thief_-_Core_P/D_Roamer",
+   "name": "Thief - Core P/D Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUcFxQqLDcMAQoBNAEZAVgANAGJAFcBnwEOAQAAAAAAAAAAAAAAAAAAAAADNgAvAGsAAA==]",
+   "lastUpdated": "2026-03-28",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 28,
+      "name": "Deadly Arts",
+      "elite": false,
+      "traits": [
+       "Deadly Ambition",
+       "Even the Odds",
+       "Potent Poison"
+      ]
+     },
+     {
+      "id": 20,
+      "name": "Shadow Arts",
+      "elite": false,
+      "traits": [
+       "Shadow's Embrace",
+       "Leeching Venoms",
+       "Shadow's Rejuvenation"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Bountiful Theft",
+       "Deadly Ambush"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Hide in Shadows",
+     "util1": "Blinding Powder",
+     "util2": "Shadowstep",
+     "util3": "Scorpion Wire",
+     "elite": "Dagger Storm"
+    },
+    "codeWeapons": [
+     "Pistol",
+     "Dagger",
+     "Shortbow"
+    ],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Thief_-_Ghost_Thief",
+   "name": "Thief - Ghost Thief",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": null,
+   "lastUpdated": null,
+   "upToDateForPatch": null
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Thief_-_Power_S/D_Roamer",
+   "name": "Thief - Power S/D Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQUjGTYrLCcKAQwBGQEAAFgAAACJAAAAnwEAAAAAAAAAAAAAAAAAAAAAAAA=]",
+   "lastUpdated": "2026-11-18",
+   "upToDateForPatch": "2026-11-10",
+   "resolved": {
+    "profession": "Thief",
+    "specializations": [
+     {
+      "id": 35,
+      "name": "Critical Strikes",
+      "elite": false,
+      "traits": [
+       "Assassin's Fury",
+       "Practiced Tolerance",
+       "No Quarter"
+      ]
+     },
+     {
+      "id": 54,
+      "name": "Acrobatics",
+      "elite": false,
+      "traits": [
+       "Pain Response",
+       "Swindler's Equilibrium",
+       "Upper Hand"
+      ]
+     },
+     {
+      "id": 44,
+      "name": "Trickery",
+      "elite": false,
+      "traits": [
+       "Thrill of the Crime",
+       "Bountiful Theft",
+       "Sleight of Hand"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Withdraw",
+     "util1": "Roll for Initiative",
+     "util2": "Shadowstep",
+     "util3": "Scorpion Wire",
+     "elite": "Dagger Storm"
+    },
+    "codeWeapons": [],
+    "unresolved": 0
+   }
+  },
+  {
+   "source": "MetaBattle (CC BY-SA)",
+   "url": "https://metabattle.com/wiki/Build:Troubadour_-_Power_Spear_Troubadour_Roamer",
+   "name": "Troubadour - Power Spear Troubadour Roamer",
+   "styles": [
+    "Roaming"
+   ],
+   "templateCode": "[&DQcBGhgpSRcjD24Bax0AAGUBZgGDAYMBbR2aAQAAAAAAAAAAAAAAAAAAAAADBQBXAAkBAA==]",
+   "lastUpdated": "2026-01-20",
+   "upToDateForPatch": null,
+   "resolved": {
+    "profession": "Mesmer",
+    "specializations": [
+     {
+      "id": 1,
+      "name": "Dueling",
+      "elite": false,
+      "traits": [
+       "Mental Gymnastics",
+       "Wandering Mind",
+       "Superiority Complex"
+      ]
+     },
+     {
+      "id": 24,
+      "name": "Illusions",
+      "elite": false,
+      "traits": [
+       "Shatter Storm",
+       "Phantasmal Haste",
+       "Master of Fragmentation"
+      ]
+     },
+     {
+      "id": 73,
+      "name": "Troubadour",
+      "elite": true,
+      "traits": [
+       "Syncopate",
+       "Shredding",
+       "Fortissimo"
+      ]
+     }
+    ],
+    "legends": null,
+    "skills": {
+     "heal": "Signet of the Ether",
+     "util1": "Tale of the Valiant Marshal",
+     "util2": "Blink",
+     "util3": "Signet of Midnight",
+     "elite": "Tale of the August Queen"
+    },
+    "codeWeapons": [
+     "Axe",
+     "Shield",
+     "Spear"
+    ],
+    "unresolved": 0
+   }
+  }
+ ]
+}
