@@ -125,6 +125,11 @@
     return new Promise(function (resolve) {
       var href = resolveUrl(url);
       if (!href) { resolve({ ok: false, status: 'bad-url' }); return; }
+      if (winName === ATLAS_WINDOW_NAME) {
+        var atlas = new URL(href);
+        atlas.searchParams.set('tylex_atlas_popout', '1');
+        href = atlas.href;
+      }
 
       function go() {
         var g = readGeom(winName) || {};
