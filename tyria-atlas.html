@@ -3406,7 +3406,7 @@ html.tylex-embedded, body.tylex-embedded {
   var POPOUT_NAME = "TylexTyriaAtlas";
   var POPOUT_GEOM_KEY = "tylex_atlas_popout_geom";
   var WINDOW_ID = "atlas-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1000000).toString(36);
-  var IS_POPPED = new URLSearchParams(window.location.search).get("tylex_atlas_popout") === "1";
+  var IS_POPPED = (window.name === POPOUT_NAME);
   var pendingPings = {};
 
   function atlasBusSend(payload) {
@@ -3475,7 +3475,6 @@ html.tylex-embedded, body.tylex-embedded {
       base = "https://tylexgw2depository.com/tyria-atlas.html";
     }
     var p = new URLSearchParams();
-    p.set("tylex_atlas_popout", "1");
     p.set("cont", String(state.continentId));
     p.set("floor", String(state.floorId));
     p.set("x", String(Math.round(state.camera.x)));
