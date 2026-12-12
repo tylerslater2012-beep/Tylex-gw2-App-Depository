@@ -26,6 +26,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Restore previous data from data-refresh
+        run: |
+          if git ls-remote --exit-code --heads origin data-refresh >/dev/null 2>&1; then
+            git fetch --depth=1 origin data-refresh
+            for f in state.json patch-ledger.json builds.json audit.json; do
+              git checkout FETCH_HEAD -- "data/gw2/$f" || echo "no previous $f"
+            done
+          else
+            echo "No data-refresh branch yet"
+          fi
       - name: Refresh data
         env:
           AI_API_URL: ${{ secrets.AI_API_URL }}
