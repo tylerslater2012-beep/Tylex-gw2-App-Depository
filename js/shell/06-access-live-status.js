@@ -319,9 +319,13 @@
       });
       if (missingMetaIds.length === 0) return Promise.resolve();
 
+      var receivedMetadata = false;
+      var metadataFailed = false;
       return fetchChunked("/items", missingMetaIds, "lang=en", 3, 180).then(function (itemsArr) {
+        metadataFailed = Boolean(itemsArr.failedChunks);
         (itemsArr || []).forEach(function (it) {
           if (it && it.id) {
+            receivedMetadata = true;
             var prev = state.itemCatalog[it.id];
             state.itemCatalog[it.id] = prev ? Object.assign({}, prev, it) : it;
           }
@@ -334,8 +338,10 @@
           return delayMs(600).then(function () {
             return fetchChunked("/items", stillMissing, "lang=en", 2, 180);
           }).then(function (retryArr) {
+            metadataFailed = metadataFailed || Boolean(retryArr.failedChunks);
             (retryArr || []).forEach(function (it) {
               if (it && it.id) {
+                receivedMetadata = true;
                 var prev = state.itemCatalog[it.id];
                 state.itemCatalog[it.id] = prev ? Object.assign({}, prev, it) : it;
               }
@@ -343,6 +349,7 @@
           });
         }
       }).then(function () {
+        if (metadataFailed && !receivedMetadata) return;
         invalidateAccountInventoryCache();
         __effModelCacheKey = "";
         if (state.viewMode === "home" || state.viewMode === "api-page" || state.viewMode === "todo-page") {

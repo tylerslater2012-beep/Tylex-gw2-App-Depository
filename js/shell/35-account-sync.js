@@ -275,6 +275,7 @@
               missingMeta.length > 0 ? fetchChunked("/items", missingMeta, "lang=en", 3, 180) : Promise.resolve([]),
               allIds.length > 0 ? fetchChunked("/commerce/prices", allIds, "", 3, 180) : Promise.resolve([])
             ]).then(function (hp) {
+              if ((hp[0].failedChunks || hp[1].failedChunks) && !hp[0].length && !hp[1].length) return;
               (hp[0] || []).forEach(function (it) { if (it && it.id) state.itemCatalog[it.id] = it; });
               (hp[1] || []).forEach(function (pr) { if (pr && pr.id) state.tpPrices[pr.id] = pr; });
               invalidateAccountInventoryCache();
@@ -312,6 +313,7 @@
                   needOutMeta.length > 0 ? fetchChunked("/items", needOutMeta, "lang=en", 3, 180) : Promise.resolve([]),
                   fetchChunked("/commerce/prices", outIds, "", 3, 180)
                 ]).then(function (oRes) {
+                  if ((oRes[0].failedChunks || oRes[1].failedChunks) && !oRes[0].length && !oRes[1].length) return;
                   (oRes[0] || []).forEach(function (m) { if (m && m.id) state.itemCatalog[m.id] = m; });
                   (oRes[1] || []).forEach(function (p) { if (p && p.id) { state.tpPrices[p.id] = p; state.unlockItemPrices[p.id] = p; } });
                   if (state.viewMode === "home" || state.viewMode === "api-page") renderMainStage();
@@ -362,6 +364,7 @@
                 needBmeta.length > 0 ? fetchChunked("/items", needBmeta, "lang=en", 2, 180) : Promise.resolve([]),
                 fetchChunked("/commerce/prices", bIds, "", 2, 180)
               ]).then(function (ir) {
+                if ((ir[0].failedChunks || ir[1].failedChunks) && !ir[0].length && !ir[1].length) return;
                 (ir[0] || []).forEach(function (m) { if (m && m.id) state.itemCatalog[m.id] = m; });
                 (ir[1] || []).forEach(function (p) { if (p && p.id) state.tpPrices[p.id] = p; });
                 if (state.viewMode === "home" || state.viewMode === "item-search-page") renderMainStage();

@@ -85,9 +85,15 @@
         showToast("Showing active Black Lion Trading Post listings & undercuts.");
         return;
       }
+      if (act === "home-wv-toggle") {
+        homeQolState.wvDrawerOpen = !homeQolState.wvDrawerOpen;
+        renderMainStage();
+        return;
+      }
       if (act === "home-wv-tab") {
         var nextWvTab = el.getAttribute("data-wv-tab") || "daily";
         homeQolState.wvDrawerTab = nextWvTab;
+        homeQolState.wvDrawerOpen = true;
         renderMainStage();
         return;
       }

@@ -197,6 +197,10 @@
       return new Promise(function (resolve) { setTimeout(resolve, ms); });
     }
 
+    var failedApiChunks = new Map();
+    var pendingApiChunks = new Map();
+    var FAILED_API_CHUNK_TTL_MS = 600000;
+
     function fetchChunked(endpoint, ids, extraQuery, maxConcurrent, chunkSize, onChunkFailure) {
       var cleanIds = Array.from(new Set((ids || []).map(Number).filter(function (x) { return Number.isFinite(x) && x > 0; })));
       if (cleanIds.length === 0) return Promise.resolve([]);
@@ -208,43 +212,66 @@
       var limit = Math.max(1, Number(maxConcurrent || 3));
       var merged = [];
       var cursor = 0;
+      var failures = 0;
 
       function fetchOneChunk(ch, attempt) {
         var url = API_BASE + endpoint + sep + "ids=" + ch.join(",") + qExtra;
         return fetchWithTimeout(url, {}, 12000).then(function (r) {
-          if (r.status === 404) return [];
           if (r.status === 429 || r.status >= 500) {
             if (r.status === 429) triggerRateBackoff();
             if (2 > attempt) {
               return delayMs(700 * (attempt + 1)).then(function () { return fetchOneChunk(ch, attempt + 1); });
             }
-            if (typeof onChunkFailure === "function") onChunkFailure();
-            return [];
+            return { failed: true };
           }
-          if (!r.ok) return [];
-          return r.json().catch(function () { return []; });
+          if (!r.ok) return { failed: true };
+          return r.json().then(function (arr) {
+            return Array.isArray(arr) ? { items: arr } : { failed: true };
+          }).catch(function () { return { failed: true }; });
         }).catch(function () {
           if (2 > attempt) {
             return delayMs(700 * (attempt + 1)).then(function () { return fetchOneChunk(ch, attempt + 1); });
           }
-          if (typeof onChunkFailure === "function") onChunkFailure();
-          return [];
+          return { failed: true };
         });
+      }
+
+      function getChunk(ch) {
+        var key = endpoint + "?" + qExtra + "|" + ch.slice().sort(function (a, b) { return a - b; }).join(",");
+        var now = Date.now();
+        failedApiChunks.forEach(function (expiry, k) { if (expiry <= now) failedApiChunks.delete(k); });
+        if (failedApiChunks.has(key)) return Promise.resolve({ failed: true });
+        if (pendingApiChunks.has(key)) return pendingApiChunks.get(key);
+        var pending = fetchOneChunk(ch, 0).then(function (result) {
+          if (result.failed) failedApiChunks.set(key, Date.now() + FAILED_API_CHUNK_TTL_MS);
+          pendingApiChunks.delete(key);
+          return result;
+        });
+        pendingApiChunks.set(key, pending);
+        return pending;
       }
 
       function runWorker() {
         if (cursor >= chunks.length) return Promise.resolve();
         var ch = chunks[cursor];
         cursor += 1;
-        return fetchOneChunk(ch, 0).then(function (arr) {
-          if (Array.isArray(arr)) merged = merged.concat(arr);
+        return getChunk(ch).then(function (result) {
+          if (result.failed) {
+            failures += 1;
+            if (typeof onChunkFailure === "function") onChunkFailure();
+          } else {
+            merged = merged.concat(result.items);
+          }
           return runWorker();
         });
       }
       var workers = [];
       var workerCount = Math.min(limit, chunks.length);
       for (var w = 0; workerCount > w; w += 1) workers.push(runWorker());
-      return Promise.all(workers).then(function () { return merged; });
+      return Promise.all(workers).then(function () {
+        merged.failedChunks = failures;
+        return merged;
+      });
     }
 
     function stripUrlToken() {

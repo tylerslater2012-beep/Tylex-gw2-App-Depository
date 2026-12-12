@@ -12,6 +12,7 @@
        ========================================================================= */
     var homeQolState = {
       expandedEffRow: "",
+      wvDrawerOpen: false,
       wvDrawerTab: "daily",
       wizardsVault: {
         loading: false,
@@ -403,7 +404,7 @@
         "\x3c/div>\x3c/div>";
     }
 
-    function renderHomeWizardsVaultAndCraftingStrip() {
+    function renderHomeWizardsVaultAndCraftingStrip(isHome) {
       if (!state.account) return "";
       var aaVal = Number(getWalletVal(63) || 0);
       var aaCapWarn = aaVal >= 1100;
@@ -438,7 +439,7 @@
       var mcCount = Array.isArray(homeQolState.dailyMapChests) ? homeQolState.dailyMapChests.length : 0;
 
       var wvDrawerHtml = "";
-      {
+      if (isHome || homeQolState.wvDrawerOpen) {
         var objs = (activeWvData && Array.isArray(activeWvData.objectives)) ? activeWvData.objectives : [];
         var metaBarHtml = "";
         if (activeWvData && Number(activeWvData.meta_progress_complete || 0) > 0) {
@@ -479,6 +480,7 @@
           "\x3cbutton type='button' class='btn " + (activeWvTab === "weekly" ? "btn-gold" : "") + "' style='min-height:28px;padding:2px 9px;font-size:0.74rem' data-action='home-wv-tab' data-wv-tab='weekly'>Weekly (" + (wSum ? (wSum.done + "/" + wSum.total) : "--") + ")\x3c/button>" +
           "\x3cbutton type='button' class='btn " + (activeWvTab === "special" ? "btn-gold" : "") + "' style='min-height:28px;padding:2px 9px;font-size:0.74rem' data-action='home-wv-tab' data-wv-tab='special'>Special (" + (sSum ? (sSum.done + "/" + sSum.total) : "--") + ")\x3c/button>" +
           "\x3c/div>" +
+          (isHome ? "" : "\x3cbutton type='button' class='btn' style='min-height:26px;padding:1px 8px;font-size:0.72rem' data-action='home-wv-toggle'>Collapse Drawer &#9650;\x3c/button>") +
           "\x3c/div>" +
           metaBarHtml +
           "\x3cdiv style='display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px'>" + objCardsHtml + "\x3c/div>" +
@@ -492,6 +494,7 @@
         "\x3cdiv class='tele-label'>Wizard's Vault &amp; Astral Acclaim\x3c/div>" +
         "\x3cdiv style='display:flex;align-items:center;gap:5px'>" +
         (aaCapWarn ? "\x3cspan class='badge badge-pin'>NEAR 1,300 AA CAP!\x3c/span>" : "\x3cspan class='badge badge-ok'>AA: " + aaVal.toLocaleString() + " / 1,300\x3c/span>") +
+        (isHome ? "" : ("\x3cbutton type='button' class='btn' style='min-height:24px;padding:1px 7px;font-size:0.7rem' data-action='home-wv-toggle'>" + (homeQolState.wvDrawerOpen ? "Hide &#9650;" : "Objectives &#9660;") + "\x3c/button>")) +
         "\x3c/div>\x3c/div>" +
         "\x3cdiv style='display:flex;flex-wrap:wrap;gap:6px;margin-top:4px'>" +
         "\x3cbutton type='button' class='badge badge-btn' data-action='home-wv-tab' data-wv-tab='daily'>Daily: " + (dSum ? (dSum.done + "/" + dSum.total + (dSum.metaDone ? " (Claimed)" : "")) : "Syncing...") + "\x3c/button>" +
@@ -578,8 +581,8 @@
               return "\x3cdiv style='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;background:var(--bg-obsidian);border:1px solid var(--border-subtle);border-radius:6px;font-size:0.76rem'>" +
                 "\x3cspan style='display:inline-flex;align-items:center;gap:6px;min-width:0'>\x3cimg class='item-icon' style='width:20px;height:20px' src='" + escapeHtml(ti.icon) + "' alt=''/>" +
                 "\x3cstrong style='overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>" + escapeHtml(ti.name) + "\x3c/strong>" +
-                "\x3cspan class='sub'>x" + ti.qty.toLocaleString() + (ti.extra ? (" • " + escapeHtml(ti.extra)) : "") + "\x3c/span>\x3c/span>" +
-                "\x3cspan class='gold-amt'>" + formatGold(ti.val) + "\x3c/span>\x3c/div>";
+                "\x3cspan class='sub'>x" + escapeHtml(ti.qty.toLocaleString()) + (ti.extra ? (" • " + escapeHtml(ti.extra)) : "") + "\x3c/span>\x3c/span>" +
+                "\x3cspan class='gold-amt'>" + escapeHtml(formatGold(ti.val)) + "\x3c/span>\x3c/div>";
             }).join("")
           : "\x3cdiv class='sub'>No items synced in this category yet.\x3c/div>";
 
@@ -594,22 +597,20 @@
         ? characterRows.map(function (ch) {
             return "\x3ctr class='clickable-row' data-action='home-jump-char' data-char-name='" + escapeHtml(ch.name) + "' title='Click to inspect " + escapeHtml(ch.name) + " bags & gear in API Explorer'>" +
               "\x3ctd>\x3cstrong style='color:var(--text-main)'>" + escapeHtml(ch.name) + "\x3c/strong> \x3cspan class='sub' style='font-size:0.7rem'>&rarr;\x3c/span>\x3c/td>" +
-              "\x3ctd>" + ch.level + "\x3c/td>" +
+              "\x3ctd>" + escapeHtml(ch.level) + "\x3c/td>" +
               "\x3ctd class='sub'>" + escapeHtml([ch.race, ch.profession].filter(Boolean).join(" ")) + "\x3c/td>" +
               "\x3ctd class='gold-amt'>" + escapeHtml(fmt(ch.value)) + "\x3c/td>" +
               (isHome ? ("\x3ctd>" + escapeHtml(m.totalAccountVal > 0 && Number.isFinite(ch.value) ? (ch.value / m.totalAccountVal * 100).toFixed(2) + "%" : "--") + "\x3c/td>") : "") +
               "\x3ctd class='em-amt'>" + escapeHtml(fmt(ch.sell)) + "\x3c/td>" +
               "\x3ctd class='sky-amt'>" + escapeHtml(fmt(ch.buy)) + "\x3c/td>" +
-              "\x3ctd>" + ch.ageHours.toLocaleString() + "h\x3c/td>" +
-              "\x3ctd>" + ch.deaths.toLocaleString() + "\x3c/td>" +
+              "\x3ctd>" + escapeHtml(ch.ageHours.toLocaleString()) + "h\x3c/td>" +
+              "\x3ctd>" + escapeHtml(ch.deaths.toLocaleString()) + "\x3c/td>" +
               "\x3c/tr>";
           }).join("")
         : "\x3ctr>\x3ctd colspan='" + (isHome ? "9" : "8") + "' class='sub' style='text-align:center;padding:12px'>" + (m.hasAcct ? "Syncing character details..." : "Sync your GW2 API key to view per-character Value, Liquid Gold & playtime.") + "\x3c/td>\x3c/tr>";
 
       return "\x3cdiv style='margin-top:4px;padding-top:12px;border-top:1px solid var(--border-strong);display:flex;flex-direction:column;gap:10px'>" +
-        renderHomeDailyCommandStrip() +
-        (isHome ? renderHomeMapBonusCard() : "") +
-        renderHomeWizardsVaultAndCraftingStrip() +
+        (isHome ? "" : renderHomeDailyCommandStrip() + renderHomeWizardsVaultAndCraftingStrip()) +
         "\x3cdiv style='display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px'>" +
         "\x3cdiv>\x3cstrong style='color:var(--gold-bright);font-size:0.98rem'>GW2Efficiency Account Value, Liquid Gold &amp; Leaderboard\x3c/strong>" +
         "\x3cdiv class='sub'>Live GW2 API &amp; Trading Post verified breakdown (" + escapeHtml(state.lastSync) + ") • Click any source row to inspect top items or a character to open their bags\x3c/div>\x3c/div>" +
@@ -656,10 +657,10 @@
         "\x3cbutton type='button' class='btn btn-gold' data-action='go-api-page'>Open Full API Explorer &rarr;\x3c/button>" +
         "\x3cbutton type='button' class='btn' data-action='sync-api-deep'>Deep Sync Items &amp; AP\x3c/button>\x3c/div>\x3c/div>" +
         "\x3cdiv class='api-snap-grid'>" +
-        "\x3cdiv class='snap-box'>\x3cdiv class='tele-label'>Cross-Character &amp; Storage Items\x3c/div>\x3cdiv class='tele-val'>" + (state.account ? (allItems.length + " unique • " + totalItemStacks.toLocaleString() + " qty") : "--") + "\x3c/div>\x3cdiv class='tele-sub'>Est. TP Net (-15%): \x3cspan class='em-amt'>" + (state.account ? formatGold(totalEstTpCopper) : "--") + "\x3c/span>\x3c/div>\x3c/div>" +
-        "\x3cdiv class='snap-box'>\x3cdiv class='tele-label'>Full Account Currencies\x3c/div>\x3cdiv class='tele-val'>" + (state.account ? (currCount + " wallet currencies") : "--") + "\x3c/div>\x3cdiv class='tele-sub'>Gold, Karma, Laurels, Gems, AA &amp; more\x3c/div>\x3c/div>" +
-        "\x3cdiv class='snap-box'>\x3cdiv class='tele-label'>Achievement Points Snapshot\x3c/div>\x3cdiv class='tele-val'>" + (state.account ? (apSum.totalEarned.toLocaleString() + " AP") : "--") + "\x3c/div>\x3cdiv class='tele-sub'>" + (state.account ? (apSum.completedCount + " completed • " + apSum.inProgressCount + " active") : "Requires achievements scope") + "\x3c/div>\x3c/div>" +
-        "\x3cdiv class='snap-box'>\x3cdiv class='tele-label'>Characters &amp; Account Scopes\x3c/div>\x3cdiv class='tele-val'>" + (state.account ? (state.characters.length + " chars") : "--") + "\x3c/div>\x3cdiv class='tele-sub'>" + (state.apiSyncing ? "Syncing API data..." : ("Status: " + (state.account ? "Connected" : "Standby"))) + "\x3c/div>\x3c/div>" +
+        "\x3cdiv class='snap-box'>\x3cdiv class='tele-label'>Cross-Character &amp; Storage Items\x3c/div>\x3cdiv class='tele-val'>" + escapeHtml(state.account ? (allItems.length + " unique • " + totalItemStacks.toLocaleString() + " qty") : "--") + "\x3c/div>\x3cdiv class='tele-sub'>Est. TP Net (-15%): \x3cspan class='em-amt'>" + escapeHtml(state.account ? formatGold(totalEstTpCopper) : "--") + "\x3c/span>\x3c/div>\x3c/div>" +
+        "\x3cdiv class='snap-box'>\x3cdiv class='tele-label'>Full Account Currencies\x3c/div>\x3cdiv class='tele-val'>" + escapeHtml(state.account ? (currCount + " wallet currencies") : "--") + "\x3c/div>\x3cdiv class='tele-sub'>Gold, Karma, Laurels, Gems, AA &amp; more\x3c/div>\x3c/div>" +
+        "\x3cdiv class='snap-box'>\x3cdiv class='tele-label'>Achievement Points Snapshot\x3c/div>\x3cdiv class='tele-val'>" + escapeHtml(state.account ? (apSum.totalEarned.toLocaleString() + " AP") : "--") + "\x3c/div>\x3cdiv class='tele-sub'>" + escapeHtml(state.account ? (apSum.completedCount + " completed • " + apSum.inProgressCount + " active") : "Requires achievements scope") + "\x3c/div>\x3c/div>" +
+        "\x3cdiv class='snap-box'>\x3cdiv class='tele-label'>Characters &amp; Account Scopes\x3c/div>\x3cdiv class='tele-val'>" + escapeHtml(state.account ? (state.characters.length + " chars") : "--") + "\x3c/div>\x3cdiv class='tele-sub'>" + (state.apiSyncing ? "Syncing API data..." : ("Status: " + (state.account ? "Connected" : "Standby"))) + "\x3c/div>\x3c/div>" +
         "\x3c/div>" + "\x3c/div>";
     }
 
@@ -746,7 +747,12 @@
         "\x3cdiv class='tele-tile'>\x3cdiv class='tele-label'>Character Roster\x3c/div>\x3cdiv class='tele-val' style='font-size:0.84rem'>" + escapeHtml(rosterStr) + "\x3c/div>\x3cdiv class='tele-sub'>" + state.characters.length + " characters\x3c/div>\x3c/div>" +
         "\x3cdiv class='tele-tile'>\x3cdiv class='tele-label'>Active Token Scopes\x3c/div>\x3cdiv class='tele-val' style='font-size:0.82rem'>" + escapeHtml(scopesStr) + "\x3c/div>\x3cdiv class='tele-sub'>/v2/tokeninfo\x3c/div>\x3c/div>" +
         "\x3c/div>" +
+        "\x3cdiv style='margin-top:4px;padding-top:12px;border-top:1px solid var(--border-strong);display:flex;flex-direction:column;gap:10px'>" +
+        renderHomeDailyCommandStrip() +
+        renderHomeMapBonusCard() +
+        renderHomeWizardsVaultAndCraftingStrip(true) +
         renderHomeApiSnapshotCard() +
+        "\x3c/div>" +
         "\x3c/section>";
     }
 
