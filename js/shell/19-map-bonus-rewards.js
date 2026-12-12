@@ -343,6 +343,7 @@
       var idsArr = Object.keys(allIds).map(Number).filter(function (x) { return x > 0; });
       if (idsArr.length === 0) return hydrateMbrpItemMetadataAndPrices(mb.weeks);
       return fetchChunked("/commerce/prices", idsArr, "", 3, 180).then(function (prList) {
+        if (prList.failedChunks && !prList.length) return;
         (prList || []).forEach(function (pr) { if (pr && pr.id) state.tpPrices[pr.id] = pr; });
         mb.tpLastSynced = new Date().toLocaleTimeString();
         if (state.viewMode === "psna-page" && state.psna.subTab === "mbrp") renderMainStage();
