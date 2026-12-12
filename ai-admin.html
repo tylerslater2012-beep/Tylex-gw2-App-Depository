@@ -983,6 +983,7 @@
         proxySecretSession: "tylex_ai_admin_secret_session",
         localReports: "tylex_ai_local_reports",
         lastBuild: "tylex_gw2_last_build_v22",
+        buildId: "tylex_gw2_build_id",
         modules: "tylex_admin_modules_v22"
       };
 
@@ -1462,7 +1463,7 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
                   state.autoHandshakeRan = true;
                   callProxyDirect("admin_ping", {}, true, TIMEOUT_FAST_MS).then(function (res) {
                     if (res && res.ok) {
-                      setProxyStatus("CONNECTED", "connected", "CONNECTED — Restored & verified at " + fmtTime(new Date().toISOString()) + " (GW2 Build: " + (res.gw2BuildId || "N/A") + ")");
+                      setProxyStatus("CONNECTED", "connected", "CONNECTED — Restored & verified at " + fmtTime(new Date().toISOString()));
                     }
                   });
                 }
@@ -1617,8 +1618,9 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
             return r.json();
           })
           .then(function (d) {
-            if (!d || typeof d.id !== "number") throw new Error("Invalid /v2/build schema");
-            var prev = storeGet(KEYS.lastBuild, false);
+            if (!d || !Number.isSafeInteger(d.id) || d.id <= 0) throw new Error("Invalid /v2/build schema");
+            var prev = storeGet(KEYS.lastBuild, false) || storeGet(KEYS.buildId, false);
+            if (!storeSet(KEYS.buildId, String(d.id), false)) throw new Error("Could not store GW2 build ID");
             state.gw2BuildId = d.id;
             storeSet(KEYS.lastBuild, String(d.id), false);
 
@@ -1634,7 +1636,7 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
           .catch(function (err) {
             dot.className = "dot dot-err";
             pill.className = "pill pill-danger";
-            txt.textContent = "GW2 Build: Offline";
+            txt.textContent = "GW2 Build: OFFLINE";
             pushLocalReport("bug", "WARN", "ArenaNet /v2/build", "Build Check Timed Out or Failed", err.message);
             return null;
           });
@@ -1650,6 +1652,23 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
         if (s.indexOf("sync") !== -1) return "sync";
         if (s.indexOf("youtube") !== -1) return "youtube";
         return "bug";
+      }
+
+      function patchChecklist(report) {
+        var match = report.source === "ArenaNet /v2/build" && /^Game Build Updated \(\d+ -> (\d+)\)$/.exec(report.title || "");
+        if (!match) return null;
+        if (!Array.isArray(report.patchChecklist) || report.patchChecklist.length !== 3) {
+          report.patchChecklist = [false, false, false];
+        }
+        return { buildId: Number(match[1]), steps: report.patchChecklist };
+      }
+
+      function patchReportReady(report) {
+        var checklist = patchChecklist(report);
+        if (!checklist) return true;
+        var storedBuild = null;
+        try { storedBuild = window.localStorage.getItem(KEYS.buildId); } catch (e) {}
+        return Number(storedBuild) >= checklist.buildId && checklist.steps.every(function (done) { return done === true; });
       }
 
       function pushLocalReport(cat, sev, src, title, details) {
@@ -1687,7 +1706,9 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
             details: r.details || "",
             createdAt: r.createdAt || r.timestamp || new Date().toISOString(),
             resolved: Boolean(r.resolved) || String(r.status || "").toUpperCase() === "RESOLVED",
-            origin: r.origin || "proxy"
+            origin: r.origin || "proxy",
+            patchChecklist: r.origin === "local" ? patchChecklist(r) : null,
+            patchReady: r.origin === "local" ? patchReportReady(r) : true
           });
         }
         return merged;
@@ -1739,6 +1760,7 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
             resBtn.type = "button";
             resBtn.setAttribute("data-action", "resolve-report");
             resBtn.setAttribute("data-id", rep.id);
+            resBtn.disabled = !rep.patchReady;
             btns.appendChild(resBtn);
           }
           top.appendChild(meta);
@@ -1747,6 +1769,20 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
           card.appendChild(top);
           card.appendChild(el("strong", "", rep.title));
           if (rep.details) card.appendChild(el("div", "mono-out", rep.details));
+          if (rep.patchChecklist && !rep.resolved) {
+            ["Check builds", "Check recipes", "Check Wiki notes"].forEach(function (step, index) {
+              var label = el("label", "row");
+              var checkbox = el("input");
+              checkbox.type = "checkbox";
+              checkbox.checked = rep.patchChecklist.steps[index] === true;
+              checkbox.setAttribute("data-action", "patch-checklist");
+              checkbox.setAttribute("data-id", rep.id);
+              checkbox.setAttribute("data-index", String(index));
+              label.appendChild(checkbox);
+              label.appendChild(document.createTextNode(step));
+              card.appendChild(label);
+            });
+          }
           list.appendChild(card);
         }
       }
@@ -2299,7 +2335,7 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
             setProxyStatus(
               "CONNECTED",
               "connected",
-              "CONNECTED — Verified at " + fmtTime(new Date().toISOString()) + " (GW2 Build: " + (res.gw2BuildId || "N/A") + ")"
+              "CONNECTED — Verified at " + fmtTime(new Date().toISOString())
             );
             toast("Central AI Proxy connected!", "ok");
           } else {
@@ -2312,6 +2348,23 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
       /* =======================================================================
          DELEGATED EVENT LISTENERS
          ======================================================================= */
+      document.addEventListener("change", function (ev) {
+        var target = ev.target;
+        if (target.getAttribute("data-action") !== "patch-checklist") return;
+        var id = target.getAttribute("data-id");
+        var index = Number(target.getAttribute("data-index"));
+        for (var i = 0; state.localReports.length > i; i += 1) {
+          var report = state.localReports[i];
+          var checklist = report.id === id && patchChecklist(report);
+          if (checklist && index >= 0 && index < checklist.steps.length && Number.isInteger(index)) {
+            checklist.steps[index] = target.checked;
+            writeJson(KEYS.localReports, state.localReports, false);
+            renderReports();
+            return;
+          }
+        }
+      });
+
       document.addEventListener("click", function (ev) {
         var target = ev.target.closest("[data-action]");
         if (!target) return;
@@ -2473,7 +2526,10 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
 
         if (act === "resolve-report") {
           for (var r = 0; state.localReports.length > r; r += 1) {
-            if (state.localReports[r].id === id) state.localReports[r].resolved = true;
+            if (state.localReports[r].id === id) {
+              if (!patchReportReady(state.localReports[r])) return;
+              state.localReports[r].resolved = true;
+            }
           }
           for (var p = 0; state.proxyReports.length > p; p += 1) {
             if (state.proxyReports[p].id === id) state.proxyReports[p].resolved = true;
