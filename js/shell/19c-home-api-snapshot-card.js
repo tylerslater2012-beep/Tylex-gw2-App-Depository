@@ -6,6 +6,35 @@
     var HOME_API_SNAPSHOT_CARD_KEY = "tylex_home_api_snap_card_v1";
     var homeApiSnapshotInjectQueued = false;
 
+    function renderHomeCharacterWorthSnapshot() {
+      var m = computeGw2EfficiencyAccountModel();
+      var hasAccount = Boolean(state.account && m.hasAcct);
+      var hasValue = function (n) { return typeof n === "number" && Number.isFinite(n); };
+      var fmt = function (n) { return hasAccount && hasValue(n) ? escapeHtml(formatGold(n)) : "--"; };
+      var deltas = hasAccount ? getHomeValuationDeltas(m.totalAccountVal, m.totalLiquidSell) : {};
+      var rows = hasAccount && Array.isArray(m.characters) ? m.characters.slice() : [];
+      rows.sort(function (a, b) {
+        return (hasValue(b.value) ? b.value : -Infinity) - (hasValue(a.value) ? a.value : -Infinity);
+      });
+      var rowsHtml = rows.map(function (ch) {
+        var share = hasValue(ch.value) && hasValue(m.totalAccountVal) && m.totalAccountVal > 0
+          ? (ch.value / m.totalAccountVal * 100).toFixed(2) + "%" : "--";
+        return "\x3ctr>\x3ctd>" + escapeHtml(ch.name) + "\x3c/td>\x3ctd class='gold-amt'>" +
+          fmt(ch.value) + "\x3c/td>\x3ctd>" + escapeHtml(share) + "\x3c/td>\x3c/tr>";
+      }).join("");
+      return "\x3cdiv style='display:flex;flex-direction:column;gap:10px'>" +
+        "\x3cstrong>Characters &amp; account worth\x3c/strong>" +
+        "\x3cdiv class='sub'>Values use the existing account model and available character inventories; missing data is not included.\x3c/div>" +
+        "\x3cdiv class='api-snap-grid'>" +
+        "\x3cdiv class='snap-box'>\x3cdiv class='tele-label'>Account Value " + formatSignedGoldDelta(deltas.valDelta) + "\x3c/div>" +
+        "\x3cdiv class='tele-val'>" + fmt(m.totalAccountVal) + "\x3c/div>\x3c/div>" +
+        "\x3cdiv class='snap-box'>\x3cdiv class='tele-label'>Liquid Gold (sell) " + formatSignedGoldDelta(deltas.sellDelta) + "\x3c/div>" +
+        "\x3cdiv class='tele-val em-amt'>" + fmt(m.totalLiquidSell) + "\x3c/div>\x3c/div>\x3c/div>" +
+        "\x3cdiv class='table-wrap'>\x3ctable>\x3cthead>\x3ctr>\x3cth>Character\x3c/th>\x3cth>Value\x3c/th>\x3cth>Share of account\x3c/th>\x3c/tr>\x3c/thead>\x3ctbody>" +
+        (rowsHtml || "\x3ctr>\x3ctd colspan='3' class='sub'>Character values unavailable: --\x3c/td>\x3c/tr>") +
+        "\x3c/tbody>\x3c/table>\x3c/div>\x3c/div>";
+    }
+
     function renderHomeApiSnapshotCard() {
       var savedCollapse = homeQolState.collapseApiSnap;
       var snapshot;
@@ -19,7 +48,8 @@
       var holder = document.createElement("div");
       holder.innerHTML = "\x3csection id='homeApiSnapshotCard' class='vault-card'>" +
         "\x3cbutton type='button' class='btn' data-action='home-api-snapshot-card-toggle' aria-expanded='" + escapeHtml(String(!collapsed)) + "'>" +
-        escapeHtml(collapsed ? "Expand" : "Collapse") + "\x3c/button>" + snapshot + "\x3c/section>";
+        escapeHtml(collapsed ? "Expand" : "Collapse") + "\x3c/button>" + snapshot +
+        (collapsed ? "" : renderHomeCharacterWorthSnapshot()) + "\x3c/section>";
       var card = holder.firstChild;
       var grid = card && card.querySelector(".api-snap-grid");
       if (collapsed && grid) grid.parentNode.removeChild(grid);
@@ -30,18 +60,20 @@
       homeApiSnapshotInjectQueued = false;
       try {
         if (state.viewMode !== "home") return;
-        var cd = document.getElementById("homeDailyResetCd");
-        if (!cd || !cd.parentNode || !cd.parentNode.parentNode || !cd.parentNode.parentNode.parentNode) return;
-        var strip = cd.parentNode.parentNode.parentNode;
-        if (!strip.parentNode) return;
-        var mapCard = document.getElementById("homeMbrpCard");
-        var anchor = mapCard && mapCard.parentNode === strip.parentNode ? mapCard : strip;
+        var link = document.querySelector(".vault-card a[href='https://gw2efficiency.com/account/overview']");
+        var header = link && link.parentNode && link.parentNode.parentNode;
+        var section = header && header.parentNode;
+        if (!section || !header.nextElementSibling || !header.nextElementSibling.classList.contains("api-snap-grid")) return;
         var existing = document.getElementById("homeApiSnapshotCard");
-        if (existing && existing.previousSibling === anchor) return;
+        if (existing && existing.nextElementSibling === header) return;
         var card = renderHomeApiSnapshotCard();
         if (!card) return;
         if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-        anchor.parentNode.insertBefore(card, anchor.nextSibling);
+        section.insertBefore(card, header);
+        for (var old = header; old; old = old.nextElementSibling) old.style.display = "none";
+        var oldSnapshot = section.nextElementSibling;
+        if (oldSnapshot && oldSnapshot.querySelector("[data-action='go-api-page']") &&
+            oldSnapshot.querySelector("[data-action='sync-api-deep']")) oldSnapshot.style.display = "none";
       } catch (e) {}
     }
 
