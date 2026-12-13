@@ -59,7 +59,7 @@
           state.mbrp.selectedWeek = getCurrentMbrpWeekNumber();
           state.mbrp.lastFetched = "Cached";
           hydrateMbrpItemMetadataAndPrices(state.mbrp.weeks).then(function () {
-            if (state.viewMode === "psna-page" && state.psna.subTab === "mbrp") renderMainStage();
+            if (state.viewMode === "psna-page" && (state.psna.subTab === "mbrp" || state.psna.subTab === "rift")) renderMainStage();
           });
         }
         var idbFest = idbRes[6];
