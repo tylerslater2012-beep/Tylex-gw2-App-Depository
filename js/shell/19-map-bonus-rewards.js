@@ -346,7 +346,7 @@
         if (prList.failedChunks && !prList.length) return;
         (prList || []).forEach(function (pr) { if (pr && pr.id) state.tpPrices[pr.id] = pr; });
         mb.tpLastSynced = new Date().toLocaleTimeString();
-        if (state.viewMode === "psna-page" && state.psna.subTab === "mbrp") renderMainStage();
+        if (state.viewMode === "psna-page" && (state.psna.subTab === "mbrp" || state.psna.subTab === "rift")) renderMainStage();
       }).catch(function () {});
     }
 
@@ -561,9 +561,19 @@
       var moveEl = document.getElementById("psnaMoveCountdown");
       var utcEl = document.getElementById("psnaUtcClock");
       var mbrpCdEl = document.getElementById("psnaMbrpCountdown");
+      var riftCdEl = document.getElementById("psnaRiftCountdown");
       if (recipeEl) recipeEl.textContent = formatCountdownHms(getMsUntilUtcHour(0));
       if (moveEl) moveEl.textContent = formatCountdownHms(getMsUntilUtcHour(8));
       if (mbrpCdEl) mbrpCdEl.textContent = formatMbrpRotationCountdown(getMsUntilNextMbrpRotation());
+      if (riftCdEl) {
+        var riftNow = Date.now();
+        if (Number(riftCdEl.getAttribute("data-rift-week")) !== getRiftWeekNumber(riftNow) ||
+            Number(riftCdEl.getAttribute("data-mbrp-week")) !== getCurrentMbrpWeekNumber(riftNow)) {
+          renderMainStage();
+        } else {
+          riftCdEl.textContent = formatMbrpRotationCountdown(getRiftWeekStart(riftNow) + WEEK_MS - riftNow);
+        }
+      }
       if (utcEl) {
         var now = new Date();
         utcEl.textContent = String(now.getUTCHours()).padStart(2, "0") + ":" + String(now.getUTCMinutes()).padStart(2, "0") + ":" + String(now.getUTCSeconds()).padStart(2, "0") + " UTC";

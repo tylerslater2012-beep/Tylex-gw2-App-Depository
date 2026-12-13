@@ -682,7 +682,7 @@
         "\x3cdiv class='snap-box'>\x3cdiv class='tele-label'>3. Zero-Key Tools Ready Now\x3c/div>" +
         "\x3cdiv style='display:flex;flex-wrap:wrap;gap:6px;margin-top:4px'>" +
         "\x3cbutton type='button' class='btn btn-gold' style='min-height:30px;padding:3px 9px;font-size:0.74rem' data-action='go-events-page'>Event Timers\x3c/button>" +
-        "\x3cbutton type='button' class='btn btn-gold' style='min-height:30px;padding:3px 9px;font-size:0.74rem' data-action='go-psna-page'>Pact Supply\x3c/button>" +
+        "\x3cbutton type='button' class='btn btn-gold' style='min-height:30px;padding:3px 9px;font-size:0.74rem' data-action='go-psna-page'>PSNA / Map Rewards / Rift Farm\x3c/button>" +
         "\x3cbutton type='button' class='btn btn-sky' style='min-height:30px;padding:3px 9px;font-size:0.74rem' data-action='go-item-search-page'>Universal Search\x3c/button>" +
         "\x3cbutton type='button' class='btn' style='min-height:30px;padding:3px 9px;font-size:0.74rem' data-action='go-festivals-page'>Festivals\x3c/button>" +
         "\x3c/div>\x3c/div>\x3c/div>\x3c/section>";

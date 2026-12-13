@@ -241,7 +241,7 @@
         { label: "Daily Tasks", sub: "Daily & Weekly Objectives", act: "go-daily-tasks-page" },
         { label: "API Explorer", sub: "Inventory, Wallet, Achievements & Account", act: "go-api-page" },
         { label: "Event Timers", sub: "Live World Bosses & Meta Events", act: "go-events-page" },
-        { label: "Pact Supply (PSNA)", sub: "Daily Agents, Recipes & Map Bonus Profit", act: "go-psna-page" },
+        { label: "PSNA / Map Rewards / Rift Farm", sub: "Daily Agents, Recipes & Map Bonus Profit", act: "go-psna-page" },
         { label: "Festivals & Events", sub: "Seasonal & Special Event Schedule", act: "go-festivals-page" },
         { label: "BLTC Sales", sub: "Gem Store & Black Lion Promotions", act: "go-bl-sales-page" },
         { label: "Patch Notes", sub: "Latest GW2 Build & Wiki Updates", act: "go-patch-notes-page" },

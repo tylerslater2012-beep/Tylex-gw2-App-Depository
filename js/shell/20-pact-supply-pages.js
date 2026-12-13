@@ -484,7 +484,7 @@
 
       var header = "\x3csection class='psna-shell'>" +
         "\x3cdiv class='app-page-bar'>" +
-        "\x3cdiv>\x3ch2 style='margin:0;color:var(--gold-bright)'>Daily Pact Supply Network Agents &amp; Map Bonus Profit\x3c/h2>" +
+        "\x3cdiv>\x3ch2 style='margin:0;color:var(--gold-bright)'>PSNA / Map Rewards / Rift Farm\x3c/h2>" +
         "\x3cdiv class='sub'>Live-synced from GW2 Wiki • Auto-flips locations at 08:00 UTC • Map Bonus Week " + curMbrpWk + " (Thu 20:00 UTC)" +
         (ps.wikiRevisionTs ? (" • Wiki rev: " + escapeHtml(ps.wikiRevisionTs)) : "") +
         " • Synced: " + escapeHtml(ps.lastFetched) + "\x3c/div>\x3c/div>" +
@@ -496,12 +496,16 @@
         "\x3c/div>\x3c/div>";
 
       if (!ps.data || !ps.data.agents || !ps.data.scheduleRows.length) {
+        if (subTab === "rift") {
+          return header + "\x3cdiv class='subtab-bar'>\x3cbutton type='button' class='subtab-btn' data-action='psna-switch-tab' data-psna-tab='agents'>Daily Agents &amp; Route\x3c/button>\x3cbutton type='button' class='subtab-btn active' data-action='psna-switch-tab' data-psna-tab='rift'>Rift Farm\x3c/button>\x3c/div>" + renderPsnaRiftSubTab() + "\x3c/section>";
+        }
         return header + "\x3cdiv class='attach-banner'>" +
           "\x3cspan class='badge'>" + (ps.loading ? "SYNCING GW2 WIKI..." : "WIKI DATA STANDBY") + "\x3c/span>" +
           "\x3ch3 style='margin:0;color:var(--gold-bright)'>" + (ps.loading ? "Fetching Live Pact Supply Locations & Directions..." : "Waiting for Live GW2 Wiki PSNA Schedule") + "\x3c/h3>" +
           "\x3cdiv class='sub' style='max-width:560px'>" + escapeHtml(ps.error || "Pulling all 6 Pact Supply Network Agents, 7-day rotation, waypoints, and turn-by-turn directions directly from wiki.guildwars2.com.") + "\x3c/div>" +
           "\x3cdiv style='display:flex;gap:8px;flex-wrap:wrap;margin-top:4px'>" +
           "\x3cbutton type='button' class='btn btn-gold' data-action='sync-psna'>Retry Live Wiki Sync\x3c/button>" +
+          "\x3cbutton type='button' class='btn' data-action='psna-switch-tab' data-psna-tab='rift'>Rift Farm\x3c/button>" +
           "\x3ca class='btn btn-sky' style='text-decoration:none;display:inline-flex;align-items:center' href='https://wiki.guildwars2.com/wiki/Pact_Supply_Network_Agent' target='_blank' rel='noopener noreferrer'>Open Official Wiki Page &nearr;\x3c/a>" +
           "\x3c/div>\x3c/div>\x3c/section>";
       }
@@ -553,6 +557,7 @@
         "\x3cbutton type='button' class='" + (subTab === "agents" ? "subtab-btn active" : "subtab-btn") + "' data-action='psna-switch-tab' data-psna-tab='agents'>Daily Agents &amp; Route (" + visitedCount + "/6)\x3c/button>" +
         "\x3cbutton type='button' class='" + (subTab === "spotted" ? "subtab-btn active" : "subtab-btn") + "' data-action='psna-switch-tab' data-psna-tab='spotted'>Up Today / Spotted (" + spottedCountTab + "/6)\x3c/button>" +
         "\x3cbutton type='button' class='" + (subTab === "mbrp" ? "subtab-btn active" : "subtab-btn") + "' data-action='psna-switch-tab' data-psna-tab='mbrp'>Map Bonus Profit (Week " + curMbrpWk + " / 8)\x3c/button>" +
+        "\x3cbutton type='button' class='" + (subTab === "rift" ? "subtab-btn active" : "subtab-btn") + "' data-action='psna-switch-tab' data-psna-tab='rift'>Rift Farm\x3c/button>" +
         "\x3cbutton type='button' class='" + (subTab === "recipes" ? "subtab-btn active" : "subtab-btn") + "' data-action='psna-switch-tab' data-psna-tab='recipes'>Recipe Pool &amp; Unlocks (" + (ps.data.recipes ? ps.data.recipes.length : 0) + ")\x3c/button>" +
         "\x3c/div>";
 
@@ -561,6 +566,9 @@
       }
       if (subTab === "mbrp") {
         return header + kpiHtml + subTabBar + renderPsnaMbrpSubTab(mappingMatOwned) + "\x3c/section>";
+      }
+      if (subTab === "rift") {
+        return header + kpiHtml + subTabBar + renderPsnaRiftSubTab() + "\x3c/section>";
       }
       if (subTab === "recipes") {
         return header + kpiHtml + subTabBar + renderPsnaRecipePoolSubTab(liveRow) + "\x3c/section>";
