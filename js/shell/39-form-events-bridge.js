@@ -122,6 +122,7 @@
       }
       if (ev.target && ev.target.id === "gw2ThemeBiasSelect") {
         if (!isOwner() || !state.adminMode) return;
+        shellReceivedTheme = null;
         state.themeBiasMode = ev.target.value || "auto";
         SafeStore.set("tylex_gw2_theme_bias", state.themeBiasMode);
         applyDynamicGw2ThemeAndBackground(true);
@@ -135,6 +136,7 @@
       }
       if (ev.target && ev.target.id === "gw2ThemeSelect") {
         if (!isOwner() || !state.adminMode) return;
+        shellReceivedTheme = null;
         var pickedTheme = ev.target.value || "auto";
         SafeStore.set("tylex_gw2_theme_override", pickedTheme);
         applyDynamicGw2ThemeAndBackground(true);

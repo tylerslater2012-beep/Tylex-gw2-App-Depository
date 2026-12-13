@@ -213,8 +213,8 @@
     }
 
     var __lastAppliedThemeKey = '';
-    function applyDynamicGw2ThemeAndBackground(forceApply) {
-      var th = resolveActiveGw2Theme();
+    function applyDynamicGw2ThemeAndBackground(forceApply, syncedTheme) {
+      var th = syncedTheme || shellReceivedTheme || resolveActiveGw2Theme();
       if (!th) return;
       var overrideKey = SafeStore.get('tylex_gw2_theme_override') || 'auto';
       var sig = th.key + '|' + th.sourceName + '|' + overrideKey;
@@ -256,6 +256,7 @@
       document.body.setAttribute('data-gw2-theme', th.key);
       document.body.setAttribute('data-gw2-theme-label', th.label);
       state.activeThemeInfo = { key: th.key, label: th.label, kind: th.kind || 'expansion', sourceName: th.sourceName || th.label };
+      noteShellTheme();
     }
 
 
