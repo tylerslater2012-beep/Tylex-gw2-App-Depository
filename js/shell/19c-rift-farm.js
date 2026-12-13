@@ -32,13 +32,15 @@
       return ((weeks % 11 + 11) % 11) + 1;
     }
 
-    function riftOverlapForMap(map, mbrpWeek, ranked) {
+    function riftOverlapForMap(map, mbrpWeek, ranked, slotIndex) {
       var track = (state.mbrp.weeks[mbrpWeek] || []).find(function (entry) { return entry.zone === map; });
       var zone = ranked.find(function (entry) { return entry.zone === map; });
+      var slot = "MAP " + escapeHtml(String(slotIndex + 1));
       var karmaBadge = Object.prototype.hasOwnProperty.call(RIFT_KARMIC_RETRIBUTION_MAPS, map)
-        ? " \x3cspan class='badge badge-ok'>KARMA MAP · LW " + escapeHtml(RIFT_KARMIC_RETRIBUTION_MAPS[map]) + "\x3c/span>" : "";
+        ? " \x3cspan class='badge badge-ok'>KARMA MAP · LW " + escapeHtml(RIFT_KARMIC_RETRIBUTION_MAPS[map]) + " · " + slot + "\x3c/span>" : "";
+      var slotBadge = karmaBadge || " \x3cspan class='badge'>" + slot + "\x3c/span>";
       if (!track || !zone) {
-        return "\x3cspan class='sub'>" + (RIFT_CORE_TRACK_MAPS.indexOf(map) === -1 ? "No Pact Scout track" : "Track unavailable — refresh map rewards") + "\x3c/span>" + karmaBadge;
+        return "\x3cspan class='sub'>" + (RIFT_CORE_TRACK_MAPS.indexOf(map) === -1 ? "No Pact Scout track" : "Track unavailable — refresh map rewards") + "\x3c/span>" + slotBadge;
       }
       var flags = { bauble: 0 };
       (track.items || []).forEach(function (item) {
@@ -48,7 +50,7 @@
       return "\x3cspan>" + escapeHtml(formatGold(zone.totalCopper)) + " / 40 mats net\x3c/span>" +
         (zone.unresolvedItemsCount ? " \x3cspan class='sub'>(some item IDs unresolved)\x3c/span>" : "") +
         (flags.bauble ? " \x3cspan class='badge badge-ok'>BAUBLE x RIFT · " + escapeHtml(String(flags.bauble)) + "\x3c/span>" : "") +
-        karmaBadge +
+        slotBadge +
         (!flags.bauble && !karmaBadge ? " \x3cspan class='sub'>No flagged reward\x3c/span>" : "");
     }
 
@@ -59,8 +61,8 @@
         new Date(end).toISOString().slice(0, 16).replace("T", " ") + " UTC";
       return "\x3cdiv class='tele-tile' style='min-width:0'>" +
         "\x3cdiv class='tele-label'>" + escapeHtml(label) + " · Map rewards week " + escapeHtml(String(mbrpWeek)) + "\x3c/div>" +
-        maps.map(function (map) {
-          return "\x3cdiv style='margin-top:6px;overflow-wrap:anywhere'>\x3cstrong>" + escapeHtml(map) + "\x3c/strong>: " + riftOverlapForMap(map, mbrpWeek, ranked) + "\x3c/div>";
+        maps.map(function (map, index) {
+          return "\x3cdiv style='margin-top:6px;overflow-wrap:anywhere'>\x3cstrong>" + escapeHtml(map) + "\x3c/strong>: " + riftOverlapForMap(map, mbrpWeek, ranked, index) + "\x3c/div>";
         }).join("") + "\x3c/div>";
     }
 
