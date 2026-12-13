@@ -7,12 +7,14 @@
    Moved from the old single-file index.html, lines 19120-19302.
    ============================================================================ */
     function bootDepository() {
+      var bootAccountRevision = shellAccountRevision;
       evaluateCspAllowlist();
       applyRouteFromUrlHash(true);
       applyDynamicGw2ThemeAndBackground(true);
       setTimeout(function () { syncLiveModuleStatuses(false); }, 150);
       setTimeout(function () { syncFestivalsAndEventsLive(false); }, 400);
       loadAccountProfilesIndexedDb().then(function (idbProfiles) {
+        if (bootAccountRevision !== shellAccountRevision || SafeStore.get("tylex_gw2_key_wiped_v1") === "1") return;
         if (Array.isArray(idbProfiles) && idbProfiles.length > 0) {
           idbProfiles.forEach(function (pr) {
             if (pr && pr.name && TOKEN_RE.test(String(pr.key || "").trim())) {
@@ -95,11 +97,11 @@
           state.pinUnlocks = mergePinUnlockMaps(state.pinUnlocks, idbUnlocks);
           SafeStore.set("tylex_dep_pin_unlocks_v1", JSON.stringify(state.pinUnlocks));
         }
-        if ((!state.apiKey || !TOKEN_RE.test(state.apiKey)) && TOKEN_RE.test(idbKey)) {
+        if (bootAccountRevision === shellAccountRevision && SafeStore.get("tylex_gw2_key_wiped_v1") !== "1" && (!state.apiKey || !TOKEN_RE.test(state.apiKey)) && TOKEN_RE.test(idbKey)) {
           state.apiKey = idbKey;
           SafeStore.set("tylex_gw2_api_key", idbKey);
           SafeStore.set("gw2_api_key", idbKey);
-        } else if (state.apiKey && TOKEN_RE.test(state.apiKey)) {
+        } else if (bootAccountRevision === shellAccountRevision && state.apiKey && TOKEN_RE.test(state.apiKey)) {
           SafeStore.set("tylex_gw2_api_key", state.apiKey);
           SafeStore.set("gw2_api_key", state.apiKey);
           saveKeyIndexedDb(state.apiKey);

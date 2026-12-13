@@ -188,6 +188,7 @@
       var hit = (state.savedAccounts || []).find(function (x) { return x && String(x.name || "").toLowerCase() === low; });
       if (!hit || !TOKEN_RE.test(String(hit.key || "").trim())) return;
       state.apiKey = hit.key;
+      SafeStore.remove("tylex_gw2_key_wiped_v1");
       state.account = null;
       state.tokenInfo = null;
       state.wallet = [];
@@ -219,6 +220,7 @@
       SafeStore.set("tylex_gw2_api_key", hit.key);
       SafeStore.set("gw2_api_key", hit.key);
       saveKeyIndexedDb(hit.key);
+      notifyShellAccount(false);
       invalidateChromeCache();
       syncBuildAndAccount(true);
       showToast("Switching vault to " + hit.name + "...");

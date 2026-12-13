@@ -23,6 +23,10 @@
         ev.preventDefault();
       }
       var act = el.getAttribute("data-action");
+      if (act === "open-shell-popout") { openShellPopout(); return; }
+      if (act === "send-shell-view") { sendShellNavigation(); return; }
+      if (act === "toggle-shell-follow") { toggleShellFollow(); return; }
+      if (act === "shell-back-to-main") { shellBackToMain(); return; }
       var idx = Number(el.getAttribute("data-idx"));
       if (act === "go-apps-home" && state.suppressClick) { state.suppressClick = false; return; }
       if (act === "close-modal") { closeModal(); return; }
@@ -128,9 +132,11 @@
         var altKv = altInp ? altInp.value.trim() : "";
         if (!TOKEN_RE.test(altKv)) { showToast("Please enter a valid 72-character GW2 API key."); return; }
         state.apiKey = altKv;
+        SafeStore.remove("tylex_gw2_key_wiped_v1");
         SafeStore.set("tylex_gw2_api_key", altKv);
         SafeStore.set("gw2_api_key", altKv);
         saveKeyIndexedDb(altKv);
+        notifyShellAccount(false);
         closeModal();
         syncBuildAndAccount(true);
         showToast("Syncing alt account key...");
@@ -1418,7 +1424,8 @@
         var inp = document.getElementById("vaultApiKeyInput");
         var kv = inp ? inp.value.trim() : "";
         if (!TOKEN_RE.test(kv)) { openModal("Invalid GW2 API Key", "\x3cp>Please enter a valid 72-character GW2 API key.\x3c/p>"); return; }
-        state.apiKey = kv; SafeStore.set("tylex_gw2_api_key", kv); SafeStore.set("gw2_api_key", kv); saveKeyIndexedDb(kv);
+        state.apiKey = kv; SafeStore.remove("tylex_gw2_key_wiped_v1"); SafeStore.set("tylex_gw2_api_key", kv); SafeStore.set("gw2_api_key", kv); saveKeyIndexedDb(kv);
+        notifyShellAccount(false);
         if (inp) inp.value = "";
         syncBuildAndAccount(true);
         return;
@@ -1430,9 +1437,11 @@
         state.savedAccounts = [];
         homeQolState.wizardsVault.daily = null; homeQolState.wizardsVault.weekly = null; homeQolState.wizardsVault.special = null;
         homeQolState.dailyCrafting.craftedIds = []; homeQolState.dailyWorldBosses = []; homeQolState.dailyMapChests = [];
+        SafeStore.set("tylex_gw2_key_wiped_v1", "1");
         SafeStore.remove("tylex_gw2_api_key"); SafeStore.remove("gw2_api_key"); SafeStore.remove("tylex_gw2_saved_accounts_v2");
         try { if (window.sessionStorage) window.sessionStorage.clear(); } catch (e) {}
         purgeKeyIndexedDb();
+        notifyShellAccount(true);
         invalidateChromeCache();
         renderAll(true); showToast("All API keys & saved alt profiles wiped from browser storage."); return;
       }

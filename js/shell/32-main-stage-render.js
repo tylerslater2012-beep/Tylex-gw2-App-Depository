@@ -8,6 +8,7 @@
    ============================================================================ */
     var __renderStageRafId = 0;
     function renderMainStage(immediate) {
+      noteShellNavigation();
       if (immediate === true) {
         if (__renderStageRafId) {
           cancelAnimationFrame(__renderStageRafId);

@@ -70,6 +70,7 @@
     "41-theme-engine.js",
     "42-boot.js",
     "43-contact-support.js",
+    "43b-window-sync.js",
     "44-start.js"
   ];
 

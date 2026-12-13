@@ -9,6 +9,7 @@
     /* Live GW2 Account & Deep Inventory Sync (Staggered: 30s Lightweight / 5m Deep) */
     function syncDeepAccountData() {
       var key = (state.apiKey || "").trim();
+      var accountRevision = shellAccountRevision;
       if (!TOKEN_RE.test(key) || state.apiSyncing) return;
       state.apiSyncing = true;
       state.lastDeepSyncAt = Date.now();
@@ -49,6 +50,7 @@
           sArr("/account/homestead/decorations"), sArr("/account/homestead/glyphs"),
           ensureWikiGemStorePrices()
         ]).then(function (ur) {
+          if (accountRevision !== shellAccountRevision || key !== (state.apiKey || "").trim()) return;
           state.homesteadDecorations = Array.isArray(ur[15]) ? ur[15] : [];
           state.homesteadGlyphs = Array.isArray(ur[16]) ? ur[16] : [];
           state.pvpStats = ur[0] || null;
@@ -79,6 +81,7 @@
                 .then(function (gr) { return gr.ok ? gr.json() : { id: gid, name: "Guild (" + gid + ")" }; })
                 .catch(function () { return { id: gid, name: "Guild (" + gid + ")" }; });
             })).then(function (gList) {
+              if (accountRevision !== shellAccountRevision || key !== (state.apiKey || "").trim()) return;
               state.guildDetailsList = gList || [];
               if (state.viewMode === "api-page") renderMainStage();
             }).catch(function () {});
@@ -250,6 +253,7 @@
           return fetchSellPage(0, []);
         })()
       ]).then(function (res) {
+        if (accountRevision !== shellAccountRevision || key !== (state.apiKey || "").trim()) return;
         state.characterInventories = Array.isArray(res[1]) ? res[1] : [];
         if (state.characterInventories.length > 0) state.characters = state.characterInventories.map(function (c) { return c.name || ""; }).filter(Boolean);
         state.bankItems = Array.isArray(res[2]) ? res[2] : [];
@@ -352,6 +356,7 @@
             }).catch(function () { return { items: acc }; });
           }
           fetchBuyPage(0, []).then(function (bRes) {
+            if (accountRevision !== shellAccountRevision || key !== (state.apiKey || "").trim()) return;
             state.bltcCurrentBuys = (bRes && Array.isArray(bRes.items)) ? bRes.items : [];
             var bIds = [];
             state.bltcCurrentBuys.forEach(function (bx) {
@@ -414,6 +419,7 @@
             state.achFailedChunks += 1;
           });
         }).then(function (achList) {
+          if (accountRevision !== shellAccountRevision || key !== (state.apiKey || "").trim()) return;
           var addedNewAch = false;
           (achList || []).forEach(function (ac) {
             if (ac && ac.id) {
@@ -438,6 +444,7 @@
     }
 
     function syncBuildAndAccount(forceDeep) {
+      var accountRevision = shellAccountRevision;
       var buildBadge = document.getElementById("buildBadge");
       if (buildBadge) buildBadge.classList.toggle("hidden", !(isOwner() && state.adminMode));
       fetchWithTimeout(API_BASE + "/build", {}, 7500)
@@ -469,6 +476,7 @@
         fetchWithTimeout(API_BASE + "/characters" + qTok, {}, 8500).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }),
         fetchWithTimeout(API_BASE + "/commerce/exchange/gems?quantity=100", {}, 7500).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
       ]).then(function (res) {
+        if (accountRevision !== shellAccountRevision || key !== (state.apiKey || "").trim()) return;
         if (res[4]) {
           var rawCpg = Number(res[4].coins_per_gem || 0);
           var rawQty = Number(res[4].quantity || 0);
