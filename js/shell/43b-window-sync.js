@@ -7,6 +7,7 @@
     var shellAccountRevision = 0;
     var shellSyncEmbedded = window.self !== window.top;
     var shellParentWindow = null;
+    var shellMainSenderId = "";
     try {
       if (!shellSyncEmbedded && window.opener && window.opener.location.origin === window.location.origin) shellParentWindow = window.opener;
     } catch (e) {}
@@ -56,7 +57,10 @@
     function sendShellNavigation(explicit) {
       var bridge = shellSyncBridge();
       var snapshot = shellNavigationSnapshot();
-      if (bridge && snapshot && !shellSyncPopup && shellPopoutWindow && !shellPopoutWindow.closed) bridge.broadcast("NAV_SWITCH", snapshot);
+      if (bridge && snapshot && !shellSyncPopup && shellPopoutWindow && !shellPopoutWindow.closed) {
+        if (explicit !== false) snapshot.explicit = true;
+        bridge.broadcast("NAV_SWITCH", snapshot);
+      }
       else if (explicit !== false) showToast("No second screen is available for this view.");
     }
 
@@ -192,7 +196,14 @@
       bridge.onSync(function (event) {
         var type = event.type;
         var data = event.payload;
+        var openerId = shellSyncPopup && typeof bridge.getSyncOpenerId === "function"
+          ? bridge.getSyncOpenerId()
+          : "";
+        if (shellSyncPopup && (!openerId || event.from !== openerId)) return;
         if (type === "WINDOW_ROLE") {
+          if (shellSyncPopup && data.role === "main" && !shellMainSenderId) {
+            shellMainSenderId = event.from;
+          }
           var isNew = !shellSyncPeers[event.from];
           shellSyncPeers[event.from] = data;
           if (isNew) {
@@ -204,7 +215,10 @@
           }
         }
         if (type === "NAV_SWITCH" && shellSyncPeers[event.from] &&
-            (shellSyncPopup ? shellSyncPeers[event.from].role === "main" : shellSyncPeers[event.from].role === "popout")) applyShellNavigation(data);
+            (shellSyncPopup
+              ? event.from === shellMainSenderId && shellSyncPeers[event.from].role === "main" &&
+                (data.explicit === true || bridge.isSyncFollowing())
+              : shellSyncPeers[event.from].role === "popout")) applyShellNavigation(data);
         if (type === "API_KEY_SYNC") applyShellAccountChange(data);
         if (type === "THEME_SYNC") applyShellTheme(data);
       });

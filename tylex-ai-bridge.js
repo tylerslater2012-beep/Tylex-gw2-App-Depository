@@ -57,6 +57,7 @@
     syncPendingHellos: Object.create(null),
     syncPopups: [],
     syncOpener: null,
+    syncOpenerId: '',
     syncMessagingReady: false
   };
 
@@ -783,15 +784,18 @@
     }
     if (type === 'NAV_SWITCH') {
       var navKeys = Object.keys(data || {});
-      if (!isRecord(data) || (navKeys.length !== 1 && navKeys.length !== 2) ||
+      if (!isRecord(data) || navKeys.some(function (key) {
+            return key !== 'target' && key !== 'subTab' && key !== 'explicit';
+          }) ||
           !Object.prototype.hasOwnProperty.call(data, 'target') ||
-          navKeys.some(function (key) { return key !== 'target' && key !== 'subTab'; }) ||
           !isValidSyncTarget(data.target) ||
           (Object.prototype.hasOwnProperty.call(data, 'subTab') &&
-            (typeof data.subTab !== 'string' || SYNC_SUBTABS.indexOf(data.subTab) === -1))) return null;
-      return Object.prototype.hasOwnProperty.call(data, 'subTab')
-        ? { target: data.target, subTab: data.subTab }
-        : { target: data.target };
+            (typeof data.subTab !== 'string' || SYNC_SUBTABS.indexOf(data.subTab) === -1)) ||
+          (Object.prototype.hasOwnProperty.call(data, 'explicit') && data.explicit !== true)) return null;
+      var navData = { target: data.target };
+      if (Object.prototype.hasOwnProperty.call(data, 'subTab')) navData.subTab = data.subTab;
+      if (Object.prototype.hasOwnProperty.call(data, 'explicit')) navData.explicit = true;
+      return navData;
     }
     if (type === 'API_KEY_SYNC') {
       return hasExactKeys(data, ['updatedAt', 'cleared']) &&
@@ -1023,6 +1027,10 @@
   function emitSyncEnvelope(message, source, transport) {
     if (!isSyncEnvelope(message, transport)) return;
     var senderId = message.from || senderFromSyncMessageId(message.id);
+    if (message.type === 'DEP_SYNC_HELLO' && source &&
+        source === getSameOriginSyncOpener()) {
+      runtimeState.syncOpenerId = senderId;
+    }
     if (senderId === getSyncSenderId() ||
         runtimeState.syncSeenIds[message.id] ||
         (message.targetId && message.targetId !== getSyncSenderId())) return;
@@ -1215,6 +1223,11 @@
 
   function isSyncFollowing() {
     return runtimeState.syncFollow === true;
+  }
+
+  function getSyncOpenerId() {
+    ensureSyncMessaging();
+    return runtimeState.syncOpenerId;
   }
 
   function getTrustedParentOrigin() {
@@ -1426,6 +1439,7 @@
     onSync: onSync,
     setSyncFollow: setSyncFollow,
     isSyncFollowing: isSyncFollowing,
+    getSyncOpenerId: getSyncOpenerId,
     mountHelpWidget: mountHelpWidget
   });
 if (root.TylexFreshCache && typeof root.TylexFreshCache.attachToBridge === "function") root.TylexFreshCache.attachToBridge(TylexAI);

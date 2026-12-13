@@ -112,6 +112,7 @@ function validPayloads() {
       mapId: 1, floor: 1, waypoint: '[&BNQCAAA=]'
     }],
     ['NAV_SWITCH', { target: 'home' }],
+    ['NAV_SWITCH', { target: 'home', explicit: true }],
     ['NAV_SWITCH', { target: 'app:tyria-interactive-map', subTab: 'overview' }],
     ['WINDOW_ROLE', { role: 'popout', label: 'follow-off' }]
   ];
@@ -134,6 +135,9 @@ test('secure bus uses a separate channel and accepts only documented payload sch
 
   assert.equal(ai.broadcast('WAYPOINT_COPY', { chatCode: '[&BNQCAAA=]', label: 'token=secret' }), false);
   assert.equal(ai.broadcast('NAV_SWITCH', { target: 'app:unknown-module' }), false);
+  assert.equal(ai.broadcast('NAV_SWITCH', { target: 'home', explicit: 'yes' }), false);
+  assert.equal(ai.broadcast('NAV_SWITCH', { target: 'home', explicit: false }), false);
+  assert.equal(ai.broadcast('NAV_SWITCH', { target: 'home', extra: true }), false);
   assert.equal(ai.broadcast('THEME_SYNC', { theme: 'unknown', mode: 'auto', bgOpacity: 0.5 }), false);
   assert.equal(ai.broadcast('API_KEY_SYNC', { updatedAt: Date.now(), cleared: false, token: 'secret' }), false);
   assert.equal(ai.broadcast('SESSION_STOP', null), false);
@@ -289,7 +293,7 @@ test('independent tabs establish peers over BroadcastChannel for late subscriber
   for (const [type] of validPayloads()) assert.ok(receivedTypes.has(type), type);
   assert.equal(firstAi.broadcast('NAV_SWITCH', { target: 'events' }), true);
   const navEvents = received.filter((event) => event.type === 'NAV_SWITCH');
-  assert.equal(navEvents.length, 3);
+  assert.equal(navEvents.length, 4);
   assert.equal(navEvents[navEvents.length - 1].payload.target, 'events');
 });
 
@@ -329,6 +333,8 @@ test('late popup retries its private handshake and closed popups stop receiving'
   assert.ok(sendsToChild > sentBeforeLoad);
   assert.equal(parentAi.broadcast('NAV_SWITCH', { target: 'home' }), true);
   assert.equal(received.filter((event) => event.type === 'NAV_SWITCH').length, 1);
+  parentAi.broadcast('WINDOW_ROLE', { role: 'main', label: 'main' });
+  assert.equal(childAi.getSyncOpenerId(), received.find((event) => event.type === 'WINDOW_ROLE').from);
 
   childHandle.closed = true;
   const sentBeforeClosedBroadcast = sendsToChild;
