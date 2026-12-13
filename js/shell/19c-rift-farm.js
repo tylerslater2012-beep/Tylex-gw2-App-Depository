@@ -17,6 +17,11 @@
       "Iron Marches", "Mount Maelstrom", "Malchor's Leap", "Fireheart Rise",
       "Cursed Shore", "Timberline Falls"
     ];
+    var RIFT_KARMIC_RETRIBUTION_MAPS = {
+      "Domain of Istan": "Season 4", "Sandswept Isles": "Season 4", "Domain of Kourna": "Season 4",
+      "Jahai Bluffs": "Season 4", "Thunderhead Peaks": "Season 4", "Dragonfall": "Season 4",
+      "Ember Bay": "Season 3", "Bitterfrost Frontier": "Season 3", "Siren's Landing": "Season 3"
+    };
 
     function getRiftWeekStart(nowMs) {
       return RIFT_WEEK_ANCHOR_MS + Math.floor((nowMs - RIFT_WEEK_ANCHOR_MS) / WEEK_MS) * WEEK_MS;
@@ -30,20 +35,21 @@
     function riftOverlapForMap(map, mbrpWeek, ranked) {
       var track = (state.mbrp.weeks[mbrpWeek] || []).find(function (entry) { return entry.zone === map; });
       var zone = ranked.find(function (entry) { return entry.zone === map; });
+      var karmaBadge = Object.prototype.hasOwnProperty.call(RIFT_KARMIC_RETRIBUTION_MAPS, map)
+        ? " \x3cspan class='badge badge-ok'>KARMA MAP · LW " + escapeHtml(RIFT_KARMIC_RETRIBUTION_MAPS[map]) + "\x3c/span>" : "";
       if (!track || !zone) {
-        return "\x3cspan class='sub'>" + (RIFT_CORE_TRACK_MAPS.indexOf(map) === -1 ? "No Pact Scout track" : "Track unavailable — refresh map rewards") + "\x3c/span>";
+        return "\x3cspan class='sub'>" + (RIFT_CORE_TRACK_MAPS.indexOf(map) === -1 ? "No Pact Scout track" : "Track unavailable — refresh map rewards") + "\x3c/span>" + karmaBadge;
       }
-      var flags = { bauble: 0, karma: 0 };
+      var flags = { bauble: 0 };
       (track.items || []).forEach(function (item) {
         var name = String(item.name || "");
         if (/shiny bauble/i.test(name)) flags.bauble += Number(item.qty) || 0;
-        if (name.toLowerCase() === "karmic retribution") flags.karma += Number(item.qty) || 0;
       });
       return "\x3cspan>" + escapeHtml(formatGold(zone.totalCopper)) + " / 40 mats net\x3c/span>" +
         (zone.unresolvedItemsCount ? " \x3cspan class='sub'>(some item IDs unresolved)\x3c/span>" : "") +
         (flags.bauble ? " \x3cspan class='badge badge-ok'>BAUBLE x RIFT · " + escapeHtml(String(flags.bauble)) + "\x3c/span>" : "") +
-        (flags.karma ? " \x3cspan class='badge badge-ok'>KARMA x RIFT · " + escapeHtml(String(flags.karma)) + "\x3c/span>" : "") +
-        (!flags.bauble && !flags.karma ? " \x3cspan class='sub'>No flagged reward\x3c/span>" : "");
+        karmaBadge +
+        (!flags.bauble && !karmaBadge ? " \x3cspan class='sub'>No flagged reward\x3c/span>" : "");
     }
 
     function renderRiftOverlapPeriod(start, end, maps) {
@@ -92,7 +98,8 @@
         "\x3ctr>\x3ctd>T2\x3c/td>\x3ctd>4 Masterwork (1 opener + 3 overcharge)\x3c/td>\x3ctd>20 Masterwork, 10 Rare\x3c/td>\x3c/tr>" +
         "\x3ctr>\x3ctd>T3\x3c/td>\x3ctd>6 Rare (1 opener + 5 overcharge)\x3c/td>\x3ctd>20 Masterwork, 40 Rare\x3c/td>\x3c/tr>\x3c/tbody>\x3c/table>\x3c/div>" +
         "\x3cdiv class='sub'>Weekly achievements award Rift Extractions: each contains two drops of 4–8 Fine, Masterwork or Rare essence, per wiki.\x3c/div>" +
-        "\x3ch3>Rift + map reward overlap\x3c/h3>\x3cdiv class='sub'>Rifts reset Monday 00:00 UTC; Core Tyria map rewards reset Thursday 20:00 UTC. Each rift week therefore overlaps two map-reward weeks. Net profit uses the selected Map Bonus Profit price mode and available prices for 40 materials; incomplete prices can understate it.\x3c/div>";
+        "\x3ch3>Rift + map reward overlap\x3c/h3>\x3cdiv class='sub'>KARMA MAP = Karmic Retribution can be unlocked there (Volatile Magic vendor; Season 4 tier 3 drops 50/100/200 karma consumables, per wiki). The Shiny Bauble flag is still checked live against Map Bonus tracks.\x3c/div>" +
+        "\x3cdiv class='sub'>Rifts reset Monday 00:00 UTC; Core Tyria map rewards reset Thursday 20:00 UTC. Each rift week therefore overlaps two map-reward weeks. Net profit uses the selected Map Bonus Profit price mode and available prices for 40 materials; incomplete prices can understate it.\x3c/div>";
 
       if (!state.mbrp.weeks) {
         html += "\x3cdiv class='attach-banner'>\x3cspan class='sub'>" + escapeHtml(state.mbrp.error || "Sync map rewards to see live overlap and profit.") + "\x3c/span>\x3cbutton type='button' class='btn btn-gold' data-action='sync-mbrp'>" + (state.mbrp.loading ? "Syncing..." : "Sync Map Bonus Profit") + "\x3c/button>\x3c/div>";
