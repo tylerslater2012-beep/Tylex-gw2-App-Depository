@@ -1306,7 +1306,8 @@
 
       function __tylexResolveTargetOrigin(targetWin, explicitOrigin) {
         try {
-          if (typeof explicitOrigin === "string" && /^https?:\/\//i.test(explicitOrigin)) {
+          if (typeof explicitOrigin === "string" &&
+              (explicitOrigin.indexOf("https://") === 0 || explicitOrigin.indexOf("http://") === 0)) {
             var explicitUrl = new URL(explicitOrigin, window.location.href);
             if (explicitUrl.protocol === "https:" || explicitUrl.protocol === "http:") return explicitUrl.origin;
           }
@@ -1320,13 +1321,28 @@
       function __tylexPostSafe(targetWin, payload, explicitOrigin) {
         if (!targetWin || typeof targetWin.postMessage !== "function") return false;
         var targetOrigin = __tylexResolveTargetOrigin(targetWin, explicitOrigin);
-        if (!targetOrigin) return false;
-        try {
-          targetWin.postMessage(payload, targetOrigin);
-          return true;
-        } catch (e) {
-          return false;
+        if (targetOrigin) {
+          try {
+            targetWin.postMessage(payload, targetOrigin);
+            return true;
+          } catch (e) {
+            return false;
+          }
         }
+        if (targetWin !== window.parent || targetWin === window) return false;
+        var fallbackOrigins = [
+          "https://tylexgw2depository.com",
+          "https://www.tylexgw2depository.com",
+          "https://tylerslater2012-beep.github.io"
+        ];
+        var posted = false;
+        for (var i = 0; i < fallbackOrigins.length; i += 1) {
+          try {
+            targetWin.postMessage(payload, fallbackOrigins[i]);
+            posted = true;
+          } catch (e2) {}
+        }
+        return posted;
       }
 
       function postToParentShell(msgObj) {

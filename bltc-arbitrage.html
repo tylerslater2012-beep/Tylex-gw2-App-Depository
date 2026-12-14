@@ -1460,15 +1460,36 @@ function postDepositoryMessage(payload) {
           if (!window.parent || window.parent === window) return false;
           var targetOrigin = "";
           try {
-            targetOrigin = window.parent.location.origin;
+            var parentOrigin = window.parent.location.origin;
+            if (parentOrigin && parentOrigin !== "null") {
+              var parentUrl = new URL(parentOrigin);
+              if (parentUrl.protocol === "https:" || parentUrl.protocol === "http:") {
+                targetOrigin = parentUrl.origin;
+              }
+            }
           } catch (e) {}
           if ((!targetOrigin || targetOrigin === "null") && document.referrer) {
-            targetOrigin = new URL(document.referrer).origin;
+            try {
+              var referrerUrl = new URL(document.referrer);
+              if (referrerUrl.protocol === "https:" || referrerUrl.protocol === "http:") {
+                targetOrigin = referrerUrl.origin;
+              }
+            } catch (e2) {}
           }
-          if (!/^https?:\/\//.test(targetOrigin)) return false;
-          window.parent.postMessage(payload, targetOrigin);
-          return true;
-        } catch (e2) {
+          var targetOrigins = targetOrigin ? [targetOrigin] : [
+            "https://tylexgw2depository.com",
+            "https://www.tylexgw2depository.com",
+            "https://tylerslater2012-beep.github.io"
+          ];
+          var posted = false;
+          for (var i = 0; i < targetOrigins.length; i += 1) {
+            try {
+              window.parent.postMessage(payload, targetOrigins[i]);
+              posted = true;
+            } catch (e3) {}
+          }
+          return posted;
+        } catch (e4) {
           return false;
         }
       }

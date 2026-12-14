@@ -681,25 +681,39 @@
   <div id="toastBox" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-function resolveSafePostMessageOrigin() {
+function postToShellWindow(targetWindow, payload) {
+  if (!targetWindow || targetWindow === window) return false;
+  var targetOrigin = "";
   try {
-    if (window.parent && window.parent !== window) {
-      var parentOrigin = window.parent.location.origin;
-      if (parentOrigin && parentOrigin !== "null") return parentOrigin;
+    var parentOrigin = targetWindow.location.origin;
+    if (parentOrigin && parentOrigin !== "null") {
+      var parentUrl = new URL(parentOrigin);
+      if (parentUrl.protocol === "https:" || parentUrl.protocol === "http:") {
+        targetOrigin = parentUrl.origin;
+      }
     }
   } catch (e) {}
-  try {
-    if (document.referrer) {
-      var referrerOrigin = new URL(document.referrer).origin;
-      if (referrerOrigin && referrerOrigin !== "null") return referrerOrigin;
-    }
-  } catch (e2) {}
-  try {
-    if (window.location && window.location.origin && window.location.origin !== "null") {
-      return window.location.origin;
-    }
-  } catch (e3) {}
-  return "https://tylexgw2depository.com";
+  if (!targetOrigin && document.referrer) {
+    try {
+      var referrerUrl = new URL(document.referrer);
+      if (referrerUrl.protocol === "https:" || referrerUrl.protocol === "http:") {
+        targetOrigin = referrerUrl.origin;
+      }
+    } catch (e2) {}
+  }
+  var targetOrigins = targetOrigin ? [targetOrigin] : [
+    "https://tylexgw2depository.com",
+    "https://www.tylexgw2depository.com",
+    "https://tylerslater2012-beep.github.io"
+  ];
+  var posted = false;
+  for (var i = 0; i < targetOrigins.length; i += 1) {
+    try {
+      targetWindow.postMessage(payload, targetOrigins[i]);
+      posted = true;
+    } catch (e3) {}
+  }
+  return posted;
 }
 
     (function () {
@@ -2513,8 +2527,8 @@ function resolveSafePostMessageOrigin() {
 
       function requestParentHandshake() {
         var msg = { type: "TYLEX_REQUEST_BRIDGE", app: "builds-generator-mists-bible", version: "3.27.1" };
-        try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, resolveSafePostMessageOrigin()); } catch (e) {}
-        try { if (window.top && window.top !== window) window.top.postMessage(msg, resolveSafePostMessageOrigin()); } catch (e2) {}
+        try { if (window.parent && window.parent !== window) postToShellWindow(window.parent, msg); } catch (e) {}
+        try { if (window.top && window.top !== window && window.top !== window.parent) postToShellWindow(window.top, msg); } catch (e2) {}
         try {
           if (window.BroadcastChannel) {
             var bc = new window.BroadcastChannel("tylex_depository_mesh");
@@ -2587,7 +2601,7 @@ function resolveSafePostMessageOrigin() {
 
         try {
           if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ type: "TYLEX_AI_REQUEST", payload: payload }, resolveSafePostMessageOrigin());
+            postToShellWindow(window.parent, { type: "TYLEX_AI_REQUEST", payload: payload });
           }
         } catch (eRel) {}
 
@@ -4160,9 +4174,9 @@ function resolveSafePostMessageOrigin() {
         } else if (act === "broadcast-squad") {
           try {
             if (window.parent && window.parent !== window) {
-              window.parent.postMessage({ type: "TYLEX_SQUAD_AUDIT", slots: [
+              postToShellWindow(window.parent, { type: "TYLEX_SQUAD_AUDIT", slots: [
                 $("sqSlot1").value, $("sqSlot2").value, $("sqSlot3").value, $("sqSlot4").value, $("sqSlot5").value
-              ] }, resolveSafePostMessageOrigin());
+              ] });
             }
           } catch (eSq) {}
           toast("Broadcasted 5-Man Subgroup Comp to Depository Mesh!");
