@@ -1455,6 +1455,45 @@ function postDepositoryMessage(payload) {
       function lt(a, b) { return !(a >= b); }
       function lte(a, b) { return !(a > b); }
 
+      function postDepositoryMessage(payload) {
+        try {
+          if (!window.parent || window.parent === window) return false;
+          var targetOrigin = "";
+          try {
+            var parentOrigin = window.parent.location.origin;
+            if (parentOrigin && parentOrigin !== "null") {
+              var parentUrl = new URL(parentOrigin);
+              if (parentUrl.protocol === "https:" || parentUrl.protocol === "http:") {
+                targetOrigin = parentUrl.origin;
+              }
+            }
+          } catch (e) {}
+          if ((!targetOrigin || targetOrigin === "null") && document.referrer) {
+            try {
+              var referrerUrl = new URL(document.referrer);
+              if (referrerUrl.protocol === "https:" || referrerUrl.protocol === "http:") {
+                targetOrigin = referrerUrl.origin;
+              }
+            } catch (e2) {}
+          }
+          var targetOrigins = targetOrigin ? [targetOrigin] : [
+            "https://tylexgw2depository.com",
+            "https://www.tylexgw2depository.com",
+            "https://tylerslater2012-beep.github.io"
+          ];
+          var posted = false;
+          for (var i = 0; i < targetOrigins.length; i += 1) {
+            try {
+              window.parent.postMessage(payload, targetOrigins[i]);
+              posted = true;
+            } catch (e3) {}
+          }
+          return posted;
+        } catch (e4) {
+          return false;
+        }
+      }
+
       function showRuntimeError(msg) {
         var box = document.getElementById("bltc-runtime-error");
         var txt = document.getElementById("bltcRuntimeErrorText");
@@ -2932,7 +2971,7 @@ function postDepositoryMessage(payload) {
         }
         try {
           if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ type: "TYLEX_REQUEST_TOKEN", appId: "bltc-arl" }, "*");
+            postDepositoryMessage({ type: "TYLEX_REQUEST_TOKEN", appId: "bltc-arl" });
           }
         } catch (e) {}
         return false;
@@ -4952,9 +4991,9 @@ function postDepositoryMessage(payload) {
 
         try {
           if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ type: "BLTC_MODULE_READY", appId: "bltc-arl", version: state.version }, "*");
-            window.parent.postMessage({ type: "TYLEX_REQUEST_TOKEN", appId: "bltc-arl" }, "*");
-            window.parent.postMessage({ type: "TYLEX_REQUEST_THEME", appId: "bltc-arl" }, "*");
+            postDepositoryMessage({ type: "BLTC_MODULE_READY", appId: "bltc-arl", version: state.version });
+            postDepositoryMessage({ type: "TYLEX_REQUEST_TOKEN", appId: "bltc-arl" });
+            postDepositoryMessage({ type: "TYLEX_REQUEST_THEME", appId: "bltc-arl" });
           }
         } catch (e) {}
 
