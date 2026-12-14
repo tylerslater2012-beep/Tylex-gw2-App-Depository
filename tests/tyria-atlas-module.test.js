@@ -93,37 +93,99 @@ test('Atlas repo payload fetch leaves the crafter exclusion in place', () => {
   assert.doesNotMatch(canFetch[1], /tyria-atlas\.html/);
 });
 
-function loadAppsWith(saved, bundledApps) {
-  const store = { tylex_dep_apps_v6: JSON.stringify(saved) };
-  const hash = fs.readFileSync(path.join(root, 'js/shell/03-hash-utils.js'), 'utf8');
-  const cmp = hash.slice(hash.indexOf('function compareModuleSemver'), hash.indexOf('/* Utility Helpers */'));
-  const code = cmp + registry + '\nloadApps();';
-  return vm.runInNewContext(code, {
-    SafeStore: { get: (k) => (k in store ? store[k] : null), set: (k, v) => { store[k] = v; } },
-    BUNDLED_CONFIG: bundledApps ? { apps: bundledApps } : {},
-    OWNER_ACCOUNT: 'owner'
-  });
-}
-
-test('saved list with the retired map fileHint migrates only that field', () => {
-  const old = {
-    id: 'tyria-interactive-map', name: 'Custom name', fileVersion: 'v1.2.2',
-    accessMode: 'pin', fileHint: 'tyria-interactive-map.html',
-    pinHash: 'h', pinSalt: 's', pinVersion: 3, pinHint: 'hint'
+test('loadApps migrates only the retired Atlas hint and preserves saved access fields', () => {
+  const savedMap = {
+    id: 'tyria-interactive-map',
+    name: 'Saved map label',
+    fileVersion: 'v1.2.2',
+    fileHint: 'tyria-interactive-map.html',
+    description: 'Saved map description',
+    accessMode: 'pin',
+    pinHash: 'saved-hash',
+    pinSalt: 'saved-salt',
+    pinVersion: 4,
+    pinHint: 'saved hint',
+    whitelist: ['saved-account']
   };
-  const other = { id: 'bltc-arb-terminal', name: 'B', fileVersion: 'v2.0.0', accessMode: 'whitelist', fileHint: 'bltc-arbitrage.html' };
-  const apps = loadAppsWith([old, other]);
-  const map = apps.find((a) => a.id === 'tyria-interactive-map');
+  const unrelatedApp = {
+    id: 'another-module',
+    name: 'Other module',
+    fileVersion: 'v1.0.0',
+    fileHint: 'tyria-interactive-map.html',
+    description: 'Other description',
+    accessMode: 'whitelist',
+    pinHash: 'other-hash',
+    pinSalt: 'other-salt',
+    pinVersion: 2,
+    pinHint: 'other hint',
+    whitelist: ['other-account']
+  };
+  const storage = {
+    tylex_dep_apps_v6: JSON.stringify([savedMap, unrelatedApp]),
+    tylex_dep_offered_defaults_v1: JSON.stringify([
+      'bltc-arb-terminal',
+      'fishing-tracker-full',
+      'tyria-interactive-map',
+      'tyria-item-crafter',
+      'ai-admin-console',
+      'builds-generator-mists-bible'
+    ])
+  };
+  const registryContext = {
+    BUNDLED_CONFIG: {},
+    SafeStore: { get: (key) => storage[key] || null },
+    compareModuleSemver: () => 0
+  };
+  vm.runInNewContext(registry, registryContext, { filename: '04-app-registry.js' });
+
+  const loaded = registryContext.loadApps();
+  const map = loaded.find(({ id }) => id === savedMap.id);
+  const other = loaded.find(({ id }) => id === unrelatedApp.id);
+
   assert.equal(map.fileHint, 'tyria-atlas.html');
-  assert.equal(map.name, 'Custom name');
-  assert.equal(map.accessMode, 'pin');
-  assert.deepEqual([map.pinHash, map.pinSalt, map.pinVersion, map.pinHint], ['h', 's', 3, 'hint']);
-  assert.equal(apps.find((a) => a.id === 'bltc-arb-terminal').fileHint, 'bltc-arbitrage.html');
+  for (const field of ['name', 'fileVersion', 'description', 'accessMode', 'pinHash', 'pinSalt', 'pinVersion', 'pinHint']) {
+    assert.equal(map[field], savedMap[field], field);
+    assert.equal(other[field], unrelatedApp[field], `unrelated ${field}`);
+  }
+  assert.deepEqual(Array.from(map.whitelist), savedMap.whitelist);
+  assert.deepEqual(Array.from(other.whitelist), unrelatedApp.whitelist);
+  assert.equal(other.fileHint, unrelatedApp.fileHint);
 });
 
-test('custom fileHint and bundled apps with the retired hint', () => {
-  const custom = { id: 'tyria-interactive-map', fileVersion: 'v1.2.2', fileHint: 'my-map.html' };
-  assert.equal(loadAppsWith([custom]).find((a) => a.id === 'tyria-interactive-map').fileHint, 'my-map.html');
-  const bundled = [{ id: 'tyria-interactive-map', fileVersion: 'v1.0.0', fileHint: 'tyria-interactive-map.html' }];
-  assert.equal(loadAppsWith(null, bundled).find((a) => a.id === 'tyria-interactive-map').fileHint, 'tyria-atlas.html');
+test('loadApps preserves a custom Atlas fileHint', () => {
+  const registryContext = {
+    BUNDLED_CONFIG: {},
+    SafeStore: {
+      get: (key) => key === 'tylex_dep_apps_v6'
+        ? JSON.stringify([{ id: 'tyria-interactive-map', fileHint: 'custom-atlas.html' }])
+        : JSON.stringify([
+          'bltc-arb-terminal',
+          'fishing-tracker-full',
+          'tyria-interactive-map',
+          'tyria-item-crafter',
+          'ai-admin-console',
+          'builds-generator-mists-bible'
+        ]),
+      set: () => {}
+    },
+    compareModuleSemver: () => 0
+  };
+  vm.runInNewContext(registry, registryContext, { filename: '04-app-registry.js' });
+
+  assert.equal(registryContext.loadApps()[0].fileHint, 'custom-atlas.html');
+});
+
+test('loadApps migrates the retired Atlas hint in bundled app defaults', () => {
+  const registryContext = {
+    BUNDLED_CONFIG: {},
+    SafeStore: { get: () => null },
+    compareModuleSemver: () => 0
+  };
+  vm.runInNewContext(registry, registryContext, { filename: '04-app-registry.js' });
+  const legacyBundleApps = JSON.parse(JSON.stringify(registryContext.DEFAULT_APPS));
+  legacyBundleApps.find(({ id }) => id === 'tyria-interactive-map').fileHint = 'tyria-interactive-map.html';
+  registryContext.BUNDLED_CONFIG = { apps: legacyBundleApps };
+
+  const loaded = registryContext.loadApps();
+  assert.equal(loaded.find(({ id }) => id === 'tyria-interactive-map').fileHint, 'tyria-atlas.html');
 });
