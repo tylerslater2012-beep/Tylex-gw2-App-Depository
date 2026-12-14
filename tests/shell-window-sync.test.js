@@ -9,21 +9,23 @@ const source = fs.readFileSync(
   'utf8'
 );
 
-function createShell(following = false) {
-  const openerId = 'opening-main';
+function createShell(following = false, popup = true) {
+  let openerId = 'opening-main';
+  const owned = Object.create(null);
   const applied = [];
   const sent = [];
   let onSync;
   const bridge = {
     broadcast(type, payload) { sent.push({ type, payload }); },
     getSyncOpenerId() { return openerId; },
+    getOwnedSyncPopout(id) { return owned[id] || null; },
     isSyncFollowing() { return following; },
     setSyncFollow(value) { following = value; return following; },
     onSync(handler) { onSync = handler; return function () {}; }
   };
   const fakeWindow = {
     location: {
-      href: 'https://tylexgw2depository.com/?tylex_sync_popup=1',
+      href: 'https://tylexgw2depository.com/' + (popup ? '?tylex_sync_popup=1' : ''),
       origin: 'https://tylexgw2depository.com'
     },
     opener: { location: { origin: 'https://tylexgw2depository.com' } },
@@ -78,6 +80,9 @@ function createShell(following = false) {
     applied,
     sent,
     receive(event) { onSync(event); },
+    own(id, handle) { owned[id] = handle; },
+    setOpener(id) { openerId = id; },
+    updateControls() { context.updateShellWindowControls(); },
     setFollowing(value) { following = value; },
     sendNavigation(explicit) {
       context.shellSyncPopup = false;
@@ -136,4 +141,30 @@ test('Send marks navigation explicit while automatic mirroring does not', () => 
     { type: 'NAV_SWITCH', payload: { target: 'home', explicit: true } },
     { type: 'NAV_SWITCH', payload: { target: 'home' } }
   ]);
+});
+
+test('Back to main navigates only the main that owns the pop-out', () => {
+  const owner = createShell(false, false);
+  const other = createShell(false, false);
+  owner.own('popup', { closed: false, location: { href: 'https://tylexgw2depository.com/?tylex_sync_popup=1' } });
+  for (const main of [owner, other]) {
+    main.receive(role('popup', 'popout'));
+    main.receive(navigation('popup', 'events'));
+  }
+  assert.deepEqual(owner.applied, ['go-events-page']);
+  assert.deepEqual(other.applied, []);
+});
+
+test('pop-out accepts the rebound opener and continues to ignore another main', () => {
+  const shell = createShell(true);
+  shell.receive(role('opening-main'));
+  shell.setOpener('reloaded-main');
+  shell.updateControls();
+  shell.receive(role('unrelated-main'));
+  shell.receive(navigation('unrelated-main', 'events'));
+  shell.receive(role('reloaded-main'));
+  shell.receive(navigation('opening-main', 'psna'));
+  shell.receive(navigation('reloaded-main', 'psna'));
+  assert.deepEqual(shell.applied, ['go-psna-page']);
+  assert.ok(shell.sent.some((event) => event.type === 'WINDOW_ROLE' && event.payload.role === 'popout'));
 });

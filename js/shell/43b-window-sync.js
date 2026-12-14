@@ -70,7 +70,8 @@
       var signature = JSON.stringify(snapshot);
       if (signature === shellSyncLastNavigation) return;
       shellSyncLastNavigation = signature;
-      var following = shellPopoutWindow && !shellPopoutWindow.closed && Object.keys(shellSyncPeers).some(function (id) { return shellSyncPeers[id].role === "popout" && shellSyncPeers[id].label === "follow-on"; });
+      var bridge = shellSyncBridge();
+      var following = shellPopoutWindow && !shellPopoutWindow.closed && bridge && typeof bridge.getOwnedSyncPopout === "function" && Object.keys(shellSyncPeers).some(function (id) { return bridge.getOwnedSyncPopout(id) === shellPopoutWindow && shellSyncPeers[id].role === "popout" && shellSyncPeers[id].label === "follow-on"; });
       if (shellSyncReady && !shellSyncApplying && !shellSyncPopup && following) sendShellNavigation(false);
     }
 
@@ -169,6 +170,13 @@
     }
 
     function updateShellWindowControls() {
+      var bridge = shellSyncBridge();
+      var openerId = shellSyncPopup && bridge && typeof bridge.getSyncOpenerId === "function" ? bridge.getSyncOpenerId() : "";
+      if (openerId && openerId !== shellMainSenderId) {
+        shellMainSenderId = openerId;
+        shellSyncPeers = Object.create(null);
+        announceShellRole();
+      }
       if (shellPopoutWindow && shellPopoutWindow.closed) {
         if (shellPopoutFollowKey) SafeStore.remove(shellPopoutFollowKey);
         shellPopoutWindow = null;
@@ -200,13 +208,26 @@
           ? bridge.getSyncOpenerId()
           : "";
         if (shellSyncPopup && (!openerId || event.from !== openerId)) return;
+        if (shellSyncPopup && openerId !== shellMainSenderId) {
+          shellMainSenderId = openerId;
+          shellSyncPeers = Object.create(null);
+          announceShellRole();
+        }
         if (type === "WINDOW_ROLE") {
-          if (shellSyncPopup && data.role === "main" && !shellMainSenderId) {
-            shellMainSenderId = event.from;
+          var ownedPopout = !shellSyncPopup && data.role === "popout" && typeof bridge.getOwnedSyncPopout === "function"
+            ? bridge.getOwnedSyncPopout(event.from) : null;
+          var restored = ownedPopout && !shellPopoutWindow;
+          if (restored) {
+            shellPopoutWindow = ownedPopout;
+            try {
+              var restoredId = new URL(ownedPopout.location.href).searchParams.get("tylex_sync_window") || "";
+              if (/^[0-9a-f]{32}$/.test(restoredId)) shellPopoutFollowKey = "tylex_shell_follow_" + restoredId;
+            } catch (e) {}
+            updateShellWindowControls();
           }
           var isNew = !shellSyncPeers[event.from];
           shellSyncPeers[event.from] = data;
-          if (isNew) {
+          if (isNew || restored) {
             announceShellRole();
             if (!shellSyncPopup && data.role === "popout") {
               shellSyncLastTheme = "";
@@ -218,7 +239,8 @@
             (shellSyncPopup
               ? event.from === shellMainSenderId && shellSyncPeers[event.from].role === "main" &&
                 (data.explicit === true || bridge.isSyncFollowing())
-              : shellSyncPeers[event.from].role === "popout")) applyShellNavigation(data);
+              : shellSyncPeers[event.from].role === "popout" && typeof bridge.getOwnedSyncPopout === "function" &&
+                Boolean(bridge.getOwnedSyncPopout(event.from)))) applyShellNavigation(data);
         if (type === "API_KEY_SYNC") applyShellAccountChange(data);
         if (type === "THEME_SYNC") applyShellTheme(data);
       });

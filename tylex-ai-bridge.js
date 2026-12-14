@@ -1027,14 +1027,26 @@
   function emitSyncEnvelope(message, source, transport) {
     if (!isSyncEnvelope(message, transport)) return;
     var senderId = message.from || senderFromSyncMessageId(message.id);
-    if (message.type === 'DEP_SYNC_HELLO' && source &&
-        source === getSameOriginSyncOpener()) {
-      runtimeState.syncOpenerId = senderId;
-    }
     if (senderId === getSyncSenderId() ||
-        runtimeState.syncSeenIds[message.id] ||
         (message.targetId && message.targetId !== getSyncSenderId())) return;
+    if (transport === 'message' && message.type === 'DEP_SYNC_HELLO' && source &&
+        !isKnownSyncSource(source)) {
+      try {
+        var sourceUrl = new URL(source.location.href);
+        if (sourceUrl.origin === root.location.origin &&
+            sourceUrl.searchParams.get('tylex_sync_popup') === '1') registerSyncPopup(source);
+      } catch (e) {}
+    }
     if (transport === 'message' && !isKnownSyncSource(source)) return;
+    if (message.type === 'DEP_SYNC_HELLO' && transport === 'message' &&
+        source === getSameOriginSyncOpener()) runtimeState.syncOpenerId = senderId;
+    if (runtimeState.syncSeenIds[message.id]) {
+      if (message.type === 'DEP_SYNC_HELLO' && transport === 'message') {
+        var directAck = makeSyncEnvelope('DEP_SYNC_ACK', { replyTo: message.id }, senderId);
+        if (directAck) postSyncMessage(source, directAck);
+      }
+      return;
+    }
     if (transport === 'channel' && message.type !== 'DEP_SYNC_HELLO' &&
         message.type !== 'DEP_SYNC_ACK' && message.type !== 'WINDOW_ROLE' &&
         !isKnownSyncSender(senderId)) return;
@@ -1091,7 +1103,7 @@
     var matched = false;
     for (var i = 0; runtimeState.syncPopups.length > i; i += 1) {
       var record = runtimeState.syncPopups[i];
-      if (record.helloId !== replyTo || (source && source !== record.window)) continue;
+      if (record.helloId !== replyTo || transport !== 'message' || source !== record.window) continue;
       delete runtimeState.syncPendingHellos[replyTo];
       record.senderId = message.from;
       record.ready = true;
@@ -1125,8 +1137,6 @@
       ts: new Date().toISOString(),
       payload: {}
     };
-    sendBusMessage(hello);
-    postSyncMessage(record.window, hello);
     record.timer = root.setInterval(function () {
       if (record.ready || syncPopupIsClosed(record) || Date.now() - startAt > 30000) {
         root.clearInterval(record.timer);
@@ -1137,6 +1147,8 @@
       sendBusMessage(hello);
       postSyncMessage(record.window, hello);
     }, 350);
+    sendBusMessage(hello);
+    postSyncMessage(record.window, hello);
   }
 
   function registerSyncPopup(popupWindow) {
@@ -1228,6 +1240,15 @@
   function getSyncOpenerId() {
     ensureSyncMessaging();
     return runtimeState.syncOpenerId;
+  }
+
+  function getOwnedSyncPopout(senderId) {
+    cleanSyncPopups();
+    for (var i = 0; i < runtimeState.syncPopups.length; i += 1) {
+      var record = runtimeState.syncPopups[i];
+      if (record.ready && record.senderId === senderId) return record.window;
+    }
+    return null;
   }
 
   function getTrustedParentOrigin() {
@@ -1334,6 +1355,14 @@
     });
 
     announceSyncHello();
+    if (runtimeState.syncOpener) {
+      root.setInterval(function () {
+        var opener = getSameOriginSyncOpener();
+        if (!opener || opener.closed) return;
+        var hello = makeSyncEnvelope('DEP_SYNC_HELLO', {}, '');
+        if (hello) postSyncMessage(opener, hello);
+      }, 2000);
+    }
     return true;
   }
 
@@ -1440,6 +1469,7 @@
     setSyncFollow: setSyncFollow,
     isSyncFollowing: isSyncFollowing,
     getSyncOpenerId: getSyncOpenerId,
+    getOwnedSyncPopout: getOwnedSyncPopout,
     mountHelpWidget: mountHelpWidget
   });
 if (root.TylexFreshCache && typeof root.TylexFreshCache.attachToBridge === "function") root.TylexFreshCache.attachToBridge(TylexAI);
