@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const registry = fs.readFileSync(path.join(root, 'js/shell/04-app-registry.js'), 'utf8');
@@ -23,7 +24,68 @@ test('interactive map registry entry points to the Atlas metadata', () => {
   assert.ok(entry[1].includes(`description: "${moduleName[1]}"`));
 });
 
-test('Atlas repo payload can be fetched while the crafter exclusion remains', () => {
+test('registry map app resolves through the live repo-file fetch path', async () => {
+  const registryContext = {};
+  vm.runInNewContext(registry, registryContext, { filename: '04-app-registry.js' });
+  const app = registryContext.DEFAULT_APPS.find(({ id }) => id === 'tyria-interactive-map');
+  assert.ok(app, 'interactive map registry entry exists');
+
+  const requests = [];
+  const resolverContext = {
+    AbortController,
+    BUNDLED_PAYLOADS: {},
+    Date,
+    Promise,
+    clearTimeout,
+    compareModuleSemver: () => 0,
+    encodeURIComponent,
+    extractMetaModuleVersion: () => '',
+    fetch: (url, options) => {
+      requests.push({ url, options });
+      return Promise.resolve({
+        ok: true,
+        text: () => Promise.resolve('<!doctype html><html><body>Atlas</body></html>')
+      });
+    },
+    fnv1aHex: () => 'checksum',
+    loadAppPayloadFromDb: () => Promise.resolve(''),
+    memPayloads: {},
+    setTimeout,
+    state: { payloadMeta: {}, payloadStatus: {} },
+    window: { location: { protocol: 'https:' } }
+  };
+  vm.runInNewContext(payloads, resolverContext, { filename: '07-module-payloads-messaging.js' });
+  const html = await resolverContext.resolveAppSrcdoc(app);
+
+  assert.equal(requests.length, 1);
+  assert.match(requests[0].url, /^\.\/tyria-atlas\.html\?v=v1\.2\.2&_t=/);
+  assert.match(html, /<body>Atlas<\/body>/);
+  assert.equal(resolverContext.state.payloadStatus[app.id], 'REPO FILE');
+});
+
+test('Atlas accepts approved parent origins and rejects unrelated origins', () => {
+  const originContext = { window: { location: { origin: 'https://shell.example' } } };
+  const trustedOrigins = atlas.match(/var TRUSTED_PARENT_ORIGINS = \{[\s\S]*?\n  \};/);
+  const isTrustedOrigin = atlas.match(/function isTrustedOrigin\(origin\) \{[\s\S]*?\n  \}/);
+  assert.ok(trustedOrigins, 'approved parent origin list exists');
+  assert.ok(isTrustedOrigin, 'origin validation function exists');
+  vm.runInNewContext(`${trustedOrigins[0]}\n${isTrustedOrigin[0]}`, originContext);
+
+  for (const origin of [
+    'https://sites.google.com',
+    'https://tylexgw2depository.com',
+    'https://www.tylexgw2depository.com',
+    'https://tylerslater2012-beep.github.io',
+    'https://sites.googleusercontent.com'
+  ]) {
+    assert.equal(originContext.isTrustedOrigin(origin), true, origin);
+  }
+  for (const origin of ['https://evil.example', 'https://googleusercontent.com.evil.example', 'null']) {
+    assert.equal(originContext.isTrustedOrigin(origin), false, origin);
+  }
+});
+
+test('Atlas repo payload fetch leaves the crafter exclusion in place', () => {
   const canFetch = payloads.match(/var canFetchRepo = Boolean\(([\s\S]*?)\);/);
   assert.ok(canFetch, 'repo fetch guard exists');
   assert.match(canFetch[1], /repoFile !== "tyria-item-crafter\.html"/);
