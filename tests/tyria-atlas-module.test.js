@@ -92,3 +92,38 @@ test('Atlas repo payload fetch leaves the crafter exclusion in place', () => {
   assert.doesNotMatch(canFetch[1], /tyria-interactive-map\.html/);
   assert.doesNotMatch(canFetch[1], /tyria-atlas\.html/);
 });
+
+function loadAppsWith(saved, bundledApps) {
+  const store = { tylex_dep_apps_v6: JSON.stringify(saved) };
+  const hash = fs.readFileSync(path.join(root, 'js/shell/03-hash-utils.js'), 'utf8');
+  const cmp = hash.slice(hash.indexOf('function compareModuleSemver'), hash.indexOf('/* Utility Helpers */'));
+  const code = cmp + registry + '\nloadApps();';
+  return vm.runInNewContext(code, {
+    SafeStore: { get: (k) => (k in store ? store[k] : null), set: (k, v) => { store[k] = v; } },
+    BUNDLED_CONFIG: bundledApps ? { apps: bundledApps } : {},
+    OWNER_ACCOUNT: 'owner'
+  });
+}
+
+test('saved list with the retired map fileHint migrates only that field', () => {
+  const old = {
+    id: 'tyria-interactive-map', name: 'Custom name', fileVersion: 'v1.2.2',
+    accessMode: 'pin', fileHint: 'tyria-interactive-map.html',
+    pinHash: 'h', pinSalt: 's', pinVersion: 3, pinHint: 'hint'
+  };
+  const other = { id: 'bltc-arb-terminal', name: 'B', fileVersion: 'v2.0.0', accessMode: 'whitelist', fileHint: 'bltc-arbitrage.html' };
+  const apps = loadAppsWith([old, other]);
+  const map = apps.find((a) => a.id === 'tyria-interactive-map');
+  assert.equal(map.fileHint, 'tyria-atlas.html');
+  assert.equal(map.name, 'Custom name');
+  assert.equal(map.accessMode, 'pin');
+  assert.deepEqual([map.pinHash, map.pinSalt, map.pinVersion, map.pinHint], ['h', 's', 3, 'hint']);
+  assert.equal(apps.find((a) => a.id === 'bltc-arb-terminal').fileHint, 'bltc-arbitrage.html');
+});
+
+test('custom fileHint and bundled apps with the retired hint', () => {
+  const custom = { id: 'tyria-interactive-map', fileVersion: 'v1.2.2', fileHint: 'my-map.html' };
+  assert.equal(loadAppsWith([custom]).find((a) => a.id === 'tyria-interactive-map').fileHint, 'my-map.html');
+  const bundled = [{ id: 'tyria-interactive-map', fileVersion: 'v1.0.0', fileHint: 'tyria-interactive-map.html' }];
+  assert.equal(loadAppsWith(null, bundled).find((a) => a.id === 'tyria-interactive-map').fileHint, 'tyria-atlas.html');
+});

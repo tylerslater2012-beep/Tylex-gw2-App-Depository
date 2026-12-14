@@ -164,17 +164,31 @@
       return DEFAULTS_ALREADY_OFFERED.slice();
     }
 
+    var RETIRED_FILE_HINTS = { "tyria-interactive-map": ["tyria-interactive-map.html"] };
+
+    function migrateRetiredFileHint(rec) {
+      var retired = rec && RETIRED_FILE_HINTS[rec.id];
+      if (!retired || retired.indexOf(rec.fileHint) === -1) return rec;
+      for (var i = 0; i !== DEFAULT_APPS.length; i += 1) {
+        if (DEFAULT_APPS[i].id === rec.id && DEFAULT_APPS[i].fileHint) {
+          rec.fileHint = DEFAULT_APPS[i].fileHint;
+          break;
+        }
+      }
+      return rec;
+    }
+
     function loadApps() {
       var raw = SafeStore.get("tylex_dep_apps_v6");
       var base = Array.isArray(BUNDLED_CONFIG.apps) && BUNDLED_CONFIG.apps.length ? BUNDLED_CONFIG.apps : DEFAULT_APPS;
-      if (!raw) return base.map(normalizeAppRecord);
+      if (!raw) return base.map(function (d) { return migrateRetiredFileHint(normalizeAppRecord(d)); });
       try {
         var arr = JSON.parse(raw);
         if (Array.isArray(arr) && arr.length > 0) {
           var defById = Object.create(null);
-          base.forEach(function (d) { if (d && d.id) defById[d.id] = d; });
+          base.forEach(function (d) { if (d && d.id) defById[d.id] = migrateRetiredFileHint(normalizeAppRecord(d)); });
           var out = arr.map(function (item) {
-            var rec = normalizeAppRecord(item);
+            var rec = migrateRetiredFileHint(normalizeAppRecord(item));
             var def = defById[rec.id];
             if (def && def.fileVersion && compareModuleSemver(def.fileVersion, rec.fileVersion) > 0) {
               rec.fileVersion = def.fileVersion;
@@ -192,7 +206,7 @@
           var added = false;
           base.forEach(function (d) {
             if (!d || !d.id || haveId[d.id] || (d.fileHint && haveHint[d.fileHint]) || offered.indexOf(d.id) !== -1) return;
-            out.push(normalizeAppRecord(d));
+            out.push(migrateRetiredFileHint(normalizeAppRecord(d)));
             offered.push(d.id);
             added = true;
           });
@@ -203,7 +217,7 @@
           return out;
         }
       } catch (e) {}
-      return base.map(normalizeAppRecord);
+      return base.map(function (d) { return migrateRetiredFileHint(normalizeAppRecord(d)); });
     }
 
     function saveApps(list) { SafeStore.set("tylex_dep_apps_v6", JSON.stringify((list || []).map(normalizeAppRecord))); }
