@@ -13,6 +13,7 @@ function createShell(following = false, popup = true) {
   let openerId = 'opening-main';
   const owned = Object.create(null);
   const applied = [];
+  const updates = [];
   const sent = [];
   let onSync;
   const bridge = {
@@ -67,7 +68,7 @@ function createShell(following = false, popup = true) {
     URL,
     state,
     SafeStore: { get() { return null; }, set() {}, remove() {} },
-    VIEW_TO_HASH: { home: 'home' },
+    VIEW_TO_HASH: { home: 'home', 'events-page': 'events' },
     HASH_TO_VIEW: { home: 'home', events: 'events-page', psna: 'psna-page' },
     GW2_DYNAMIC_THEMES: {},
     setInterval() { return 1; },
@@ -75,13 +76,18 @@ function createShell(following = false, popup = true) {
     showToast() {}
   };
   vm.runInNewContext(source, context, { filename: '43b-window-sync.js' });
+  context.applyShellTheme = (data) => updates.push(['theme', data.theme]);
+  context.applyShellAccountChange = (data) => updates.push(['account', data.cleared]);
 
   return {
     applied,
     sent,
+    updates,
     receive(event) { onSync(event); },
     own(id, handle) { owned[id] = handle; },
     setOpener(id) { openerId = id; },
+    setView(view) { state.viewMode = view; },
+    backToMain() { context.shellBackToMain(); },
     updateControls() { context.updateShellWindowControls(); },
     setFollowing(value) { following = value; },
     sendNavigation(explicit) {
@@ -146,10 +152,15 @@ test('Send marks navigation explicit while automatic mirroring does not', () => 
 test('Back to main navigates only the main that owns the pop-out', () => {
   const owner = createShell(false, false);
   const other = createShell(false, false);
+  const popup = createShell();
+  popup.setView('events-page');
+  popup.backToMain();
+  const back = popup.sent.find((event) => event.type === 'NAV_SWITCH');
+  assert.ok(back);
   owner.own('popup', { closed: false, location: { href: 'https://tylexgw2depository.com/?tylex_sync_popup=1' } });
   for (const main of [owner, other]) {
     main.receive(role('popup', 'popout'));
-    main.receive(navigation('popup', 'events'));
+    main.receive({ ...back, from: 'popup' });
   }
   assert.deepEqual(owner.applied, ['go-events-page']);
   assert.deepEqual(other.applied, []);
@@ -162,9 +173,14 @@ test('pop-out accepts the rebound opener and continues to ignore another main', 
   shell.updateControls();
   shell.receive(role('unrelated-main'));
   shell.receive(navigation('unrelated-main', 'events'));
+  shell.receive({ type: 'THEME_SYNC', from: 'unrelated-main', payload: { theme: 'wrong' } });
+  shell.receive({ type: 'API_KEY_SYNC', from: 'unrelated-main', payload: { cleared: false } });
   shell.receive(role('reloaded-main'));
+  shell.receive({ type: 'THEME_SYNC', from: 'reloaded-main', payload: { theme: 'voe' } });
+  shell.receive({ type: 'API_KEY_SYNC', from: 'reloaded-main', payload: { cleared: true } });
   shell.receive(navigation('opening-main', 'psna'));
   shell.receive(navigation('reloaded-main', 'psna'));
   assert.deepEqual(shell.applied, ['go-psna-page']);
+  assert.deepEqual(shell.updates, [['theme', 'voe'], ['account', true]]);
   assert.ok(shell.sent.some((event) => event.type === 'WINDOW_ROLE' && event.payload.role === 'popout'));
 });
