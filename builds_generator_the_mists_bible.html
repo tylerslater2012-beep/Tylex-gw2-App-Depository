@@ -683,10 +683,22 @@
   <script>
 function resolveSafePostMessageOrigin() {
   try {
+    if (window.parent && window.parent !== window) {
+      var parentOrigin = window.parent.location.origin;
+      if (parentOrigin && parentOrigin !== "null") return parentOrigin;
+    }
+  } catch (e) {}
+  try {
+    if (document.referrer) {
+      var referrerOrigin = new URL(document.referrer).origin;
+      if (referrerOrigin && referrerOrigin !== "null") return referrerOrigin;
+    }
+  } catch (e2) {}
+  try {
     if (window.location && window.location.origin && window.location.origin !== "null") {
       return window.location.origin;
     }
-  } catch (e) {}
+  } catch (e3) {}
   return "https://tylexgw2depository.com";
 }
 
@@ -2575,7 +2587,7 @@ function resolveSafePostMessageOrigin() {
 
         try {
           if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ type: "TYLEX_AI_REQUEST", payload: payload }, "*");
+            window.parent.postMessage({ type: "TYLEX_AI_REQUEST", payload: payload }, resolveSafePostMessageOrigin());
           }
         } catch (eRel) {}
 
@@ -4150,7 +4162,7 @@ function resolveSafePostMessageOrigin() {
             if (window.parent && window.parent !== window) {
               window.parent.postMessage({ type: "TYLEX_SQUAD_AUDIT", slots: [
                 $("sqSlot1").value, $("sqSlot2").value, $("sqSlot3").value, $("sqSlot4").value, $("sqSlot5").value
-              ] }, "*");
+              ] }, resolveSafePostMessageOrigin());
             }
           } catch (eSq) {}
           toast("Broadcasted 5-Man Subgroup Comp to Depository Mesh!");
