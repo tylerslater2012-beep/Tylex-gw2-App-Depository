@@ -342,6 +342,100 @@ test('late popup retries its private handshake and closed popups stop receiving'
   assert.equal(sendsToChild, sentBeforeClosedBroadcast);
 });
 
+test('a reloaded opener reclaims its popup only through a direct window handshake', () => {
+  for (const blocked of [false, true]) {
+    const network = makeNetwork(blocked);
+    let parent = makeWindow(network);
+    const child = makeWindow(network);
+    const other = makeWindow(network);
+    child.location.href += '?tylex_sync_popup=1';
+    const parentHandle = {
+      location: { origin: parent.location.origin },
+      closed: false,
+      postMessage(data, origin) {
+        parent.dispatchMessage({ data, origin, source: childHandle });
+      }
+    };
+    const childHandle = {
+      location: child.location,
+      closed: false,
+      postMessage(data, origin) {
+        child.dispatchMessage({ data, origin, source: parentHandle });
+      }
+    };
+    child.opener = parentHandle;
+    parent.open = () => childHandle;
+    const originalAi = loadBridge(parent);
+    const childAi = loadBridge(child);
+    const otherAi = loadBridge(other);
+    originalAi.init({ autoCaptureErrors: false });
+    childAi.init({ autoCaptureErrors: false });
+    otherAi.init({ autoCaptureErrors: false });
+    const childEvents = [];
+    const originalEvents = [];
+    childAi.onSync((event) => childEvents.push(event));
+    originalAi.onSync((event) => originalEvents.push(event));
+    originalAi.openInNewScreen('/index.html', '_blank', { shellSync: true });
+    childAi.broadcast('WINDOW_ROLE', { role: 'popout', label: 'follow-on' });
+    const popupId = originalEvents.find((event) => event.type === 'WINDOW_ROLE').from;
+    assert.equal(originalAi.getOwnedSyncPopout(popupId), childHandle);
+    assert.equal(otherAi.getOwnedSyncPopout(popupId), null);
+    const oldOpenerId = childAi.getSyncOpenerId();
+
+    parent = makeWindow(network);
+    const reloadedAi = loadBridge(parent);
+    reloadedAi.init({ autoCaptureErrors: false });
+    const reloadedEvents = [];
+    reloadedAi.onSync((event) => reloadedEvents.push(event));
+    assert.equal(reloadedAi.getOwnedSyncPopout(popupId), null);
+    child.runIntervals();
+    assert.equal(reloadedAi.getOwnedSyncPopout(popupId), childHandle);
+    assert.notEqual(childAi.getSyncOpenerId(), oldOpenerId);
+
+    reloadedAi.broadcast('WINDOW_ROLE', { role: 'main', label: 'main' });
+    reloadedAi.broadcast('THEME_SYNC', { theme: 'voe', mode: 'auto', bgOpacity: 0.4 });
+    reloadedAi.broadcast('API_KEY_SYNC', { updatedAt: Date.now(), cleared: true });
+    reloadedAi.broadcast('NAV_SWITCH', { target: 'events', explicit: true });
+    const newId = childAi.getSyncOpenerId();
+    for (const type of ['WINDOW_ROLE', 'THEME_SYNC', 'API_KEY_SYNC', 'NAV_SWITCH']) {
+      assert.ok(childEvents.some((event) => event.type === type && event.from === newId), type);
+    }
+    childAi.broadcast('NAV_SWITCH', { target: 'psna' });
+    assert.ok(reloadedEvents.some((event) => event.type === 'NAV_SWITCH' && event.from === popupId));
+    otherAi.broadcast('WINDOW_ROLE', { role: 'main', label: 'main' });
+    assert.equal(childAi.getSyncOpenerId(), newId);
+    assert.equal(otherAi.getOwnedSyncPopout(popupId), null);
+  }
+});
+
+test('popup ownership cannot be established by a channel or unrelated window acknowledgement', () => {
+  const network = makeNetwork();
+  const parent = makeWindow(network);
+  let hello;
+  const popup = {
+    location: { origin: parent.location.origin },
+    closed: false,
+    postMessage(message) { if (message.type === 'DEP_SYNC_HELLO') hello = message; }
+  };
+  parent.open = () => popup;
+  const ai = loadBridge(parent);
+  ai.init({ autoCaptureErrors: false });
+  ai.openInNewScreen('/index.html', '_blank', { shellSync: true });
+  const sender = 'a'.repeat(32);
+  const ack = {
+    version: 1, type: 'DEP_SYNC_ACK', payload: { replyTo: hello.id },
+    id: sender + '-' + 'b'.repeat(32), ts: new Date().toISOString(),
+    from: sender, targetId: hello.from
+  };
+  const attacker = new network.BroadcastChannel('tylex_dep_sync_v1');
+  attacker.postMessage(ack);
+  assert.equal(ai.getOwnedSyncPopout(sender), null);
+  parent.dispatchMessage({ data: ack, origin: parent.location.origin, source: {} });
+  assert.equal(ai.getOwnedSyncPopout(sender), null);
+  parent.dispatchMessage({ data: ack, origin: parent.location.origin, source: popup });
+  assert.equal(ai.getOwnedSyncPopout(sender), popup);
+});
+
 test('only marked same-origin popouts capture and clear their opener', () => {
   for (const suffix of ['', '?tylex_sync_popup=0', '#tylex_sync_popup=1']) {
     const win = makeWindow(null);
