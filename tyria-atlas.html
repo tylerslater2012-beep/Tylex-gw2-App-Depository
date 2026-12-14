@@ -961,6 +961,12 @@ html.tylex-embedded, body.tylex-embedded {
     "wiki.guildwars2.com": true,
     "tylexgw2depository.com": true
   };
+  var TRUSTED_PARENT_ORIGINS = {
+    "https://sites.google.com": true,
+    "https://tylexgw2depository.com": true,
+    "https://www.tylexgw2depository.com": true,
+    "https://tylerslater2012-beep.github.io": true
+  };
 
   var SafeStore = (function () {
     var mem = {};
@@ -1014,10 +1020,8 @@ html.tylex-embedded, body.tylex-embedded {
   function isTrustedOrigin(origin) {
     if (!origin || origin === "null") return false;
     if (origin === window.location.origin) return true;
-    if (origin === "https://sites.google.com") return true;
-    if (origin === "https://tylexgw2depository.com") return true;
-    if (/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/i.test(origin)) return true;
-    return false;
+    if (Object.prototype.hasOwnProperty.call(TRUSTED_PARENT_ORIGINS, origin)) return true;
+    return /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/i.test(origin);
   }
 
   var stateParentOrigin = "";
@@ -3373,6 +3377,7 @@ html.tylex-embedded, body.tylex-embedded {
   }
 
   window.addEventListener("message", function (event) {
+    if (event.source !== window.parent && event.source !== window.opener) return;
     if (!isTrustedOrigin(event.origin)) return;
     stateParentOrigin = event.origin;
     handleIncomingBusMessage(event.data, "postMessage");
