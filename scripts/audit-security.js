@@ -87,7 +87,7 @@ for (const file of htmlFiles) {
       );
     }
 
-    const plannedModules = new Set(["tyria-interactive-map.html", "tyria-item-crafter.html"]);
+    const plannedModules = new Set(["tyria-item-crafter.html"]);
     const seenHints = new Set();
     const shellSource = html + "\n" + readShellParts().map((p) => p.code).join("\n");
     for (const hintMatch of shellSource.matchAll(/["']?fileHint["']?\s*:\s*["']([^"']+\.html)["']/g)) {

@@ -34,7 +34,6 @@
       var canFetchRepo = Boolean(
         repoFile &&
         repoFile !== "tyria-item-crafter.html" &&
-        repoFile !== "tyria-interactive-map.html" &&
         repoFile.indexOf("..") === -1 &&
         /^[a-z0-9._\/-]+\.html$/i.test(repoFile) &&
         typeof fetch === "function" &&
