@@ -331,7 +331,6 @@
                   ? ((c.sellPrice > 0 ? ("Sell: <span class='em-amt'>" + formatGold(c.sellPrice) + "</span>") : "No TP sell") +
                      (c.owned > 0 ? (" • Owned: <strong class='sky-amt'>" + c.owned.toLocaleString() + "</strong>") : ""))
                   : ("Wiki " + escapeHtml(c.type));
-                var layerArg = c.mapLayer || (c.kind === "waypoint" ? "waypoints" : (c.kind === "heropoint" ? "heropoints" : (c.kind === "npc" ? "vendors" : "pois")));
                 return "<div class='todo-cand-card' style='flex-direction:column;align-items:stretch;gap:8px'>" +
                   "<div style='display:flex;align-items:flex-start;gap:8px'>" +
                   "<img class='item-icon' style='width:30px;height:30px;flex-shrink:0;margin-top:2px' src='" + escapeHtml(c.icon) + "' alt=''/>" +
@@ -341,7 +340,7 @@
                   "<div class='sub' style='font-size:0.72rem;margin-top:2px'>" + (c.id > 0 ? ("#" + c.id + " • ") : "") + priceLine + "</div>" +
                   "<div class='sub' style='font-size:0.73rem;color:var(--text-main);margin-top:3px;line-height:1.35'>" + escapeHtml(c.description || c.type) + "</div></div></div>" +
                   "<div style='display:flex;flex-wrap:wrap;gap:6px'>" +
-                  "<button type='button' class='btn btn-sky' style='min-height:30px;padding:3px 8px;font-size:0.74rem' data-action='all-search-show-map' data-item-id='" + Number(c.id || 0) + "' data-item-name='" + escapeHtml(c.name) + "' data-map-layer='" + escapeHtml(layerArg) + "'>Map</button>" +
+                  "<button type='button' class='btn btn-sky' style='min-height:30px;padding:3px 8px;font-size:0.74rem' data-action='all-search-show-map' data-search-idx='" + cIdx + "'>Map</button>" +
                   ((c.kind === "achievement" || c.kind === "collection") && Number(c.id || 0) > 0 ? ("<button type='button' class='btn btn-gold' style='min-height:30px;padding:3px 8px;font-size:0.74rem' data-action='inspect-ach' data-ach-id='" + Number(c.id) + "'>Hunter</button>") : "") +
                   (isItem ? ("<button type='button' class='btn btn-gold' style='min-height:30px;padding:3px 8px;font-size:0.74rem' data-action='all-search-craft' data-item-id='" + Number(c.id || 0) + "' data-item-name='" + escapeHtml(c.name) + "'>Crafter</button>") : "") +
                   "<button type='button' class='btn btn-emerald' style='min-height:30px;padding:3px 8px;font-size:0.74rem' data-action='all-search-add-todo' data-search-idx='" + cIdx + "'>+ To Do</button>" +

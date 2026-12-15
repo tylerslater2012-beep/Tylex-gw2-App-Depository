@@ -1940,9 +1940,10 @@
           if (openRequested) {
             window.parent.postMessage({
               type: 'TYLEX_GW2_OPEN_MODULE',
-              target: 'interactable-map',
+              target: 'tyria-interactive-map',
               source: 'fishing-tracker',
-              payload: p
+              waypoint: p.selectedNode?.waypoint || p.waypoint || '',
+              label: p.selectedNode?.title || p.routeName || p.zoneLabel || 'Fishing waypoint'
             }, getTargetParentOrigin());
           }
         }
@@ -3597,9 +3598,10 @@
           if (openRequested) {
             window.parent.postMessage({
               type: 'TYLEX_GW2_OPEN_MODULE',
-              target: 'interactable-map',
+              target: 'tyria-interactive-map',
               source: 'fishing-tracker',
-              payload
+              waypoint: payload.selectedNode?.waypoint || payload.waypoint || '',
+              label: payload.selectedNode?.title || payload.routeName || payload.zoneLabel || 'Fishing waypoint'
             }, getTargetParentOrigin());
           }
         }
