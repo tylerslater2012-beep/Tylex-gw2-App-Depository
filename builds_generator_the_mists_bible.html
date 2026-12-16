@@ -219,6 +219,30 @@
     .vibe-chip:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
     body.overlay-mode .topbar, body.overlay-mode .tabs, body.overlay-mode .footer, body.overlay-mode main { display: none; }
     body.overlay-mode #pinnedBar { border-color: var(--gold); }
+    .meta-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
+    .meta-group-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--border); font-size: 0.76rem; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
+    .meta-list { display: flex; flex-direction: column; gap: 6px; }
+    .meta-row {
+      display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 10px; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--rowc, var(--border));
+      border-radius: 8px; padding: 7px 10px; cursor: pointer;
+    }
+    .meta-row:hover, .meta-row:focus { background: var(--hover); border-color: #3b4c70; border-left-color: var(--rowc, #3b4c70); outline: none; }
+    .meta-row.outdated { opacity: 0.62; }
+    .meta-ico {
+      width: 40px; height: 40px; border-radius: 7px; background: var(--gold-soft); border: 1px solid var(--gold-dim);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem; overflow: hidden; flex-shrink: 0;
+    }
+    .meta-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .meta-main { min-width: 0; }
+    .meta-title { font-weight: 700; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta-sub { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta-badges { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+    .meta-actions { display: flex; gap: 4px; }
+    @media (max-width: 760px) {
+      .meta-row { grid-template-columns: 44px minmax(0, 1fr); }
+      .meta-badges, .meta-actions { grid-column: 1 / -1; justify-content: flex-start; }
+    }
   </style>
 </head>
 <body>
@@ -3097,32 +3121,231 @@ function postToShellWindow(targetWindow, payload) {
         host.appendChild(makeMatchupBox(ed));
       }
 
-      // Tab 2: Meta, Great, Good & Experimental Directory (Sorted by Game Mode Sub-Tabs)
+      // ===== TAB 2 LIST VIEW PATCH (replaces renderMetaFilters + renderMeta) =====
+      var META_MODES = [
+        ["ALL", "All Modes"],
+        ["ALL_WVW", "All WvW"],
+        ["wvw_zerg", "WvW Zerg"],
+        ["wvw_small", "WvW Small Scale"],
+        ["wvw_roam", "WvW Roaming"],
+        ["spvp", "sPvP Conquest"],
+        ["fractals", "Fractals & Strikes"],
+        ["pve_open", "Open World PvE"]
+      ];
+      var META_MODE_LABEL = { wvw_zerg: "WvW Zerg", wvw_small: "WvW Small Scale", wvw_roam: "WvW Roaming", spvp: "sPvP Conquest", fractals: "Fractals & Strikes", pve_open: "Open World PvE" };
+      var META_TIER_COLOR = { Meta: "var(--gold)", Great: "var(--sky)", Good: "var(--ok)", Experimental: "var(--violet)" };
+      var META_TIER_ORDER = { Meta: 1, Great: 2, Good: 3, Experimental: 4 };
+      var META_OUTDATED_DAYS = 365;
+      var metaIconMap = null;
+      var metaIconLoading = false;
+
+      function ensureMetaState() {
+        if (state._metaPatchInit) return;
+        state._metaPatchInit = true;
+        state.metaView = SafeStore.get("tylex_meta_view") === "tile" ? "tile" : "list";
+        state.metaShowOutdated = false;
+        document.addEventListener("click", function (e) {
+          var t = e.target;
+          if (!t || !t.closest) return;
+          var vb = t.closest("[data-action=\"meta-view\"]");
+          if (vb) {
+            state.metaView = vb.getAttribute("data-val") === "tile" ? "tile" : "list";
+            SafeStore.set("tylex_meta_view", state.metaView);
+            renderMeta();
+            return;
+          }
+          if (t.closest("[data-action=\"meta-outdated\"]")) {
+            state.metaShowOutdated = !state.metaShowOutdated;
+            renderMeta();
+            return;
+          }
+          var row = t.closest(".meta-row");
+          if (row && !t.closest("button, a, input, select, textarea")) {
+            var d = row.querySelector("[data-action=\"load-meta\"]");
+            if (d) d.click();
+          }
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          var t = e.target;
+          if (!t || !t.classList || !t.classList.contains("meta-row")) return;
+          e.preventDefault();
+          var d = t.querySelector("[data-action=\"load-meta\"]");
+          if (d) d.click();
+        });
+      }
+
+      function metaModeMatch(b, key) {
+        if (key === "ALL") return true;
+        if (key === "ALL_WVW") return String(b.mode || "").indexOf("wvw_") === 0;
+        return b.mode === key;
+      }
+
+      function metaOutdatedReason(b) {
+        if (b.behindLatestPatch === true) return "Behind latest patch";
+        var st = String(b.status || "").toLowerCase();
+        if (st === "archived" || st === "scrapped" || st === "old") return "Archived by author";
+        if (b.updated) {
+          var t = Date.parse(b.updated);
+          if (!isNaN(t)) {
+            var days = (Date.now() - t) / 86400000;
+            if (days > META_OUTDATED_DAYS) return "Last updated " + Math.floor(days / 30) + " months ago";
+          }
+        }
+        return "";
+      }
+
+      function isAllowedMetaIcon(u) {
+        try {
+          var p = new URL(u);
+          return p.protocol === "https:" && p.hostname === "render.guildwars2.com";
+        } catch (e) { return false; }
+      }
+
+      function loadMetaIcons() {
+        if (metaIconMap || metaIconLoading) return;
+        metaIconLoading = true;
+        function get(path) {
+          return safeFetch("https://api.guildwars2.com/v2/" + path, {}, 8000).then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json();
+          });
+        }
+        Promise.all([get("specializations?ids=all"), get("professions?ids=all")]).then(function (res) {
+          var map = {};
+          if (Array.isArray(res[0])) {
+            res[0].forEach(function (s) {
+              if (s && typeof s.name === "string" && typeof s.icon === "string" && isAllowedMetaIcon(s.icon)) map["spec:" + s.name] = s.icon;
+            });
+          }
+          if (Array.isArray(res[1])) {
+            res[1].forEach(function (p) {
+              var ic = p && (p.icon_big || p.icon);
+              if (p && typeof p.name === "string" && typeof ic === "string" && isAllowedMetaIcon(ic)) map["prof:" + p.name] = ic;
+            });
+          }
+          metaIconMap = map;
+          metaIconLoading = false;
+          renderMeta();
+        }).catch(function () {
+          metaIconMap = {};
+          metaIconLoading = false;
+        });
+      }
+
+      function metaIconUrl(b) {
+        if (!metaIconMap) return "";
+        var key = String(b.spec || "").replace(/\s*\(VoE\)\s*$/, "");
+        key = /^Core /.test(key) ? "prof:" + b.profession : "spec:" + key;
+        return metaIconMap[key] || "";
+      }
+
+      function makeMetaIcon(b, color) {
+        var box = el("div", { className: "meta-ico", style: { borderColor: color, color: color } });
+        var letter = String(b.spec || b.profession || "?").charAt(0).toUpperCase();
+        var url = metaIconUrl(b);
+        if (url && isAllowedMetaIcon(url)) {
+          var img = document.createElement("img");
+          img.alt = "";
+          img.width = 40;
+          img.height = 40;
+          img.loading = "lazy";
+          img.referrerPolicy = "no-referrer";
+          img.addEventListener("error", function () { clearEl(box); box.textContent = letter; });
+          img.src = url;
+          box.appendChild(img);
+        } else {
+          box.textContent = letter;
+        }
+        return box;
+      }
+
+      function metaBadges(b, reason) {
+        var tierClass = b.tier === "Meta" ? "b-gold" : (b.tier === "Great" ? "b-sky" : (b.tier === "Good" ? "b-ok" : "b-violet"));
+        var out = [
+          el("span", { className: "badge " + tierClass, text: b.tier }),
+          el("span", { className: "badge", text: META_MODE_LABEL[b.mode] || b.mode }),
+          el("span", { className: "badge", text: b.source || "Community" })
+        ];
+        if (reason) out.push(el("span", { className: "badge b-warn", text: "Outdated: " + reason }));
+        return out;
+      }
+
+      function metaActionButtons(b, detailsLabel) {
+        return [
+          el("button", { type: "button", className: "btn btn-primary btn-sm", dataset: { action: "load-meta", id: b.id }, text: detailsLabel }),
+          el("button", { type: "button", className: "btn btn-sky btn-sm", dataset: { action: "audit-build-popup", source: "meta", id: b.id }, text: "AI Audit & Improve" }),
+          el("button", { type: "button", className: "btn btn-sm", dataset: { action: "pin-meta", id: b.id }, text: "Pin" }),
+          el("button", { type: "button", className: "btn btn-ok btn-sm", dataset: { action: "vote-meta", id: b.id, vote: "1" }, text: "+1" }),
+          el("button", { type: "button", className: "btn btn-bad btn-sm", dataset: { action: "vote-meta", id: b.id, vote: "-1" }, text: "-1" })
+        ];
+      }
+
+      function renderMetaRow(b) {
+        var pColor = (PROF_CATALOG[b.profession] && PROF_CATALOG[b.profession].color) || "var(--gold)";
+        var reason = metaOutdatedReason(b);
+        var w1 = b.weaponSet1 && b.weaponSet1.weapons ? b.weaponSet1.weapons : "";
+        var w2 = b.weaponSet2 && b.weaponSet2.weapons ? b.weaponSet2.weapons : "";
+        var sub = b.profession + " \u2022 " + b.spec + (w1 ? " \u2022 " + w1 : "") + (w2 ? " / " + w2 : "");
+        var row = el("div", {
+          className: "meta-row" + (reason ? " outdated" : ""),
+          role: "button",
+          tabindex: "0",
+          "aria-label": "Open " + b.title
+        }, [
+          makeMetaIcon(b, pColor),
+          el("div", { className: "meta-main" }, [
+            el("div", { className: "meta-title", text: b.title }),
+            el("div", { className: "meta-sub", text: sub })
+          ]),
+          el("div", { className: "meta-badges" }, metaBadges(b, reason)),
+          el("div", { className: "meta-actions" }, metaActionButtons(b, "Details"))
+        ]);
+        row.style.setProperty("--rowc", META_TIER_COLOR[b.tier] || "var(--border)");
+        return row;
+      }
+
+      function renderMetaTile(b) {
+        var pColor = (PROF_CATALOG[b.profession] && PROF_CATALOG[b.profession].color) || "var(--gold)";
+        var reason = metaOutdatedReason(b);
+        return el("div", { className: "card", style: reason ? { opacity: "0.62" } : {} }, [
+          el("div", null, [
+            el("div", { className: "flex-between" }, [
+              el("span", { className: "badge", style: { color: pColor, borderColor: pColor }, text: b.profession + " \u2022 " + b.spec }),
+              el("div", { className: "row" }, metaBadges(b, reason))
+            ]),
+            el("div", { style: { fontWeight: "700", fontSize: "0.92rem", marginTop: "6px" }, text: b.title }),
+            el("div", { style: { fontSize: "0.77rem", color: "var(--muted)", marginTop: "3px" }, text: b.summary }),
+            el("div", { className: "info-box", style: { marginTop: "7px" } }, [
+              infoLine("Hybrid Gear:", b.gear),
+              infoLine("Set 1:", b.weaponSet1.weapons + " (" + b.weaponSet1.sigil1 + " / " + b.weaponSet1.sigil2 + ")"),
+              infoLine("Set 2:", b.weaponSet2.weapons + " (" + b.weaponSet2.sigil1 + " / " + b.weaponSet2.sigil2 + ")"),
+              infoLine("Rune & Relic:", b.rune + " | " + b.relic)
+            ]),
+            makeMatchupBox(b)
+          ]),
+          el("div", { className: "row" }, metaActionButtons(b, "View Full Details"))
+        ]);
+      }
+
       function renderMetaFilters() {
         var host = $("metaFilterHost");
         if (!host) return;
         clearEl(host);
 
+        var visible = state.metaCatalog.filter(function (x) {
+          return state.metaShowOutdated || !metaOutdatedReason(x);
+        });
+
         var modeSubTabs = el("div", { className: "subtabs", role: "tablist" });
-        var modes = [
-          ["ALL", "All Modes"],
-          ["wvw_zerg", "WvW Zerg"],
-          ["wvw_roam", "WvW Roaming"],
-          ["spvp", "sPvP Conquest"],
-          ["fractals", "Fractals & Strikes"],
-          ["pve_open", "Open World PvE"]
-        ];
-        for (var m = 0; m !== modes.length; m++) {
-          var mKey = modes[m][0];
-          var mCount = mKey === "ALL"
-            ? state.metaCatalog.length
-            : state.metaCatalog.filter(function (x) { return x.mode === mKey; }).length;
-          var labelTxt = modes[m][1] + " (" + mCount + ")";
+        for (var m = 0; m !== META_MODES.length; m++) {
+          var mKey = META_MODES[m][0];
+          var mCount = visible.filter(function (x) { return metaModeMatch(x, mKey); }).length;
           modeSubTabs.appendChild(el("button", {
             type: "button",
             className: "subtab-btn" + (state.metaMode === mKey ? " active" : ""),
             dataset: { action: "meta-mode", val: mKey },
-            text: labelTxt
+            text: META_MODES[m][1] + " (" + mCount + ")"
           }));
         }
 
@@ -3140,93 +3363,102 @@ function postToShellWindow(targetWindow, payload) {
           }));
         }
 
-        var tierRow = el("div", { className: "row" }, [
-          el("strong", { style: { fontSize: "0.73rem", color: "var(--gold)", minWidth: "56px" }, text: "Rating:" }),
-          el("button", { type: "button", className: "pill-filter" + (state.metaTier === "ALL" ? " active" : ""), dataset: { action: "meta-tier", val: "ALL" }, text: "All Tiers" }),
-          el("button", { type: "button", className: "pill-filter" + (state.metaTier === "Meta" ? " active" : ""), dataset: { action: "meta-tier", val: "Meta" }, text: "Meta" }),
-          el("button", { type: "button", className: "pill-filter" + (state.metaTier === "Great" ? " active" : ""), dataset: { action: "meta-tier", val: "Great" }, text: "Great" }),
-          el("button", { type: "button", className: "pill-filter" + (state.metaTier === "Good" ? " active" : ""), dataset: { action: "meta-tier", val: "Good" }, text: "Good" }),
-          el("button", { type: "button", className: "pill-filter" + (state.metaTier === "Experimental" ? " active" : ""), dataset: { action: "meta-tier", val: "Experimental" }, text: "Experimental" }),
-          el("input", {
-            type: "text",
-            id: "metaSearchInput",
-            value: state.metaSearch,
-            placeholder: "Search spec, weapon, sigil, relic, site...",
-            style: { maxWidth: "250px", marginLeft: "auto" }
-          })
+        var tiers = ["ALL", "Meta", "Great", "Good", "Experimental"];
+        var tierKids = [el("strong", { style: { fontSize: "0.73rem", color: "var(--gold)", minWidth: "56px" }, text: "Rating:" })];
+        for (var k = 0; k !== tiers.length; k++) {
+          tierKids.push(el("button", {
+            type: "button",
+            className: "pill-filter" + (state.metaTier === tiers[k] ? " active" : ""),
+            dataset: { action: "meta-tier", val: tiers[k] },
+            text: tiers[k] === "ALL" ? "All Tiers" : tiers[k]
+          }));
+        }
+        tierKids.push(el("input", {
+          type: "text",
+          id: "metaSearchInput",
+          value: state.metaSearch,
+          placeholder: "Search spec, weapon, sigil, relic, site...",
+          style: { maxWidth: "250px", marginLeft: "auto" }
+        }));
+        var tierRow = el("div", { className: "row" }, tierKids);
+
+        var toolbar = el("div", { className: "meta-toolbar" }, [
+          el("strong", { style: { fontSize: "0.73rem", color: "var(--gold)", minWidth: "56px" }, text: "View:" }),
+          el("button", { type: "button", className: "pill-filter" + (state.metaView === "list" ? " active" : ""), dataset: { action: "meta-view", val: "list" }, text: "Icon List" }),
+          el("button", { type: "button", className: "pill-filter" + (state.metaView === "tile" ? " active" : ""), dataset: { action: "meta-view", val: "tile" }, text: "Tiles" }),
+          el("button", { type: "button", className: "pill-filter" + (state.metaShowOutdated ? " active" : ""), dataset: { action: "meta-outdated" }, text: "Show outdated builds: " + (state.metaShowOutdated ? "On" : "Off") }),
+          el("span", { id: "metaOutdatedNote", className: "badge", text: "" })
         ]);
 
         host.appendChild(modeSubTabs);
         host.appendChild(profRow);
         host.appendChild(tierRow);
+        host.appendChild(toolbar);
       }
 
       function renderMeta() {
+        ensureMetaState();
+        loadMetaIcons();
         renderMetaFilters();
         var grid = $("metaBuildsGrid");
         if (!grid) return;
         clearEl(grid);
         var q = state.metaSearch.toLowerCase().trim();
-        var tierOrder = { Meta: 1, Great: 2, Good: 3, Experimental: 4 };
+        var hiddenOutdated = 0;
 
         var filtered = state.metaCatalog.filter(function (b) {
           if (state.metaClass !== "ALL" && b.profession !== state.metaClass) return false;
-          if (state.metaMode !== "ALL" && b.mode !== state.metaMode) return false;
+          if (!metaModeMatch(b, state.metaMode)) return false;
           if (state.metaTier !== "ALL" && b.tier !== state.metaTier) return false;
           if (q) {
             ensureDetailedBuild(b);
             var hay = [b.title, b.profession, b.spec, b.tier, b.mode, b.gear, b.weapons, b.sigils, b.relic, b.source, b.summary].join(" ").toLowerCase();
             if (hay.indexOf(q) === -1) return false;
           }
+          if (!state.metaShowOutdated && metaOutdatedReason(b)) { hiddenOutdated++; return false; }
           return true;
         }).sort(function (a, c) {
-          return (tierOrder[a.tier] || 9) - (tierOrder[c.tier] || 9);
+          return (META_TIER_ORDER[a.tier] || 9) - (META_TIER_ORDER[c.tier] || 9);
         });
 
         if ($("metaCountBadge")) $("metaCountBadge").textContent = filtered.length + " Builds Shown";
+        var note = $("metaOutdatedNote");
+        if (note) note.textContent = state.metaShowOutdated ? "Outdated builds shown" : hiddenOutdated + " outdated hidden";
 
-        for (var i = 0; i !== filtered.length; i++) {
-          var b = filtered[i];
-          ensureDetailedBuild(b);
-          var pColor = (PROF_CATALOG[b.profession] && PROF_CATALOG[b.profession].color) || "var(--gold)";
-          var tierClass = b.tier === "Meta" ? "b-gold" : (b.tier === "Great" ? "b-sky" : (b.tier === "Good" ? "b-ok" : "b-violet"));
-          var tierBadge = el("span", { className: "badge " + tierClass, text: b.tier });
-          var modeLabelMap = { wvw_zerg: "WvW Zerg", wvw_roam: "WvW Roam", spvp: "sPvP", fractals: "Fractals", pve_open: "Open World" };
+        for (var i = 0; i !== filtered.length; i++) ensureDetailedBuild(filtered[i]);
 
-          grid.appendChild(
-            el("div", { className: "card" }, [
-              el("div", null, [
-                el("div", { className: "flex-between" }, [
-                  el("span", { className: "badge", style: { color: pColor, borderColor: pColor }, text: b.profession + " • " + b.spec }),
-                  el("div", { className: "row" }, [
-                    tierBadge,
-                    el("span", { className: "badge", text: modeLabelMap[b.mode] || b.mode }),
-                    el("span", { className: "badge", text: b.source || "Community" })
-                  ])
-                ]),
-                el("div", { style: { fontWeight: "700", fontSize: "0.92rem", marginTop: "6px" }, text: b.title }),
-                el("div", { style: { fontSize: "0.77rem", color: "var(--muted)", marginTop: "3px" }, text: b.summary }),
-                el("div", { className: "info-box", style: { marginTop: "7px" } }, [
-                  infoLine("Hybrid Gear:", b.gear),
-                  infoLine("Set 1:", b.weaponSet1.weapons + " (" + b.weaponSet1.sigil1 + " / " + b.weaponSet1.sigil2 + ")"),
-                  infoLine("Set 2:", b.weaponSet2.weapons + " (" + b.weaponSet2.sigil1 + " / " + b.weaponSet2.sigil2 + ")"),
-                  infoLine("Rune & Relic:", b.rune + " | " + b.relic)
-                ]),
-                makeMatchupBox(b)
-              ]),
-              el("div", { className: "row" }, [
-                el("button", { type: "button", className: "btn btn-primary btn-sm", dataset: { action: "load-meta", id: b.id }, text: "View Full Details" }),
-                el("button", { type: "button", className: "btn btn-sky btn-sm", dataset: { action: "audit-build-popup", source: "meta", id: b.id }, text: "AI Audit & Improve" }),
-                el("button", { type: "button", className: "btn btn-sm", dataset: { action: "pin-meta", id: b.id }, text: "Pin" }),
-                el("button", { type: "button", className: "btn btn-ok btn-sm", dataset: { action: "vote-meta", id: b.id, vote: "1" }, text: "+1" }),
-                el("button", { type: "button", className: "btn btn-bad btn-sm", dataset: { action: "vote-meta", id: b.id, vote: "-1" }, text: "-1" })
-              ])
-            ])
-          );
+        if (state.metaView === "tile") {
+          grid.className = "cards-grid";
+          for (var t = 0; t !== filtered.length; t++) grid.appendChild(renderMetaTile(filtered[t]));
+          return;
+        }
+
+        grid.className = "";
+        var order = META_MODES.slice(2).map(function (x) { return x[0]; });
+        var groups = [];
+        for (var g = 0; g !== order.length; g++) {
+          var items = filtered.filter(function (b) { return b.mode === order[g]; });
+          if (items.length) groups.push({ key: order[g], items: items });
+        }
+        var known = {};
+        order.forEach(function (k) { known[k] = true; });
+        var rest = filtered.filter(function (b) { return !known[b.mode]; });
+        if (rest.length) groups.push({ key: "other", items: rest });
+
+        for (var gi = 0; gi !== groups.length; gi++) {
+          if (groups.length > 1) {
+            grid.appendChild(el("div", { className: "meta-group-head" }, [
+              el("span", { text: META_MODE_LABEL[groups[gi].key] || "Other" }),
+              el("span", { className: "badge", text: String(groups[gi].items.length) })
+            ]));
+          }
+          var list = el("div", { className: "meta-list" });
+          for (var r = 0; r !== groups[gi].items.length; r++) list.appendChild(renderMetaRow(groups[gi].items[r]));
+          grid.appendChild(list);
         }
       }
 
-      // Tab 3: Weapon Analyzer
+
       function renderWeaponAnalyzer() {
         var host = $("weaponAnalyzerHost");
         var profSel = $("weapProfSelect");
