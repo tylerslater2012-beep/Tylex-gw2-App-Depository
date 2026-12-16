@@ -37,14 +37,25 @@ Sources: https://wiki.guildwars2.com/wiki/Druid and https://wiki.guildwars2.com/
 - Using a mount key deactivates the form and loses remaining astral force.
 - Sheet: Celestial Avatar toggle beside F5, form skills in the weapon bar, glyph tiles showing both variants, land/aquatic switch.
 
-## 5. Pseudocode
+## 5. Galeshot (Cyclone Bow)
+Sources: https://wiki.guildwars2.com/wiki/Galeshot and https://wiki.guildwars2.com/wiki/Cyclone_Bow
+- F5 toggles Summon Cyclone Bow / Dismiss Cyclone Bow. Dismissing loses all Wind Force. The bow is available at will in addition to the two weapon sets; underwater it is a harpoon gun.
+- Bow skills: Keen Shot, Bluster, Fleeting Zephyr, Quarry's Peril, Supersonic Arrow. Pelt is a traited slot 4 option.
+- Keen Shot costs no arrows; the other skills consume arrows. Arrows replenish about one every 5 seconds by default, up to 8.
+- Spending arrows builds Wind Force. At 5 stacks Keen Shot becomes Hawkeye.
+- F5 again returns to the equipped weapon set; the bow returns after a minimal cooldown.
+- Sheet: bow toggle at F5, arrow meter (0-8), Wind Force counter, land/water versions.
+- Open: Squall skills and the trait that generates arrows per interval are not yet researched.
+
+## 6. Pseudocode
 ```
-state: spec, pets, activePet, merged=false, unleash=null, ambushReady=false, astral=0, ca=false
+state: spec, pets, activePet, merged=false, unleash=null, ambushReady=false, astral=0, ca=false, bowOut=false, arrows=8, windForce=0
 
 mechanicBar():
   Soulbeast && merged -> [family F1, family F2, archetype F3, swap?, Leave Beastmode]
   Untamed             -> [Venomous Outburst, Rending Vines, Enveloping Haze, swap, unleash toggle]
   Druid               -> [pet commands, F5 = ca ? Release Celestial Avatar : Celestial Avatar]
+  Galeshot            -> [pet commands, F5 = bowOut ? Dismiss Cyclone Bow : Summon Cyclone Bow]
   otherwise           -> [attack, beast skill, return, swap]
 
 onSwapPet():   blocked if merged and no Eternal Bond
@@ -55,12 +66,16 @@ onEnterCA():   if astral >= max: ca = true; astral = 0
 onLeaveCA():   ca = false
 onMount():     ca = false; astral = 0
 glyphSlot(g):  ca ? g.celestialVariant : g.standardVariant
+onBowF5():     bowOut = !bowOut; if !bowOut: windForce = 0
+useBowSkill(i): if i > 0 and arrows == 0: blocked; if i > 0: arrows--, windForce++
+bowTick(5s):   arrows = min(arrows + 1, 8)
 weaponBar():
-  Druid && ca -> celestial form skills (land or aquatic)
-  otherwise   -> API skills for (weapon, unleash); slot 1 = ambush when ambushReady
+  Druid && ca     -> celestial form skills (land or aquatic)
+  Galeshot && bowOut -> bow skills; slot 1 = Hawkeye when windForce >= 5; slot 4 = Pelt if traited
+  otherwise       -> API skills for (weapon, unleash); slot 1 = ambush when ambushReady
 ```
 
-## 6. Open items (research before building)
-- Galeshot (Visions of Eternity): Cyclone Bow, Arrow, Squall mechanics.
+## 7. Open items (research before building)
+- Galeshot Squall skills and arrow-generation trait.
 - Water pets and aquatic weapons.
 - Coverage report: every Ranger spec and weapon has matched API skills; gaps shown as empty labelled tiles, never guessed.
