@@ -205,8 +205,7 @@
         return;
       }
       if (act === "all-search-show-map") {
-        var mLayer = el.getAttribute("data-map-layer") || "vendors";
-        handleShowItemOnMap(Number(el.getAttribute("data-item-id") || 0), el.getAttribute("data-item-name") || "", mLayer, 1);
+        handleShowSearchResultOnMap(Number(el.getAttribute("data-search-idx") || -1));
         return;
       }
       if (act === "all-search-craft") {

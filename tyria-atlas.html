@@ -3354,6 +3354,194 @@ html.tylex-embedded, body.tylex-embedded {
     }
   }
 
+  function isAtlasWaypointCode(value) {
+    return typeof value === "string" && value.length <= 128 && /^\[&[A-Za-z0-9+/=]+\]$/.test(value);
+  }
+
+  function isAtlasWaypointFocusMessage(data) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+    var keys = Object.keys(data).sort();
+    return keys.length === 4 && keys[0] === "label" && keys[1] === "sourceModule" &&
+      keys[2] === "type" && keys[3] === "waypoint" &&
+      data.type === "TYLEX_ATLAS_WAYPOINT_FOCUS" &&
+      isAtlasWaypointCode(data.waypoint) &&
+      typeof data.label === "string" && data.label.trim().length > 0 && data.label.length <= 80 &&
+      (data.sourceModule === "Fishing Tracker" || data.sourceModule === "Universal Search");
+  }
+
+  var atlasFocusRequestId = 0;
+
+  function findWaypointInFloor(floorData, waypoint, continentId, floorId) {
+    if (!floorData || typeof floorData !== "object" || !floorData.regions ||
+        typeof floorData.regions !== "object" || Array.isArray(floorData.regions)) return null;
+    var regions = Object.keys(floorData.regions);
+    for (var r = 0; r < regions.length; r += 1) {
+      var region = floorData.regions[regions[r]];
+      if (!region || typeof region !== "object" || !region.maps ||
+          typeof region.maps !== "object" || Array.isArray(region.maps)) continue;
+      var maps = Object.keys(region.maps);
+      for (var m = 0; m < maps.length; m += 1) {
+        var map = region.maps[maps[m]];
+        if (!map || typeof map !== "object" || !Number.isInteger(Number(map.id)) ||
+            !map.points_of_interest || typeof map.points_of_interest !== "object" ||
+            Array.isArray(map.points_of_interest)) continue;
+        var points = Object.keys(map.points_of_interest);
+        for (var p = 0; p < points.length; p += 1) {
+          var poi = map.points_of_interest[points[p]];
+          if (!poi || poi.type !== "waypoint" || poi.chat_link !== waypoint ||
+              !Array.isArray(poi.coord) || poi.coord.length !== 2 ||
+              typeof poi.coord[0] !== "number" || !isFinite(poi.coord[0]) ||
+              typeof poi.coord[1] !== "number" || !isFinite(poi.coord[1]) ||
+              poi.coord[0] < 0 || poi.coord[0] > CONTINENTS[continentId].dims[0] ||
+              poi.coord[1] < 0 || poi.coord[1] > CONTINENTS[continentId].dims[1]) continue;
+          return {
+            mapId: Number(map.id),
+            floor: floorId,
+            continentId: continentId,
+            coords: [poi.coord[0], poi.coord[1]],
+            mapName: typeof map.name === "string" ? map.name : "",
+            waypointName: typeof poi.name === "string" ? poi.name : ""
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  function lookupAtlasWaypoint(waypoint) {
+    if (window.location.protocol !== "https:" || typeof AbortController === "undefined") {
+      return Promise.resolve(null);
+    }
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 8500);
+    var requests = [1, 2].map(function (continentId) {
+      return fetch(GW2_API + "/continents/" + continentId + "/floors/1", {
+        method: "GET",
+        mode: "cors",
+        credentials: "omit",
+        signal: controller.signal
+      }).then(function (response) {
+        if (!response.ok) return null;
+        return response.json();
+      }).then(function (floorData) {
+        return findWaypointInFloor(floorData, waypoint, continentId, 1);
+      }).catch(function () { return null; });
+    });
+    return Promise.all(requests).then(function (matches) {
+      return matches[0] || matches[1] || null;
+    }).catch(function () {
+      return null;
+    }).then(function (match) {
+      clearTimeout(timer);
+      return match;
+    });
+  }
+
+  function focusAtlasWaypointMessage(data) {
+    var requestId = ++atlasFocusRequestId;
+    lookupAtlasWaypoint(data.waypoint).then(function (match) {
+      if (!match || requestId !== atlasFocusRequestId) return;
+      setContinent(match.continentId);
+      state.floorId = match.floor;
+      var floorSelect = document.getElementById("floor-select");
+      if (floorSelect) floorSelect.value = String(match.floor);
+      flyTo(match.coords, 5, match.continentId);
+      openEntityPopup({
+        kind: "waypoint",
+        title: data.label,
+        subtitle: match.mapName || "Waypoint",
+        chatLink: data.waypoint,
+        coord: match.coords,
+        badges: ["Waypoint"],
+        notes: match.waypointName
+      });
+    });
+  }
+
+  function validateAtlasFocusPayload(data) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+    var keys = Object.keys(data).sort();
+    return keys.length === 6 && keys[0] === "coords" && keys[1] === "floor" &&
+      keys[2] === "label" && keys[3] === "mapId" && keys[4] === "sourceModule" &&
+      keys[5] === "waypoint" &&
+      Number.isInteger(data.mapId) && data.mapId >= 0 && data.mapId <= 1000000 &&
+      Number.isInteger(data.floor) && data.floor >= 0 && data.floor <= 100000 &&
+      Array.isArray(data.coords) && data.coords.length === 2 &&
+      typeof data.coords[0] === "number" && isFinite(data.coords[0]) &&
+      typeof data.coords[1] === "number" && isFinite(data.coords[1]) &&
+      data.coords[0] >= 0 && data.coords[0] <= 32768 &&
+      data.coords[1] >= 0 && data.coords[1] <= 32768 &&
+      (data.waypoint === "" || isAtlasWaypointCode(data.waypoint)) &&
+      typeof data.label === "string" && data.label.length > 0 && data.label.length <= 80 &&
+      typeof data.sourceModule === "string" && data.sourceModule.length > 0 && data.sourceModule.length <= 80;
+  }
+
+  function convertMapCoordinatesToContinent(mapData, coords) {
+    if (!mapData || !Array.isArray(mapData.map_rect) || mapData.map_rect.length !== 2 ||
+        !Array.isArray(mapData.continent_rect) || mapData.continent_rect.length !== 2) return null;
+    var mapRect = mapData.map_rect;
+    var continentRect = mapData.continent_rect;
+    for (var i = 0; i < 2; i += 1) {
+      if (!Array.isArray(mapRect[i]) || mapRect[i].length !== 2 ||
+          !Array.isArray(continentRect[i]) || continentRect[i].length !== 2) return null;
+      for (var j = 0; j < 2; j += 1) {
+        if (typeof mapRect[i][j] !== "number" || !isFinite(mapRect[i][j]) ||
+            typeof continentRect[i][j] !== "number" || !isFinite(continentRect[i][j])) return null;
+      }
+    }
+    var mapWidth = mapRect[1][0] - mapRect[0][0];
+    var mapHeight = mapRect[1][1] - mapRect[0][1];
+    if (!mapWidth || !mapHeight || coords[0] < Math.min(mapRect[0][0], mapRect[1][0]) ||
+        coords[0] > Math.max(mapRect[0][0], mapRect[1][0]) ||
+        coords[1] < Math.min(mapRect[0][1], mapRect[1][1]) ||
+        coords[1] > Math.max(mapRect[0][1], mapRect[1][1])) return null;
+    var continentCoords = [
+      continentRect[0][0] + (coords[0] - mapRect[0][0]) / mapWidth * (continentRect[1][0] - continentRect[0][0]),
+      continentRect[0][1] + (coords[1] - mapRect[0][1]) / mapHeight * (continentRect[1][1] - continentRect[0][1])
+    ];
+    if (!continentCoords.every(function (value) { return isFinite(value) && value >= 0 && value <= 114688; })) return null;
+    return continentCoords;
+  }
+
+  function focusAtlasMapPayload(data) {
+    if (!validateAtlasFocusPayload(data) || window.location.protocol !== "https:" ||
+        typeof AbortController === "undefined") return;
+    var requestId = ++atlasFocusRequestId;
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 8500);
+    fetch(GW2_API + "/maps/" + data.mapId, {
+      method: "GET",
+      mode: "cors",
+      credentials: "omit",
+      signal: controller.signal
+    }).then(function (response) {
+      if (!response.ok) return null;
+      return response.json();
+    }).then(function (mapData) {
+      if (requestId !== atlasFocusRequestId || !mapData || Number(mapData.id) !== data.mapId ||
+          !Number.isInteger(Number(mapData.continent_id)) ||
+          (Number(mapData.continent_id) !== 1 && Number(mapData.continent_id) !== 2)) return;
+      var coords = convertMapCoordinatesToContinent(mapData, data.coords);
+      if (!coords) return;
+      setContinent(Number(mapData.continent_id));
+      state.floorId = data.floor;
+      var floorSelect = document.getElementById("floor-select");
+      if (floorSelect) floorSelect.value = String(data.floor);
+      flyTo(coords, 5, Number(mapData.continent_id));
+      openEntityPopup({
+        kind: "waypoint",
+        title: data.label,
+        subtitle: typeof mapData.name === "string" ? mapData.name : "Map location",
+        chatLink: data.waypoint,
+        coord: coords,
+        badges: ["Map Focus"],
+        notes: data.sourceModule
+      });
+    }).catch(function () {}).then(function () {
+      clearTimeout(timer);
+    });
+  }
+
   function isSafeThemeValue(key, value) {
     var v = String(value).trim();
     if (/[;{}]|expression|javascript:|@import/i.test(v)) return false;
@@ -3380,6 +3568,10 @@ html.tylex-embedded, body.tylex-embedded {
     if (event.source !== window.parent && event.source !== window.opener) return;
     if (!isTrustedOrigin(event.origin)) return;
     stateParentOrigin = event.origin;
+    if (isAtlasWaypointFocusMessage(event.data)) {
+      focusAtlasWaypointMessage(event.data);
+      return;
+    }
     handleIncomingBusMessage(event.data, "postMessage");
   });
 
@@ -4057,6 +4249,11 @@ html.tylex-embedded, body.tylex-embedded {
         mountHelpButton: true,
         autoCaptureErrors: true
       });
+      if (typeof window.TylexAI.onSync === "function") {
+        window.TylexAI.onSync(function (event) {
+          if (event && event.type === "ATLAS_FOCUS") focusAtlasMapPayload(event.payload);
+        });
+      }
       var b = document.getElementById("ai-bridge-badge");
       if (b) {
         b.textContent = "CONNECTED";

@@ -141,6 +141,7 @@
       if (existingFrame && existingFrame.getAttribute("data-app-id") === app.id && existingFrame.getAttribute("data-unlocked") === "1") {
         injectApiKeyIntoActiveIframe();
         dispatchPendingDeepLink();
+        dispatchPendingAtlasWaypointFocus();
         return;
       }
 
@@ -179,6 +180,7 @@
         frame.addEventListener("load", function () {
           injectApiKeyIntoActiveIframe();
           dispatchPendingDeepLink();
+          dispatchPendingAtlasWaypointFocus();
           setTimeout(function () { injectApiKeyIntoActiveIframe(); dispatchPendingDeepLink(); }, 250);
           setTimeout(function () { injectApiKeyIntoActiveIframe(); dispatchPendingDeepLink(); }, 900);
         });
