@@ -27,24 +27,40 @@ Source: https://wiki.guildwars2.com/wiki/Untamed
 - Let Loose: ambush skills grant boons to allies; Unleashed Power refreshes on weapon swap.
 - Rule: only show state-dependent weapon skills where API data confirms them. Other weapons show their normal bar.
 
-## 4. Pseudocode
+## 4. Druid (Celestial Avatar)
+Sources: https://wiki.guildwars2.com/wiki/Druid and https://wiki.guildwars2.com/wiki/Celestial_Avatar
+- Astral force is gained by healing allies and damaging foes (trait Celestial Being). Natural Mender adds force over time outside the form; Eclipse adds force when striking enemies.
+- F5 toggles Celestial Avatar / Release Celestial Avatar. The form lasts 15 seconds and consumes the astral force.
+- In the form, the weapon bar is replaced by five fixed skills (Cosmic Ray, Seed of Life, Lunar Impact, Rejuvenating Tides, Natural Convergence), with separate land and aquatic versions.
+- Glyph skills swap to a support variant in the form; both variants share a cooldown.
+- Weapon-swap triggers fire on entering and leaving the form.
+- Using a mount key deactivates the form and loses remaining astral force.
+- Sheet: Celestial Avatar toggle beside F5, form skills in the weapon bar, glyph tiles showing both variants, land/aquatic switch.
+
+## 5. Pseudocode
 ```
-state: spec, pets, activePet, merged=false, unleash=null, ambushReady=false
+state: spec, pets, activePet, merged=false, unleash=null, ambushReady=false, astral=0, ca=false
 
 mechanicBar():
   Soulbeast && merged -> [family F1, family F2, archetype F3, swap?, Leave Beastmode]
   Untamed             -> [Venomous Outburst, Rending Vines, Enveloping Haze, swap, unleash toggle]
+  Druid               -> [pet commands, F5 = ca ? Release Celestial Avatar : Celestial Avatar]
   otherwise           -> [attack, beast skill, return, swap]
 
 onSwapPet():   blocked if merged and no Eternal Bond
 onBeastmode(): merged = !merged
 onUnleash(m):  unleash = m; ambushReady = true
 onWeaponSwap(): if Let Loose -> ambushReady = true
-weaponBar():   API skills for (weapon, unleash); slot 1 = ambush when ambushReady
+onEnterCA():   if astral >= max: ca = true; astral = 0
+onLeaveCA():   ca = false
+onMount():     ca = false; astral = 0
+glyphSlot(g):  ca ? g.celestialVariant : g.standardVariant
+weaponBar():
+  Druid && ca -> celestial form skills (land or aquatic)
+  otherwise   -> API skills for (weapon, unleash); slot 1 = ambush when ambushReady
 ```
 
-## 5. Open items (research before building)
-- Druid: Celestial Avatar and Glyph skills.
+## 6. Open items (research before building)
 - Galeshot (Visions of Eternity): Cyclone Bow, Arrow, Squall mechanics.
 - Water pets and aquatic weapons.
 - Coverage report: every Ranger spec and weapon has matched API skills; gaps shown as empty labelled tiles, never guessed.
