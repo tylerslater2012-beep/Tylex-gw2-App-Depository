@@ -1,6 +1,6 @@
 # Elementalist Handler Spec (draft)
 
-Sources are GW2 Wiki pages and Snow Crows, linked per section.
+Sources are GW2 Wiki pages and Snow Crows, linked per section. All skill values below are wiki-sourced; none are confirmed against the live API yet.
 
 ## 1. Core attunements
 Sources: https://wiki.guildwars2.com/wiki/Attunement, https://wiki.guildwars2.com/wiki/List_of_elementalist_skills, https://snowcrows.com/guides/professions/introduction-to-elementalist
@@ -11,21 +11,33 @@ Sources: https://wiki.guildwars2.com/wiki/Attunement, https://wiki.guildwars2.co
 - Sheet: F1-F4 selector above the weapon bar; weapon bar redraws skills 1-5 for the selected weapon and attunement.
 
 ### Core cantrips
-Sources: https://wiki.guildwars2.com/wiki/Cantrip, https://wiki.guildwars2.com/wiki/List_of_elementalist_skills, and each skill's wiki page (API IDs below were read from those pages; the live API itself was not reachable when this was checked).
+Sources: https://wiki.guildwars2.com/wiki/Cantrip, https://wiki.guildwars2.com/wiki/List_of_elementalist_skills, https://wiki.guildwars2.com/wiki/Mist_Form, https://wiki.guildwars2.com/wiki/Tornado, and each skill's wiki page (API IDs below were read from those pages; the live API itself was not reachable when this was checked).
 | Slot | Cantrip | API ID | PvE recharge | PvP recharge | Effect |
 |---|---|---|---|---|---|
 | Heal | Ether Renewal | 5507 | 15s | 20s (since Feb 24, 2026) | Channel (8 pulses, cast 2.25s) that cures a condition, heals you and restores some endurance with every pulse. |
 | Utility | Armor of Earth | 5639 | 25s | 40s | Gain protection and stability, then barrier for each unique boon you have; breaks stun. |
 | Utility | Cleansing Fire | 5535 | 20s (ammunition recharge) | 25s | Ammunition skill with 1 charge. Cure conditions and burn foes; gain might for each condition removed; breaks stun. |
 | Utility | Lightning Flash | 5536 | 20s | 35s | Teleport to the target area; no activation time and can be cast in the middle of another skill without interrupting it. |
-| Utility | Mist Form | 5554, 15795 | not captured | not captured | Become an invulnerable mist for 3 seconds with a movement speed increase. |
-| Elite | Tornado | 5534 | not captured | not captured | Gain stability and become a tornado that damages and launches foes; replaces weapon skills 1-5 while active. |
+| Utility | Mist Form | 5554, 15795 | 30s | not captured | Become an invulnerable mist for 3 seconds with a 66% movement speed increase; cannot be cancelled; you can still move, jump and glide. |
+| Elite | Tornado | 5534 | 60s (cast 1s) | not captured | Gain stability and become a tornado that damages and launches foes; replaces weapon skills 1-5 while active (pulses every 3s, 5 pulses). |
 
-- Whirlpool (API ID 5602, PvE recharge 60s, PvP 180s) is the underwater replacement for Tornado, not a separate land elite. Treat it as an aquatic skill.
+- Whirlpool (API ID 5602, PvE recharge 60s, PvP 180s, cast 1.25s per the decoded wiki formatting) is the underwater replacement for Tornado, not a separate land elite. Treat it as an aquatic skill.
 - Data note: the wiki lists a second Lightning Flash entry (40s, delivers a lightning bolt at your starting location) on the Elementalist cantrip list. Which spec or trait provides it is not established; do not display it until confirmed from the API.
-- Cast times other than Ether Renewal are not confirmed here; read them from the API. Recharges marked not captured must also come from the API.
+- Cast times other than those shown (Ether Renewal 2.25s, Tornado 1s, Whirlpool 1.25s decoded) are not confirmed here; read them from the API. Recharges marked not captured must also come from the API.
 - Traits that refer to cantrips: Soothing Disruption (Water, cantrips grant boons).
 - Sheet: heal, three utility and elite slot pickers filtered by the Elementalist skill type, with cantrips as one of the utility types (alongside conjures, glyphs, signets, and spec-specific types). Show PvE values by default.
+
+### Core conjures, glyphs and signets
+Source: https://wiki.guildwars2.com/wiki/List_of_elementalist_skills (recharges as listed there, PvE).
+| Type | Skills (recharge) |
+|---|---|
+| Conjures | Conjure Earth Shield (60s), Conjure Flame Axe (60s), Conjure Frost Bow (60s), Conjure Lightning Hammer (60s); elite Conjure Fiery Greatsword (180s) |
+| Glyphs | Glyph of Elemental Harmony (heal, 20s), Glyph of Elemental Power (25s), Glyph of Lesser Elementals (40s), Glyph of Renewal (90s), Glyph of Storms (60s); elite Glyph of Elementals (40s) |
+| Storm skills | Firestorm (25s), Ice Storm (30s), Lightning Storm (60s), Sandstorm (40s) |
+| Signets | Signet of Restoration (heal, 20s), Signet of Air (20s), Signet of Earth (15s), Signet of Fire (12s), Signet of Water (20s) |
+| Arcane | Arcane Brilliance (heal); Arcane Blast, Arcane Echo, Arcane Shield, Arcane Wave (utility) |
+
+- Data note: the storm and Arcane groupings and the Glyph of Storms recharge are as read from the wiki list; confirm against the API before display.
 
 ### Core trait lines
 Source: https://wiki.guildwars2.com/wiki/List_of_elementalist_traits (and https://wiki.guildwars2.com/wiki/Arcane_(specialization) for Arcane). Descriptions are paraphrased; numeric values are read from the API at build time, not typed here.
@@ -113,7 +125,7 @@ Source: https://wiki.guildwars2.com/wiki/List_of_elementalist_traits (and https:
 - Sheet: a five-line trait picker (Fire, Air, Earth, Water, Arcane) plus the elite line; three lines selected, each with a major choice per tier. Selected traits that depend on attunement are flagged in the bar.
 
 ## 2. Tempest (Overload)
-Sources: https://wiki.guildwars2.com/wiki/Tempest, https://wiki.guildwars2.com/wiki/Overload, https://wiki.guildwars2.com/wiki/Shout
+Sources: https://wiki.guildwars2.com/wiki/Tempest, https://wiki.guildwars2.com/wiki/Overload, https://wiki.guildwars2.com/wiki/Shout, and each shout's wiki page
 - Each Overload skill can be used after 6 seconds in the attunement (trait Singularity). Using it gives the attunement a longer recharge when you swap away. If the remaining Overload cooldown is longer than the normal 10 second attunement change cooldown, it is used instead.
 - Overloads replace the attunement's F-key skill slot once singularity is reached. Cast time 4s, recharge 20s for all four.
 
@@ -127,18 +139,18 @@ Sources: https://wiki.guildwars2.com/wiki/Tempest, https://wiki.guildwars2.com/w
 - Warhorn skills 4-5 per attunement (Tempest): Fire Heat Sync / Wildfire; Water Tidal Surge / Water Globe; Air Cyclone / Lightning Orb; Earth Sand Squall / Dust Storm.
 
 ### Tempest shouts (utility type unlocked by Singularity)
-| Slot | Shout | API ID | PvE recharge | Effect |
-|---|---|---|---|---|
-| Heal | "Wash the Pain Away!" | 29535 | 20s (25s in PvP and WvW) | Mists heal allies in range and cleanse conditions; removes a condition from allies on every pulse. |
-| Utility | "Aftershock!" | 30432 | not captured | Cripples and immobilizes foes around you; allies in the initial blast gain a magnetic aura. |
-| Utility | "Eye of the Storm!" | 30047 | not captured | Grants superspeed and breaks stun for nearby allies. |
-| Utility | "Feel the Burn!" | not captured | not captured | Heat waves damage foes and grant fire aura to allies. |
-| Utility | "Flash-Freeze!" | not captured | not captured | Ice torrent on enemy locations chills those who cannot escape; grants frost aura to allies in range. |
-| Elite | "Rebound!" | not captured | not captured | Allies who would take lethal damage while it is active ignore the deathblow and are healed instead; if it expires naturally, grants an aura based on your current attunement. |
+| Slot | Shout | API ID | Cast (wiki, decoded) | PvE recharge | Effect |
+|---|---|---|---|---|---|
+| Heal | "Wash the Pain Away!" | 29535 | 1.5s (channeled) | 20s (25s in PvP and WvW) | Mists heal allies in range and cleanse conditions; removes a condition from allies on every pulse. |
+| Utility | "Aftershock!" | 30432 | 0.25s | 30s | Cripples and immobilizes foes around you; allies in the initial blast gain a magnetic aura. |
+| Utility | "Eye of the Storm!" | 30047 | not captured | 30s | Grants superspeed and swiftness and breaks stun for up to 5 nearby allies (radius 600). |
+| Utility | "Feel the Burn!" | 30662 | not captured | 25s (PvP ammunition: 2 charges per version history) | Heat waves damage foes and grant fire aura to allies. |
+| Utility | "Flash-Freeze!" | 29948 and 29844 (land and underwater variants; which is which is unconfirmed) | 0.25s | 25s | Ice torrent on enemy locations chills those who cannot escape; grants frost aura and regeneration to allies in range. |
+| Elite | "Rebound!" | 29968 | 0.25s | 75s | Allies who would take lethal damage while it is active ignore the deathblow and are healed instead; grants stability (3 stacks, 5s); if it expires naturally, grants an aura based on your current attunement. |
 
-- Earlier draft recharges for the shouts without a captured value (30s, 30s, 25s, 25s, 75s) came from an ambiguous wiki table and are not confirmed; read them from the API.
+- Cast times are decoded from the wiki's formatting (whole seconds, a hidden decimal and a fraction symbol run together, for example "10.5" followed by a half symbol reads as 1.5s). The decoding matches Ether Renewal's stated 2.25s and the other wiki entries checked. Treat these as wiki-decoded values and confirm against the API.
+- IDs and Rebound's recharge were read from each skill's wiki page; Flash-Freeze's two IDs are both listed on its page.
 - Trait link: Tempestuous Aria (Tempest, major master) grants allies might when you use a shout. Shout targets are capped at 5 since End of Dragons.
-- Data note: cast times are not confirmed; read them from the API.
 
 ### Tempest trait line
 | Tier | Trait | Effect |
@@ -162,7 +174,7 @@ Sources: https://wiki.guildwars2.com/wiki/Tempest, https://wiki.guildwars2.com/w
 ## 3. Weaver (dual attunement)
 Sources: https://wiki.guildwars2.com/wiki/Dual_Attack, https://wiki.guildwars2.com/wiki/Weaver
 - Attuning to a new element moves the current main-hand attunement to the off hand (trait Weaver). Attunement recharges are reduced. Grants access to Dual Attack and Stance utility types.
-- Main-hand attunement sets skills 1-2, off-hand sets skills 4-5, and skill 3 depends on the combination of both attunements. Order of the pair does not matter.
+- Main-hand attunement sets skills 1-2, off-hand sets skills 4-5, and skill 3 depends on the combination of both attunements. Order of the pair does not matter. The wiki does not give a per-weapon table for slots 4-5.
 - Slot 3 rule: two different elements give the Dual Attack for the main-hand weapon (table below). The same element in both hands (fully attuned) gives the weapon's normal skill 3 for that attunement (for the sword: the table below). The wiki describes Dual Attacks as resulting from being attuned to two different elements.
 - 16 attunement combinations (including same-element pairs, which are single attunements).
 - Each weapon's six Dual Attacks have their own cooldowns, so changing attunement allows another Dual Attack right away.
@@ -288,7 +300,28 @@ Source: https://wiki.guildwars2.com/wiki/Evoker
 | Major Grandmaster | Elemental Balance | Every second time you enter the selected attunement, the next elementalist weapon skill recharges faster. |
 | Major Grandmaster | Specialized Elements | You cannot leave the selected attunement; the familiar's basic skill recharges faster and recharges weapon skills slightly; the empowered skill recharges weapon skills and triggers traits as if entering the attunement. |
 
-- Sheet: familiar picker, charge meter (x/6), empowered meter (x/3); trait picker following the tier layout above. If Specialized Elements is selected, lock the attunement selector to the chosen element.
+### Evoker meditations (utility type unlocked by Evocation)
+| Slot | Meditation | Recharge | Cast (wiki, decoded) |
+|---|---|---|---|
+| Heal | Rejuvenate | 18s | 0.75s |
+| Utility | Fox's Fury | 18s | 0.75s |
+| Utility | Otter's Compassion | 20s | not captured |
+| Utility | Hare's Agility | 20s | not captured |
+| Utility | Toad's Fortitude | 15s | 0.5s |
+| Elite | Elemental Procession | 60s | 0.75s |
+
+- Elemental Procession summons all four familiars to use their empowered skills.
+
+### Familiar skills
+| Familiar | F5 skill (cast 0.25s) | Passive |
+|---|---|---|
+| Fox | Conflagration | Ignite |
+| Otter | Buoyant Deluge | Splash |
+| Hare | Lightning Blitz | Zap |
+| Toad | Seismic Impact | Calcify |
+
+- The names of the empowered versions are not captured; read them from the API.
+- Sheet: familiar picker, charge meter (x/6), empowered meter (x/3); meditation picker in heal, utility and elite slots; trait picker following the tier layout above. If Specialized Elements is selected, lock the attunement selector to the chosen element.
 
 ## 6. Pseudocode
 ```
@@ -321,8 +354,8 @@ empoweredReady():  famUses >= 3
 ```
 
 ## 7. Open items (research before building)
-- Live API check: cast times and recharges for all cantrips and shouts; recharges and IDs marked not captured (Mist Form, Tornado, "Aftershock!", "Eye of the Storm!", "Feel the Burn!", "Flash-Freeze!", "Rebound!"); the second Lightning Flash entry (40s).
-- Weaver off-hand skill sets for slots 4-5, and API confirmation of the same-element slot 3 behaviour.
-- Evoker meditation utilities and familiar skills.
-- Core conjures, glyphs and signets; aquatic skills (including Whirlpool as the underwater Tornado replacement).
+- Live API check (the API root is reachable, but skill and build endpoint requests failed from the research tools): confirm every cast time and recharge listed above; the cast times still not captured ("Eye of the Storm!", "Feel the Burn!", Otter's Compassion, Hare's Agility); PvP recharges for Mist Form and Tornado; which Flash-Freeze ID is land and which is underwater; the second Lightning Flash entry (40s).
+- Weaver slots 4-5 per weapon, and API confirmation of the same-element slot 3 behaviour.
+- Names of the Evoker empowered familiar skills.
+- Aquatic skills beyond Whirlpool; confirm the glyph, storm and Arcane groupings.
 - Coverage report: every Elementalist spec, weapon, attunement and trait has matched API entries; gaps shown as empty labelled tiles, never guessed.
