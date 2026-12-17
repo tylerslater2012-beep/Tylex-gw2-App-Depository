@@ -11,20 +11,21 @@ Sources: https://wiki.guildwars2.com/wiki/Attunement, https://wiki.guildwars2.co
 - Sheet: F1-F4 selector above the weapon bar; weapon bar redraws skills 1-5 for the selected weapon and attunement.
 
 ### Core cantrips
-Sources: https://wiki.guildwars2.com/wiki/Cantrip, https://wiki.guildwars2.com/wiki/List_of_elementalist_skills
-| Slot | Cantrip | Recharge | Effect |
-|---|---|---|---|
-| Heal | Ether Renewal | 15s (as listed on the wiki; verify against API) | Channel that cures a condition and heals you with every pulse. |
-| Utility | Armor of Earth | 25s | Gain protection and stability, then barrier for each unique boon you have. |
-| Utility | Cleansing Fire | 20s | Cure conditions and burn foes; gain might for each condition removed. |
-| Utility | Lightning Flash | 20s | Teleport to the target area. |
-| Utility | Mist Form | 30s | Become invulnerable mist for a brief time. |
-| Elite | Tornado | 60s | Gain stability and become a tornado that damages and launches foes. |
-| Elite | Whirlpool | 60s | Become a maelstrom that pulls foes into its vortex. |
+Sources: https://wiki.guildwars2.com/wiki/Cantrip, https://wiki.guildwars2.com/wiki/List_of_elementalist_skills, and each skill's wiki page (API IDs below were read from those pages; the live API itself was not reachable when this was checked).
+| Slot | Cantrip | API ID | PvE recharge | PvP recharge | Effect |
+|---|---|---|---|---|---|
+| Heal | Ether Renewal | 5507 | 15s | 20s (since Feb 24, 2026) | Channel (8 pulses, cast 2.25s) that cures a condition, heals you and restores some endurance with every pulse. |
+| Utility | Armor of Earth | 5639 | 25s | 40s | Gain protection and stability, then barrier for each unique boon you have; breaks stun. |
+| Utility | Cleansing Fire | 5535 | 20s (ammunition recharge) | 25s | Ammunition skill with 1 charge. Cure conditions and burn foes; gain might for each condition removed; breaks stun. |
+| Utility | Lightning Flash | 5536 | 20s | 35s | Teleport to the target area; no activation time and can be cast in the middle of another skill without interrupting it. |
+| Utility | Mist Form | 5554, 15795 | not captured | not captured | Become an invulnerable mist for 3 seconds with a movement speed increase. |
+| Elite | Tornado | 5534 | not captured | not captured | Gain stability and become a tornado that damages and launches foes; replaces weapon skills 1-5 while active. |
 
-- Data note: the wiki lists a second Lightning Flash entry (40s, delivers a lightning bolt at your starting location) on the Elementalist cantrip list. Which spec or trait provides it is not established; do not display it until confirmed from the API. Cast times are not shown here because the wiki table columns are ambiguous; read them from the API.
+- Whirlpool (API ID 5602, PvE recharge 60s, PvP 180s) is the underwater replacement for Tornado, not a separate land elite. Treat it as an aquatic skill.
+- Data note: the wiki lists a second Lightning Flash entry (40s, delivers a lightning bolt at your starting location) on the Elementalist cantrip list. Which spec or trait provides it is not established; do not display it until confirmed from the API.
+- Cast times other than Ether Renewal are not confirmed here; read them from the API. Recharges marked not captured must also come from the API.
 - Traits that refer to cantrips: Soothing Disruption (Water, cantrips grant boons).
-- Sheet: heal, three utility and elite slot pickers filtered by the Elementalist skill type, with cantrips as one of the utility types (alongside conjures, glyphs, signets, and spec-specific types).
+- Sheet: heal, three utility and elite slot pickers filtered by the Elementalist skill type, with cantrips as one of the utility types (alongside conjures, glyphs, signets, and spec-specific types). Show PvE values by default.
 
 ### Core trait lines
 Source: https://wiki.guildwars2.com/wiki/List_of_elementalist_traits (and https://wiki.guildwars2.com/wiki/Arcane_(specialization) for Arcane). Descriptions are paraphrased; numeric values are read from the API at build time, not typed here.
@@ -126,17 +127,18 @@ Sources: https://wiki.guildwars2.com/wiki/Tempest, https://wiki.guildwars2.com/w
 - Warhorn skills 4-5 per attunement (Tempest): Fire Heat Sync / Wildfire; Water Tidal Surge / Water Globe; Air Cyclone / Lightning Orb; Earth Sand Squall / Dust Storm.
 
 ### Tempest shouts (utility type unlocked by Singularity)
-| Slot | Shout | Recharge | Effect |
-|---|---|---|---|
-| Heal | "Wash the Pain Away!" | 20s | Mists heal allies in range and cleanse conditions. |
-| Utility | "Aftershock!" | 30s | Cripples and immobilizes foes around you; allies in the initial blast gain a magnetic aura. |
-| Utility | "Eye of the Storm!" | 30s | Greatly increases speed and breaks stun for nearby allies. |
-| Utility | "Feel the Burn!" | 25s | Heat waves damage foes and grant fire aura to allies. |
-| Utility | "Flash-Freeze!" | 25s | Ice torrent on enemy locations chills those who cannot escape; grants frost aura to allies in range. |
-| Elite | "Rebound!" | 75s | Allies who would take lethal damage while it is active ignore the deathblow and are healed instead; if it expires naturally, grants an aura based on your current attunement. |
+| Slot | Shout | API ID | PvE recharge | Effect |
+|---|---|---|---|---|
+| Heal | "Wash the Pain Away!" | 29535 | 20s (25s in PvP and WvW) | Mists heal allies in range and cleanse conditions; removes a condition from allies on every pulse. |
+| Utility | "Aftershock!" | 30432 | not captured | Cripples and immobilizes foes around you; allies in the initial blast gain a magnetic aura. |
+| Utility | "Eye of the Storm!" | 30047 | not captured | Grants superspeed and breaks stun for nearby allies. |
+| Utility | "Feel the Burn!" | not captured | not captured | Heat waves damage foes and grant fire aura to allies. |
+| Utility | "Flash-Freeze!" | not captured | not captured | Ice torrent on enemy locations chills those who cannot escape; grants frost aura to allies in range. |
+| Elite | "Rebound!" | not captured | not captured | Allies who would take lethal damage while it is active ignore the deathblow and are healed instead; if it expires naturally, grants an aura based on your current attunement. |
 
-- Trait link: Tempestuous Aria (Tempest, major master) grants allies might when you use a shout.
-- Data note: cast times are not listed because the wiki table columns are ambiguous; read them from the API. Recharge values come from the wiki table and are confirmed against the API at build time.
+- Earlier draft recharges for the shouts without a captured value (30s, 30s, 25s, 25s, 75s) came from an ambiguous wiki table and are not confirmed; read them from the API.
+- Trait link: Tempestuous Aria (Tempest, major master) grants allies might when you use a shout. Shout targets are capped at 5 since End of Dragons.
+- Data note: cast times are not confirmed; read them from the API.
 
 ### Tempest trait line
 | Tier | Trait | Effect |
@@ -319,7 +321,8 @@ empoweredReady():  famUses >= 3
 ```
 
 ## 7. Open items (research before building)
+- Live API check: cast times and recharges for all cantrips and shouts; recharges and IDs marked not captured (Mist Form, Tornado, "Aftershock!", "Eye of the Storm!", "Feel the Burn!", "Flash-Freeze!", "Rebound!"); the second Lightning Flash entry (40s).
 - Weaver off-hand skill sets for slots 4-5, and API confirmation of the same-element slot 3 behaviour.
 - Evoker meditation utilities and familiar skills.
-- Core conjures, glyphs and signets; aquatic skills; the second Lightning Flash entry (40s).
+- Core conjures, glyphs and signets; aquatic skills (including Whirlpool as the underwater Tornado replacement).
 - Coverage report: every Elementalist spec, weapon, attunement and trait has matched API entries; gaps shown as empty labelled tiles, never guessed.
