@@ -61,9 +61,10 @@ jobs:
           deleted=0
           skipped=0
           missing=0
+          would_delete=0
           response="$(mktemp)"
           errors="$(mktemp)"
-          trap 'printf "Summary: deleted=%s skipped=%s missing=%s\n" "$deleted" "$skipped" "$missing"; rm -f "$response" "$errors"' EXIT
+          trap 'printf "Summary: deleted=%s would_delete=%s skipped=%s missing=%s\n" "$deleted" "$would_delete" "$skipped" "$missing"; rm -f "$response" "$errors"' EXIT
 
           if [[ "$DRY_RUN" != "true" && "$DRY_RUN" != "false" ]]; then
             echo "Invalid dry_run value" >&2
@@ -109,9 +110,9 @@ jobs:
               ((skipped+=1))
             elif [[ "$DRY_RUN" == "true" ]]; then
               echo "$branch: would delete"
-              ((skipped+=1))
+              ((would_delete+=1))
             else
-              gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$encoded"
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$branch"
               echo "$branch: deleted"
               ((deleted+=1))
             fi
