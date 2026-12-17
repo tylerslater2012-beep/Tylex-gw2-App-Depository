@@ -10,6 +10,22 @@ Sources: https://wiki.guildwars2.com/wiki/Attunement, https://wiki.guildwars2.co
 - Elementalists cannot weapon-swap in combat, but get 20 skills per weapon set via attunements.
 - Sheet: F1-F4 selector above the weapon bar; weapon bar redraws skills 1-5 for the selected weapon and attunement.
 
+### Core cantrips
+Sources: https://wiki.guildwars2.com/wiki/Cantrip, https://wiki.guildwars2.com/wiki/List_of_elementalist_skills
+| Slot | Cantrip | Recharge | Effect |
+|---|---|---|---|
+| Heal | Ether Renewal | 15s (as listed on the wiki; verify against API) | Channel that cures a condition and heals you with every pulse. |
+| Utility | Armor of Earth | 25s | Gain protection and stability, then barrier for each unique boon you have. |
+| Utility | Cleansing Fire | 20s | Cure conditions and burn foes; gain might for each condition removed. |
+| Utility | Lightning Flash | 20s | Teleport to the target area. |
+| Utility | Mist Form | 30s | Become invulnerable mist for a brief time. |
+| Elite | Tornado | 60s | Gain stability and become a tornado that damages and launches foes. |
+| Elite | Whirlpool | 60s | Become a maelstrom that pulls foes into its vortex. |
+
+- Data note: the wiki lists a second Lightning Flash entry (40s, delivers a lightning bolt at your starting location) on the Elementalist cantrip list. Which spec or trait provides it is not established; do not display it until confirmed from the API. Cast times are not shown here because the wiki table columns are ambiguous; read them from the API.
+- Traits that refer to cantrips: Soothing Disruption (Water, cantrips grant boons).
+- Sheet: heal, three utility and elite slot pickers filtered by the Elementalist skill type, with cantrips as one of the utility types (alongside conjures, glyphs, signets, and spec-specific types).
+
 ### Core trait lines
 Source: https://wiki.guildwars2.com/wiki/List_of_elementalist_traits (and https://wiki.guildwars2.com/wiki/Arcane_(specialization) for Arcane). Descriptions are paraphrased; numeric values are read from the API at build time, not typed here.
 
@@ -96,7 +112,7 @@ Source: https://wiki.guildwars2.com/wiki/List_of_elementalist_traits (and https:
 - Sheet: a five-line trait picker (Fire, Air, Earth, Water, Arcane) plus the elite line; three lines selected, each with a major choice per tier. Selected traits that depend on attunement are flagged in the bar.
 
 ## 2. Tempest (Overload)
-Sources: https://wiki.guildwars2.com/wiki/Tempest, https://wiki.guildwars2.com/wiki/Overload
+Sources: https://wiki.guildwars2.com/wiki/Tempest, https://wiki.guildwars2.com/wiki/Overload, https://wiki.guildwars2.com/wiki/Shout
 - Each Overload skill can be used after 6 seconds in the attunement (trait Singularity). Using it gives the attunement a longer recharge when you swap away. If the remaining Overload cooldown is longer than the normal 10 second attunement change cooldown, it is used instead.
 - Overloads replace the attunement's F-key skill slot once singularity is reached. Cast time 4s, recharge 20s for all four.
 
@@ -108,6 +124,19 @@ Sources: https://wiki.guildwars2.com/wiki/Tempest, https://wiki.guildwars2.com/w
 | F4 | Overload Earth | Grants protection to allies you move over and cripples enemies; final immobilizing blast leaves a dust cyclone. |
 
 - Warhorn skills 4-5 per attunement (Tempest): Fire Heat Sync / Wildfire; Water Tidal Surge / Water Globe; Air Cyclone / Lightning Orb; Earth Sand Squall / Dust Storm.
+
+### Tempest shouts (utility type unlocked by Singularity)
+| Slot | Shout | Recharge | Effect |
+|---|---|---|---|
+| Heal | "Wash the Pain Away!" | 20s | Mists heal allies in range and cleanse conditions. |
+| Utility | "Aftershock!" | 30s | Cripples and immobilizes foes around you; allies in the initial blast gain a magnetic aura. |
+| Utility | "Eye of the Storm!" | 30s | Greatly increases speed and breaks stun for nearby allies. |
+| Utility | "Feel the Burn!" | 25s | Heat waves damage foes and grant fire aura to allies. |
+| Utility | "Flash-Freeze!" | 25s | Ice torrent on enemy locations chills those who cannot escape; grants frost aura to allies in range. |
+| Elite | "Rebound!" | 75s | Allies who would take lethal damage while it is active ignore the deathblow and are healed instead; if it expires naturally, grants an aura based on your current attunement. |
+
+- Trait link: Tempestuous Aria (Tempest, major master) grants allies might when you use a shout.
+- Data note: cast times are not listed because the wiki table columns are ambiguous; read them from the API. Recharge values come from the wiki table and are confirmed against the API at build time.
 
 ### Tempest trait line
 | Tier | Trait | Effect |
@@ -126,12 +155,13 @@ Sources: https://wiki.guildwars2.com/wiki/Tempest, https://wiki.guildwars2.com/w
 | Major Grandmaster | Lucid Singularity | Applies boons to nearby allies while channeling and on completion. |
 | Major Grandmaster | Elemental Bastion | Heals allies you grant an aura to; grants frost aura to nearby allies struck below a health threshold. |
 
-- Sheet: Overload button per attunement, disabled until 6s in the attunement (informational timer), plus warhorn skills 4-5 per attunement; trait picker following the tier layout above.
+- Sheet: Overload button per attunement, disabled until 6s in the attunement (informational timer), plus warhorn skills 4-5 per attunement; shout picker in heal, utility and elite slots; trait picker following the tier layout above.
 
 ## 3. Weaver (dual attunement)
 Sources: https://wiki.guildwars2.com/wiki/Dual_Attack, https://wiki.guildwars2.com/wiki/Weaver
 - Attuning to a new element moves the current main-hand attunement to the off hand (trait Weaver). Attunement recharges are reduced. Grants access to Dual Attack and Stance utility types.
-- Main-hand attunement sets skills 1-2, off-hand sets skills 4-5, skill 3 is a Dual Attack from the pair. Order of the pair does not matter.
+- Main-hand attunement sets skills 1-2, off-hand sets skills 4-5, and skill 3 depends on the combination of both attunements. Order of the pair does not matter.
+- Slot 3 rule: two different elements give the Dual Attack for the main-hand weapon (table below). The same element in both hands (fully attuned) gives the weapon's normal skill 3 for that attunement (for the sword: the table below). The wiki describes Dual Attacks as resulting from being attuned to two different elements.
 - 16 attunement combinations (including same-element pairs, which are single attunements).
 - Each weapon's six Dual Attacks have their own cooldowns, so changing attunement allows another Dual Attack right away.
 - Weaver can wield the sword as a main-hand weapon.
@@ -155,7 +185,7 @@ Sources: https://wiki.guildwars2.com/wiki/Dual_Attack, https://wiki.guildwars2.c
 | Major Grandmaster | Flow State | Reduced recharge for attunements and Dual Attacks (attunement part does not apply during Weave Self). |
 
 ### Weaver sword (main hand) skills
-| Attunement | 1 (chain) | 2 | 3 |
+| Attunement | 1 (chain) | 2 | 3 (only when both hands share this element) |
 |---|---|---|---|
 | Fire | Fire Strike, Fire Swipe, Searing Slash | Flame Uprising (8s) | Cauterizing Strike (15s) |
 | Water | Seiche, Clapotis, Breaking Wave | Riptide (12s) | Aqua Siphon (15s) |
@@ -163,7 +193,7 @@ Sources: https://wiki.guildwars2.com/wiki/Dual_Attack, https://wiki.guildwars2.c
 | Earth | Crystal Slash, Crystalline Strike, Crystalline Sunder | Earthen Vortex (10s) | Rust Frenzy (15s) |
 
 - Effects: Searing Slash ignites; Cauterizing Strike deals bonus damage to burning enemies; Seiche and Clapotis heal you per target struck and Breaking Wave heals allies; Riptide propels you backward and leaves a healing area; Aqua Siphon makes the struck foe deliver a healing burst to allies; Polaric Slash grants swiftness; Call Lightning calls lightning strikes; Polaric Leap is a shadowstep with daze (superspeed on interrupt); Quantum Strike charges the foe with repeated lightning; Earthen Vortex burrows then erupts.
-- Data note: the wiki lists a sword skill 3 per attunement and also a sword Dual Attack on skill 3. How the two share slot 3 must be confirmed from API or in-game data before the sheet shows it. Do not guess.
+- Slot 3 resolution (sources: wiki Weaver and Dual Attack pages for the slot rule; fan guide and MetaBattle rotations for same-element behaviour): with two different elements the sword's slot 3 is the Dual Attack, with the same element in both hands it is the skill 3 above. Same-element behaviour is not yet confirmed from the API; verify before display.
 
 ### Dual Attack table (skill 3 by main-hand weapon and element pair)
 | Pair | Dagger | Hammer | Pistol | Scepter | Spear | Staff | Sword | Trident |
@@ -190,7 +220,7 @@ Sources: https://wiki.guildwars2.com/wiki/Dual_Attack, https://wiki.guildwars2.c
 | Elite follow-up | Tailored Victory | 0.75s | - | Releases all woven elements and ends Weave Self, unravelling gravity around you. |
 
 - Some stances have different effects depending on the two attunements currently melded.
-- Sheet: pair picker (main-hand, off-hand), bar shows main-hand skills 1-2, the Dual Attack from the table for the equipped main-hand weapon, off-hand skills 4-5; stance picker in heal, utility and elite slots; trait picker following the tier layout above.
+- Sheet: pair picker (main-hand, off-hand), bar shows main-hand skills 1-2, slot 3 per the slot 3 rule (Dual Attack for two different elements, the weapon's skill 3 for the same element), off-hand skills 4-5; stance picker in heal, utility and elite slots; trait picker following the tier layout above.
 - Data note: confirm each table cell against the API skill list before display; a cell without an API match stays an empty labelled tile.
 
 ## 4. Catalyst (Jade Sphere, Augments, Elemental Empowerment)
@@ -269,8 +299,12 @@ onAttune(e):
   timeInAttune = 0
 
 weaponBar():
-  Weaver -> [main skills 1-2, DUAL[mainWeapon][pair(main, off)], off skills 4-5]   // sword slot 3: verify before display
+  Weaver -> [main skills 1-2, slot3(), off skills 4-5]
   else   -> apiWeaponSkills(weapon, attune[0])
+
+slot3():   // Weaver only
+  main == off -> weapon skill 3 for that attunement (verify against API)
+  else        -> DUAL[mainWeapon][pair(main, off)]
 
 overloadReady():   Tempest && timeInAttune >= 6        // 4s cast, 20s recharge
 onOverload():      attunementRecharge = max(overloadRecharge, 10)
@@ -285,8 +319,7 @@ empoweredReady():  famUses >= 3
 ```
 
 ## 7. Open items (research before building)
-- Tempest shout skills.
-- Weaver sword skill 3 versus the sword Dual Attack slot, plus off-hand skill sets for 4-5.
+- Weaver off-hand skill sets for slots 4-5, and API confirmation of the same-element slot 3 behaviour.
 - Evoker meditation utilities and familiar skills.
-- Core utility types (cantrips, conjures, glyphs, signets) and aquatic skills.
+- Core conjures, glyphs and signets; aquatic skills; the second Lightning Flash entry (40s).
 - Coverage report: every Elementalist spec, weapon, attunement and trait has matched API entries; gaps shown as empty labelled tiles, never guessed.
