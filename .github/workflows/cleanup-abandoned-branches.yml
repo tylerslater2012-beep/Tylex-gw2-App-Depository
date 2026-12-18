@@ -1,0 +1,148 @@
+name: Cleanup abandoned branches
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Log what would be deleted without deleting branches
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cleanup-abandoned-branches
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check and clean up listed branches
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          deleted=0
+          would_delete=0
+          skipped=0
+          missing=0
+          response=""
+          errors=""
+          trap 'printf "Summary: deleted=%s would_delete=%s skipped=%s missing=%s\n" "$deleted" "$would_delete" "$skipped" "$missing"; if [[ -n "$response" ]]; then rm -f -- "$response"; fi; if [[ -n "$errors" ]]; then rm -f -- "$errors"; fi' EXIT
+
+          if [[ "$DRY_RUN" != "true" && "$DRY_RUN" != "false" ]]; then
+            echo "Invalid dry_run value" >&2
+            exit 1
+          fi
+
+          branches=(
+            "add-sync-depository-script=694b1e18ea459ffcdf5e71309df1eb48a92acc0a"
+            "copilot/add-wintersday-2026-sale=4df07a82f2377cf8a1af6650361ffc7727563cbd"
+            "copilot/fix-audit-job-failure=4cbe149ee5564ffe753090c9ff61a43b0243eedc"
+            "copilot/fix-github-actions-job-refresh=5cab6ea79e385f784f781f169087211873b2674f"
+            "copilot/map-index-html=b11803dfaddd9d7b997e83eb121325344cbfaee6"
+            "copilot/map-index-html-again=da9129d136f6e1077d3bad43dbaaceb57700a7af"
+            "copilot/map-index-html-another-one=25c4853b0fe46b535b4bc3887cc677fd81e09735"
+            "copilot/map-index-html-yet-again=33e71ca14b15a24138f41b3d11307b3728054657"
+            "copilot/update-fish-db-entries=8aa54d73f85736fd3ca1aa0d5763b087b8f72950"
+            "copilot/update-fish-db-entries-again=a28c0c449cdea5d2b71719a8f77525533db1e24d"
+            "copilot/update-pop-out-window-detection=718d7fc455ad1e45cc1086a0b28341aec035699e"
+            "fix-popout-srcdoc-base=8bf8d15bade8e67a1b4ccb5e4cbbdcf46016738e"
+            "map-index-html=33e71ca14b15a24138f41b3d11307b3728054657"
+            "copilot/update-tyria-interactive-map=156456ca28b812527055dea583731d802ff27b35"
+            "copilot/fix-refresh-github-actions-job=50be4bf7964df9794c5a029a81d8c74af43b7d44"
+            "copilot/fix-refresh-job-failure=c9ca07f819e5a078d99c008b26487bd78e003ce2"
+            "copilot/mapping-index-created=dfac8ec8928bec6477b02eae60afd2327c16ee51"
+            "remove-cleanup-workflow=18bd0eedb37ed9861fd81d1c9966f1a4bbea6ae5"
+            "copilot/add-cleanup-merged-branches-workflow=7fc55e98181d6deac5e132e51f615ffe0a664d4f"
+          )
+
+          response="$(mktemp)"
+          errors="$(mktemp)"
+
+          lookup_branch() {
+            branch_missing=false
+            if ! gh api --include "repos/$GITHUB_REPOSITORY/branches/$encoded" > "$response" 2> "$errors"; then
+              IFS=$' \t\r' read -r _ status _ < "$response" || true
+              if [[ "${status:-}" == "404" ]]; then
+                branch_missing=true
+                return
+              fi
+              echo "$branch: branch lookup failed" >&2
+              cat "$errors" >&2
+              exit 1
+            fi
+            exec 3< "$response"
+            while IFS= read -r line <&3; do
+              if [[ "$line" == $'\r' || -z "$line" ]]; then
+                break
+              fi
+            done
+            body="$(cat <&3)"
+            exec 3<&-
+            head="$(jq -er '.commit.sha | strings' <<< "$body")" || exit 1
+            protected="$(jq -er '.protected | if type == "boolean" then tostring else error("invalid protection status") end' <<< "$body")" || exit 1
+          }
+
+          for entry in "${branches[@]}"; do
+            IFS='=' read -r branch expected <<< "$entry"
+            if [[ "$branch" == "main" || "$branch" == "data-refresh" || "$branch" == "black-lion-sales-data" || "$branch" == "fix-popout-srcdoc-v101" || "$branch" == "add-fish-hints-patch" || "$branch" == "copilot/ai-admin-fix-gw2-build-pill" ]]; then
+              echo "$branch: SKIPPED: reserved branch"
+              ((skipped+=1))
+              continue
+            fi
+
+            encoded="$(jq -rn --arg name "$branch" '$name | @uri')"
+            lookup_branch
+            if [[ "$branch_missing" == "true" ]]; then
+              echo "$branch: already gone"
+              ((missing+=1))
+              continue
+            fi
+            if [[ "$head" != "$expected" ]]; then
+              echo "$branch: SKIPPED: head changed"
+              ((skipped+=1))
+              continue
+            fi
+            if [[ "$protected" == "true" ]]; then
+              echo "$branch: SKIPPED: protected"
+              ((skipped+=1))
+              continue
+            fi
+
+            prs="$(gh api --method GET --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f "head=$GITHUB_REPOSITORY_OWNER:$branch" -f per_page=100)"
+            has_open_pr="$(jq -er 'if type == "array" and all(.[]; type == "array") then any(.[]; length > 0) | tostring else error("invalid pull request response") end' <<< "$prs")"
+            if [[ "$has_open_pr" == "true" ]]; then
+              echo "$branch: SKIPPED: open pull request"
+              ((skipped+=1))
+              continue
+            fi
+
+            if [[ "$DRY_RUN" == "true" ]]; then
+              echo "$branch: would delete"
+              ((would_delete+=1))
+              continue
+            fi
+
+            lookup_branch
+            if [[ "$branch_missing" == "true" ]]; then
+              echo "$branch: already gone"
+              ((missing+=1))
+            elif [[ "$head" != "$expected" ]]; then
+              echo "$branch: SKIPPED: head changed"
+              ((skipped+=1))
+            elif [[ "$protected" == "true" ]]; then
+              echo "$branch: SKIPPED: protected"
+              ((skipped+=1))
+            else
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$branch"
+              echo "$branch: deleted"
+              ((deleted+=1))
+            fi
+          done
