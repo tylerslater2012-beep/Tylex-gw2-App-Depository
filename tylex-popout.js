@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * TYLEX GW2 DEPOSITORY - POP-OUT & ATLAS LINK HELPER (tylex-popout.js v1.0.0)
+ * TYLEX GW2 DEPOSITORY - POP-OUT & ATLAS LINK HELPER (tylex-popout.js v1.0.1)
  * ============================================================================
  * Companion to tylex-ai-bridge.js. Adds, for every module that loads it:
  *   TylexPopout.open(url, name, opts)        pop-out window, remembers size/position,
@@ -14,13 +14,14 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var ATLAS_CHANNEL = 'tylex_atlas_bus';
   var REGISTRY_CHANNEL = 'tylex_popout_registry';
   var GEOM_PREFIX = 'tylex_popout_geom_';
   var ATLAS_WINDOW_NAME = 'TylexTyriaAtlas';
   var ATLAS_FILE = 'tyria-atlas.html';
   var TRUSTED_HOSTS = ['tylexgw2depository.com', 'www.tylexgw2depository.com', 'tylerslater2012-beep.github.io'];
+  var PUBLIC_BASE = 'https://tylexgw2depository.com/';
   var mem = {};
 
   function store(key, val) {
@@ -63,9 +64,20 @@
     return null;
   }
 
+  // Inside the Shell a module runs as srcdoc (about:srcdoc), which cannot be a base URL.
+  function baseHref() {
+    try {
+      var proto = root.location.protocol;
+      if ((proto === 'https:' || proto === 'http:') && root.location.origin && root.location.origin !== 'null') {
+        return root.location.href;
+      }
+    } catch (e) {}
+    return PUBLIC_BASE;
+  }
+
   function resolveUrl(url) {
     try {
-      var u = new URL(String(url || ''), root.location.href);
+      var u = new URL(String(url || ''), baseHref());
       var same = root.location.origin && root.location.origin !== 'null' && u.origin === root.location.origin;
       if (!same && u.protocol !== 'https:') return null;
       return u.href;
