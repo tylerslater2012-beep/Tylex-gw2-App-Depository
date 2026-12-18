@@ -122,6 +122,7 @@
       }
       if (ev.target && ev.target.id === "gw2ThemeBiasSelect") {
         if (!isOwner() || !state.adminMode) return;
+        shellReceivedTheme = null;
         state.themeBiasMode = ev.target.value || "auto";
         SafeStore.set("tylex_gw2_theme_bias", state.themeBiasMode);
         applyDynamicGw2ThemeAndBackground(true);
@@ -135,6 +136,7 @@
       }
       if (ev.target && ev.target.id === "gw2ThemeSelect") {
         if (!isOwner() || !state.adminMode) return;
+        shellReceivedTheme = null;
         var pickedTheme = ev.target.value || "auto";
         SafeStore.set("tylex_gw2_theme_override", pickedTheme);
         applyDynamicGw2ThemeAndBackground(true);
@@ -270,6 +272,19 @@
       if (!ctx.isTrusted && ev.origin !== "null") return;
       if (ctx.isLocalFile && ev.origin !== "null") return;
       var frame = ctx.frame;
+      if (ev.data.type === "TYLEX_GW2_OPEN_MODULE") {
+        var openKeys = Object.keys(ev.data).sort();
+        if (ctx.appId !== "fishing-tracker-full" || !ctx.isTrusted ||
+            openKeys.length !== 5 || openKeys[0] !== "label" || openKeys[1] !== "source" ||
+            openKeys[2] !== "target" || openKeys[3] !== "type" || openKeys[4] !== "waypoint" ||
+            ev.data.source !== "fishing-tracker" || ev.data.target !== "tyria-interactive-map") return;
+        var focusWaypoint = isSafeAtlasWaypoint(ev.data.waypoint) ? ev.data.waypoint : "";
+        var focusLabel = typeof ev.data.label === "string" && ev.data.label.trim() && ev.data.label.length <= 80
+          ? ev.data.label.trim()
+          : "Fishing waypoint";
+        navigateToAtlas(focusWaypoint, focusLabel, "Fishing Tracker");
+        return;
+      }
       if (ev.data.type === "TYLEX_GW2_READY") {
         injectApiKeyIntoActiveIframe();
         dispatchPendingDeepLink();

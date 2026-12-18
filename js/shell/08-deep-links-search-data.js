@@ -102,30 +102,84 @@
       return false;
     }
 
-    function handleShowItemOnMap(itemId, itemName, layerKey, defaultQty) {
-      var idN = Number(itemId || 0);
-      var nmStr = String(itemName || (idN > 0 && state.itemCatalog[idN] ? state.itemCatalog[idN].name : "") || ("Item #" + idN));
-      var mapApp = findInteractiveMapApp();
-      var lKey = layerKey || "vendors";
-      var qQty = Math.max(1, Number(defaultQty || 1));
-      var ok = routeDeepLinkToModule(
-        mapApp,
-        {
-          entityType: "map-npc-vendor",
-          itemId: idN,
-          itemName: nmStr,
-          layerKey: lKey,
-          enableLayers: [lKey, "waypoints"],
-          defaultQty: qQty,
-          query: nmStr
-        },
-        "Show on Map — " + nmStr,
-        "<div style='display:flex;flex-direction:column;gap:10px'>" +
-        "<div class='sub'>Target: <strong style='color:var(--gold-bright)'>" + escapeHtml(nmStr) + "</strong>" + (idN > 0 ? (" (#" + idN + ")") : "") + " • Requested Layer: <code>" + escapeHtml(lKey) + "</code> • Multi-buy Qty: <strong>" + qQty + "</strong>.</div>" +
-        "<div class='sub'>Attach and unlock the <strong>Tyria &amp; Expansions Interactive Map</strong> module in Admin Mode to highlight matching NPCs, vendor costs, multi-buy totals, and nearest waypoints on the map.</div>" +
-        "<div style='display:flex;justify-content:flex-end'><button type='button' class='btn btn-gold' data-action='close-modal'>Close</button></div></div>"
+    var pendingAtlasWaypointFocus = null;
+
+    function isSafeAtlasWaypoint(value) {
+      return typeof value === "string" && value.length <= 128 && /^\[&[A-Za-z0-9+/=]+\]$/.test(value);
+    }
+
+    function navigateToAtlas(waypoint, label, sourceModule) {
+      var mapApp = state.apps.find(function (app) { return app && app.id === "tyria-interactive-map"; });
+      if (!mapApp || !isAppPayloadReady(mapApp) || !isAppUnlocked(mapApp)) {
+        openModal("Map Module Standby",
+          "<div style='display:flex;flex-direction:column;gap:10px'>" +
+          "<div class='sub'>The Tyria Interactive Atlas is locked or unavailable. Check its access status or attach the module in Owner Admin Mode.</div>" +
+          "<div style='display:flex;justify-content:flex-end'><button type='button' class='btn btn-gold' data-action='close-modal'>OK</button></div></div>");
+        return false;
+      }
+
+      pendingAtlasWaypointFocus = isSafeAtlasWaypoint(waypoint) &&
+        (sourceModule === "Fishing Tracker" || sourceModule === "Universal Search")
+        ? {
+            targetAppId: mapApp.id,
+            waypoint: waypoint,
+            label: String(label || "Waypoint").trim().slice(0, 80) || "Waypoint",
+            sourceModule: sourceModule,
+            queuedAt: Date.now()
+          }
+        : null;
+
+      if (state.viewMode !== "app-page" || state.activeAppId !== mapApp.id) {
+        try {
+          if (window.history && typeof window.history.pushState === "function" && window.location) {
+            window.history.pushState(null, "", window.location.pathname + window.location.search +
+              "#app=" + encodeURIComponent(mapApp.id));
+          }
+        } catch (e) {}
+        var switchButton = document.createElement("button");
+        switchButton.type = "button";
+        switchButton.setAttribute("data-action", "open-app");
+        switchButton.setAttribute("data-idx", String(state.apps.indexOf(mapApp)));
+        switchButton.hidden = true;
+        document.body.appendChild(switchButton);
+        switchButton.click();
+        switchButton.remove();
+      } else {
+        dispatchPendingAtlasWaypointFocus();
+      }
+      return true;
+    }
+
+    function dispatchPendingAtlasWaypointFocus() {
+      var pending = pendingAtlasWaypointFocus;
+      if (!pending) return false;
+      if (Date.now() - pending.queuedAt > 15000) {
+        pendingAtlasWaypointFocus = null;
+        return false;
+      }
+      var ctx = getActiveFrameSecurityContext();
+      if (!ctx || !ctx.isUnlocked || !ctx.isTrusted || ctx.appId !== pending.targetAppId) return false;
+      var sent = postToChildSecurely(ctx, {
+        type: "TYLEX_ATLAS_WAYPOINT_FOCUS",
+        waypoint: pending.waypoint,
+        label: pending.label,
+        sourceModule: pending.sourceModule
+      }, false);
+      if (sent) pendingAtlasWaypointFocus = null;
+      return sent;
+    }
+
+    function handleShowSearchResultOnMap(searchIndex) {
+      var index = Number(searchIndex);
+      var result = Number.isInteger(index) && index >= 0
+        ? (state.allItemSearchResults || [])[index]
+        : null;
+      if (!result) return false;
+      return navigateToAtlas(
+        isSafeAtlasWaypoint(result.waypoint) ? result.waypoint : "",
+        result.name,
+        "Universal Search"
       );
-      if (ok) showToast("Opening " + nmStr + " on Interactive Map (" + lKey + " layer)...");
     }
 
     function handleOpenItemInCrafter(itemId, itemName, qty) {

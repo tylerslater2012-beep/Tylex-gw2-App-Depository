@@ -198,10 +198,11 @@ def patch_ledger(cfg, state, force):
 
 
 def metabattle(cfg, state):
-    seen, out = state.setdefault("builds", {}), []
+    seen, out, live = state.setdefault("builds", {}), [], set()
     for cat in cfg["metabattleCategories"]:
         body, _ = http(cat["url"])
         links = sorted(set(re.findall(r'href="(/wiki/Build:[^"#?]+)"', body)))
+        live.update("https://metabattle.com" + l for l in links)
         links.sort(key=lambda l: seen.get(l, 0))
         for l in links[:cfg["maxBuildsPerRun"]]:
             time.sleep(1.0)
@@ -218,6 +219,7 @@ def metabattle(cfg, state):
                         "styles": cat["styles"], "templateCode": code.group(0) if code else None,
                         "lastUpdated": parse_date(upd.group(1)) if upd else None, "upToDateForPatch": parse_date(pat.group(1)) if pat else None})
             seen[l] = int(time.time())
+    state["liveBuilds"] = sorted(live)
     return out
 
 
@@ -292,19 +294,42 @@ def main():
     for b in builds:
         if b.get("decoded"):
             b["resolved"] = resolve(b["decoded"], ref, names)
-    report, latest, balance = audit(builds, ledger)
-    for i, e in enumerate(report):
-        e["aiNotes"] = ai_notes(e) if i < cfg["maxAiBuildsPerRun"] else None
-        e["aiNotesStatus"] = "AI-generated, unverified" if e["aiNotes"] else None
+            b.pop("decoded", None)
+    bp, ap = os.path.join(DATA, "builds.json"), os.path.join(DATA, "audit.json")
+    prev = {}
+    if os.path.exists(bp):
+        prev = {b["url"]: b for b in json.load(open(bp)).get("builds", []) if b.get("url")}
+    fresh = {b["url"] for b in builds if b.get("url") and not b.get("error")}
+    merged = dict(prev)
     for b in builds:
-        b.pop("decoded", None)
+        if b.get("url") and not (b.get("error") and b["url"] in prev):
+            merged[b["url"]] = b
+    live = set(state.get("liveBuilds", []))
+    if live:
+        merged = {u: b for u, b in merged.items() if u in live}
+    builds = sorted(merged.values(), key=lambda b: b.get("name") or b.get("url", ""))
+    old_ai = {}
+    if os.path.exists(ap):
+        old_ai = {a["url"]: a for a in json.load(open(ap)).get("audits", []) if a.get("url")}
+    report, latest, balance = audit(builds, ledger)
+    ai_left = cfg["maxAiBuildsPerRun"]
+    for e in report:
+        o = old_ai.get(e["url"], {})
+        same = o.get("changesSinceLastUpdate") == e["changesSinceLastUpdate"]
+        e["aiNotes"] = o.get("aiNotes") if same else None
+        e["aiNotesStatus"] = o.get("aiNotesStatus") if same and e["aiNotes"] else None
+        if e["url"] in fresh and ai_left > 0 and e["changesSinceLastUpdate"]:
+            ai_left -= 1
+            notes = ai_notes(e)
+            if notes:
+                e["aiNotes"], e["aiNotesStatus"] = notes, "AI-generated, unverified"
     stamp = datetime.datetime.utcnow().isoformat() + "Z"
     write("patch-ledger.json", {"generated": stamp, "gameBuild": build_id, "latestPatchDate": latest, "records": ledger})
     write("builds.json", {"generated": stamp, "gameBuild": build_id, "builds": builds})
     write("audit.json", {"generated": stamp, "gameBuild": build_id, "latestPatchDate": latest, "latestBalancePatchDate": balance, "audits": report})
     state["gameBuild"] = build_id
     write("state.json", state)
-    print("ok build=%s ledger=%d builds=%d audits=%d" % (build_id, len(ledger), len(builds), len(report)))
+    print("ok build=%s ledger=%d builds=%d audits=%d fresh=%d" % (build_id, len(ledger), len(builds), len(report), len(fresh)))
 
 
 if __name__ == "__main__":

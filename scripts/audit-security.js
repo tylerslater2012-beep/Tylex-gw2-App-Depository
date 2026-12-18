@@ -21,6 +21,171 @@ function readShellParts() {
     .map((name) => ({ name, code: fs.readFileSync(path.join(SHELL_DIR, name), "utf8") }));
 }
 
+function splitTopLevel(expression, separators) {
+  const parts = [];
+  let start = 0;
+  let quote = "";
+  let escaped = false;
+  let parens = 0;
+  let brackets = 0;
+  let braces = 0;
+  for (let i = 0; i < expression.length; i += 1) {
+    const ch = expression[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") { quote = ch; continue; }
+    if (ch === "(") parens += 1;
+    else if (ch === ")") parens -= 1;
+    else if (ch === "[") brackets += 1;
+    else if (ch === "]") brackets -= 1;
+    else if (ch === "{") braces += 1;
+    else if (ch === "}") braces -= 1;
+    if (parens || brackets || braces) continue;
+    const separator = separators.find((value) => expression.startsWith(value, i));
+    if (separator) {
+      parts.push(expression.slice(start, i).trim());
+      i += separator.length - 1;
+      start = i + 1;
+    }
+  }
+  if (start > 0) parts.push(expression.slice(start).trim());
+  return parts.length ? parts : [expression.trim()];
+}
+
+function decodeTargetString(expression) {
+  const match = expression.match(/^(['"`])([\s\S]*)\1$/);
+  if (!match || (match[1] === "`" && match[2].includes("${"))) return null;
+  return match[2].replace(/\\(?:x([0-9a-f]{2})|u\{([0-9a-f]+)\}|u([0-9a-f]{4})|(.))/gi, (_all, hex, point, unicode, escaped) => {
+    if (hex) return String.fromCodePoint(parseInt(hex, 16));
+    if (point) return String.fromCodePoint(parseInt(point, 16));
+    if (unicode) return String.fromCodePoint(parseInt(unicode, 16));
+    return escaped || "";
+  });
+}
+
+function expressionCanBeWildcard(expression, source, seen = new Set(), depth = 0) {
+  if (depth > 5) return false;
+  let target = expression.trim();
+  while (target.startsWith("(") && target.endsWith(")")) target = target.slice(1, -1).trim();
+  if (decodeTargetString(target) === "*") return true;
+
+  const charCodeCall = target.match(/^String\s*\.\s*from(?:CodePoint|CharCode)\s*\(([\s\S]*)\)$/);
+  if (charCodeCall) {
+    const codes = splitTopLevel(charCodeCall[1], [","]);
+    return codes.length === 1 && Number(codes[0]) === 42;
+  }
+
+  const pieces = splitTopLevel(target, ["?", ":", "||", "&&"]);
+  if (pieces.length > 1 && pieces.some((piece) => expressionCanBeWildcard(piece, source, seen, depth + 1))) return true;
+
+  const identifier = target.match(/^([A-Za-z_$][\w$]*)$/);
+  if (!identifier || seen.has(identifier[1])) return false;
+  const name = identifier[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const assignments = new RegExp(`(?:\\b(?:var|let|const)\\s+)?\\b${name}\\s*=\\s*([^;,}\\n]+)`, "g");
+  let assignment;
+  const nextSeen = new Set(seen);
+  nextSeen.add(identifier[1]);
+  while ((assignment = assignments.exec(source))) {
+    if (expressionCanBeWildcard(assignment[1], source, nextSeen, depth + 1)) return true;
+  }
+  return false;
+}
+
+function readPostMessageArguments(source, openIndex) {
+  const args = [];
+  let start = openIndex + 1;
+  let parens = 1;
+  let brackets = 0;
+  let braces = 0;
+  let quote = "";
+  let escaped = false;
+  let lineComment = false;
+  let blockComment = false;
+  for (let i = start; i < source.length; i += 1) {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (lineComment) {
+      if (ch === "\n") lineComment = false;
+      continue;
+    }
+    if (blockComment) {
+      if (ch === "*" && next === "/") { blockComment = false; i += 1; }
+      continue;
+    }
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === "/" && next === "/") { lineComment = true; i += 1; continue; }
+    if (ch === "/" && next === "*") { blockComment = true; i += 1; continue; }
+    if (ch === '"' || ch === "'" || ch === "`") { quote = ch; continue; }
+    if (ch === "(") parens += 1;
+    else if (ch === ")") {
+      parens -= 1;
+      if (!parens) {
+        args.push(source.slice(start, i).trim());
+        return args;
+      }
+    } else if (ch === "[") brackets += 1;
+    else if (ch === "]") brackets -= 1;
+    else if (ch === "{") braces += 1;
+    else if (ch === "}") braces -= 1;
+    else if (ch === "," && parens === 1 && brackets === 0 && braces === 0) {
+      args.push(source.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  return [];
+}
+
+function countWildcardPostMessages(source) {
+  let count = 0;
+  const calls = /\.postMessage\s*\(/g;
+  let match;
+  while ((match = calls.exec(source))) {
+    const args = readPostMessageArguments(source, source.indexOf("(", match.index));
+    if (args.length > 1 && expressionCanBeWildcard(args[1], source)) count += 1;
+  }
+  return count;
+}
+
+function countOpaqueChildReplies(source) {
+  const replyStart = source.indexOf("function replyToChild(");
+  if (replyStart === -1) return 0;
+  const nextFunction = source.indexOf("\n  function ", replyStart + 1);
+  const replyBody = source.slice(replyStart, nextFunction === -1 ? source.length : nextFunction);
+  if (!/isChildModuleFrame\(source\)/.test(replyBody) || !/evt\.origin\s*===\s*["']null["']/.test(replyBody)) return 0;
+  return (replyBody.match(/\/\*\s*opaqueChildReply\s*\*\/\s*source\.postMessage\s*\(\s*payload\s*,\s*["']\*["']\s*\)/g) || []).length;
+}
+
+function wildcardPostMessages(source) {
+  const opaqueChildReply = countOpaqueChildReplies(source);
+  return {
+    wildcardPostMessage: Math.max(0, countWildcardPostMessages(source) - opaqueChildReply),
+    opaqueChildReply
+  };
+}
+
+const wildcardDetectionCases = [
+  ["fromCharCode", 'target.postMessage(payload, String.fromCharCode(42));'],
+  ["hex escape", 'target.postMessage(payload, "\\x2a");'],
+  ["unicode escape", 'target.postMessage(payload, "\\u002a");'],
+  ["assigned target", 'const targetOrigin = "*"; target.postMessage(payload, targetOrigin);'],
+  ["conditional target", 'target.postMessage(payload, isOpaque ? "*" : origin);']
+];
+for (const [name, sample] of wildcardDetectionCases) {
+  if (countWildcardPostMessages(sample) !== 1) {
+    failures++;
+    console.error(`[FAIL] wildcard audit self-check: failed to detect ${name}`);
+  }
+}
+
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, "utf8");
   let scriptErrs = 0;
@@ -41,7 +206,7 @@ for (const file of htmlFiles) {
   const inlineHandlerConcats = (html.match(/\bon[a-z]+\s*=\s*["\x27][^"\x27]*\+[^"\x27]*["\x27]/gi) || []).length;
   const evalOrWrite = (html.match(/\b(?:eval|new Function|document\.write)\s*\(/g) || []).length;
   const windowNameRefs = (html.match(/\bwindow\.name\b/g) || []).length;
-  const wildcardPostMessage = (html.match(/\.postMessage\s*\(\s*[^,]+,\s*["\x27]\*["\x27]\s*\)/g) || []).length;
+  const { wildcardPostMessage, opaqueChildReply } = wildcardPostMessages(html);
 
   if (inlineHandlerConcats > 0) {
     failures++;
@@ -87,7 +252,7 @@ for (const file of htmlFiles) {
       );
     }
 
-    const plannedModules = new Set(["tyria-interactive-map.html", "tyria-item-crafter.html"]);
+    const plannedModules = new Set(["tyria-item-crafter.html"]);
     const seenHints = new Set();
     const shellSource = html + "\n" + readShellParts().map((p) => p.code).join("\n");
     for (const hintMatch of shellSource.matchAll(/["']?fileHint["']?\s*:\s*["']([^"']+\.html)["']/g)) {
@@ -107,7 +272,7 @@ for (const file of htmlFiles) {
 
   failures += scriptErrs;
   console.log(
-    `[CHECK] ${file}: scriptErrs=${scriptErrs}, inlineHandlerConcats=${inlineHandlerConcats}, evalOrWrite=${evalOrWrite}, wildcardPostMessage=${wildcardPostMessage}`
+    `[CHECK] ${file}: scriptErrs=${scriptErrs}, inlineHandlerConcats=${inlineHandlerConcats}, evalOrWrite=${evalOrWrite}, wildcardPostMessage=${wildcardPostMessage}, opaqueChildReply=${opaqueChildReply}`
   );
 }
 
@@ -126,7 +291,7 @@ for (const file of jsFiles) {
 
   const evalOrWrite = (code.match(/\b(?:eval|new Function|document\.write)\s*\(/g) || []).length;
   const windowNameRefs = (code.match(/\bwindow\.name\b/g) || []).length;
-  const wildcardPostMessage = (code.match(/\.postMessage\s*\([^;]*,\s*["\x27]\*["\x27]\s*\)/g) || []).length;
+  const { wildcardPostMessage, opaqueChildReply } = wildcardPostMessages(code);
 
   if (evalOrWrite > 0) {
     failures++;
@@ -137,11 +302,12 @@ for (const file of jsFiles) {
     console.error(`[FAIL] ${file}: found window.name usage (keep secrets/tokens out of window.name)`);
   }
   if (wildcardPostMessage > 0) {
-    console.warn(`[WARN] ${file}: found ${wildcardPostMessage} postMessage call(s) targeting wildcard "*" (planned fix: Patch 1)`);
+    failures++;
+    console.error(`[FAIL] ${file}: found ${wildcardPostMessage} postMessage call(s) targeting wildcard "*"`);
   }
 
   failures += jsErrs;
-  console.log(`[CHECK] ${file}: syntaxErrs=${jsErrs}, evalOrWrite=${evalOrWrite}, windowName=${windowNameRefs}, wildcardPostMessage=${wildcardPostMessage}`);
+  console.log(`[CHECK] ${file}: syntaxErrs=${jsErrs}, evalOrWrite=${evalOrWrite}, windowName=${windowNameRefs}, wildcardPostMessage=${wildcardPostMessage}, opaqueChildReply=${opaqueChildReply}`);
 }
 
 /* ---- Split site: shell parts, loader list, stylesheets, theme pictures ---- */
@@ -177,7 +343,7 @@ if (fs.existsSync(SHELL_LOADER)) {
     }
     const evalOrWrite = (part.code.match(/\b(?:eval|new Function|document\.write)\s*\(/g) || []).length;
     const windowNameRefs = (part.code.match(/\bwindow\.name\b/g) || []).length;
-    const wildcardPostMessage = (part.code.match(/\.postMessage\s*\(\s*[^,]+,\s*["\x27]\*["\x27]\s*\)/g) || []).length;
+    const { wildcardPostMessage } = wildcardPostMessages(part.code);
     const inlineHandlerConcats = (part.code.match(/\bon[a-z]+\s*=\s*["\x27][^"\x27]*\+[^"\x27]*["\x27]/gi) || []).length;
     /* The Export Google Sites Bundle tool embeds the joined shell inside a script tag. */
     const breaksInline = /<\/script|<!--/i.test(part.code);
@@ -243,12 +409,12 @@ if (fs.existsSync(SHELL_LOADER)) {
     }
     const evalOrWrite = (code.match(/\b(?:eval|new Function|document\.write)\s*\(/g) || []).length;
     const windowNameRefs = (code.match(/\bwindow\.name\b/g) || []).length;
-    const wildcardPostMessage = (code.match(/\.postMessage\s*\(\s*[^,]+,\s*["\x27]\*["\x27]\s*\)/g) || []).length;
+    const { wildcardPostMessage, opaqueChildReply } = wildcardPostMessages(code);
     if (evalOrWrite > 0) { failures++; console.error(`[FAIL] ${rel}: found ${evalOrWrite} eval/new Function/document.write calls`); }
     if (windowNameRefs > 0) { failures++; console.error(`[FAIL] ${rel}: found window.name usage (keep secrets/tokens out of window.name)`); }
     if (wildcardPostMessage > 0) { failures++; console.error(`[FAIL] ${rel}: found ${wildcardPostMessage} postMessage call(s) targeting wildcard "*"`); }
     failures += jsErrs;
-    console.log(`[CHECK] ${rel}: syntaxErrs=${jsErrs}, evalOrWrite=${evalOrWrite}, windowName=${windowNameRefs}, wildcardPostMessage=${wildcardPostMessage}`);
+    console.log(`[CHECK] ${rel}: syntaxErrs=${jsErrs}, evalOrWrite=${evalOrWrite}, windowName=${windowNameRefs}, wildcardPostMessage=${wildcardPostMessage}, opaqueChildReply=${opaqueChildReply}`);
   }
 }
 

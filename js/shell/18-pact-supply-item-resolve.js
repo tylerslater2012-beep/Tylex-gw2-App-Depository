@@ -519,6 +519,8 @@
       if (state.viewMode === "psna-page" && state.psna.subTab === "recipes") renderMainStage();
 
       var pAccountRec = syncAccountRecipesDirect();
+      var failedChunks = false;
+      var receivedChunks = false;
       var missingCount = ps.data.recipes.filter(function (rc) {
         return !rc.itemId && (!Array.isArray(rc.candidateIds) || rc.candidateIds.length === 0);
       }).length;
@@ -563,6 +565,8 @@
           fetchChunked("/commerce/prices", idsArr, "", 3, 180)
         ]);
       }).then(function (apiRes) {
+        failedChunks = Boolean(apiRes[0].failedChunks || apiRes[1].failedChunks);
+        receivedChunks = Boolean(apiRes[0].length || apiRes[1].length);
         (apiRes[0] || []).forEach(function (it) { if (it && it.id) state.itemCatalog[it.id] = it; });
         (apiRes[1] || []).forEach(function (pr) { if (pr && pr.id) state.tpPrices[pr.id] = pr; });
 
@@ -584,6 +588,8 @@
 
         var missingRecDefIds = Object.keys(allRecipeIdsSet).map(Number).filter(function (x) { return x > 0; });
         return fetchChunked("/recipes", missingRecDefIds, "", 3, 180).then(function (recDefs) {
+          failedChunks = failedChunks || Boolean(recDefs.failedChunks);
+          receivedChunks = receivedChunks || Boolean(recDefs.length);
           (recDefs || []).forEach(function (rd) { if (rd && rd.id) state.recipesCatalog[rd.id] = rd; });
           ps.recipesResolvedCount = resolvedCount;
           ps.recipesLastSynced = new Date().toLocaleTimeString();
@@ -592,7 +598,7 @@
             savePsnaCacheDb({ data: ps.data, wikiRevisionTs: ps.wikiRevisionTs, savedAt: Date.now() });
           }
           ps.recipePricingBusy = false;
-          if (state.viewMode === "psna-page") renderMainStage();
+          if ((!failedChunks || receivedChunks || changed) && state.viewMode === "psna-page") renderMainStage();
           if (manualTrigger) {
             var unlockNote = state.accountRecipesLoaded
               ? (" • Account unlocks synced (" + Object.keys(state.accountRecipesMap).length.toLocaleString() + " total)")

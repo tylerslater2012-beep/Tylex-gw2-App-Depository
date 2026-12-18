@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * TYLEX GW2 DEPOSITORY — CENTRAL AI MODULE BRIDGE (tylex-ai-bridge.js v2.2.0)
+ * TYLEX GW2 DEPOSITORY — CENTRAL AI MODULE BRIDGE (tylex-ai-bridge.js v2.3.0)
  * ============================================================================
  * Zero secrets stored in source. Safe for GitHub Pages and sandboxed embeds.
  * No raw less-than characters in script body for HTML sanitizer resilience.
@@ -9,7 +9,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '2.2.0';
+  var VERSION = '2.3.0';
   var STORAGE_KEYS = {
     PROXY_URL: 'tylex_ai_proxy_url',
     ADMIN_MODE: 'tylex_admin_mode_active',
@@ -46,7 +46,19 @@
     adminSecretMem: '',
     bus: null,
     errorTimestamps: {},
-    helpMounted: false
+    helpMounted: false,
+    syncFollow: false,
+    syncBus: null,
+    syncListeners: [],
+    syncSenderId: '',
+    syncSeenIds: Object.create(null),
+    syncSeenOrder: [],
+    syncPeers: Object.create(null),
+    syncPendingHellos: Object.create(null),
+    syncPopups: [],
+    syncOpener: null,
+    syncOpenerId: '',
+    syncMessagingReady: false
   };
 
   // ==========================================================================
@@ -483,17 +495,22 @@
 
     var isSameOrigin = root.location && resolved.origin === root.location.origin;
     if (!isSameOrigin && resolved.protocol !== 'https:') return null;
+    var enableShellSync = options.shellSync === true && isSameOrigin;
 
     var w = Number(options.width) || 1280;
     var h = Number(options.height) || 840;
     var left = typeof options.left === 'number' ? options.left : (root.screenX || 0) + 80;
     var top = typeof options.top === 'number' ? options.top : (root.screenY || 0) + 60;
 
-    var features = options.newTab
-      ? 'noopener,noreferrer'
-      : 'noopener,noreferrer,popup=yes,width=' + w + ',height=' + h + ',left=' + left + ',top=' + top;
+    var geometry = options.newTab
+      ? ''
+      : 'popup=yes,width=' + w + ',height=' + h + ',left=' + left + ',top=' + top;
+    var features = (enableShellSync ? '' : 'noopener,noreferrer') +
+      (geometry ? (enableShellSync ? geometry : ',' + geometry) : '');
 
-    return root.open(resolved.href, windowName || '_blank', features);
+    var opened = root.open(resolved.href, windowName || '_blank', features);
+    if (enableShellSync && opened) registerSyncPopup(opened);
+    return opened;
   }
 
   // ==========================================================================
@@ -619,10 +636,619 @@
   // ==========================================================================
   // CROSS-TAB / CROSS-MONITOR BUS & POSTMESSAGE RELAY
   // ==========================================================================
-  function broadcastBus(type, data) {
-    if (runtimeState.bus) {
-      try { runtimeState.bus.postMessage({ type: type, data: data }); } catch (e) {}
+  var SYNC_VERSION = 1;
+  var SYNC_CHANNEL = 'tylex_dep_sync_v1';
+  var SYNC_TARGETS = [
+    'home', 'api', 'events', 'psna', 'festivals', 'bltc', 'patchnotes', 'daily', 'search'
+  ];
+  var SYNC_THEMES = [
+    'voe', 'janthir', 'soto', 'eod', 'drop-arcane', 'drop-crimson', 'drop-jade',
+    'festival-wintersday', 'festival-halloween', 'festival-lunar',
+    'festival-dragonbash', 'festival-fourwinds', 'festival-sab', 'festival-generic',
+    'season-spring', 'season-summer', 'season-autumn', 'season-winter', 'auto-live',
+    'bonus-fractal', 'bonus-worldboss', 'bonus-wvw', 'bonus-pvp', 'bonus-dungeon',
+    'bonus-beetle', 'bonus-anniversary', 'bonus-generic'
+  ];
+  var SYNC_MODES = ['auto', 'expansion', 'season'];
+  var SYNC_DEFAULT_APP_IDS = [
+    'bltc-arb-terminal', 'fishing-tracker-full', 'tyria-interactive-map',
+    'tyria-item-crafter', 'ai-admin-console', 'builds-generator-mists-bible'
+  ];
+  var SYNC_SUBTABS = [
+    'overview', 'characters', 'guilds', 'pvp', 'achievements', 'wallet', 'wardrobe',
+    'miniatures', 'mounts', 'dyes', 'recipes', 'pvp-heroes', 'mailcarriers', 'outfits',
+    'finishers', 'homestead', 'gliders', 'novelties', 'skiffs', 'emotes', 'jadebots',
+    'fishing', 'upgrades', 'relics', 'items', 'currencies', 'inspector', 'agents',
+    'spotted', 'mbrp', 'rift', 'list', 'crafter-bridge'
+  ];
+  var SYNC_TYPES = [
+    'ATLAS_FOCUS', 'WAYPOINT_COPY', 'THEME_SYNC', 'API_KEY_SYNC',
+    'SESSION_STOP', 'NAV_SWITCH', 'WINDOW_ROLE'
+  ];
+  var SYNC_STORAGE_KEY = 'tylex_dep_sync_evt_v1';
+
+  function isRecord(value) {
+    return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+  }
+
+  function hasExactKeys(value, expected) {
+    if (!isRecord(value)) return false;
+    var keys = Object.keys(value);
+    if (keys.length !== expected.length) return false;
+    for (var i = 0; i < expected.length; i += 1) {
+      if (!Object.prototype.hasOwnProperty.call(value, expected[i])) return false;
     }
+    return true;
+  }
+
+  function isValidSyncTarget(target) {
+    if (typeof target !== 'string') return false;
+    if (SYNC_TARGETS.indexOf(target) !== -1) return true;
+    var match = /^app:([a-z0-9][a-z0-9_-]{0,63})$/.exec(target);
+    return Boolean(match && isRegisteredSyncAppId(match[1]));
+  }
+
+  function validIndex(value, min, max) {
+    return typeof value === 'number' && isFinite(value) && Math.floor(value) === value &&
+      value >= min && value <= max;
+  }
+
+  function isSafeSyncSlug(value) {
+    return typeof value === 'string' &&
+      /^[a-z0-9][a-z0-9_-]{0,63}$/.test(value) &&
+      !/(?:apikey|api[-_]?key|secret|token|password|credential)/i.test(value) &&
+      !/[A-F0-9-]{72}/i.test(value) &&
+      !/[a-z0-9]{24,}/i.test(value);
+  }
+
+  function isRegisteredSyncAppId(appId) {
+    if (!isSafeSyncSlug(appId)) return false;
+    if (SYNC_DEFAULT_APP_IDS.indexOf(appId) !== -1) return true;
+    var raw = SafeStore.get('tylex_dep_apps_v6', false);
+    if (!raw) return false;
+    try {
+      var apps = JSON.parse(raw);
+      if (!Array.isArray(apps) || apps.length > 1000) return false;
+      for (var i = 0; apps.length > i; i += 1) {
+        if (apps[i] && apps[i].id === appId && isSafeSyncSlug(apps[i].id)) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function isSafeSyncLabel(value) {
+    return typeof value === 'string' && value.length >= 1 && value.length <= 80 &&
+      /^[A-Za-z0-9][A-Za-z0-9 .,'’()&/-]{0,79}$/.test(value) &&
+      !/(?:api[_ -]?key|secret|token|password|credential)/i.test(value) &&
+      !/[A-F0-9-]{72}/i.test(value) &&
+      !/[A-Za-z0-9_-]{25,}/.test(value);
+  }
+
+  function isSafeSyncIdentifier(value) {
+    return typeof value === 'string' &&
+      /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(value) &&
+      !/(?:api[_ -]?key|secret|token|password|credential)/i.test(value) &&
+      !/[A-F0-9-]{72}/i.test(value) &&
+      !/[A-Za-z0-9]{24,}/.test(value);
+  }
+
+  function isValidWaypointCode(value, optional) {
+    return typeof value === 'string' &&
+      ((optional && value === '') || (value.length <= 128 && /^\[&[A-Za-z0-9+/=]+\]$/.test(value)));
+  }
+
+  function validateSyncData(type, data) {
+    if (SYNC_TYPES.indexOf(type) === -1) return null;
+    if (type === 'ATLAS_FOCUS') {
+      if (!hasExactKeys(data, ['mapId', 'floor', 'coords', 'waypoint', 'label', 'sourceModule']) ||
+          !validIndex(data.mapId, 0, 1000000) ||
+          !validIndex(data.floor, 0, 100000) ||
+          !Array.isArray(data.coords) || data.coords.length !== 2 ||
+          typeof data.coords[0] !== 'number' || !isFinite(data.coords[0]) ||
+          typeof data.coords[1] !== 'number' || !isFinite(data.coords[1]) ||
+          data.coords[0] < 0 || data.coords[0] > 32768 ||
+          data.coords[1] < 0 || data.coords[1] > 32768 ||
+          !isValidWaypointCode(data.waypoint, true) ||
+          !isSafeSyncLabel(data.label) || !isSafeSyncLabel(data.sourceModule)) return null;
+      return {
+        mapId: data.mapId,
+        floor: data.floor,
+        coords: [data.coords[0], data.coords[1]],
+        waypoint: data.waypoint,
+        label: data.label,
+        sourceModule: data.sourceModule
+      };
+    }
+    if (type === 'SESSION_STOP') {
+      if (!hasExactKeys(data, ['stepId', 'type', 'label', 'mapId', 'floor', 'waypoint'])) return null;
+      var safeStepId = (typeof data.stepId === 'number' &&
+        validIndex(data.stepId, 0, 1000000)) ||
+        isSafeSyncIdentifier(data.stepId);
+      if (!safeStepId || !isSafeSyncIdentifier(data.type) ||
+          !isSafeSyncLabel(data.label) ||
+          !validIndex(data.mapId, 0, 1000000) || !validIndex(data.floor, 0, 100000) ||
+          !isValidWaypointCode(data.waypoint, true)) return null;
+      return {
+        stepId: data.stepId,
+        type: data.type,
+        label: data.label,
+        mapId: data.mapId,
+        floor: data.floor,
+        waypoint: data.waypoint
+      };
+    }
+    if (type === 'WAYPOINT_COPY') {
+      if (!hasExactKeys(data, ['chatCode', 'label']) ||
+          !isValidWaypointCode(data.chatCode, false) || !isSafeSyncLabel(data.label)) return null;
+      return { chatCode: data.chatCode, label: data.label };
+    }
+    if (type === 'NAV_SWITCH') {
+      var navKeys = Object.keys(data || {});
+      if (!isRecord(data) || navKeys.some(function (key) {
+            return key !== 'target' && key !== 'subTab' && key !== 'explicit';
+          }) ||
+          !Object.prototype.hasOwnProperty.call(data, 'target') ||
+          !isValidSyncTarget(data.target) ||
+          (Object.prototype.hasOwnProperty.call(data, 'subTab') &&
+            (typeof data.subTab !== 'string' || SYNC_SUBTABS.indexOf(data.subTab) === -1)) ||
+          (Object.prototype.hasOwnProperty.call(data, 'explicit') && data.explicit !== true)) return null;
+      var navData = { target: data.target };
+      if (Object.prototype.hasOwnProperty.call(data, 'subTab')) navData.subTab = data.subTab;
+      if (Object.prototype.hasOwnProperty.call(data, 'explicit')) navData.explicit = true;
+      return navData;
+    }
+    if (type === 'API_KEY_SYNC') {
+      return hasExactKeys(data, ['updatedAt', 'cleared']) &&
+        typeof data.updatedAt === 'number' && isFinite(data.updatedAt) &&
+        Math.floor(data.updatedAt) === data.updatedAt && data.updatedAt >= 0 &&
+        data.updatedAt <= 8640000000000000 && typeof data.cleared === 'boolean'
+        ? { updatedAt: data.updatedAt, cleared: data.cleared }
+        : null;
+    }
+    if (type === 'THEME_SYNC') {
+      if (!hasExactKeys(data, ['theme', 'mode', 'bgOpacity']) ||
+          SYNC_THEMES.indexOf(data.theme) === -1 ||
+          SYNC_MODES.indexOf(data.mode) === -1 ||
+          typeof data.bgOpacity !== 'number' || !isFinite(data.bgOpacity) ||
+          data.bgOpacity < 0 || data.bgOpacity > 1) return null;
+      return { theme: data.theme, mode: data.mode, bgOpacity: data.bgOpacity };
+    }
+    if (type === 'WINDOW_ROLE') {
+      return hasExactKeys(data, ['role', 'label']) &&
+        (data.role === 'main' || data.role === 'popout') &&
+        isSafeSyncLabel(data.label)
+        ? { role: data.role, label: data.label }
+        : null;
+    }
+    return null;
+  }
+
+  function createSyncId() {
+    var bytes = new Uint8Array(16);
+    try {
+      if (root.crypto && typeof root.crypto.getRandomValues === 'function') {
+        root.crypto.getRandomValues(bytes);
+        var hex = '';
+        for (var i = 0; i < bytes.length; i += 1) hex += ('0' + bytes[i].toString(16)).slice(-2);
+        return hex;
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function getSyncSenderId() {
+    if (!runtimeState.syncSenderId) runtimeState.syncSenderId = createSyncId();
+    return runtimeState.syncSenderId;
+  }
+
+  function makeSyncMessageId(from) {
+    var id = createSyncId();
+    return from && id ? from + '-' + id : '';
+  }
+
+  function senderFromSyncMessageId(id) {
+    var match = /^([a-f0-9]{32})-[a-f0-9]{32}$/i.exec(String(id || ''));
+    return match ? match[1] : '';
+  }
+
+  function rememberSyncId(id) {
+    if (runtimeState.syncSeenIds[id]) return false;
+    runtimeState.syncSeenIds[id] = true;
+    runtimeState.syncSeenOrder.push(id);
+    if (runtimeState.syncSeenOrder.length > 256) {
+      delete runtimeState.syncSeenIds[runtimeState.syncSeenOrder.shift()];
+    }
+    return true;
+  }
+
+  function payloadFitsLimit(payload) {
+    try {
+      return unescape(encodeURIComponent(JSON.stringify(payload))).length <= 4096;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function validSyncTimestamp(value) {
+    if (typeof value !== 'string' ||
+        !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)) return false;
+    var parsed = Date.parse(value);
+    return isFinite(parsed) && new Date(parsed).toISOString() === value;
+  }
+
+  function isSyncEnvelope(message, transport) {
+    var storageMessage = transport === 'storage';
+    var keys = storageMessage
+      ? ['type', 'payload', 'id', 'ts']
+      : ['version', 'type', 'payload', 'id', 'ts', 'from', 'targetId'];
+    var derivedFrom = senderFromSyncMessageId(message && message.id);
+    if (!hasExactKeys(message, keys) || !derivedFrom ||
+        !validSyncTimestamp(message.ts) || !payloadFitsLimit(message.payload)) return false;
+    if (!storageMessage &&
+        (message.version !== SYNC_VERSION ||
+          typeof message.from !== 'string' || !/^[a-f0-9]{32}$/i.test(message.from) ||
+          message.from.toLowerCase() !== derivedFrom.toLowerCase() ||
+          typeof message.targetId !== 'string' ||
+          (message.targetId && !/^[a-f0-9]{32}$/i.test(message.targetId)))) return false;
+    if (storageMessage && SYNC_TYPES.indexOf(message.type) === -1) return false;
+    if (message.type === 'DEP_SYNC_HELLO') return hasExactKeys(message.payload, []);
+    if (message.type === 'DEP_SYNC_ACK') {
+      return hasExactKeys(message.payload, ['replyTo']) &&
+        typeof message.payload.replyTo === 'string' &&
+        Boolean(senderFromSyncMessageId(message.payload.replyTo));
+    }
+    return validateSyncData(message.type, message.payload) !== null;
+  }
+
+  function makeSyncEnvelope(type, payload, targetId) {
+    var from = getSyncSenderId();
+    var id = makeSyncMessageId(from);
+    if (!id) return null;
+    return {
+      version: SYNC_VERSION,
+      type: type,
+      payload: payload,
+      id: id,
+      ts: new Date().toISOString(),
+      from: from,
+      targetId: targetId || ''
+    };
+  }
+
+  function sendBusMessage(message) {
+    if (runtimeState.syncBus) {
+      try { runtimeState.syncBus.postMessage(message); } catch (e) {}
+    }
+  }
+
+  function writeSyncStorageEvent(message) {
+    if (SYNC_TYPES.indexOf(message.type) === -1) return;
+    var storageMessage = {
+      type: message.type,
+      payload: message.payload,
+      id: message.id,
+      ts: message.ts
+    };
+    try {
+      SafeStore.set(SYNC_STORAGE_KEY, JSON.stringify(storageMessage), false);
+      root.setTimeout(function () { SafeStore.remove(SYNC_STORAGE_KEY, false); }, 1000);
+    } catch (e) {}
+  }
+
+  function postSyncMessage(target, message) {
+    try {
+      if (!target || typeof target.postMessage !== 'function') return false;
+      var targetOrigin = '';
+      try {
+        if (target.location && target.location.origin && target.location.origin !== 'null') {
+          targetOrigin = target.location.origin;
+        }
+      } catch (e) {}
+      if (!targetOrigin && root.location && root.location.ancestorOrigins &&
+          root.location.ancestorOrigins.length && target === root.parent) {
+        targetOrigin = root.location.ancestorOrigins[0];
+      }
+      if (!targetOrigin && target === root.parent) targetOrigin = getTrustedParentOrigin();
+      if (targetOrigin && isTrustedOrigin(targetOrigin)) {
+        target.postMessage(message, targetOrigin);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function syncPopupIsClosed(record) {
+    try { return !record || !record.window || record.window.closed; } catch (e) { return true; }
+  }
+
+  function cleanSyncPopups() {
+    runtimeState.syncPopups = runtimeState.syncPopups.filter(function (record) {
+      if (syncPopupIsClosed(record)) {
+        if (record && record.timer) root.clearInterval(record.timer);
+        return false;
+      }
+      return true;
+    });
+  }
+
+  function getSameOriginSyncOpener() {
+    try {
+      var opener = runtimeState.syncOpener || root.opener;
+      var origin = root.location && root.location.origin;
+      if (opener && opener !== root && origin && origin !== 'null' &&
+          opener.location.origin === origin) return opener;
+    } catch (e) {}
+    return null;
+  }
+
+  function sendSyncToKnownWindows(message) {
+    cleanSyncPopups();
+    for (var i = 0; runtimeState.syncPopups.length > i; i += 1) {
+      postSyncMessage(runtimeState.syncPopups[i].window, message);
+    }
+    if (root.parent && root.parent !== root) postSyncMessage(root.parent, message);
+    var opener = getSameOriginSyncOpener();
+    if (opener) postSyncMessage(opener, message);
+    try {
+      var frames = root.document && root.document.querySelectorAll
+        ? root.document.querySelectorAll('iframe')
+        : [];
+      for (var j = 0; frames.length > j; j += 1) {
+        var frameWindow = frames[j] && frames[j].contentWindow;
+        var frameOrigin = '';
+        try { frameOrigin = frameWindow && frameWindow.location.origin; } catch (e) {}
+        if (frameOrigin === (root.location && root.location.origin)) {
+          postSyncMessage(frameWindow, message);
+        }
+      }
+    } catch (e) {}
+  }
+
+  function sendSyncTransports(message) {
+    sendBusMessage(message);
+    writeSyncStorageEvent(message);
+    sendSyncToKnownWindows(message);
+  }
+
+  function dispatchSync(type, payload, message) {
+    var listeners = runtimeState.syncListeners.slice();
+    for (var i = 0; listeners.length > i; i += 1) {
+      try {
+        listeners[i]({
+          type: type,
+          payload: payload,
+          ts: message.ts,
+          from: message.from || senderFromSyncMessageId(message.id)
+        });
+      } catch (e) {}
+    }
+  }
+
+  function emitSyncEnvelope(message, source, transport) {
+    if (!isSyncEnvelope(message, transport)) return;
+    var senderId = message.from || senderFromSyncMessageId(message.id);
+    if (senderId === getSyncSenderId() ||
+        (message.targetId && message.targetId !== getSyncSenderId())) return;
+    if (transport === 'message' && message.type === 'DEP_SYNC_HELLO' && source &&
+        !isKnownSyncSource(source)) {
+      try {
+        var sourceUrl = new URL(source.location.href);
+        if (sourceUrl.origin === root.location.origin &&
+            sourceUrl.searchParams.get('tylex_sync_popup') === '1') registerSyncPopup(source);
+      } catch (e) {}
+    }
+    if (transport === 'message' && !isKnownSyncSource(source)) return;
+    if (message.type === 'DEP_SYNC_HELLO' && transport === 'message' &&
+        source === getSameOriginSyncOpener()) runtimeState.syncOpenerId = senderId;
+    if (runtimeState.syncSeenIds[message.id]) {
+      if (message.type === 'DEP_SYNC_HELLO' && transport === 'message') {
+        var directAck = makeSyncEnvelope('DEP_SYNC_ACK', { replyTo: message.id }, senderId);
+        if (directAck) postSyncMessage(source, directAck);
+      }
+      return;
+    }
+    if (transport === 'channel' && message.type !== 'DEP_SYNC_HELLO' &&
+        message.type !== 'DEP_SYNC_ACK' && message.type !== 'WINDOW_ROLE' &&
+        !isKnownSyncSender(senderId)) return;
+
+    if (message.type === 'DEP_SYNC_ACK') {
+      handleSyncAck(message, source, transport);
+      return;
+    }
+    if (message.type === 'DEP_SYNC_HELLO') {
+      rememberSyncId(message.id);
+      runtimeState.syncPeers = runtimeState.syncPeers || Object.create(null);
+      runtimeState.syncPeers[senderId] = true;
+      var ack = makeSyncEnvelope('DEP_SYNC_ACK', { replyTo: message.id }, senderId);
+      if (!ack) return;
+      sendBusMessage(ack);
+      if (source) postSyncMessage(source, ack);
+      return;
+    }
+    if (!rememberSyncId(message.id)) return;
+    if (transport === 'storage' || message.type === 'WINDOW_ROLE') {
+      runtimeState.syncPeers[senderId] = true;
+    }
+    var validData = validateSyncData(message.type, message.payload);
+    if (validData !== null) dispatchSync(message.type, validData, message);
+  }
+
+  function isKnownSyncSender(senderId) {
+    return Boolean(runtimeState.syncPeers && runtimeState.syncPeers[senderId]);
+  }
+
+  function isKnownSyncSource(source) {
+    if (!source) return false;
+    if (source === getSameOriginSyncOpener()) return true;
+    if (root.parent && root.parent !== root && source === root.parent) return true;
+    for (var i = 0; runtimeState.syncPopups.length > i; i += 1) {
+      if (runtimeState.syncPopups[i].window === source) return true;
+    }
+    try {
+      var frames = root.document && root.document.querySelectorAll
+        ? root.document.querySelectorAll('iframe')
+        : [];
+      for (var j = 0; frames.length > j; j += 1) {
+        if (!frames[j] || frames[j].contentWindow !== source) continue;
+        try {
+          if (source.location.origin === root.location.origin) return true;
+        } catch (e) {}
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function handleSyncAck(message, source, transport) {
+    var replyTo = message.payload.replyTo;
+    var matched = false;
+    for (var i = 0; runtimeState.syncPopups.length > i; i += 1) {
+      var record = runtimeState.syncPopups[i];
+      if (record.helloId !== replyTo || transport !== 'message' || source !== record.window) continue;
+      delete runtimeState.syncPendingHellos[replyTo];
+      record.senderId = message.from;
+      record.ready = true;
+      if (record.timer) {
+        root.clearInterval(record.timer);
+        record.timer = null;
+      }
+      runtimeState.syncPeers = runtimeState.syncPeers || Object.create(null);
+      runtimeState.syncPeers[message.from] = true;
+      matched = true;
+      break;
+    }
+    if (!matched && runtimeState.syncPendingHellos[replyTo]) {
+      delete runtimeState.syncPendingHellos[replyTo];
+      runtimeState.syncPeers = runtimeState.syncPeers || Object.create(null);
+      runtimeState.syncPeers[message.from] = true;
+    }
+  }
+
+  function startSyncHandshake(record) {
+    var startAt = Date.now();
+    record.helloId = makeSyncMessageId(getSyncSenderId());
+    if (!record.helloId) return;
+    runtimeState.syncPendingHellos[record.helloId] = true;
+    var hello = {
+      version: SYNC_VERSION,
+      type: 'DEP_SYNC_HELLO',
+      id: record.helloId,
+      from: getSyncSenderId(),
+      targetId: '',
+      ts: new Date().toISOString(),
+      payload: {}
+    };
+    record.timer = root.setInterval(function () {
+      if (record.ready || syncPopupIsClosed(record) || Date.now() - startAt > 30000) {
+        root.clearInterval(record.timer);
+        record.timer = null;
+        if (syncPopupIsClosed(record)) cleanSyncPopups();
+        return;
+      }
+      sendBusMessage(hello);
+      postSyncMessage(record.window, hello);
+    }, 350);
+    sendBusMessage(hello);
+    postSyncMessage(record.window, hello);
+  }
+
+  function registerSyncPopup(popupWindow) {
+    if (!ensureSyncMessaging()) return;
+    if (!popupWindow || popupWindow === root) return;
+    cleanSyncPopups();
+    for (var i = 0; runtimeState.syncPopups.length > i; i += 1) {
+      if (runtimeState.syncPopups[i].window === popupWindow) return;
+    }
+    if (runtimeState.syncPopups.length >= 16) {
+      var oldest = runtimeState.syncPopups.shift();
+      if (oldest && oldest.timer) root.clearInterval(oldest.timer);
+    }
+    var record = { window: popupWindow, helloId: '', ready: false, timer: null, senderId: '' };
+    runtimeState.syncPopups.push(record);
+    startSyncHandshake(record);
+  }
+
+  function announceSyncHello() {
+    var hello = makeSyncEnvelope('DEP_SYNC_HELLO', {}, '');
+    if (!hello) return;
+    runtimeState.syncPendingHellos[hello.id] = true;
+    var pendingIds = Object.keys(runtimeState.syncPendingHellos);
+    if (pendingIds.length > 32) delete runtimeState.syncPendingHellos[pendingIds[0]];
+    sendBusMessage(hello);
+    sendSyncToKnownWindows(hello);
+  }
+
+  function containsConfiguredSyncSecret(data) {
+    var sessionSecret = SafeStore.get(STORAGE_KEYS.ADMIN_SECRET_SESSION, true);
+    var legacySecret = SafeStore.get('tylex_ai_admin_secret', false);
+    var secrets = [
+      runtimeState.adminSecretMem,
+      sessionSecret, sanitizeSecretInput(sessionSecret),
+      legacySecret, sanitizeSecretInput(legacySecret),
+      SafeStore.get(STORAGE_KEYS.PROXY_URL, false),
+      SafeStore.get(STORAGE_KEYS.PROXY_URL, true),
+      SafeStore.get(STORAGE_KEYS.GW2_API_KEY, false),
+      SafeStore.get(STORAGE_KEYS.GW2_API_KEY, true),
+      SafeStore.get('gw2_api_key', false),
+      SafeStore.get('gw2_api_key', true)
+    ].filter(function (value) { return typeof value === 'string' && value.length > 0; });
+    var containsSecret = false;
+    var encoded = JSON.stringify(data, function (key, value) {
+      if (value !== null && typeof value !== 'object') {
+        var text = String(value);
+        if (secrets.some(function (secret) { return text.indexOf(secret) !== -1; })) {
+          containsSecret = true;
+        }
+      }
+      return value;
+    });
+    return containsSecret || secrets.some(function (secret) {
+      return encoded.indexOf(secret) !== -1;
+    });
+  }
+
+  function broadcast(type, data) {
+    var validData = validateSyncData(type, data);
+    if (validData === null || containsConfiguredSyncSecret(validData)) return false;
+    if (!ensureSyncMessaging()) return false;
+    var message = makeSyncEnvelope(type, validData, '');
+    if (!message) return false;
+    rememberSyncId(message.id);
+    sendSyncTransports(message);
+    return true;
+  }
+
+  function onSync(callback) {
+    if (typeof callback !== 'function') return function () {};
+    var ready = ensureSyncMessaging();
+    runtimeState.syncListeners.push(callback);
+    if (ready) announceSyncHello();
+    return function () {
+      var index = runtimeState.syncListeners.indexOf(callback);
+      if (index !== -1) runtimeState.syncListeners.splice(index, 1);
+    };
+  }
+
+  function setSyncFollow(enabled) {
+    runtimeState.syncFollow = enabled === true;
+    return runtimeState.syncFollow;
+  }
+
+  function isSyncFollowing() {
+    return runtimeState.syncFollow === true;
+  }
+
+  function getSyncOpenerId() {
+    ensureSyncMessaging();
+    return runtimeState.syncOpenerId;
+  }
+
+  function getOwnedSyncPopout(senderId) {
+    cleanSyncPopups();
+    for (var i = 0; i < runtimeState.syncPopups.length; i += 1) {
+      var record = runtimeState.syncPopups[i];
+      if (record.ready && record.senderId === senderId) return record.window;
+    }
+    return null;
   }
 
   function getTrustedParentOrigin() {
@@ -638,6 +1264,12 @@
       }
     } catch (e) {}
     return '';
+  }
+
+  function broadcastBus(type, data) {
+    if (runtimeState.bus) {
+      try { runtimeState.bus.postMessage({ type: type, data: data }); } catch (e) {}
+    }
   }
 
   function notifyParent(type, data) {
@@ -682,6 +1314,62 @@
     });
   }
 
+  function ensureSyncMessaging() {
+    if (runtimeState.syncMessagingReady) return true;
+    try {
+      if (root.location && root.location.origin && root.location.origin !== 'null' &&
+          new URL(root.location.href).searchParams.get('tylex_sync_popup') === '1' &&
+          root.opener && root.opener !== root) {
+        var openerOrigin = '';
+        try { openerOrigin = root.opener.location.origin; } catch (e) {}
+        if (openerOrigin === root.location.origin) {
+          runtimeState.syncOpener = root.opener;
+          try { root.opener = null; } catch (e2) {}
+        }
+      }
+    } catch (e) {}
+    if (!getSyncSenderId()) return false;
+    runtimeState.syncMessagingReady = true;
+    try {
+      if (typeof root.BroadcastChannel === 'function') {
+        runtimeState.syncBus = new root.BroadcastChannel(SYNC_CHANNEL);
+        runtimeState.syncBus.onmessage = function (evt) {
+          var msg = evt && evt.data;
+          if (msg && isSyncEnvelope(msg, 'channel')) emitSyncEnvelope(msg, null, 'channel');
+        };
+      }
+    } catch (e) {}
+
+    root.addEventListener('message', function (evt) {
+      var msg = evt && evt.data;
+      if (!isTrustedOrigin(evt.origin) || !isRecord(msg) ||
+          !isSyncEnvelope(msg, 'message')) return;
+      emitSyncEnvelope(msg, evt.source, 'message');
+    });
+    root.addEventListener('storage', function (evt) {
+      if (!evt || evt.key !== SYNC_STORAGE_KEY || typeof evt.newValue !== 'string') return;
+      try {
+        var msg = JSON.parse(evt.newValue);
+        if (isSyncEnvelope(msg, 'storage')) emitSyncEnvelope(msg, null, 'storage');
+      } catch (e) {}
+    });
+
+    announceSyncHello();
+    if (runtimeState.syncOpener) {
+      root.setInterval(function () {
+        var opener = getSameOriginSyncOpener();
+        if (!opener || opener.closed) return;
+        var hello = makeSyncEnvelope('DEP_SYNC_HELLO', {}, '');
+        if (hello) postSyncMessage(opener, hello);
+      }, 2000);
+    }
+    return true;
+  }
+
+  function setupSyncMessaging() {
+    ensureSyncMessaging();
+  }
+
   function setupErrorCapture() {
     function sendDedupedError(title, details) {
       var sig = String(title || '').slice(0, 80);
@@ -722,6 +1410,7 @@
     if (!runtimeState.initialized) {
       runtimeState.initialized = true;
       setupMessaging();
+      setupSyncMessaging();
       if (opts.autoCaptureErrors !== false) {
         setupErrorCapture();
       }
@@ -775,6 +1464,12 @@
     getLocalReports: getLocalReports,
     bindMistsBibleSearch: bindMistsBibleSearch,
     openInNewScreen: openInNewScreen,
+    broadcast: broadcast,
+    onSync: onSync,
+    setSyncFollow: setSyncFollow,
+    isSyncFollowing: isSyncFollowing,
+    getSyncOpenerId: getSyncOpenerId,
+    getOwnedSyncPopout: getOwnedSyncPopout,
     mountHelpWidget: mountHelpWidget
   });
 if (root.TylexFreshCache && typeof root.TylexFreshCache.attachToBridge === "function") root.TylexFreshCache.attachToBridge(TylexAI);
