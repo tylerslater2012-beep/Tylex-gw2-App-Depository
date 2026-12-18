@@ -1,0 +1,66 @@
+--- a/fishing-tracker.html
++++ b/fishing-tracker.html
+@@ -1765,6 +1765,10 @@
+           if (isAllowedParentOrigin(refUrl.origin)) return refUrl.origin;
+         }
+       } catch (_) {}
++      try {
++        const anc = window.location && window.location.ancestorOrigins;
++        if (anc && anc.length && anc[0] && anc[0] !== 'null' && isAllowedParentOrigin(anc[0])) return anc[0];
++      } catch (_) {}
+       return '*';
+     }
+ 
+@@ -2456,10 +2460,49 @@
+       return String(n || '').replace(/^Avid\s+/i, '').replace(/\s+Fisher$/i, '').trim() || 'Tyria';
+     }
+ 
++    /* Real in-game fish hint (live /v2/items description): 'Fishing Hole: X Favored Bait: Y Time of Day: Z'. Returns null when the item has none. */
++    function parseFishHintFields(itemObj) {
++      const clean = stripGw2Markup(String(itemObj && itemObj.description || ''));
++      if (!clean) return null;
++      const grab = re => { const m = clean.match(re); return (m && m[1]) ? m[1].trim() : ''; };
++      const rawHole = grab(/Fishing Hole:\s*([^]+?)(?=Favored Bait:|Time of Day:|$)/i);
++      const rawBait = grab(/Favored Bait:\s*([^]+?)(?=Time of Day:|$)/i);
++      const rawTime = grab(/Time of Day:\s*([^]+?)$/i);
++      if (!rawHole && !rawBait && !rawTime) return null;
++      let hole = rawHole, bait = rawBait, time = '';
++      if (hole && /^(any|none)/i.test(hole)) hole = 'Any / Open Water';
++      if (bait && /^any/i.test(bait)) bait = 'Any Bait';
++      else if (bait) bait = bait.replace(/^Shrimplings$/i, 'Shrimpling');
++      if (rawTime) {
++        const t = rawTime.toLowerCase();
++        const hasDay = t.indexOf('day') !== -1, hasNight = t.indexOf('night') !== -1;
++        const hasDd = t.indexOf('dawn') !== -1 || t.indexOf('dusk') !== -1;
++        if (t.indexOf('any') !== -1 || (hasDay && hasNight)) time = 'Any Time';
++        else if (hasDay) time = 'Day';
++        else if (hasNight) time = 'Night';
++        else if (hasDd) time = 'Dawn / Dusk';
++        else time = 'Any Time';
++      }
++      return { hole: hole, bait: bait, time: time };
++    }
++
+     function lookupFishMeta(fishName, achName, itemObj) {
+-      if (FISH_DB[fishName]) return FISH_DB[fishName];
+-      const lower = String(fishName || '').trim().toLowerCase();
+-      for (const k of Object.keys(FISH_DB)) if (k.toLowerCase() === lower) return FISH_DB[k];
++      let dbEntry = FISH_DB[fishName] || null;
++      if (!dbEntry) {
++        const lowerName = String(fishName || '').trim().toLowerCase();
++        for (const k of Object.keys(FISH_DB)) if (k.toLowerCase() === lowerName) { dbEntry = FISH_DB[k]; break; }
++      }
++      const hint = parseFishHintFields(itemObj);
++      if (hint) {
++        const base = dbEntry || {};
++        return {
++          map: base.map || inferMapFromAchievementName(achName || ''),
++          hole: hint.hole || base.hole || 'Any / Open Water',
++          bait: hint.bait || base.bait || 'Any Bait',
++          time: hint.time || base.time || 'Any Time'
++        };
++      }
++      if (dbEntry) return dbEntry;
+       const desc = String(itemObj?.description || '').toLowerCase();
+       const map = inferMapFromAchievementName(achName || '');
+       let hole = 'General Fishing Holes', bait = 'Any Bait', time = 'Any Time';
