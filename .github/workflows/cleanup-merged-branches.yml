@@ -1,0 +1,119 @@
+name: Cleanup merged branches
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Log what would be deleted without deleting branches
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check and clean up listed branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          branches=(
+            "add-ai-admin-and-builds-tiles=ba522e08cb93546726a7279972bfa06864a51914"
+            "add-chatlink-js=15fb9dbda067b7a552d99b59858537ce0267f0ec"
+            "add-project-notes=1103ca447263eed135bc96fab13e42db7628dbc0"
+            "add-tyria-atlas=1c799285eea34f98bac1ff31850c2c79c6f8236f"
+            "apps-list-add-new-defaults=0b7cdeccfd8e5a25a51c84eb5dd6eb128b2e1529"
+            "atlas-v123=62537769c3f8653e707d78bc9c873a20da6616fb"
+            "audit-flag-fixes=e0d2285530f4a1dc601c0b6c24510ab5d8ff5cc3"
+            "audit-noise-fixes=327ff663d765bd340b16c71d9e221bb662c86fdb"
+            "black-lion-sales-refresh=9ba58c49276f4111713eaf742993ae108dfa7131"
+            "copilot/add-admin-ping=5eb802b6efab84afb3d995886909c4a16c97c6f9"
+            "copilot/add-measured-route-rates=4e8790df32e4a469baf07512d28b5405ee1b4b60"
+            "copilot/add-pop-out-window-sync=6f6e8e7985f91d0ff69b0a9d2eeb2d95ce6eafd9"
+            "copilot/bugfix-popout-navigation=c0467a85ffab440a9ea3961571c042fadb7e40ba"
+            "copilot/fix-navigate-to-embedded-map=62684e0456cd70adbddfcfa8d4c4771348e09635"
+            "copilot/fix-shell-hook-issues=91984f463397ea3e06c20f0738d0dde82c2e4f59"
+            "copilot/remove-shadowing-itemidstoprice=83dce9346b7aaf7e9ee091e67c020ed5910ca156"
+            "copilot/remove-timing-probe=09f5d1a775c66b261c2d28715fd5e72a3243bfd4"
+            "copilot/update-home-snapshot-bar=fae84910f8fdc2d0b8711ea44cf206da0c69b7c2"
+            "copilot/update-tyria-atlas-module=fa831e5684f092a803719ed3efd7b346c2372075"
+            "feature/home-map-bonus-card=494aac82f8f22ee939ebc8e5c5875b1f7bcfaea3"
+            "feature/tab2-icon-list=aaf3b9069f1eb1ab66d73c229e798fff45c4611b"
+            "fix/patch-ledger-wiki-403=df7c714338006dc81e67113101ac38129c50df12"
+            "fix-item-name-lookup-speed=49a1358272ccf01d36b96a1f99bd4b542a0022fe"
+            "gemstore-source-probe=1cea9eb1ec30f7c2fdd2777585fc1fc61529d3aa"
+            "gw2-auto-refresh=333f144d5c4178c96711810f5ac048e99b561211"
+            "gw2-pipeline-fixes=d64e2ce050102672ae056ca6ca83409955cb67ca"
+            "perf-timing-probe=11d8af697a618c31309f14e1ae36fb4a7aec0489"
+            "phase1-popout-atlas=7963635089ba646f9255fa0275197078fc038099"
+            "refresh-state-persistence=05fdfad47b10bf88be67bff3bb85684e06329e1b"
+            "security-patches-4-5=5b4d43db7daa67048e66f97682127902a6eaf27a"
+            "split-index-html=552a9462a2c588d89af39834bcf8fa721da98ddf"
+          )
+
+          deleted=0
+          skipped=0
+          missing=0
+          would_delete=0
+          response="$(mktemp)"
+          errors="$(mktemp)"
+          trap 'printf "Summary: deleted=%s would_delete=%s skipped=%s missing=%s\n" "$deleted" "$would_delete" "$skipped" "$missing"; rm -f "$response" "$errors"' EXIT
+
+          if [[ "$DRY_RUN" != "true" && "$DRY_RUN" != "false" ]]; then
+            echo "Invalid dry_run value" >&2
+            exit 1
+          fi
+
+          for entry in "${branches[@]}"; do
+            IFS='=' read -r branch expected <<< "$entry"
+            if [[ "$branch" == "main" || "$branch" == "data-refresh" || "$branch" == "black-lion-sales-data" ]]; then
+              echo "$branch: SKIPPED: reserved branch"
+              ((skipped+=1))
+              continue
+            fi
+
+            encoded="$(jq -rn --arg name "$branch" '$name | @uri')"
+            if ! gh api --include "repos/$GITHUB_REPOSITORY/branches/$encoded" > "$response" 2> "$errors"; then
+              read -r _ status _ < "$response" || true
+              if [[ "${status:-}" == "404" ]]; then
+                echo "$branch: already gone"
+                ((missing+=1))
+                continue
+              fi
+              echo "$branch: branch lookup failed" >&2
+              cat "$errors" >&2
+              exit 1
+            fi
+
+            exec 3< "$response"
+            while IFS= read -r line <&3; do
+              if [[ "$line" == $'\r' || -z "$line" ]]; then
+                break
+              fi
+            done
+            body="$(cat <&3)"
+            exec 3<&-
+            head="$(jq -er '.commit.sha | strings' <<< "$body")"
+            protected="$(jq -er '.protected | if type == "boolean" then tostring else error("invalid protection status") end' <<< "$body")"
+            if [[ "$head" != "$expected" ]]; then
+              echo "$branch: SKIPPED: head changed"
+              ((skipped+=1))
+            elif [[ "$protected" == "true" ]]; then
+              echo "$branch: SKIPPED: protected"
+              ((skipped+=1))
+            elif [[ "$DRY_RUN" == "true" ]]; then
+              echo "$branch: would delete"
+              ((would_delete+=1))
+            else
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$branch"
+              echo "$branch: deleted"
+              ((deleted+=1))
+            fi
+          done
