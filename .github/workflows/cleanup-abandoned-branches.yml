@@ -90,6 +90,11 @@ jobs:
             protected="$(jq -er '.protected | if type == "boolean" then tostring else error("invalid protection status") end' <<< "$body")" || exit 1
           }
 
+          lookup_open_prs() {
+            prs="$(gh api --method GET --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f "head=$GITHUB_REPOSITORY_OWNER:$branch" -f per_page=100)" || exit 1
+            has_open_pr="$(jq -er 'if type == "array" and all(.[]; type == "array") then any(.[]; length > 0) | tostring else error("invalid pull request response") end' <<< "$prs")" || exit 1
+          }
+
           for entry in "${branches[@]}"; do
             IFS='=' read -r branch expected <<< "$entry"
             if [[ "$branch" == "main" || "$branch" == "data-refresh" || "$branch" == "black-lion-sales-data" || "$branch" == "fix-popout-srcdoc-v101" || "$branch" == "add-fish-hints-patch" || "$branch" == "copilot/ai-admin-fix-gw2-build-pill" ]]; then
@@ -116,8 +121,7 @@ jobs:
               continue
             fi
 
-            prs="$(gh api --method GET --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f "head=$GITHUB_REPOSITORY_OWNER:$branch" -f per_page=100)"
-            has_open_pr="$(jq -er 'if type == "array" and all(.[]; type == "array") then any(.[]; length > 0) | tostring else error("invalid pull request response") end' <<< "$prs")"
+            lookup_open_prs
             if [[ "$has_open_pr" == "true" ]]; then
               echo "$branch: SKIPPED: open pull request"
               ((skipped+=1))
@@ -141,8 +145,14 @@ jobs:
               echo "$branch: SKIPPED: protected"
               ((skipped+=1))
             else
-              gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$branch"
-              echo "$branch: deleted"
-              ((deleted+=1))
+              lookup_open_prs
+              if [[ "$has_open_pr" == "true" ]]; then
+                echo "$branch: SKIPPED: open pull request"
+                ((skipped+=1))
+              else
+                gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$branch"
+                echo "$branch: deleted"
+                ((deleted+=1))
+              fi
             fi
           done
