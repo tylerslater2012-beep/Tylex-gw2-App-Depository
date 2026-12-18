@@ -141,6 +141,7 @@ Listed in the order they run.
 | `41-theme-engine.js` | 265 | Picks the theme (festival / expansion / bonus event / season) and applies it; hashchange listener |
 | `42-boot.js` | 191 | bootDepository(): the start-up sequence |
 | `43-contact-support.js` | 675 | Contact & Requests page, Support / Tip page, Ko-fi links, relay sync |
+| `43b-window-sync.js` | — | Same-origin shell pop-outs, per-window follow, and safe navigation, theme and account-change synchronization |
 | `44-start.js` | 10 | Starts the site (runs last) |
 
 `38-click-actions.js` is long because it is one single function (the click handler
