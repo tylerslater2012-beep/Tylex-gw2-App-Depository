@@ -1,0 +1,42 @@
+name: One-off branch cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type DELETE to delete the listed branches'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: ${{ github.event.inputs.confirm == 'DELETE' }}
+    steps:
+      - name: Delete listed branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -u
+          BRANCHES=(
+            "fix-popout-srcdoc-v101"
+            "copilot/add-cleanup-abandoned-branches-workflow"
+            "remove-abandoned-cleanup-workflow"
+          )
+          for b in "${BRANCHES[@]}"; do
+            if [ "$b" = "main" ] || [ "$b" = "$DEFAULT_BRANCH" ]; then
+              echo "Refusing to delete protected/default branch: $b"
+              continue
+            fi
+            if gh api "repos/$REPO/git/ref/heads/$b" --silent 2>/dev/null; then
+              gh api -X DELETE "repos/$REPO/git/refs/heads/$b" && echo "Deleted: $b"
+            else
+              echo "Already gone: $b"
+            fi
+          done
