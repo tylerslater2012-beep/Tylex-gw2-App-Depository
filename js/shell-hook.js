@@ -114,53 +114,43 @@
   }
 
   function buildConfigPayload() {
+    var adminActive = isAdminEnabled();
+    var adminSecret = adminActive ? volatileAdminSecretMem : "";
     return {
       type: "TYLEX_AI_CONFIG",
       proxyUrl: getSavedProxyUrl(),
-      sessionSecret: volatileAdminSecretMem,
-      secret: volatileAdminSecretMem,
-      adminActive: isAdminEnabled(),
+      sessionSecret: adminSecret,
+      secret: adminSecret,
+      adminActive: adminActive,
       source: "tylex-shell-relay",
       version: HOOK_VERSION
     };
   }
 
   function __tylexResolveTargetOrigin(targetWin, explicitOrigin) {
-  if (typeof explicitOrigin === "string" && (explicitOrigin.indexOf("https://") === 0 || explicitOrigin.indexOf("http://") === 0)) {
-    return explicitOrigin;
+    try {
+      if (typeof explicitOrigin === "string" && /^https?:\/\//i.test(explicitOrigin)) {
+        var explicitUrl = new URL(explicitOrigin, window.location.href);
+        if (explicitUrl.protocol === "https:" || explicitUrl.protocol === "http:") return explicitUrl.origin;
+      }
+    } catch (e) {}
+    try {
+      var targetOrigin = targetWin && targetWin.location && targetWin.location.origin;
+      if (targetOrigin && targetOrigin !== "null") return targetOrigin;
+    } catch (e2) {}
+    return "";
   }
-  try {
-    if (targetWin && targetWin.location && targetWin.location.origin && targetWin.location.origin !== "null") {
-      return targetWin.location.origin;
+  function __tylexPostSafe(targetWin, payload, explicitOrigin) {
+    if (!targetWin || typeof targetWin.postMessage !== "function") return false;
+    var targetOrigin = __tylexResolveTargetOrigin(targetWin, explicitOrigin);
+    if (!targetOrigin) return false;
+    try {
+      targetWin.postMessage(payload, targetOrigin);
+      return true;
+    } catch (e) {
+      return false;
     }
-  } catch (e) {}
-  if (typeof window !== "undefined" && window.location && (window.location.protocol === "https:" || window.location.protocol === "http:") && window.location.origin && window.location.origin !== "null") {
-    return window.location.origin;
   }
-  return "*";
-}
-function __tylexPostSafe(targetWin, payload, explicitOrigin) {
-  if (!targetWin || typeof targetWin.postMessage !== "function") return;
-  var isOpaqueChild = false;
-  try {
-    if (explicitOrigin === "null" || (targetWin.location && targetWin.location.origin === "null")) {
-      isOpaqueChild = true;
-    }
-  } catch (e) {
-    isOpaqueChild = (explicitOrigin === "null");
-  }
-  if (isOpaqueChild) {
-    targetWin.postMessage(payload, String.fromCharCode(42));
-    return;
-  }
-  var targetOrigin = __tylexResolveTargetOrigin(targetWin, explicitOrigin);
-  if (targetOrigin === "*" || targetOrigin === "null") {
-    var fallbackOrigin = (typeof window !== "undefined" && window.location && window.location.origin && window.location.origin !== "null") ? window.location.origin : String.fromCharCode(42);
-    targetWin.postMessage(payload, fallbackOrigin);
-    return;
-  }
-  targetWin.postMessage(payload, targetOrigin);
-}
   window.__tylexPostSafe = __tylexPostSafe;
 
   function pushConfigToFrames() {
@@ -168,9 +158,11 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
     var frames = document.querySelectorAll("iframe");
     for (var i = 0; frames.length > i; i += 1) {
       try {
-        if (frames[i].contentWindow) {
-          __tylexPostSafe(frames[i].contentWindow, payload, null);
-        }
+        var frameWindow = frames[i] && frames[i].contentWindow;
+        if (!frameWindow) continue;
+        var frameOrigin = frameWindow.location.origin;
+        if (!frameOrigin || frameOrigin === "null") continue;
+        frameWindow.postMessage(payload, frameOrigin);
       } catch (e) {}
     }
     if (bc) {
@@ -194,6 +186,20 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
     if (evt.origin === window.location.origin) return true;
     if (evt.origin === "null" && isChildModuleFrame(evt.source)) return true;
     return false;
+  }
+
+  function replyToChild(source, payload, evt) {
+    try {
+      if (!source || !evt || !isChildModuleFrame(source)) return;
+      if (evt.origin === "null") {
+        // Opaque sandboxed origins have no exact target origin for this trusted child reply.
+        /* opaqueChildReply */
+        source.postMessage(payload, "*");
+        return;
+      }
+      if (evt.origin !== window.location.origin) return;
+      source.postMessage(payload, evt.origin);
+    } catch (e) {}
   }
 
   // Restore AI proxy URL & admin secret from IndexedDB backup if localStorage was cleared
@@ -252,17 +258,13 @@ function __tylexPostSafe(targetWin, payload, explicitOrigin) {
           window.TylexAI.setAdminSecret(volatileAdminSecretMem);
         }
       }
-      if (evt.source) {
-        try { __tylexPostSafe(evt.source, buildConfigPayload(), evt.origin); } catch (e) {}
-      }
+      replyToChild(evt.source, buildConfigPayload(), evt);
       pushConfigToFrames();
       return;
     }
 
     if (msg.type === "TYLEX_REQUEST_AI_CONFIG") {
-      if (evt.source) {
-        try { __tylexPostSafe(evt.source, buildConfigPayload(), evt.origin); } catch (e) {}
-      }
+      replyToChild(evt.source, buildConfigPayload(), evt);
       return;
     }
 

@@ -8,6 +8,7 @@
    ============================================================================ */
     var __renderStageRafId = 0;
     function renderMainStage(immediate) {
+      noteShellNavigation();
       if (immediate === true) {
         if (__renderStageRafId) {
           cancelAnimationFrame(__renderStageRafId);
@@ -140,6 +141,7 @@
       if (existingFrame && existingFrame.getAttribute("data-app-id") === app.id && existingFrame.getAttribute("data-unlocked") === "1") {
         injectApiKeyIntoActiveIframe();
         dispatchPendingDeepLink();
+        dispatchPendingAtlasWaypointFocus();
         return;
       }
 
@@ -178,6 +180,7 @@
         frame.addEventListener("load", function () {
           injectApiKeyIntoActiveIframe();
           dispatchPendingDeepLink();
+          dispatchPendingAtlasWaypointFocus();
           setTimeout(function () { injectApiKeyIntoActiveIframe(); dispatchPendingDeepLink(); }, 250);
           setTimeout(function () { injectApiKeyIntoActiveIframe(); dispatchPendingDeepLink(); }, 900);
         });

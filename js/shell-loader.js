@@ -43,6 +43,9 @@
     "17-pact-supply-spotted-sync.js",
     "18-pact-supply-item-resolve.js",
     "19-map-bonus-rewards.js",
+    "19b-home-map-bonus-card.js",
+    "19c-home-api-snapshot-card.js",
+    "19c-rift-farm.js",
     "20-pact-supply-pages.js",
     "21-todo-data-sync.js",
     "22-todo-search-modals.js",
@@ -67,6 +70,7 @@
     "41-theme-engine.js",
     "42-boot.js",
     "43-contact-support.js",
+    "43b-window-sync.js",
     "44-start.js"
   ];
 
