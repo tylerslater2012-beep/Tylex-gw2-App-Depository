@@ -136,6 +136,35 @@ test('opaque iframes that are not the shell module frame get no config reply', (
   assert.deepEqual(embed.sent, []);
 });
 
+test('opaque iframes that are not the shell module frame cannot save AI config', () => {
+  const embed = makeFrame('null', { moduleFrame: false });
+  const hook = createHook({ frames: [embed] });
+
+  hook.dispatchMessage({
+    data: { type: 'TYLEX_SAVE_AI_CONFIG', sessionSecret: 'attacker-secret' },
+    origin: 'null',
+    source: embed.contentWindow
+  });
+
+  assert.equal(hook.localStorage.getItem('tylex_ai_admin_secret'), 'admin-secret');
+  assert.deepEqual(embed.sent, []);
+});
+
+test('the shell module frame can still save AI config from an opaque origin', () => {
+  const frame = makeFrame('null');
+  const hook = createHook({ frames: [frame] });
+
+  hook.dispatchMessage({
+    data: { type: 'TYLEX_SAVE_AI_CONFIG', sessionSecret: 'module-secret' },
+    origin: 'null',
+    source: frame.contentWindow
+  });
+
+  assert.equal(hook.localStorage.getItem('tylex_ai_admin_secret'), 'module-secret');
+  assert.equal(frame.sent.length, 1);
+  assert.equal(frame.sent[0].targetOrigin, '*');
+});
+
 test('unsolicited config pushes skip unreadable and opaque frame origins', () => {
   const unreadableSent = [];
   const unreadableWindow = {
