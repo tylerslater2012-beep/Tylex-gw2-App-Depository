@@ -56,10 +56,15 @@ function createHook({ admin = false, frames = [] } = {}) {
   };
 }
 
-function makeFrame(origin = shellOrigin) {
+function makeFrame(origin = shellOrigin, { moduleFrame = true } = {}) {
   const sent = [];
   return {
     sent,
+    className: moduleFrame ? 'app-iframe' : '',
+    getAttribute(name) {
+      if (!moduleFrame) return null;
+      return name === 'data-app-id' ? 'app-under-test' : null;
+    },
     contentWindow: {
       location: { origin },
       postMessage(payload, targetOrigin) { sent.push({ payload, targetOrigin }); }
@@ -120,6 +125,15 @@ test('opaque child config replies use the documented wildcard exception', () => 
 
   assert.equal(frame.sent.length, 1);
   assert.equal(frame.sent[0].targetOrigin, '*');
+});
+
+test('opaque iframes that are not the shell module frame get no config reply', () => {
+  const embed = makeFrame('null', { moduleFrame: false });
+  const hook = createHook({ frames: [embed] });
+
+  requestConfig(hook, embed, 'null');
+
+  assert.deepEqual(embed.sent, []);
 });
 
 test('unsolicited config pushes skip unreadable and opaque frame origins', () => {
