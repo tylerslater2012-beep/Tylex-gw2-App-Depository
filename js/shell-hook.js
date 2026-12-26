@@ -1,10 +1,10 @@
-/* Tylex' GW2 App Depository - shell hook (AI bridge / module script hook, HOOK_VERSION 2.2.2).
+/* Tylex' GW2 App Depository - shell hook (AI bridge / module script hook, HOOK_VERSION 2.2.3).
    Loaded last by js/shell-loader.js, after tylex-fresh-cache.js and tylex-ai-bridge.js.
    Moved unchanged from the second inline script of the old single-file index.html (lines 19977-20556). */
 (function () {
   "use strict";
 
-  var HOOK_VERSION = "2.2.2";
+  var HOOK_VERSION = "2.2.3";
   var ALLOWED_PROXY_HOSTS = ["script.google.com", "script.googleusercontent.com"];
   var SCRIPT_PREFIXES = ["tylex_module_script_", "tylex_custom_script_"];
   var volatileAdminSecretMem = (function () {
@@ -181,6 +181,27 @@
     return false;
   }
 
+  // Stricter than isChildModuleFrame: true only for the shell's own module
+  // iframe (created by js/shell/32-main-stage-render.js with class
+  // "app-iframe" and a data-app-id). Third-party embeds such as the Ko-fi
+  // frame never match, so they can never receive a wildcard reply.
+  function isShellModuleFrame(winSource) {
+    if (!winSource) return false;
+    var frames = document.querySelectorAll("iframe");
+    for (var i = 0; frames.length > i; i += 1) {
+      var el = frames[i];
+      if (!el || el.contentWindow !== winSource) continue;
+      try {
+        if (typeof el.getAttribute !== "function") return false;
+        if (!el.getAttribute("data-app-id")) return false;
+        return /(^|\s)app-iframe(\s|$)/.test(String(el.className || ""));
+      } catch (e) {
+        return false;
+      }
+    }
+    return false;
+  }
+
   function isTrustedFrameMessage(evt) {
     if (!evt) return false;
     if (evt.origin === window.location.origin) return true;
@@ -193,6 +214,8 @@
       if (!source || !evt || !isChildModuleFrame(source)) return;
       if (evt.origin === "null") {
         // Opaque sandboxed origins have no exact target origin for this trusted child reply.
+        // Narrowed to the shell's own module iframe only; no other frame may receive it.
+        if (!isShellModuleFrame(source)) return;
         /* opaqueChildReply */
         source.postMessage(payload, "*");
         return;
