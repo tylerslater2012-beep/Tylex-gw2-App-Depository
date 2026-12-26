@@ -1,10 +1,10 @@
-/* Tylex' GW2 App Depository - shell hook (AI bridge / module script hook, HOOK_VERSION 2.2.3).
+/* Tylex' GW2 App Depository - shell hook (AI bridge / module script hook, HOOK_VERSION 2.2.4).
    Loaded last by js/shell-loader.js, after tylex-fresh-cache.js and tylex-ai-bridge.js.
    Moved unchanged from the second inline script of the old single-file index.html (lines 19977-20556). */
 (function () {
   "use strict";
 
-  var HOOK_VERSION = "2.2.3";
+  var HOOK_VERSION = "2.2.4";
   var ALLOWED_PROXY_HOSTS = ["script.google.com", "script.googleusercontent.com"];
   var SCRIPT_PREFIXES = ["tylex_module_script_", "tylex_custom_script_"];
   var volatileAdminSecretMem = (function () {
@@ -202,10 +202,14 @@
     return false;
   }
 
+  // Inbound gate. Same-origin windows stay trusted as before; opaque ("null")
+  // origins are accepted only from the shell's own module iframe, so a
+  // third-party embed or an injected frame cannot post config-changing
+  // messages such as TYLEX_SAVE_AI_CONFIG.
   function isTrustedFrameMessage(evt) {
     if (!evt) return false;
     if (evt.origin === window.location.origin) return true;
-    if (evt.origin === "null" && isChildModuleFrame(evt.source)) return true;
+    if (evt.origin === "null" && isShellModuleFrame(evt.source)) return true;
     return false;
   }
 
