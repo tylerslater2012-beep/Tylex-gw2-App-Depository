@@ -858,11 +858,11 @@
     <div class="modal-card">
       <div class="panel-head">
         <div>
-          <div id="aiAuditModalTitle" class="panel-title">AI Build Audit &amp; Synergy Improvements</div>
-          <div id="aiAuditModalSub" style="font-size:0.75rem;color:var(--muted);">Deep trait, gear, sigil, relic &amp; competitive mode-split inspection</div>
+          <div id="aiAuditModalTitle" class="panel-title">Build Audit &amp; Synergy Improvements</div>
+          <div id="aiAuditModalSub" style="font-size:0.75rem;color:var(--muted);">Local rule-based checks plus a separate live AI commentary panel</div>
         </div>
         <div class="row">
-          <button type="button" class="btn btn-primary btn-sm" data-action="apply-audit-upgrades">Apply Recommended Improvements to Build Sheet</button>
+          <button type="button" class="btn btn-primary btn-sm" data-action="apply-audit-upgrades">Apply Local Recommended Changes to Build Sheet</button>
           <button type="button" class="btn btn-bad btn-sm" data-action="close-audit-modal">Close</button>
         </div>
       </div>
@@ -2960,7 +2960,7 @@ function postToShellWindow(targetWindow, payload) {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: body
-        }, 28000).then(function (r) {
+        }, 10000).then(function (r) {
           if (!r.ok) throw new Error("AI proxy returned HTTP " + r.status + ".");
           return r.json();
         }).then(function (res) {
@@ -2968,7 +2968,7 @@ function postToShellWindow(targetWindow, payload) {
           if (res.ok === false) throw new Error(String(res.error || "AI proxy rejected the request."));
           return res;
         }).catch(function (err) {
-          if (err && err.name === "AbortError") throw new Error("AI request timed out after 28 seconds.");
+          if (err && err.name === "AbortError") throw new Error("AI request timed out after 10 seconds.");
           throw (err instanceof Error) ? err : new Error(String(err || "AI request failed."));
         });
       }
@@ -3304,16 +3304,20 @@ function postToShellWindow(targetWindow, payload) {
         var prompt = "GW2 " + modeLabel + " " + prof + " build, role: " + roleLabel + ", " + specLabel + ". Weapon set 1: " + w1 + ". Weapon set 2: " + w2 + ". Brief: " + brief + ". Return one heal, three utility skills and one elite skill, plus three specializations with three major traits each.";
 
         aiProxyCall("generate_build", { prompt: prompt, profession: prof, mode: modeLabel }).then(function (res) {
-          if (seq !== state.synthSeq) return;
+          if (seq !== state.synthSeq) return null;
           var parsed = synthCoreFromAi(res, prof, spec);
           if (!parsed.ok) throw new Error(parsed.error);
-          state.synthBuilds = variants.map(function (v, idx) {
-            return synthBuildFromAiCore(v, idx, prof, parsed.core, role, w1, w2);
+          return validateSynthCore(parsed.core, prof).then(function (validated) {
+            if (seq !== state.synthSeq) return;
+            if (!validated.ok) throw new Error(validated.error);
+            state.synthBuilds = variants.map(function (v, idx) {
+              return synthBuildFromAiCore(v, idx, prof, validated.core, role, w1, w2);
+            });
+            state.synthBusy = false;
+            renderSynthResults();
+            var dropped = validated.core.droppedInvalidIds;
+            toast("Synthesized 3 gear approaches on one ArenaNet-validated " + prof + " trait and skill core." + (dropped > 0 ? " " + dropped + " invalid ID(s) were dropped before validation." : ""));
           });
-          state.synthBusy = false;
-          renderSynthResults();
-          var dropped = parsed.core.droppedInvalidIds;
-          toast("Synthesized 3 gear approaches on one validated " + prof + " trait and skill core." + (dropped > 0 ? " " + dropped + " invalid ID(s) were dropped by validation." : ""));
         }).catch(function (err) {
           if (seq !== state.synthSeq) return;
           state.synthBusy = false;
@@ -3481,6 +3485,203 @@ function postToShellWindow(targetWindow, payload) {
             droppedInvalidIds: Math.max(0, Number(res.droppedInvalidIds) || 0)
           }
         };
+      }
+
+      function synthApiRecords(path, ids) {
+        var list = Array.isArray(ids) ? ids.filter(function (id) {
+          return isFinite(id) && id > 0 && id === Math.floor(id);
+        }) : [];
+        if (!list.length) return Promise.resolve([]);
+        return safeFetch("https://api.guildwars2.com/v2/" + path + "?ids=" + list.join(","), {}, 8000).then(function (r) {
+          if (!r.ok) throw new Error("ArenaNet API HTTP " + r.status);
+          return r.json();
+        }).then(function (data) {
+          if (!Array.isArray(data)) throw new Error("ArenaNet API returned an invalid " + path + " response.");
+          return data.filter(function (row) {
+            return row && typeof row === "object" && isFinite(Number(row.id)) && Number(row.id) > 0;
+          });
+        });
+      }
+
+      function validateSynthCore(core, prof) {
+        var skillIds = Array.isArray(core.skillIds) ? core.skillIds.slice() : [];
+        var lines = Array.isArray(core.traitLines) ? core.traitLines.slice(0, 3) : [];
+        var specIds = [];
+        var traitIds = [];
+        var i;
+        for (i = 0; i !== lines.length; i++) {
+          var line = lines[i] || {};
+          var sid = Number(line.specId);
+          if (!isFinite(sid) || sid <= 0 || sid !== Math.floor(sid)) {
+            return Promise.resolve({ ok: false, error: "The AI returned a specialization without a valid ArenaNet ID." });
+          }
+          if (specIds.indexOf(sid) !== -1) {
+            return Promise.resolve({ ok: false, error: "The AI returned the same specialization more than once." });
+          }
+          specIds.push(sid);
+          var lineIds = Array.isArray(line.traitIds) ? line.traitIds : [];
+          for (var t = 0; t !== lineIds.length; t++) {
+            var tid = Number(lineIds[t]);
+            if (isFinite(tid) && tid > 0 && traitIds.indexOf(tid) === -1) traitIds.push(tid);
+          }
+        }
+        if (specIds.length !== 3) {
+          return Promise.resolve({ ok: false, error: "The AI build did not include exactly three specializations." });
+        }
+        if (skillIds.length !== 5) {
+          return Promise.resolve({ ok: false, error: "The AI build did not include exactly one heal, three utility and one elite skill." });
+        }
+        return Promise.all([
+          synthApiRecords("skills", skillIds),
+          synthApiRecords("specializations", specIds),
+          synthApiRecords("traits", traitIds)
+        ]).then(function (rows) {
+          var skillRows = rows[0] || [];
+          var specRows = rows[1] || [];
+          var traitRows = rows[2] || [];
+          var skillById = {};
+          var specById = {};
+          var traitById = {};
+          for (var s = 0; s !== skillRows.length; s++) skillById[Number(skillRows[s].id)] = skillRows[s];
+          for (var p = 0; p !== specRows.length; p++) specById[Number(specRows[p].id)] = specRows[p];
+          for (var r = 0; r !== traitRows.length; r++) traitById[Number(traitRows[r].id)] = traitRows[r];
+
+          var errors = [];
+          var canonicalSpecs = [];
+          var eliteSpec = null;
+          for (var a = 0; a !== specIds.length; a++) {
+            var spec = specById[specIds[a]];
+            if (!spec) {
+              errors.push("Specialization ID " + specIds[a] + " was not found in the ArenaNet API.");
+              continue;
+            }
+            if (String(spec.profession || "") !== prof) {
+              errors.push(spec.name + " is a " + String(spec.profession || "different") + " specialization, not " + prof + ".");
+              continue;
+            }
+            if (spec.elite === true) {
+              if (eliteSpec) {
+                errors.push("The build selects more than one elite specialization.");
+                continue;
+              }
+              eliteSpec = spec;
+            }
+            var sourceLine = null;
+            for (var l = 0; l !== lines.length; l++) {
+              if (Number(lines[l].specId) === spec.id) { sourceLine = lines[l]; break; }
+            }
+            var sourceTraitIds = sourceLine && Array.isArray(sourceLine.traitIds) ? sourceLine.traitIds : [];
+            var chosen = [];
+            var seenTier = {};
+            for (var c = 0; c !== sourceTraitIds.length; c++) {
+              var trait = traitById[Number(sourceTraitIds[c])];
+              if (!trait) {
+                errors.push("Trait ID " + sourceTraitIds[c] + " was not found in the ArenaNet API.");
+                continue;
+              }
+              if (Number(trait.specialization) !== Number(spec.id)) {
+                errors.push(trait.name + " does not belong to " + spec.name + ".");
+                continue;
+              }
+              if (String(trait.slot || "") !== "Major" || [1, 2, 3].indexOf(Number(trait.tier)) === -1) {
+                errors.push(trait.name + " is not a selectable major trait.");
+                continue;
+              }
+              var tier = Number(trait.tier);
+              if (seenTier[tier]) {
+                errors.push(spec.name + " has more than one selected trait in tier " + tier + ".");
+                continue;
+              }
+              seenTier[tier] = true;
+              chosen.push(trait);
+            }
+            if (chosen.length !== 3 || !seenTier[1] || !seenTier[2] || !seenTier[3]) {
+              errors.push(spec.name + " does not have exactly one selected major trait in each of the three tiers.");
+              continue;
+            }
+            chosen.sort(function (x, y) { return Number(x.tier) - Number(y.tier); });
+            canonicalSpecs.push({
+              id: spec.id,
+              name: spec.name,
+              elite: spec.elite === true,
+              traits: chosen
+            });
+          }
+          if (errors.length) {
+            return { ok: false, error: "AI build rejected: " + errors.slice(0, 3).join(" ") };
+          }
+          if (canonicalSpecs.length !== 3) {
+            return { ok: false, error: "AI build rejected: the build does not contain three legal specializations." };
+          }
+          canonicalSpecs.sort(function (x, y) {
+            if (x.elite === y.elite) return 0;
+            return x.elite ? 1 : -1;
+          });
+          var selectedSpecIds = canonicalSpecs.map(function (x) { return x.id; });
+
+          var bySlot = { Heal: [], Utility: [], Elite: [] };
+          for (var k = 0; k !== skillIds.length; k++) {
+            var skill = skillById[Number(skillIds[k])];
+            if (!skill) {
+              errors.push("Skill ID " + skillIds[k] + " was not found in the ArenaNet API.");
+              continue;
+            }
+            if (!Array.isArray(skill.professions) || skill.professions.indexOf(prof) === -1) {
+              errors.push(skill.name + " is not available to " + prof + ".");
+              continue;
+            }
+            var slot = String(skill.slot || "");
+            if (!bySlot[slot]) {
+              errors.push(skill.name + " is not a heal, utility or elite skill.");
+              continue;
+            }
+            if (Number(skill.specialization) > 0 && selectedSpecIds.indexOf(Number(skill.specialization)) === -1) {
+              errors.push(skill.name + " requires an elite specialization that is not selected.");
+              continue;
+            }
+            bySlot[slot].push(skill);
+          }
+          if (errors.length) {
+            return { ok: false, error: "AI build rejected: " + errors.slice(0, 3).join(" ") };
+          }
+          if (bySlot.Heal.length !== 1 || bySlot.Utility.length !== 3 || bySlot.Elite.length !== 1) {
+            return { ok: false, error: "AI build rejected: the skill bar must contain one heal, three utility and one elite skill." };
+          }
+          var orderedSkills = [bySlot.Heal[0]].concat(bySlot.Utility, [bySlot.Elite[0]]);
+          var traitLines = canonicalSpecs.map(function (spec) {
+            return {
+              line: spec.name,
+              choices: spec.traits.map(function (trait) { return trait.name; }).join(" / "),
+              traitIds: spec.traits.map(function (trait) { return trait.id; }),
+              specId: spec.id
+            };
+          });
+          var canonicalTraits = [];
+          for (var q = 0; q !== traitLines.length; q++) {
+            for (var qt = 0; qt !== traitLines[q].traitIds.length; qt++) canonicalTraits.push(traitLines[q].traitIds[qt]);
+          }
+          var elite = null;
+          for (var e = 0; e !== canonicalSpecs.length; e++) if (canonicalSpecs[e].elite) elite = canonicalSpecs[e];
+          return {
+            ok: true,
+            core: {
+              spec: elite ? elite.name : ("Core " + prof),
+              traitLines: traitLines,
+              traitIds: canonicalTraits,
+              specializationIds: selectedSpecIds,
+              skillBar: {
+                heal: orderedSkills[0].name,
+                util1: orderedSkills[1].name,
+                util2: orderedSkills[2].name,
+                util3: orderedSkills[3].name,
+                elite: orderedSkills[4].name
+              },
+              skillIds: orderedSkills.map(function (skill) { return skill.id; }),
+              verified: true,
+              droppedInvalidIds: Math.max(0, Number(core.droppedInvalidIds) || 0)
+            }
+          };
+        });
       }
 
       function synthBuildFromAiCore(v, idx, prof, core, role, w1, w2) {
@@ -4888,9 +5089,10 @@ function postToShellWindow(targetWindow, payload) {
         var subEl = $("aiAuditModalSub");
         if (!modal || !body) return;
 
-        titleEl.textContent = "AI Build Audit & Improvements: " + b.title;
+        titleEl.textContent = "Build Audit & Improvements: " + b.title;
         subEl.textContent = b.profession + " • " + b.spec + " | Active Mode: " + state.mode.toUpperCase();
         clearEl(body);
+        body.appendChild(el("div", { className: "info-box", text: "The checklist below is local rule-based analysis, not an AI rating. It only changes the gear, sigil, relic and skill text shown. The separate AI commentary panel uses the live AI audit and requires ArenaNet skill, trait, specialization or item IDs." }));
 
         var findings = [];
         var upgraded = JSON.parse(JSON.stringify(b));
@@ -4898,7 +5100,7 @@ function postToShellWindow(targetWindow, payload) {
 
         if ((state.mode === "wvw_roam" || state.mode === "wvw_zerg") && blob.indexOf("celestial") !== -1) {
           findings.push({
-            severity: "CRITICAL WvW STAT FIX",
+            severity: "LOCAL WvW STAT CHECK",
             badgeClass: "b-bad",
             change: "Replace Celestial armor/trinkets with Marauder + Dragon's (Power) or Trailblazer + Plaguedoctor (Condi)",
             why: "In WvW, Celestial gear has Concentration and Expertise completely removed. Swapping to a Marauder/Dragon's hybrid restores real offensive scaling without sacrificing vitality."
@@ -4909,7 +5111,7 @@ function postToShellWindow(targetWindow, payload) {
 
         if (state.mode === "spvp" && (blob.indexOf("minstrel") !== -1 || blob.indexOf("trailblazer") !== -1 || blob.indexOf("celestial") !== -1)) {
           findings.push({
-            severity: "sPvP LEGALITY FIX",
+            severity: "LOCAL sPvP LEGALITY CHECK",
             badgeClass: "b-bad",
             change: "Switch sPvP Amulet to Demolisher or Paladin Amulet",
             why: "Minstrel, Trailblazer, and Celestial amulets are banned in ranked sPvP Conquest."
@@ -4919,7 +5121,7 @@ function postToShellWindow(targetWindow, payload) {
 
         if (blob.indexOf("stun") === -1 && blob.indexOf("liquid") === -1 && blob.indexOf("walk") === -1 && blob.indexOf("outrage") === -1 && blob.indexOf("shake") === -1 && blob.indexOf("step") === -1 && blob.indexOf("purity") === -1 && blob.indexOf("twist") === -1 && blob.indexOf("storm") === -1) {
           findings.push({
-            severity: "SURVIVAL UPGRADE",
+            severity: "LOCAL SURVIVAL CHECK",
             badgeClass: "b-warn",
             change: "Upgrade Utility 1 to an instant-cast Stun-Break + Stability/Superspeed skill",
             why: "In competitive WvW and sPvP, getting caught in a 2-second hard CC without an instant stun-break leads to immediate 100-to-0 downstate."
@@ -4929,7 +5131,7 @@ function postToShellWindow(targetWindow, payload) {
 
         if (blob.indexOf("cleansing") === -1 && (state.mode === "wvw_roam" || state.mode === "wvw_zerg" || state.mode === "spvp")) {
           findings.push({
-            severity: "SIGIL SYNERGY UPGRADE",
+            severity: "LOCAL SIGIL CHECK",
             badgeClass: "b-sky",
             change: "Slot Superior Sigil of Cleansing on Weapon Set 1 + Superior Sigil of Absorption on Weapon Set 2",
             why: "Weapon-swap condition removal every 9s prevents Immobilize/Chill lockouts, while Absorption steals boons on every interrupt."
@@ -4938,7 +5140,7 @@ function postToShellWindow(targetWindow, payload) {
           upgraded.weaponSet2.sigil1 = "Superior Sigil of Absorption";
         } else {
           findings.push({
-            severity: "RELIC & BURST OPTIMIZATION",
+            severity: "LOCAL RELIC CHECK",
             badgeClass: "b-ok",
             change: "Pair " + upgraded.weaponSet1.weapons + " burst window with Relic of Nourys (Sustain on Boon Strip) or Relic of the Brawler (+10% Strike & Toughness)",
             why: "Maximizes multiplicative damage/sustain uptime during your primary weapon swap window while keeping your defensive floor intact."
@@ -4946,7 +5148,7 @@ function postToShellWindow(targetWindow, payload) {
           upgraded.relic = state.mode === "wvw_zerg" ? "Relic of Cerus" : "Relic of Nourys";
         }
 
-        upgraded.title = upgraded.title.indexOf("[AI-Improved]") === -1 ? (upgraded.title + " [AI-Improved]") : upgraded.title;
+        upgraded.title = upgraded.title.indexOf("[Local Fix]") === -1 ? (upgraded.title + " [Local Fix]") : upgraded.title;
         syncBuildSummaryFields(upgraded);
         state.pendingAuditUpgrade = upgraded;
 
@@ -5300,7 +5502,7 @@ function postToShellWindow(targetWindow, payload) {
             renderEditor();
             if ($("aiAuditModal")) $("aiAuditModal").classList.remove("open");
             switchTab("t1");
-            toast("Applied AI improvements to Build Template Sheet!");
+            toast("Applied local rule-based changes to Build Template Sheet. No AI rating was applied.");
           }
         } else if (act === "close-audit-modal") {
           if ($("aiAuditModal")) $("aiAuditModal").classList.remove("open");
