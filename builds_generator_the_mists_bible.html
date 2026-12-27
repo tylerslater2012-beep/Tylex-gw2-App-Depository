@@ -762,6 +762,30 @@ function postToShellWindow(targetWindow, payload) {
         }
       };
 
+      function aiClientId() {
+        var key = "tylex_client_id";
+        var existing = SafeStore.get(key);
+        if (existing && /^[a-f0-9]{24}$/.test(existing)) return existing;
+        var hex = "";
+        try {
+          if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+            var bytes = new Uint8Array(12);
+            window.crypto.getRandomValues(bytes);
+            for (var i = 0; i !== bytes.length; i += 1) {
+              hex += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16);
+            }
+          }
+        } catch (eCrypto) {
+          hex = "";
+        }
+        if (hex.length !== 24) {
+          hex = "";
+          while (hex.length < 24) hex += Math.floor(Math.random() * 16).toString(16);
+        }
+        SafeStore.set(key, hex);
+        return hex;
+      }
+
       function $(id) { return document.getElementById(id); }
 
       function el(tag, props, children) {
@@ -2748,9 +2772,17 @@ function postToShellWindow(targetWindow, payload) {
         if (!state.proxyUrl) {
           return Promise.reject(new Error("No Module 1 /exec URL is configured. Open 'AI Bridge & Mesh [ADMIN]' and save the Apps Script /exec URL."));
         }
+        var outbound = payload && typeof payload === "object" ? payload : {};
+        if (action === "generate_build") {
+          var copy = {};
+          var pKeys = Object.keys(outbound);
+          for (var p = 0; p !== pKeys.length; p += 1) copy[pKeys[p]] = outbound[pKeys[p]];
+          copy.clientId = aiClientId();
+          outbound = copy;
+        }
         var body;
         try {
-          body = JSON.stringify({ action: action, payload: payload || {} });
+          body = JSON.stringify({ action: action, payload: outbound });
         } catch (eBody) {
           return Promise.reject(new Error("Could not encode the AI request."));
         }
@@ -4819,6 +4851,7 @@ function postToShellWindow(targetWindow, payload) {
           SafeStore.remove("tylex_mists_saved_v327");
           SafeStore.remove("tylex_mists_pinned_v327");
           SafeStore.remove("tylex_mists_prefs_v327");
+          SafeStore.remove("tylex_client_id");
           updateBridgeUi();
           renderSaved();
           renderPinned();
