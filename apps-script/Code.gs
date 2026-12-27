@@ -1,6 +1,6 @@
 /**
  * Tylex Central AI Brain - Apps Script web app
- * Version 2026.12.27-build-validation
+ * Version 2026.12.27-build-rating
  *
  * Script Properties used (set in Project Settings > Script Properties, never in code):
  *   TYLEX_ADMIN_SECRET      required. Admin secret sent by ai-admin.html / bridge as "secret".
@@ -10,7 +10,7 @@
  *   TYLEX_GITHUB_OWNER / TYLEX_GITHUB_REPO / TYLEX_GITHUB_BRANCH   optional overrides.
  *   TYLEX_DISCORD_BOT_TOKEN / TYLEX_DISCORD_USER_ID                 optional (DM alerts).
  */
-var TYLEX_PROXY_VERSION = "2026.12.27-build-validation";
+var TYLEX_PROXY_VERSION = "2026.12.27-build-rating";
 var TYLEX_THREADS_PROP_KEY = "TYLEX_CONTACT_THREADS_V1";
 var TYLEX_REPORTS_PROP_KEY = "TYLEX_CLIENT_REPORTS_V1";
 var TYLEX_MAX_THREADS = 250;
@@ -40,7 +40,7 @@ var PROFESSIONS = ["Guardian", "Warrior", "Engineer", "Ranger", "Thief", "Elemen
 
 var PUBLIC_AI_ACTIONS = {
   help_search: true, rank_flips: true, generate_build: true, audit_build: true,
-  explain_build: true, get_public_meta_cache: true, report_client_error: true
+  rate_build: true, explain_build: true, get_public_meta_cache: true, report_client_error: true
 };
 var ADMIN_ACTIONS = {
   audit_recipe_tp: true, audit_collection_achievement: true, discover_op_builds: true,
@@ -54,6 +54,7 @@ var QUOTAS = {
   rank_flips: { perClientHour: 6, globalDay: 150 },
   generate_build: { perClientHour: 6, globalDay: 150 },
   audit_build: { perClientHour: 8, globalDay: 200 },
+  rate_build: { perClientHour: 5, globalDay: 100 },
   explain_build: { perClientHour: 8, globalDay: 200 },
   report_client_error: { perClientHour: 10, globalDay: 200 },
   contact: { perClientHour: 5, globalDay: 80 }
@@ -495,6 +496,7 @@ function runPublicAiAction_(action, p) {
   if (action === "rank_flips") return aiRankFlips_(p);
   if (action === "generate_build") return aiGenerateBuild_(p);
   if (action === "audit_build") return aiBuildReview_(p, "audit");
+  if (action === "rate_build") return aiRateBuild_(p);
   if (action === "explain_build") return aiBuildReview_(p, "learn");
   if (action === "get_public_meta_cache") return getPublicMeta_();
   if (action === "report_client_error") return storeClientReport_(p);
@@ -764,6 +766,410 @@ function aiBuildReview_(p, kind) {
     swaps: swaps,
     explanations: explanations,
     note: "IDs were checked against the ArenaNet API. Advice is AI opinion and is not tied to a specific patch."
+  };
+  cachePut_(key, res, 3600);
+  return res;
+}
+
+/* ========================= BUILD RATING (0-100 + A-D) ========================= */
+
+var RATING_CATEGORIES = [
+  { key: "damage", label: "Damage" },
+  { key: "survivability", label: "Survivability" },
+  { key: "sustain", label: "Sustain" },
+  { key: "support", label: "Support" },
+  { key: "mobility", label: "Mobility" },
+  { key: "utility", label: "Utility" }
+];
+
+var RATING_BANDS = [
+  { grade: "A", min: 85, max: 100 },
+  { grade: "B", min: 70, max: 84 },
+  { grade: "C", min: 55, max: 69 },
+  { grade: "D", min: 0, max: 54 }
+];
+
+function ratingGrade_(score) {
+  var s = Math.max(0, Math.min(100, Math.round(Number(score))));
+  for (var i = 0; i < RATING_BANDS.length; i++) {
+    if (s >= RATING_BANDS[i].min) return RATING_BANDS[i].grade;
+  }
+  return "D";
+}
+
+function ratingCategoryPrompt_() {
+  var parts = [];
+  for (var i = 0; i < RATING_CATEGORIES.length; i++) {
+    parts.push('{"key":"' + RATING_CATEGORIES[i].key + '","score": integer 0-100, "reason": string (max 240 chars)}');
+  }
+  return "[" + parts.join(",") + "]";
+}
+
+function parseRatingCategories_(raw) {
+  var supplied = {};
+  var arr = Array.isArray(raw) ? raw : [];
+  for (var i = 0; i < arr.length; i++) {
+    var key = String((arr[i] && arr[i].key) || "").trim().toLowerCase();
+    if (!key || supplied[key]) continue;
+    supplied[key] = arr[i];
+  }
+  var out = [];
+  for (var j = 0; j < RATING_CATEGORIES.length; j++) {
+    var def = RATING_CATEGORIES[j];
+    var c = supplied[def.key];
+    if (!c) return { ok: false, error: "The AI rating did not include a " + def.label + " score." };
+    var n = Number(c.score);
+    if (!isFinite(n)) return { ok: false, error: "The AI rating had a non-numeric " + def.label + " score." };
+    if (n < 0 || n > 100) return { ok: false, error: "The AI rating had an out-of-range " + def.label + " score." };
+    var score = Math.round(n);
+    out.push({ key: def.key, label: def.label, score: score, grade: ratingGrade_(score), reason: cut_(c.reason, 300) });
+  }
+  return { ok: true, categories: out };
+}
+
+function ratingOverall_(categories) {
+  var sum = 0;
+  for (var i = 0; i < categories.length; i++) sum += categories[i].score;
+  var avg = categories.length ? Math.round(sum / categories.length) : 0;
+  return { overall: avg, grade: ratingGrade_(avg) };
+}
+
+function validateRatingBuild_(b, skills, traits, specs) {
+  var errors = [];
+  var selectedSpecIds = {};
+  b.specializationIds.forEach(function (sid) { selectedSpecIds[sid] = true; });
+
+  b.traitIds.forEach(function (tid) {
+    if (!traits[tid]) errors.push("Trait " + tid + " was not found in the ArenaNet API.");
+  });
+
+  var specsOut = [];
+  var seenSpec = {};
+  var eliteCount = 0;
+  b.specializationIds.forEach(function (sid) {
+    var sp = specs[sid];
+    if (!sp) { errors.push("Specialization " + sid + " was not found in the ArenaNet API."); return; }
+    if (sp.profession && sp.profession !== b.profession) { errors.push(sp.name + " is not a valid " + b.profession + " specialization."); return; }
+    if (seenSpec[sid]) { errors.push(sp.name + " was selected more than once."); return; }
+    seenSpec[sid] = true;
+    if (sp.elite) eliteCount++;
+    var allowed = {};
+    (sp.major_traits || []).forEach(function (tid) { allowed[tid] = true; });
+    var chosenTier = {};
+    var specTraits = [];
+    b.traitIds.forEach(function (tid) {
+      var tr = traits[tid];
+      if (!tr || Number(tr.specialization) !== Number(sid)) return;
+      if (!allowed[tid]) { errors.push(tr.name + " is not a major trait of " + sp.name + "."); return; }
+      if (String(tr.slot || "") !== "Major" || [1, 2, 3].indexOf(Number(tr.tier)) === -1) { errors.push(tr.name + " is not a selectable major trait."); return; }
+      var tier = Number(tr.tier);
+      if (chosenTier[tier]) { errors.push(sp.name + " has more than one tier " + tier + " trait."); return; }
+      chosenTier[tier] = true;
+      specTraits.push({ id: tid, name: cut_(tr.name, 80), tier: tier });
+    });
+    if (specTraits.length !== 3 || !chosenTier[1] || !chosenTier[2] || !chosenTier[3]) {
+      errors.push(sp.name + " does not have exactly one valid major trait from each tier.");
+      return;
+    }
+    specTraits.sort(function (x, y) { return x.tier - y.tier; });
+    specsOut.push({ id: sid, name: cut_(sp.name, 60), elite: Boolean(sp.elite), traits: specTraits });
+  });
+  if (b.specializationIds.length !== 3) errors.push("A complete build needs exactly 3 specializations; received " + b.specializationIds.length + ".");
+  if (eliteCount > 1) errors.push("Only one elite specialization is allowed.");
+
+  b.traitIds.forEach(function (tid) {
+    var tr = traits[tid];
+    if (tr && Number(tr.specialization) > 0 && !selectedSpecIds[Number(tr.specialization)]) {
+      errors.push(tr.name + " belongs to a specialization that is not selected.");
+    }
+  });
+
+  var slotCount = { Heal: 0, Utility: 0, Elite: 0 };
+  var skillsOut = [];
+  var seenSkill = {};
+  b.skillIds.forEach(function (sid) {
+    var s = skills[sid];
+    if (!s) { errors.push("Skill " + sid + " was not found in the ArenaNet API."); return; }
+    if (seenSkill[sid]) { errors.push(s.name + " was selected more than once."); return; }
+    if (Array.isArray(s.professions) && s.professions.length && s.professions.indexOf(b.profession) === -1) { errors.push(s.name + " is not a valid " + b.profession + " skill."); return; }
+    var slot = String(s.slot || "");
+    if (!slotCount.hasOwnProperty(slot)) { errors.push(s.name + " is not a heal, utility or elite skill."); return; }
+    if (Number(s.specialization) > 0 && !selectedSpecIds[Number(s.specialization)]) { errors.push(s.name + " requires its elite specialization to be selected."); return; }
+    seenSkill[sid] = true;
+    slotCount[slot]++;
+    skillsOut.push({ id: sid, name: cut_(s.name, 80), slot: slot });
+  });
+  if (b.skillIds.length !== 5 || slotCount.Heal !== 1 || slotCount.Utility !== 3 || slotCount.Elite !== 1) {
+    errors.push("A complete build needs exactly 5 skills: 1 heal, 3 utility and 1 elite.");
+  }
+  if (errors.length) return { ok: false, error: "Cannot rate this build: " + errors.slice(0, 4).join(" ") };
+  var order = { Heal: 0, Utility: 1, Elite: 2 };
+  skillsOut.sort(function (x, y) { return order[x.slot] - order[y.slot]; });
+  if (specsOut.length === 3) specsOut.sort(function (x, y) { return (x.elite ? 1 : 0) - (y.elite ? 1 : 0); });
+  return { ok: true, skills: skillsOut, specializations: specsOut };
+}
+
+function aiRateBuild_(p) {
+  var b = normalizeBuild_(p.build || p);
+  if (PROFESSIONS.indexOf(b.profession) === -1) {
+    return { ok: false, error: "Choose a profession to rate a build." };
+  }
+  if (!b.skillIds.length || !b.traitIds.length || !b.specializationIds.length) {
+    return { ok: false, error: "A rating needs skill, trait and specialization IDs. This build has none to score." };
+  }
+  var mode = b.mode || "WvW Roaming";
+
+  var key = "rate_" + hashShort_(JSON.stringify(b) + "|" + mode);
+  var cached = cacheGet_(key);
+  if (cached) { cached.cached = true; return cached; }
+
+  var skills = gw2Batch_("skills", b.skillIds);
+  var traits = gw2Batch_("traits", b.traitIds);
+  var specs = gw2Batch_("specializations", b.specializationIds);
+  var items = gw2Batch_("items", b.itemIds);
+
+  var checked = validateRatingBuild_(b, skills, traits, specs);
+  if (!checked.ok) return checked;
+
+  var unresolved = [];
+  b.itemIds.forEach(function (id) { if (!items[id]) unresolved.push({ type: "item", id: id }); });
+
+  var facts = {
+    skills: checked.skills.map(function (s) { return compactSkill_(skills[s.id]); }),
+    specializations: checked.specializations.map(function (sp) { return compactSpec_(specs[sp.id]); }),
+    traits: b.traitIds.filter(function (id) { return traits[id]; }).map(function (id) { return compactTrait_(traits[id]); }),
+    items: b.itemIds.filter(function (id) { return items[id]; }).map(function (id) { return compactItem_(items[id]); })
+  };
+
+  var selectedSpecIds = {};
+  b.specializationIds.forEach(function (sid) { selectedSpecIds[sid] = true; });
+
+  var profSkillMap = {};
+  var profData = fetchJson_(GW2_API + "professions/" + encodeURIComponent(b.profession) + "?lang=en");
+  if (profData && Array.isArray(profData.skills)) {
+    profSkillMap = gw2Batch_("skills", intList_(profData.skills, 450));
+  }
+
+  var skillAlternatives = { Heal: [], Utility: [], Elite: [] };
+  var selectedSkillIds = {};
+  b.skillIds.forEach(function (id) { selectedSkillIds[id] = true; });
+  var seenAlternative = {};
+  Object.keys(profSkillMap).forEach(function (mapKey) {
+    var s = profSkillMap[mapKey];
+    var sid = Number(s && s.id);
+    if (!sid || selectedSkillIds[sid] || seenAlternative[sid]) return;
+    var slot = String(s.slot || "");
+    if (!skillAlternatives.hasOwnProperty(slot)) return;
+    if (Array.isArray(s.professions) && s.professions.length && s.professions.indexOf(b.profession) === -1) return;
+    if (Number(s.specialization) > 0 && !selectedSpecIds[Number(s.specialization)]) return;
+    if (skillAlternatives[slot].length >= 30) return;
+    seenAlternative[sid] = true;
+    skillAlternatives[slot].push({ id: sid, name: cut_(s.name, 60), description: cut_(s.description, 110) });
+  });
+
+  var specTraitIds = [];
+  checked.specializations.forEach(function (sp) {
+    (specs[sp.id].major_traits || []).forEach(function (tid) {
+      if (!traits[tid]) specTraitIds.push(tid);
+    });
+  });
+  var extraTraits = gw2Batch_("traits", intList_(specTraitIds, 120));
+  var traitUniverse = {};
+  Object.keys(traits).forEach(function (k) { traitUniverse[k] = traits[k]; });
+  Object.keys(extraTraits).forEach(function (k) { traitUniverse[k] = extraTraits[k]; });
+
+  var selectedTraitIds = {};
+  b.traitIds.forEach(function (id) { selectedTraitIds[id] = true; });
+
+  var traitSlots = [];
+  var traitAddMap = {};
+  checked.specializations.forEach(function (sp) {
+    var byTier = {};
+    (specs[sp.id].major_traits || []).forEach(function (tid) {
+      var tr = traitUniverse[tid];
+      if (!tr || String(tr.slot || "") !== "Major") return;
+      var tier = Number(tr.tier);
+      if ([1, 2, 3].indexOf(tier) === -1) return;
+      if (!byTier[tier]) byTier[tier] = [];
+      byTier[tier].push(tid);
+    });
+    sp.traits.forEach(function (sel) {
+      var tier = Number(sel.tier);
+      var options = (byTier[tier] || []).filter(function (tid) {
+        return tid !== sel.id && !selectedTraitIds[tid] && traitUniverse[tid];
+      }).map(function (tid) {
+        var tr = traitUniverse[tid];
+        traitAddMap[sp.id + ":" + tier + ":" + tid] = tr;
+        return { id: tid, name: cut_(tr.name, 60), description: cut_(tr.description, 110) };
+      });
+      if (options.length) {
+        traitSlots.push({
+          specializationId: sp.id,
+          specialization: sp.name,
+          tier: tier,
+          selectedId: sel.id,
+          selectedName: sel.name,
+          options: options
+        });
+      }
+    });
+  });
+
+  var ratingPrompt =
+    "Rate this Guild Wars 2 build for the stated game mode. Score all six categories from 0 to 100: " +
+    "damage = pressure and kill potential; survivability = damage mitigation and defensive tools; " +
+    "sustain = self-healing, condition cleanse and resource management; support = boons, healing and revives for allies; " +
+    "mobility = engage, disengage and repositioning; utility = control, stun breaks and situational tools. " +
+    "Scale: 90-100 meta-defining; 75-89 strong and competitive; 60-74 functional with clear gaps; 40-59 weak; 0-39 broken or non-functional. " +
+    "Judge only from the supplied facts and the stated game mode. Items are listed only as gear facts; do not assume stats that are not supplied. " +
+    "Then propose up to 4 improvements. A skill swap must keep the same slot, a trait swap must stay in the same specialization and tier, and every addId must come from the supplied alternatives. " +
+    'Shape: {"summary": string (max 400 chars), "modeFit": string (max 300 chars), "confidence":"low"|"medium"|"high", ' +
+    '"categories":' + ratingCategoryPrompt_() + ', "strengths":[string], "weaknesses":[string], ' +
+    '"improvements":[{"type":"skill"|"trait","removeId": integer from facts,"addId": integer from alternatives,"reason": string (max 240 chars)}]}';
+
+  var ai = callModel_(
+    SYSTEM_RULES + ratingPrompt,
+    {
+      build: { title: b.title, profession: b.profession, mode: mode, notes: b.notes },
+      facts: facts,
+      alternatives: { skills: skillAlternatives, traitSlots: traitSlots }
+    },
+    4096
+  );
+  if (!ai.ok) return ai;
+
+  var parsed = parseRatingCategories_(ai.data.categories);
+  if (!parsed.ok) return { ok: false, error: parsed.error };
+  var overall = ratingOverall_(parsed.categories);
+  var before = {
+    overall: overall.overall,
+    grade: overall.grade,
+    categories: parsed.categories,
+    summary: cut_(ai.data.summary, 500),
+    modeFit: cut_(ai.data.modeFit, 360),
+    confidence: ["low", "medium", "high"].indexOf(ai.data.confidence) !== -1 ? ai.data.confidence : "low"
+  };
+
+  var skillAddBySlot = { Heal: {}, Utility: {}, Elite: {} };
+  Object.keys(skillAlternatives).forEach(function (slot) {
+    skillAlternatives[slot].forEach(function (alt) {
+      skillAddBySlot[slot][alt.id] = profSkillMap[alt.id] || skills[alt.id];
+    });
+  });
+
+  var swaps = [];
+  var usedRemove = {};
+  var usedAdd = {};
+  var impRaw = (Array.isArray(ai.data.improvements) ? ai.data.improvements : []).slice(0, 8);
+  for (var i = 0; i < impRaw.length && swaps.length < 4; i++) {
+    var imp = impRaw[i] || {};
+    var type = String(imp.type || "").trim().toLowerCase();
+    var removeId = Number(imp.removeId);
+    var addId = Number(imp.addId);
+    if (!isFinite(removeId) || !isFinite(addId)) continue;
+    removeId = Math.floor(removeId);
+    addId = Math.floor(addId);
+    if (removeId === addId || usedRemove[type + ":" + removeId] || usedAdd[type + ":" + addId]) continue;
+    if (type === "skill") {
+      var remSkill = skills[removeId];
+      var addSkill = null;
+      if (remSkill) {
+        var remSlot = String(remSkill.slot || "");
+        addSkill = skillAddBySlot[remSlot] ? skillAddBySlot[remSlot][addId] : null;
+      }
+      if (!remSkill || !addSkill) continue;
+      usedRemove["skill:" + removeId] = true;
+      usedAdd["skill:" + addId] = true;
+      swaps.push({ type: "skill", removeId: removeId, removeName: cut_(remSkill.name, 80), addId: addId, addName: cut_(addSkill.name, 80), reason: cut_(imp.reason, 260) });
+    } else if (type === "trait") {
+      var remTrait = traits[removeId];
+      var addTrait = null;
+      if (remTrait) {
+        addTrait = traitAddMap[Number(remTrait.specialization) + ":" + Number(remTrait.tier) + ":" + addId] || null;
+      }
+      if (!remTrait || !addTrait) continue;
+      usedRemove["trait:" + removeId] = true;
+      usedAdd["trait:" + addId] = true;
+      swaps.push({ type: "trait", removeId: removeId, removeName: cut_(remTrait.name, 80), addId: addId, addName: cut_(addTrait.name, 80), reason: cut_(imp.reason, 260) });
+    }
+  }
+
+  var improvements = {
+    swaps: swaps,
+    after: null,
+    projectedGain: null,
+    note: "No improvement swap could be validated against the ArenaNet data, so no after rating was produced."
+  };
+  if (swaps.length) {
+    var afterSkillIds = b.skillIds.slice();
+    var afterTraitIds = b.traitIds.slice();
+    swaps.forEach(function (sw) {
+      if (sw.type === "skill") {
+        afterSkillIds = afterSkillIds.map(function (id) { return id === sw.removeId ? sw.addId : id; });
+      } else if (sw.type === "trait") {
+        afterTraitIds = afterTraitIds.map(function (id) { return id === sw.removeId ? sw.addId : id; });
+      }
+    });
+    var skillUniverse = {};
+    Object.keys(skills).forEach(function (k) { skillUniverse[k] = skills[k]; });
+    Object.keys(profSkillMap).forEach(function (k) { skillUniverse[k] = profSkillMap[k]; });
+    var afterFacts = {
+      skills: afterSkillIds.filter(function (id) { return skillUniverse[id]; }).map(function (id) { return compactSkill_(skillUniverse[id]); }),
+      specializations: facts.specializations,
+      traits: afterTraitIds.filter(function (id) { return traitUniverse[id]; }).map(function (id) { return compactTrait_(traitUniverse[id]); }),
+      items: facts.items
+    };
+    var changeText = swaps.map(function (sw) { return sw.type + ": " + sw.removeName + " -> " + sw.addName; }).join("; ");
+    var afterAi = callModel_(
+      SYSTEM_RULES + "You already rated this Guild Wars 2 build. The build now has these validated changes applied: " + changeText +
+        ". Rate the improved build for the same game mode on the same 0-100 six-category scale, judging only from the supplied facts. " +
+        'Shape: {"summary": string (max 400 chars), "confidence":"low"|"medium"|"high", "categories":' + ratingCategoryPrompt_() + '}.',
+      {
+        build: { title: b.title, profession: b.profession, mode: mode, notes: b.notes },
+        changes: swaps.map(function (sw) { return { type: sw.type, removed: sw.removeName, added: sw.addName }; }),
+        facts: afterFacts
+      },
+      2048
+    );
+    if (afterAi.ok) {
+      var afterParsed = parseRatingCategories_(afterAi.data.categories);
+      if (afterParsed.ok) {
+        var afterOverall = ratingOverall_(afterParsed.categories);
+        improvements.after = {
+          overall: afterOverall.overall,
+          grade: afterOverall.grade,
+          categories: afterParsed.categories,
+          summary: cut_(afterAi.data.summary, 500),
+          confidence: ["low", "medium", "high"].indexOf(afterAi.data.confidence) !== -1 ? afterAi.data.confidence : "low"
+        };
+        improvements.projectedGain = afterOverall.overall - before.overall;
+        improvements.note = "The after rating is a separate AI pass over the same build with the listed validated swaps applied, using the same 0-100 rubric.";
+      } else {
+        improvements.note = "The improved build could not be rated: " + afterParsed.error;
+      }
+    } else {
+      improvements.note = "The improved build could not be rated: " + (afterAi.error || "AI call failed.");
+    }
+  }
+
+  var res = {
+    ok: true,
+    source: "ai",
+    model: ai.model,
+    kind: "rate",
+    build: { title: b.title, profession: b.profession, mode: mode },
+    verified: unresolved.length === 0,
+    unresolvedIds: unresolved,
+    grading: {
+      scale: "0-100",
+      bands: RATING_BANDS.map(function (band) { return { grade: band.grade, min: band.min, max: band.max }; }),
+      categories: RATING_CATEGORIES.map(function (cat) { return { key: cat.key, label: cat.label }; })
+    },
+    before: before,
+    strengths: cleanStrList_(ai.data.strengths, 6, 240),
+    weaknesses: cleanStrList_(ai.data.weaknesses, 6, 240),
+    improvements: improvements,
+    note: "Skills, traits and specializations were validated against the ArenaNet API, and item IDs were resolved where possible. Scores are AI opinion from one pass over those facts, not patch-verified facts. Letter grades are calculated by the proxy from the category scores (A 85-100, B 70-84, C 55-69, D 0-54); the overall score is the rounded mean of the six category scores."
   };
   cachePut_(key, res, 3600);
   return res;
