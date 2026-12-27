@@ -1,6 +1,6 @@
 /**
  * Tylex Central AI Brain - Apps Script web app
- * Version 2026.12.27-build-rating
+ * Version 2026.12.27-build-validation
  *
  * Script Properties used (set in Project Settings > Script Properties, never in code):
  *   TYLEX_ADMIN_SECRET      required. Admin secret sent by ai-admin.html / bridge as "secret".
@@ -10,7 +10,7 @@
  *   TYLEX_GITHUB_OWNER / TYLEX_GITHUB_REPO / TYLEX_GITHUB_BRANCH   optional overrides.
  *   TYLEX_DISCORD_BOT_TOKEN / TYLEX_DISCORD_USER_ID                 optional (DM alerts).
  */
-var TYLEX_PROXY_VERSION = "2026.12.27-build-rating";
+var TYLEX_PROXY_VERSION = "2026.12.27-build-validation";
 var TYLEX_THREADS_PROP_KEY = "TYLEX_CONTACT_THREADS_V1";
 var TYLEX_REPORTS_PROP_KEY = "TYLEX_CLIENT_REPORTS_V1";
 var TYLEX_MAX_THREADS = 250;
@@ -58,6 +58,29 @@ var QUOTAS = {
   explain_build: { perClientHour: 8, globalDay: 200 },
   report_client_error: { perClientHour: 10, globalDay: 200 },
   contact: { perClientHour: 5, globalDay: 80 }
+};
+
+/*
+ * Traits whose entire effect depends on wielding one of the listed weapons.
+ * Derived from ArenaNet trait descriptions. Arrays are alternatives, not a
+ * requirement to carry every listed weapon. Keep this list narrow: traits
+ * with an independent non-weapon effect must not be added, because taking
+ * those without the weapon can still be intentional.
+ */
+var TRAIT_WEAPON_RULES = {
+  "580": ["Shield"],                 // Stalwart Defender
+  "633": ["Focus"],                  // Focus Mastery
+  "686": ["Greatsword"],             // Bountiful Blades
+  "691": ["Torch"],                  // The Pledge
+  "700": ["Pistol"],                 // Duelist's Discipline
+  "708": ["Sword"],                  // Fencer's Finesse (underwater spear is not a land substitute)
+  "744": ["Focus"],                  // Focal Feedback
+  "788": ["Dagger"],                 // Overflowing Thirst
+  "799": ["Warhorn"],                // Banshee's Wail
+  "1299": ["Pistol", "Speargun"],    // Deadly Aim
+  "1329": ["Longbow", "Rifle", "Speargun"], // Crack Shot
+  "1698": ["Longbow", "Speargun"],   // Lead the Wind
+  "2095": ["Dagger"]                 // Sun and Moon Style
 };
 
 /* ========================= ENTRY POINTS ========================= */
@@ -489,6 +512,35 @@ function cleanStrList_(arr, maxItems, maxLen) {
   return out;
 }
 
+/* ========================= BUILD VALIDATION HELPERS ========================= */
+
+function traitWeaponRequirement_(traitId, selectedWeapons) {
+  var id = Number(traitId);
+  if (!isFinite(id) || id <= 0) return null;
+  var required = TRAIT_WEAPON_RULES[String(Math.floor(id))];
+  if (!Array.isArray(required) || !required.length) return null;
+  var carried = {};
+  var list = Array.isArray(selectedWeapons) ? selectedWeapons : [];
+  for (var i = 0; i < list.length; i++) {
+    var name = String(list[i] || "").trim().toLowerCase();
+    if (name) carried[name] = true;
+  }
+  for (var j = 0; j < required.length; j++) {
+    if (carried[String(required[j]).toLowerCase()]) return null;
+  }
+  return required.slice();
+}
+
+function validAuditTraitSwap_(removeTrait, addTrait, selectedTraitIds) {
+  if (!removeTrait || !addTrait) return false;
+  if (String(addTrait.slot || "") !== "Major") return false;
+  if (Number(addTrait.specialization) !== Number(removeTrait.specialization)) return false;
+  if (Number(addTrait.tier) !== Number(removeTrait.tier)) return false;
+  var addId = Number(addTrait.id);
+  if (selectedTraitIds && selectedTraitIds[addId]) return false;
+  return true;
+}
+
 /* ========================= PUBLIC AI ROUTER ========================= */
 
 function runPublicAiAction_(action, p) {
@@ -727,6 +779,13 @@ function aiBuildReview_(p, kind) {
     if (m && m[eid]) explanations.push({ type: e.type, id: eid, name: cut_(m[eid].name, 80), why: cut_(e.why, 340) });
   }
 
+  var selectedSkillIds = {};
+  b.skillIds.forEach(function (id) { selectedSkillIds[id] = true; });
+  var selectedTraitIds = {};
+  b.traitIds.forEach(function (id) { selectedTraitIds[id] = true; });
+  var selectedItemIds = {};
+  b.itemIds.forEach(function (id) { selectedItemIds[id] = true; });
+
   var swaps = [];
   var swapRaw = Array.isArray(d.swaps) ? d.swaps.slice(0, 8) : [];
   var addByType = { skill: [], trait: [], item: [] };
@@ -738,15 +797,31 @@ function aiBuildReview_(p, kind) {
     trait: gw2Batch_("traits", intList_(addByType.trait, 8)),
     item: gw2Batch_("items", intList_(addByType.item, 8))
   };
+  var usedRemove = {};
+  var usedAdd = {};
   for (var k = 0; k < swapRaw.length; k++) {
     var s = swapRaw[k] || {};
-    if (!addMaps[s.type]) continue;
+    if (!Object.prototype.hasOwnProperty.call(addMaps, s.type) || !Object.prototype.hasOwnProperty.call(known, s.type)) continue;
     var rid = Number(s.removeId);
     var aid = Math.floor(Number(s.addId));
+    if (!isFinite(rid) || !isFinite(aid) || rid <= 0 || aid <= 0) continue;
     var rem = known[s.type][rid];
     var add = addMaps[s.type][aid];
     if (!rem || !add || rid === aid) continue;
-    if (s.type === "skill" && b.profession && add.professions && add.professions.length && add.professions.indexOf(b.profession) === -1) continue;
+    if (usedRemove[s.type + ":" + rid] || usedAdd[s.type + ":" + aid]) continue;
+    if (s.type === "skill") {
+      if (!selectedSkillIds[rid]) continue;
+      if (String(add.slot || "") !== String(rem.slot || "")) continue;
+      if (selectedSkillIds[aid]) continue;
+      if (b.profession && add.professions && add.professions.length && add.professions.indexOf(b.profession) === -1) continue;
+      if (Number(add.specialization) > 0 && b.specializationIds.indexOf(Number(add.specialization)) === -1) continue;
+    } else if (s.type === "trait") {
+      if (!selectedTraitIds[rid] || !validAuditTraitSwap_(rem, add, selectedTraitIds)) continue;
+    } else if (s.type === "item") {
+      if (!selectedItemIds[rid] || selectedItemIds[aid]) continue;
+    }
+    usedRemove[s.type + ":" + rid] = true;
+    usedAdd[s.type + ":" + aid] = true;
     swaps.push({ type: s.type, removeId: rid, removeName: cut_(rem.name, 80), addId: aid, addName: cut_(add.name, 80), reason: cut_(s.reason, 280) });
   }
 
@@ -1211,18 +1286,29 @@ function aiGenerateBuild_(p) {
     var sp = specMap[sid];
     return {
       id: sp.id, name: cut_(sp.name, 60), elite: Boolean(sp.elite),
-      major: (sp.major_traits || []).filter(function (t) { return traitMap[t]; }).map(function (t) { return { id: t, name: cut_(traitMap[t].name, 60), tier: traitMap[t].tier, description: cut_(traitMap[t].description, 110) }; })
+      major: (sp.major_traits || []).filter(function (t) { return traitMap[t]; }).map(function (t) {
+        var requires = traitWeaponRequirement_(t, []);
+        var fact = { id: t, name: cut_(traitMap[t].name, 60), tier: traitMap[t].tier, description: cut_(traitMap[t].description, 110) };
+        if (requires) fact.requiresWeapons = requires;
+        return fact;
+      })
     };
   });
   var weapons = Object.keys(profData.weapons || {}).slice(0, 20);
 
   var ai = callModel_(
-    SYSTEM_RULES + 'Design a Guild Wars 2 build for the request. Use only the skill, specialization and trait IDs supplied. Build rules: exactly 3 distinct specializations, at most one elite specialization; exactly 3 major traits per specialization, one from each tier 1, 2 and 3; exactly 5 unique skill IDs: 1 Heal, 3 Utility and 1 Elite; a skill with a specializationId may only be used when that specialization is selected. Shape: {"title": string, "summary": string (max 400 chars), "specializations":[{"id": integer,"traitIds":[exactly 3 major trait IDs from that specialization]}], "skillIds":[5 IDs in Heal, Utility, Utility, Utility, Elite order], "weapons":[strings from the weapons list], "playstyle":[string], "weaknesses":[string]}.',
+    SYSTEM_RULES + 'Design a Guild Wars 2 build for the request. Use only the skill, specialization and trait IDs supplied. Build rules: exactly 3 distinct specializations, at most one elite specialization; exactly 3 major traits per specialization, one from each tier 1, 2 and 3; exactly 5 unique skill IDs: 1 Heal, 3 Utility and 1 Elite; a skill with a specializationId may only be used when that specialization is selected; if a trait has a non-empty requiresWeapons list, at least one of those weapons must appear in your weapons array, because that trait\'s entire effect depends on it. Shape: {"title": string, "summary": string (max 400 chars), "specializations":[{"id": integer,"traitIds":[exactly 3 major trait IDs from that specialization]}], "skillIds":[5 IDs in Heal, Utility, Utility, Utility, Elite order], "weapons":[strings from the weapons list], "playstyle":[string], "weaknesses":[string]}.',
     { request: prompt, profession: prof, mode: mode, skills: skillList, specializations: specFacts, weapons: weapons },
     4096
   );
   if (!ai.ok) return ai;
   var d = ai.data;
+  var pickedWeapons = {};
+  var weaponsOut = (Array.isArray(d.weapons) ? d.weapons : []).map(function (w) { return cut_(w, 30); }).filter(function (w) {
+    if (weapons.indexOf(w) === -1 || pickedWeapons[w]) return false;
+    pickedWeapons[w] = true;
+    return true;
+  }).slice(0, 4);
   var errors = [];
   var specsOut = [];
   var rawSpecs = Array.isArray(d.specializations) ? d.specializations : [];
@@ -1249,6 +1335,11 @@ function aiGenerateBuild_(p) {
       if (!tr || !allowed[tid]) { errors.push("Trait " + tid + " does not belong to " + sFact.name + "."); return; }
       if (Number(tr.specialization) !== sid) { errors.push(tr.name + " does not belong to " + sFact.name + "."); return; }
       if (String(tr.slot || "") !== "Major" || [1, 2, 3].indexOf(Number(tr.tier)) === -1) { errors.push(tr.name + " is not a selectable major trait."); return; }
+      var requiredWeapons = traitWeaponRequirement_(tid, weaponsOut);
+      if (requiredWeapons) {
+        errors.push(tr.name + " requires " + requiredWeapons.join(" or ") + " to have any effect; the build lists " + (weaponsOut.length ? weaponsOut.join(", ") : "no weapons") + ".");
+        return;
+      }
       var tier = Number(tr.tier);
       if (chosenTier[tier]) { errors.push(sFact.name + " has more than one tier " + tier + " trait."); return; }
       chosenTier[tier] = true;
@@ -1296,8 +1387,6 @@ function aiGenerateBuild_(p) {
     return { ok: false, error: "AI returned an illegal build: " + errors.slice(0, 4).join(" ") };
   }
 
-  var weaponsOut = (Array.isArray(d.weapons) ? d.weapons : []).map(function (w) { return cut_(w, 30); }).filter(function (w) { return weapons.indexOf(w) !== -1; }).slice(0, 4);
-
   return {
     ok: true,
     source: "ai",
@@ -1315,7 +1404,7 @@ function aiGenerateBuild_(p) {
     summary: cut_(d.summary, 500),
     playstyle: cleanStrList_(d.playstyle, 8, 240),
     weaknesses: cleanStrList_(d.weaknesses, 8, 240),
-    note: "Every skill, specialization and trait ID was checked against the ArenaNet API and the build passed strict slot, tier and elite-specialization validation. Strategy advice is AI opinion."
+    note: "Every skill, specialization and trait ID was checked against the ArenaNet API and the build passed strict slot, tier, elite-specialization and weapon-dependent trait validation. Strategy advice is AI opinion."
   };
 }
 
