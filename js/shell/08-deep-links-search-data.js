@@ -207,6 +207,7 @@
 
     var ITEM_SEARCH_CATEGORIES = [
       { key: "all", label: "Everything" },
+      { key: "app", label: "Apps & Modules" },
       { key: "achievement", label: "Achievements" },
       { key: "collection", label: "Collections" },
       { key: "item", label: "All Items" },
@@ -256,6 +257,8 @@
     function matchesSearchCategory(entry, catKey) {
       if (!catKey || catKey === "all") return true;
       var k = entry && entry.kind ? entry.kind : "item";
+      if (k === "app") return catKey === "app";
+      if (catKey === "app") return false;
       if (catKey === "item") return k === "item";
       if (k === "achievement" || k === "collection" || k === "npc" || k === "waypoint" || k === "location" || k === "heropoint") {
         return entry.catKey === catKey;

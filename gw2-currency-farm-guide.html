@@ -139,6 +139,27 @@
       border-color: var(--gold);
     }
 
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--gold-light);
+      outline-offset: 2px;
+    }
+
+    .storage-warning {
+      display: none;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      background: rgba(245, 158, 11, 0.12);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--text-main);
+      padding: 0.55rem 1.5rem;
+      font-size: 0.82rem;
+    }
+
     .btn {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -451,6 +472,30 @@
     .detail-title-row h2 {
       font-size: 1.55rem;
       color: var(--gold-light);
+    }
+
+    .goal-controls {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      align-items: center;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .goal-controls select {
+      min-width: 290px;
+      max-width: 100%;
+    }
+
+    @media (max-width: 820px) {
+      .goal-controls {
+        width: 100%;
+      }
+      .goal-controls select {
+        min-width: 0;
+        width: 100%;
+      }
     }
 
     .meta-tags {
@@ -974,7 +1019,7 @@
     <p>Visions of Eternity (All 4 Maps) to Core Tyria • Tactical Route Maps • Live API Goal Gap Calculator</p>
   </div>
   <div class="controls">
-    <input type="text" id="searchInput" placeholder="Search currency, map, or legendary..." maxlength="80" />
+    <input type="text" id="searchInput" placeholder="Search currency, map, or legendary..." maxlength="80" aria-label="Search currencies, maps, or legendary goals" />
     <select id="categoryFilter">
       <option value="ALL">All Expansions &amp; Modes</option>
       <option value="VOE">Visions of Eternity (VoE • 4 Maps)</option>
@@ -988,6 +1033,9 @@
     </select>
     <button class="btn btn-gold" id="toggleApiBtn">🔑 Sync GW2 API</button>
     <button class="btn" id="copyHtmlCodeBtn" title="Copy full HTML source code for Google Sites">📋 Copy HTML Code</button>
+    <button class="btn" id="exportProgressBtn" title="Download your checklist progress as a JSON backup">⬇ Export Progress</button>
+    <button class="btn" id="importProgressBtn" title="Merge checklist progress from a JSON backup">⬆ Import Progress</button>
+    <input type="file" id="importProgressFile" accept="application/json,.json" style="display:none;" />
     <button class="btn btn-danger" id="openResetModalBtn">Reset Checklists</button>
   </div>
 </header>
@@ -997,15 +1045,21 @@
 
 <!-- View Mode Switcher -->
 <div class="mode-bar">
-  <div class="mode-tabs">
-    <button class="mode-tab active" id="tab-explorer" data-view="explorer">🧭 Currency &amp; Map Explorer</button>
-    <button class="mode-tab" id="tab-express" data-view="express">⚡ Daily Express Routine (All Currencies)</button>
-    <button class="mode-tab" id="tab-goals" data-view="goals">🎯 Legendary Goal &amp; Gap Calculator</button>
+  <div class="mode-tabs" role="tablist" aria-label="Currency guide views">
+    <button class="mode-tab active" id="tab-explorer" data-view="explorer" role="tab" aria-selected="true" aria-controls="appContainer" tabindex="0">🧭 Currency &amp; Map Explorer</button>
+    <button class="mode-tab" id="tab-express" data-view="express" role="tab" aria-selected="false" aria-controls="appContainer" tabindex="-1">⚡ Daily Express Routine (All Currencies)</button>
+    <button class="mode-tab" id="tab-goals" data-view="goals" role="tab" aria-selected="false" aria-controls="appContainer" tabindex="-1">🎯 Legendary Goal &amp; Gap Calculator</button>
   </div>
   <div style="display:flex; align-items:center; gap:0.9rem; font-size:0.78rem; color:var(--text-muted);">
     <span id="autoSyncBadge" style="color:var(--accent-blue);">Auto-Sync: Idle</span>
     <span id="localClockDisplay">Adelaide Time: --:--</span>
   </div>
+</div>
+
+<!-- Progress Storage Warning (shown when browser storage is blocked) -->
+<div class="storage-warning" id="storageWarning" role="status">
+  <span>⚠️ <strong>Progress is memory-only right now:</strong> this embedded view blocks browser storage, so checkboxes will be lost when the page reloads. Use <strong>Export Progress</strong> to keep a copy.</span>
+  <button class="btn" id="warningExportBtn" style="padding:0.25rem 0.6rem; font-size:0.78rem;">Export Now</button>
 </div>
 
 <!-- API Key Vault Drawer -->
@@ -1023,14 +1077,14 @@
 </div>
 
 <!-- Main Workspace -->
-<div class="app-container" id="appContainer">
+<div class="app-container" id="appContainer" role="tabpanel">
   <aside class="sidebar" id="currencyList"></aside>
   <main class="detail-pane" id="detailPane"></main>
 </div>
 
 <!-- Reset Confirmation Modal -->
 <div class="modal-backdrop" id="confirmModal">
-  <div class="modal-box">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="Reset progress checklists">
     <h4>Reset Progress Checklists?</h4>
     <p>This will clear all completed daily, weekly, and alt-park checkboxes for the current cycle.</p>
     <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
@@ -1045,7 +1099,7 @@
   <div class="modal-box farm-modal-box" id="farmPopupContent"></div>
 </div>
 
-<div class="toast" id="toast">Copied to clipboard!</div>
+<div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard!</div>
 
 <script>
   (function () {
@@ -1092,6 +1146,16 @@
       } catch {
         delete memoryStorage[key];
       }
+    }
+
+    // Detect whether browser storage actually works (sandboxed iframes block it silently)
+    let persistentStorageAvailable = true;
+    try {
+      const probeKey = "__tylex_storage_probe__";
+      window.localStorage.setItem(probeKey, "1");
+      window.localStorage.removeItem(probeKey);
+    } catch {
+      persistentStorageAvailable = false;
     }
 
     const CURRENCIES = [
@@ -2379,6 +2443,7 @@
 
     let walletData = {};
     let walletNameMap = {};
+    let walletNameById = {};
     let materialData = {};
     let itemNameMap = {};
     let apiSyncedOnce = false;
@@ -2444,6 +2509,176 @@
       safeSetStorage("gw2_daily_progress_v3", JSON.stringify(dailyState));
       safeSetStorage("gw2_weekly_progress_v3", JSON.stringify(weeklyState));
       safeSetStorage("gw2_altpark_progress_v3", JSON.stringify(altParkState));
+    }
+
+    // --- Progress backup & restore (no API key or account data is ever exported) ---
+    const IMPORT_MAX_BYTES = 512 * 1024;
+    const IMPORT_MAX_KEYS = 5000;
+    const IMPORT_MAX_KEY_LENGTH = 140;
+    const IMPORT_BLOCKED_KEYS = ["__proto__", "constructor", "prototype"];
+
+    function compactCompletedItems(scoped) {
+      const out = {};
+      const items = scoped && scoped.items && typeof scoped.items === "object" ? scoped.items : {};
+      Object.keys(items).forEach(k => {
+        if (items[k] === true) out[k] = true;
+      });
+      return out;
+    }
+
+    function buildProgressExportPayload() {
+      return {
+        app: "tylex-gw2-currency-guide",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        daily: { cycle: dailyState.cycle, items: compactCompletedItems(dailyState) },
+        weekly: { cycle: weeklyState.cycle, items: compactCompletedItems(weeklyState) },
+        altPark: { cycle: altParkState.cycle, items: compactCompletedItems(altParkState) },
+        alts: characterRoster.slice(0, 100)
+      };
+    }
+
+    function exportProgress() {
+      try {
+        const payload = buildProgressExportPayload();
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `gw2-currency-progress-${getUtcDailyKey()}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast("Progress exported as a JSON backup.");
+      } catch {
+        showToast("Export failed. Try the Copy HTML Code option instead.");
+      }
+    }
+
+    function mergeImportedItems(target, incoming, cycleKey) {
+      if (!incoming || typeof incoming !== "object") return { added: 0, cycleMismatch: false };
+      if (String(incoming.cycle || "") !== cycleKey) return { added: 0, cycleMismatch: true };
+      const items = incoming.items;
+      if (!items || typeof items !== "object") return { added: 0, cycleMismatch: false };
+      let added = 0;
+      Object.keys(items).slice(0, IMPORT_MAX_KEYS).forEach(k => {
+        if (IMPORT_BLOCKED_KEYS.includes(k)) return;
+        if (typeof k !== "string" || k.length === 0 || k.length > IMPORT_MAX_KEY_LENGTH) return;
+        if (items[k] === true && target.items[k] !== true) {
+          target.items[k] = true;
+          added += 1;
+        }
+      });
+      return { added, cycleMismatch: false };
+    }
+
+    function applyProgressImport(raw) {
+      if (!raw || typeof raw !== "object" || raw.app !== "tylex-gw2-currency-guide") {
+        showToast("Import failed: this is not a GW2 Currency Guide progress file.");
+        return;
+      }
+      let added = 0;
+      let cycleMismatch = 0;
+      const dailyResult = mergeImportedItems(dailyState, raw.daily, getUtcDailyKey());
+      added += dailyResult.added;
+      if (dailyResult.cycleMismatch) cycleMismatch += 1;
+      const weeklyResult = mergeImportedItems(weeklyState, raw.weekly, getUtcWeeklyKey());
+      added += weeklyResult.added;
+      if (weeklyResult.cycleMismatch) cycleMismatch += 1;
+      const altResult = mergeImportedItems(altParkState, raw.altPark, getUtcDailyKey());
+      added += altResult.added;
+      if (altResult.cycleMismatch) cycleMismatch += 1;
+
+      let altsAdded = 0;
+      if (Array.isArray(raw.alts)) {
+        raw.alts.slice(0, 100).forEach(name => {
+          const clean = typeof name === "string" ? name.trim().slice(0, 40) : "";
+          if (clean && !characterRoster.includes(clean)) {
+            characterRoster.push(clean);
+            altsAdded += 1;
+          }
+        });
+        if (altsAdded > 0) safeSetStorage("gw2_custom_alts", JSON.stringify(characterRoster));
+      }
+
+      if (added > 0 || altsAdded > 0) saveAllProgress();
+      renderAll();
+      if (popupCurrencyId) renderFarmPopupModal();
+
+      if (added === 0 && altsAdded === 0) {
+        showToast(cycleMismatch > 0
+          ? "Nothing imported: that backup belongs to a different daily or weekly reset cycle."
+          : "Nothing new to import from that backup.");
+      } else {
+        const parts = [];
+        if (added > 0) parts.push(`${added} completed item${added === 1 ? "" : "s"}`);
+        if (altsAdded > 0) parts.push(`${altsAdded} alt${altsAdded === 1 ? "" : "s"}`);
+        showToast(`Imported ${parts.join(" and ")}.${cycleMismatch > 0 ? " Older cycles were skipped." : ""}`);
+      }
+    }
+
+    function importProgressFromFile(file) {
+      if (!file) return;
+      if (file.size > IMPORT_MAX_BYTES) {
+        showToast("Import failed: backup file is larger than 512 KB.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          applyProgressImport(JSON.parse(String(reader.result || "")));
+        } catch {
+          showToast("Import failed: the file is not valid JSON.");
+        }
+      };
+      reader.onerror = () => showToast("Import failed: the file could not be read.");
+      reader.readAsText(file);
+    }
+
+    function resetCurrencyProgress(currId) {
+      const prefix = `${currId}_`;
+      let removed = 0;
+      [dailyState, weeklyState, altParkState].forEach(scoped => {
+        Object.keys(scoped.items || {}).forEach(k => {
+          if (k.indexOf(prefix) === 0) {
+            delete scoped.items[k];
+            removed += 1;
+          }
+        });
+      });
+      if (removed > 0) {
+        saveAllProgress();
+        renderAll();
+        showToast(`Cleared ${removed} completed entr${removed === 1 ? "y" : "ies"} for this currency.`);
+      } else {
+        showToast("No completed entries to clear for this currency.");
+      }
+    }
+
+    // --- Remember the last view, currency and goal across reloads ---
+    function saveUiState() {
+      try {
+        safeSetStorage("gw2_ui_state_v1", JSON.stringify({
+          view: currentView,
+          currencyId: selectedId,
+          goalId: selectedGoalId
+        }));
+      } catch {
+        /* storage unavailable: view memory only */
+      }
+    }
+
+    function loadSavedUiState() {
+      try {
+        const saved = JSON.parse(safeGetStorage("gw2_ui_state_v1") || "null");
+        if (!saved || typeof saved !== "object") return;
+        if (["explorer", "express", "goals"].includes(saved.view)) currentView = saved.view;
+        if (CURRENCIES.some(c => c.id === saved.currencyId)) selectedId = saved.currencyId;
+        if (LEGENDARY_GOALS.some(g => g.id === saved.goalId)) selectedGoalId = saved.goalId;
+      } catch {
+        /* corrupt state: keep defaults */
+      }
     }
 
     function isMethodWeekly(title) {
@@ -2565,10 +2800,12 @@
         if (currMetaRes.ok) {
           const cMeta = await currMetaRes.json();
           walletNameMap = {};
+          walletNameById = {};
           if (Array.isArray(cMeta)) {
             cMeta.forEach(c => {
               if (c && typeof c.id === "number" && typeof c.name === "string") {
                 walletNameMap[c.name.toLowerCase().trim()] = c.id;
+                walletNameById[c.id] = c.name;
               }
             });
           }
@@ -2702,6 +2939,7 @@
       apiKeyInput.value = "";
       walletData = {};
       walletNameMap = {};
+      walletNameById = {};
       materialData = {};
       itemNameMap = {};
       apiSyncedOnce = false;
@@ -2805,9 +3043,12 @@
 
     function switchView(view) {
       currentView = view;
-      document.querySelectorAll(".mode-tab").forEach(t => t.classList.remove("active"));
-      const activeTab = document.getElementById(`tab-${view}`);
-      if (activeTab) activeTab.classList.add("active");
+      document.querySelectorAll(".mode-tab").forEach(t => {
+        const isActive = t.id === `tab-${view}`;
+        t.classList.toggle("active", isActive);
+        t.setAttribute("aria-selected", isActive ? "true" : "false");
+        t.setAttribute("tabindex", isActive ? "0" : "-1");
+      });
 
       if (view === "explorer") {
         listEl.style.display = "block";
@@ -2817,6 +3058,7 @@
         appContainer.classList.add("single-col");
       }
       renderAll();
+      saveUiState();
     }
 
     function getBadgeClass(cat) {
@@ -2851,12 +3093,16 @@
       let total = 0;
       let found = apiSyncedOnce;
       const ratio = typeof cfg.ratioToWallet === "number" ? cfg.ratioToWallet : 1;
+      const parts = [];
+      const seenWalletIds = new Set();
 
       if (cfg.walletId && walletData[cfg.walletId] !== undefined) {
         total += walletData[cfg.walletId];
+        parts.push({ label: walletNameById[cfg.walletId] || "Wallet currency", amount: walletData[cfg.walletId] });
+        seenWalletIds.add(cfg.walletId);
         found = true;
-      } else if (Array.isArray(cfg.walletNames)) {
-        const seenWalletIds = new Set();
+      }
+      if (Array.isArray(cfg.walletNames)) {
         for (const wName of cfg.walletNames) {
           const norm = wName.toLowerCase().trim();
           let resolvedId = walletNameMap[norm];
@@ -2867,6 +3113,7 @@
           if (resolvedId !== undefined && walletData[resolvedId] !== undefined && !seenWalletIds.has(resolvedId)) {
             seenWalletIds.add(resolvedId);
             total += walletData[resolvedId];
+            parts.push({ label: walletNameById[resolvedId] || wName, amount: walletData[resolvedId] });
             found = true;
           }
         }
@@ -2890,7 +3137,7 @@
         }
       }
 
-      return { owned: total, synced: found };
+      return { owned: total, synced: found, parts };
     }
 
     function renderSidebar() {
@@ -2920,11 +3167,23 @@
           itemNames: curr.itemNames || []
         });
 
-        const walletPill = bal.synced ? `<div class="wallet-pill">Held: ${bal.owned.toLocaleString()}</div>` : "";
+        let walletPill = "";
+        if (bal.synced) {
+          const partList = Array.isArray(bal.parts) ? bal.parts : [];
+          if (partList.length > 1) {
+            const partText = partList.map(p => `${escapeHtml(p.label)}: ${p.amount.toLocaleString()}`).join(" • ");
+            walletPill = `<div class="wallet-pill" style="white-space:normal; line-height:1.35;" title="Every currency tracked in this group">${partText}</div>`;
+          } else {
+            walletPill = `<div class="wallet-pill">Held: ${bal.owned.toLocaleString()}</div>`;
+          }
+        }
 
         const card = document.createElement("div");
         card.className = `currency-card ${curr.id === selectedId ? "active" : ""}`;
         card.dataset.currId = curr.id;
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-pressed", curr.id === selectedId ? "true" : "false");
 
         card.innerHTML = `
           <div class="card-top">
@@ -2963,9 +3222,17 @@
         itemNames: curr.itemNames || []
       });
 
+      const goalForCurrency = LEGENDARY_GOALS.find(g => g.requirements.some(r => r.currencyId === curr.id));
+
       let balanceBox = "";
       if (detailBal.synced) {
-        balanceBox = `<div class="meta-box"><strong>Synced Held Balance:</strong> <span style="color:var(--accent-blue); font-weight:700;">${detailBal.owned.toLocaleString()}</span></div>`;
+        const detailParts = Array.isArray(detailBal.parts) ? detailBal.parts : [];
+        if (detailParts.length > 1) {
+          const partText = detailParts.map(p => `${escapeHtml(p.label)}: <strong style="color:var(--accent-blue);">${p.amount.toLocaleString()}</strong>`).join(" • ");
+          balanceBox = `<div class="meta-box" style="flex-basis:100%;"><strong>Synced Group Balances:</strong> ${partText}</div>`;
+        } else {
+          balanceBox = `<div class="meta-box"><strong>Synced Held Balance:</strong> <span style="color:var(--accent-blue); font-weight:700;">${detailBal.owned.toLocaleString()}</span></div>`;
+        }
       }
 
       let upgradeLadderHTML = "";
@@ -3052,8 +3319,8 @@
           const altKey = `${curr.id}_${charName}`;
           const done = !!altParkState.items[altKey];
           return `
-            <div class="alt-chip ${done ? "done" : ""}" data-alt-curr="${escapeHtml(curr.id)}" data-alt-char="${escapeHtml(charName)}">
-              <input type="checkbox" ${done ? "checked" : ""} style="pointer-events:none; accent-color:var(--gold);" />
+            <div class="alt-chip ${done ? "done" : ""}" data-alt-curr="${escapeHtml(curr.id)}" data-alt-char="${escapeHtml(charName)}" role="checkbox" aria-checked="${done ? "true" : "false"}" tabindex="0">
+              <input type="checkbox" ${done ? "checked" : ""} tabindex="-1" aria-hidden="true" style="pointer-events:none; accent-color:var(--gold);" />
               <span>${escapeHtml(charName)}</span>
             </div>
           `;
@@ -3080,7 +3347,10 @@
               <h2>${escapeHtml(curr.name)}</h2>
               <span class="badge ${getBadgeClass(curr.category)}">${escapeHtml(curr.badgeText)}</span>
             </div>
-            <button class="btn" data-toast="Opening ${escapeHtml(curr.craftLink)}">🔗 ${escapeHtml(curr.craftLink)}</button>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+              ${goalForCurrency ? `<button class="btn" data-goal-curr="${escapeHtml(curr.id)}" title="Open the Legendary Goal & Gap Calculator with a goal that uses this currency">🎯 Goals using this currency</button>` : ""}
+              <button class="btn btn-danger" data-reset-curr="${escapeHtml(curr.id)}" title="Clear all completed checkboxes for this currency">↺ Reset this currency</button>
+            </div>
           </div>
           <div class="meta-tags">
             ${balanceBox}
@@ -3228,21 +3498,44 @@
 
         const targetOutIds = presetOutputIds[goal.id] || [];
         const foundRecipes = [];
+        let scanNote = "";
 
-        for (const outId of targetOutIds) {
-          const searchRes = await fetch(`https://api.guildwars2.com/v2/recipes/search?v=latest&output=${outId}`, fetchOpts);
-          if (searchRes.status === 429) {
-            throw new Error("GW2 API rate limit (429). Try again in a moment.");
-          }
-          if (searchRes.ok) {
-            const rIds = await searchRes.json();
-            if (Array.isArray(rIds) && rIds.length > 0) {
-              const detRes = await fetch(`https://api.guildwars2.com/v2/recipes?v=latest&ids=${rIds.slice(0, 5).join(",")}`, fetchOpts);
-              if (detRes.ok) {
-                const detList = await detRes.json();
-                foundRecipes.push(...detList);
+        if (targetOutIds.length === 0) {
+          scanNote = "No output item IDs are configured for this goal, so no recipe scan was run. The currency requirements below come from the guide data.";
+        } else {
+          const recipeIds = new Set();
+          for (const outId of targetOutIds) {
+            const searchRes = await fetch(`https://api.guildwars2.com/v2/recipes/search?v=latest&output=${outId}`, fetchOpts);
+            if (searchRes.status === 429) {
+              throw new Error("GW2 API rate limit (429). Try again in a moment.");
+            }
+            if (searchRes.ok) {
+              const rIds = await searchRes.json();
+              if (Array.isArray(rIds)) {
+                rIds.slice(0, 25).forEach(id => {
+                  if (typeof id === "number") recipeIds.add(id);
+                });
               }
             }
+          }
+
+          const recipeIdList = Array.from(recipeIds).slice(0, 40);
+          if (recipeIdList.length > 0) {
+            const detRes = await fetch(`https://api.guildwars2.com/v2/recipes?v=latest&ids=${recipeIdList.join(",")}`, fetchOpts);
+            if (detRes.ok) {
+              const detList = await detRes.json();
+              if (Array.isArray(detList)) {
+                detList.forEach(recipe => {
+                  if (recipe && !foundRecipes.some(existing => existing.id === recipe.id)) {
+                    foundRecipes.push(recipe);
+                  }
+                });
+              }
+            }
+          }
+
+          if (foundRecipes.length === 0) {
+            scanNote = "No recipes were returned by the GW2 API for the configured output items. The currency requirements below come from the guide data.";
           }
         }
 
@@ -3269,9 +3562,13 @@
         scannedRecipeResults = {
           status: "done",
           query: goal.name,
+          note: scanNote,
           recipes: foundRecipes.map(r => ({
             outputName: resolvedNames[r.output_item_id] || `Recipe #${r.id}`,
-            disciplines: Array.isArray(r.disciplines) ? r.disciplines.join(", ") : "Mystic Forge / Vendor",
+            outputCount: typeof r.output_item_count === "number" ? r.output_item_count : 1,
+            disciplines: Array.isArray(r.disciplines) && r.disciplines.length > 0
+              ? r.disciplines.join(", ")
+              : "Discipline not listed by API",
             ingredients: (r.ingredients || []).map(ing => ({
               name: resolvedNames[ing.item_id] || `Item #${ing.item_id}`,
               count: ing.count
@@ -3327,6 +3624,62 @@
         `;
       }).join("");
 
+      let gapStripHTML = "";
+      if (apiSyncedOnce) {
+        const gapMap = new Map();
+        LEGENDARY_GOALS.forEach(g => {
+          g.requirements.forEach(req => {
+            if (!req.needed || !req.currencyId) return;
+            const bal = resolveCurrencyBalance(req);
+            if (!bal.synced) return;
+            const gap = Math.max(0, req.needed - bal.owned);
+            if (gap <= 0) return;
+            const pct = Math.min(100, Math.round((bal.owned / req.needed) * 100));
+            const key = `${req.currencyId}|${String(req.label).split(" (")[0].trim().toLowerCase()}`;
+            const existing = gapMap.get(key);
+            if (!existing || gap > existing.gap) {
+              gapMap.set(key, {
+                goalName: g.name,
+                currId: req.currencyId,
+                label: req.label,
+                owned: bal.owned,
+                needed: req.needed,
+                gap,
+                pct
+              });
+            }
+          });
+        });
+
+        const topGaps = Array.from(gapMap.values()).sort((a, b) => a.pct - b.pct || b.gap - a.gap).slice(0, 3);
+        if (topGaps.length === 0) {
+          gapStripHTML = `
+            <div class="upgrade-box" style="margin-top:0.85rem;">
+              <div class="upgrade-box-title">✅ No Outstanding Gaps</div>
+              <div class="upgrade-tier"><strong>Every tracked requirement is met</strong><span>Your synced wallet and material counts already cover all goals in this guide.</span></div>
+            </div>
+          `;
+        } else {
+          gapStripHTML = `
+            <div class="upgrade-box" style="margin-top:0.85rem;">
+              <div class="upgrade-box-title">📉 Biggest Remaining Gaps (Live Synced Data)</div>
+              <div class="upgrade-grid">
+                ${topGaps.map(g => `
+                  <div class="upgrade-tier">
+                    <strong>${escapeHtml(g.label.split(" (")[0])}</strong>
+                    <div style="color:var(--accent-blue); font-weight:600; margin-bottom:0.2rem;">${g.owned.toLocaleString()} / ${g.needed.toLocaleString()} held (${g.pct}% ready)</div>
+                    <span>${escapeHtml(g.goalName)} • ${g.gap.toLocaleString()} remaining</span>
+                    <div style="margin-top:0.5rem;">
+                      <button class="btn" data-gap-curr="${escapeHtml(g.currId)}" style="padding:0.25rem 0.55rem; font-size:0.76rem;">Open farm →</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+      }
+
       const apiBannerHTML = !apiSyncedOnce ? `
         <div style="background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:0.75rem 1rem; margin-top:0.75rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
           <span style="font-size:0.83rem; color:var(--text-main);">🔑 <strong>API Not Synced Yet:</strong> Connect your GW2 API key to automatically pull your live wallet, material storage, bank, and character bag counts.</span>
@@ -3344,11 +3697,11 @@
           const rItems = scannedRecipeResults.recipes.length > 0
             ? scannedRecipeResults.recipes.map(r => `
                 <div class="upgrade-tier">
-                  <strong>${escapeHtml(r.outputName)} (${escapeHtml(r.disciplines)})</strong>
+                  <strong>${escapeHtml(r.outputName)}${r.outputCount > 1 ? ` — produces ${r.outputCount}` : ""} (${escapeHtml(r.disciplines)})</strong>
                   <span>${r.ingredients.map(i => `${i.count}x ${escapeHtml(i.name)}`).join(" • ")}</span>
                 </div>
               `).join("")
-            : `<div class="upgrade-tier"><strong>Mystic Forge / Vendor-Only Legendary</strong><span>This legendary uses Mystic Forge / Vendor gift exchanges rather than a standard crafting discipline recipe; all required untradable currencies are tracked in the cards below.</span></div>`;
+            : `<div class="upgrade-tier"><strong>No recipe results to show</strong><span>${escapeHtml(scannedRecipeResults.note || "The GW2 recipe API returned no results for this goal; the currency requirements below come from the guide data.")}</span></div>`;
 
           recipeScanBoxHTML = `
             <div class="upgrade-box" style="margin-top:0.85rem;">
@@ -3363,16 +3716,18 @@
         <div class="detail-header">
           <div class="detail-title-row">
             <h2>🎯 Legendary Goal &amp; Gap Calculator</h2>
-            <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
-              <select id="goalPresetSelect" style="min-width:290px;">
+            <div class="goal-controls">
+              <select id="goalPresetSelect">
                 ${optionsHTML}
               </select>
+              <button class="btn" id="copyGoalReqsBtn" title="Copy the remaining requirements for this goal as plain text">📋 Copy Remaining</button>
               <button class="btn" id="scanRecipeApiBtn" ${recipeScanLoading ? "disabled" : ""}>🔍 Scan Live GW2 Recipes</button>
             </div>
           </div>
           <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0.5rem;">
             Tracks every untradable currency, 5:1 refined currency conversion (such as 2,500 Aether-Rich Sap &amp; 2,500 Antiquated Ducats for Wages of Stars), and Mystic Forge gift requirement across all generations.
           </p>
+          ${gapStripHTML}
           ${apiBannerHTML}
           ${recipeScanBoxHTML}
         </div>
@@ -3658,15 +4013,15 @@
       };
     }
 
-    function copyText(text) {
+    function copyText(text, successMsg) {
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => showToast(`Copied ${text}`)).catch(() => fallbackCopy(text));
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg || `Copied ${text}`)).catch(() => fallbackCopy(text, successMsg));
       } else {
-        fallbackCopy(text);
+        fallbackCopy(text, successMsg);
       }
     }
 
-    function fallbackCopy(text) {
+    function fallbackCopy(text, successMsg) {
       const ta = document.createElement("textarea");
       ta.value = text;
       ta.style.position = "fixed";
@@ -3675,11 +4030,27 @@
       ta.select();
       try {
         document.execCommand("copy");
-        showToast(`Copied ${text}`);
+        showToast(successMsg || `Copied ${text}`);
       } catch {
         showToast("Copy manually: " + text);
       }
       document.body.removeChild(ta);
+    }
+
+    function buildGoalRemainingText(goal) {
+      const lines = [`${goal.name} — remaining requirements`];
+      goal.requirements.forEach(req => {
+        const bal = resolveCurrencyBalance(req);
+        const heldText = bal.synced ? bal.owned.toLocaleString() : "not synced";
+        const gapText = bal.synced ? Math.max(0, req.needed - bal.owned).toLocaleString() : "unknown until sync";
+        lines.push(`- ${req.label}: ${heldText} / ${req.needed.toLocaleString()} held • ${gapText} remaining`);
+      });
+      return lines.join("\n");
+    }
+
+    function copyGoalRemainingText() {
+      const goal = LEGENDARY_GOALS.find(g => g.id === selectedGoalId) || LEGENDARY_GOALS[0];
+      copyText(buildGoalRemainingText(goal), "Copied this goal's remaining requirements.");
     }
 
     function copyFullSourceCode() {
@@ -3737,6 +4108,35 @@
         return;
       }
 
+      const goalCurrBtn = e.target.closest("[data-goal-curr]");
+      if (goalCurrBtn) {
+        const targetCurrId = goalCurrBtn.dataset.goalCurr;
+        const linkedGoal = LEGENDARY_GOALS.find(g => g.requirements.some(r => r.currencyId === targetCurrId));
+        if (linkedGoal) selectedGoalId = linkedGoal.id;
+        switchView("goals");
+        return;
+      }
+
+      const resetCurrBtn = e.target.closest("[data-reset-curr]");
+      if (resetCurrBtn && resetCurrBtn.dataset.resetCurr) {
+        resetCurrencyProgress(resetCurrBtn.dataset.resetCurr);
+        return;
+      }
+
+      const gapJumpBtn = e.target.closest("[data-gap-curr]");
+      if (gapJumpBtn && gapJumpBtn.dataset.gapCurr) {
+        selectedId = gapJumpBtn.dataset.gapCurr;
+        activeRunIdx = 0;
+        selectedMapNodeIdx = 0;
+        switchView("explorer");
+        return;
+      }
+
+      if (e.target.closest("#copyGoalReqsBtn")) {
+        copyGoalRemainingText();
+        return;
+      }
+
       const cardEl = e.target.closest(".currency-card");
       if (cardEl && cardEl.dataset.currId) {
         selectedId = cardEl.dataset.currId;
@@ -3744,6 +4144,7 @@
         selectedMapNodeIdx = 0;
         renderSidebar();
         renderExplorerDetail();
+        saveUiState();
         return;
       }
 
@@ -3810,6 +4211,7 @@
           selectedMapNodeIdx = 0;
           renderAll();
           detailEl.scrollTop = 0;
+          saveUiState();
         }
         return;
       }
@@ -3894,6 +4296,7 @@
         selectedGoalId = e.target.value;
         scannedRecipeResults = null;
         renderGoalsView();
+        saveUiState();
       }
     });
 
@@ -3901,6 +4304,20 @@
     document.getElementById("copyHtmlCodeBtn").addEventListener("click", copyFullSourceCode);
     document.getElementById("syncApiBtn").addEventListener("click", () => syncGw2Api(false));
     document.getElementById("clearApiBtn").addEventListener("click", clearApiKey);
+
+    document.getElementById("exportProgressBtn").addEventListener("click", exportProgress);
+    document.getElementById("warningExportBtn").addEventListener("click", exportProgress);
+    document.getElementById("importProgressBtn").addEventListener("click", () => {
+      const fileInput = document.getElementById("importProgressFile");
+      if (fileInput) {
+        fileInput.value = "";
+        fileInput.click();
+      }
+    });
+    document.getElementById("importProgressFile").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      importProgressFromFile(file);
+    });
 
     document.getElementById("openResetModalBtn").addEventListener("click", () => {
       document.getElementById("confirmModal").classList.add("open");
@@ -3918,6 +4335,53 @@
       document.getElementById("confirmModal").classList.remove("open");
       renderAll();
       showToast("All checklists reset!");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const tabBtn = e.target.closest ? e.target.closest(".mode-tab") : null;
+      if (tabBtn) {
+        const tabs = Array.from(document.querySelectorAll(".mode-tab"));
+        const idx = tabs.indexOf(tabBtn);
+        let nextTab = null;
+        if (e.key === "ArrowRight") nextTab = tabs[(idx + 1) % tabs.length];
+        else if (e.key === "ArrowLeft") nextTab = tabs[(idx - 1 + tabs.length) % tabs.length];
+        else if (e.key === "Home") nextTab = tabs[0];
+        else if (e.key === "End") nextTab = tabs[tabs.length - 1];
+        if (nextTab) {
+          e.preventDefault();
+          nextTab.focus();
+          switchView(nextTab.dataset.view);
+          return;
+        }
+      }
+
+      const typingTarget = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+      const isTyping = typingTarget === "input" || typingTarget === "textarea" || typingTarget === "select" || Boolean(e.target && e.target.isContentEditable);
+      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !isTyping) {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+        return;
+      }
+
+      if (e.key === "Escape" && e.target === searchInput && searchInput.value) {
+        searchInput.value = "";
+        renderAll();
+        return;
+      }
+
+      const altChipKey = e.target.closest ? e.target.closest("[data-alt-curr]") : null;
+      if (altChipKey && (e.key === " " || e.key === "Enter")) {
+        e.preventDefault();
+        altChipKey.click();
+        return;
+      }
+
+      const cardKey = e.target.closest ? e.target.closest(".currency-card") : null;
+      if (cardKey && (e.key === " " || e.key === "Enter")) {
+        e.preventDefault();
+        cardKey.click();
+      }
     });
 
     searchInput.addEventListener("input", renderAll);
@@ -3947,10 +4411,15 @@
 
     updateClocksAndMetas();
     setInterval(updateClocksAndMetas, 1000);
+    if (!persistentStorageAvailable) {
+      const storageWarningEl = document.getElementById("storageWarning");
+      if (storageWarningEl) storageWarningEl.style.display = "flex";
+    }
+    loadSavedUiState();
     if (savedApiKey && isValidGw2ApiKey(savedApiKey)) {
       syncGw2Api(true);
     }
-    renderAll();
+    switchView(currentView);
   })();
 </script>
 </body>

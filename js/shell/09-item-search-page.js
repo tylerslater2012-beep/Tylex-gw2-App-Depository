@@ -78,8 +78,9 @@
       /* Immediate instant dropdown/results while typing so mid-search never stalls */
       var instantIds = prefixIds.concat(substringIds).slice(0, 14);
       var instantCards = buildLocalItemCards(instantIds, catKey);
-      if (instantCards.length > 0 && state.viewMode === "item-search-page") {
-        state.allItemSearchResults = instantCards;
+      var instantAppCards = buildLocalAppCards();
+      if ((instantCards.length > 0 || instantAppCards.length > 0) && state.viewMode === "item-search-page") {
+        state.allItemSearchResults = instantAppCards.concat(instantCards);
         state.allItemSearchDropdownOpen = true;
         renderMainStage();
       }
@@ -96,6 +97,40 @@
       }).catch(function () {});
 
       var pWiki = q.length >= 2 ? syncWikiEntitiesAndDetails(q) : Promise.resolve([]);
+
+      function buildLocalAppCards() {
+        var outCards = [];
+        var apps = Array.isArray(state.apps) ? state.apps : [];
+        for (var ai = 0; ai < apps.length && outCards.length < 8; ai += 1) {
+          var aObj = apps[ai];
+          if (!aObj || !aObj.id || !aObj.name) continue;
+          if (!matchesSearchCategory({ kind: "app", catKey: "app" }, catKey)) continue;
+          var aHay = [
+            String(aObj.name || ""),
+            String(aObj.category || ""),
+            String(aObj.description || ""),
+            Array.isArray(aObj.handles) ? aObj.handles.join(" ") : ""
+          ].join(" ").toLowerCase();
+          if (qLow && !matchesTokensSpaceAgnostic(aHay, qTokens)) continue;
+          outCards.push({
+            kind: "app",
+            appId: String(aObj.id),
+            id: 0,
+            name: String(aObj.name),
+            rarity: "Ascended",
+            type: "App",
+            catKey: "app",
+            description: String(aObj.description || aObj.category || "Depository app module"),
+            icon: FALLBACK_ICON,
+            sellPrice: 0,
+            buyPrice: 0,
+            owned: 0,
+            hasRecipe: false,
+            wikiUrl: ""
+          });
+        }
+        return outCards;
+      }
 
       function buildLocalAchievementCards() {
         var outCards = [];
@@ -197,9 +232,11 @@
               var bPre = String(b.name || "").toLowerCase().indexOf(qLow) === 0 ? 1 : 0;
               return bPre - aPre;
             });
-            var allMerged = catKey === "item"
+            var appCards = buildLocalAppCards();
+            var mergedBase = catKey === "item"
               ? prioritizedItems.slice(0, 32)
               : prioritizedItems.slice(0, 16).concat(achCards.slice(0, 10)).concat(filteredWiki.slice(0, 10)).slice(0, 36);
+            var allMerged = appCards.concat(mergedBase).slice(0, 36);
             state.allItemSearchResults = allMerged;
             state.allItemSearchLoading = false;
             state.allItemSearchLastQuery = q + "|" + catKey;
@@ -278,9 +315,12 @@
         "</div>";
 
       var dropdownHtml = "";
-      if (state.allItemSearchDropdownOpen && results.length > 0) {
+      var dropdownEntries = results.map(function (c, cIdx) { return { card: c, idx: cIdx }; }).filter(function (entry) { return entry.card.kind !== "app"; }).slice(0, 10);
+      if (state.allItemSearchDropdownOpen && dropdownEntries.length > 0) {
         dropdownHtml = "<div id='allItemSearchDropdown' style='position:relative;margin-top:4px;background:var(--bg-panel);border:1px solid var(--border-strong);border-radius:9px;padding:6px;display:flex;flex-direction:column;gap:5px;max-height:340px;overflow-y:auto;box-shadow:0 12px 28px rgba(0,0,0,0.72);z-index:50'>" +
-          results.slice(0, 10).map(function (c, cIdx) {
+          dropdownEntries.map(function (entry) {
+            var c = entry.card;
+            var cIdx = entry.idx;
             var hi = cIdx === sugIdx;
             var pTxt = c.kind === "item" && c.sellPrice > 0 ? formatGold(c.sellPrice) : c.type;
             var descShort = String(c.description || "").slice(0, 95);
@@ -327,24 +367,30 @@
                 var c = entry.card;
                 var cIdx = entry.idx;
                 var isItem = c.kind === "item";
-                var priceLine = isItem
-                  ? ((c.sellPrice > 0 ? ("Sell: <span class='em-amt'>" + formatGold(c.sellPrice) + "</span>") : "No TP sell") +
-                     (c.owned > 0 ? (" • Owned: <strong class='sky-amt'>" + c.owned.toLocaleString() + "</strong>") : ""))
-                  : ("Wiki " + escapeHtml(c.type));
+                var priceLine = c.kind === "app"
+                  ? "Built-in app module"
+                  : (isItem
+                    ? ((c.sellPrice > 0 ? ("Sell: <span class='em-amt'>" + formatGold(c.sellPrice) + "</span>") : "No TP sell") +
+                       (c.owned > 0 ? (" • Owned: <strong class='sky-amt'>" + c.owned.toLocaleString() + "</strong>") : ""))
+                    : ("Wiki " + escapeHtml(c.type)));
                 return "<div class='todo-cand-card' style='flex-direction:column;align-items:stretch;gap:8px'>" +
                   "<div style='display:flex;align-items:flex-start;gap:8px'>" +
-                  "<img class='item-icon' style='width:30px;height:30px;flex-shrink:0;margin-top:2px' src='" + escapeHtml(c.icon) + "' alt=''/>" +
+                  (c.kind === "app"
+                    ? "<span class='item-icon' aria-hidden='true' style='width:30px;height:30px;flex-shrink:0;margin-top:2px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:5px'>🧭</span>"
+                    : "<img class='item-icon' style='width:30px;height:30px;flex-shrink:0;margin-top:2px' src='" + escapeHtml(c.icon) + "' alt=''/>") +
                   "<div style='min-width:0;flex:1'><div style='display:flex;align-items:center;gap:6px;flex-wrap:wrap'>" +
                   "<strong class='rar-" + escapeHtml(c.rarity) + "' style='overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>" + escapeHtml(c.name) + "</strong>" +
                   "<span class='badge' style='font-size:0.64rem;padding:1px 6px'>" + escapeHtml(c.type) + "</span></div>" +
                   "<div class='sub' style='font-size:0.72rem;margin-top:2px'>" + (c.id > 0 ? ("#" + c.id + " • ") : "") + priceLine + "</div>" +
                   "<div class='sub' style='font-size:0.73rem;color:var(--text-main);margin-top:3px;line-height:1.35'>" + escapeHtml(c.description || c.type) + "</div></div></div>" +
                   "<div style='display:flex;flex-wrap:wrap;gap:6px'>" +
-                  "<button type='button' class='btn btn-sky' style='min-height:30px;padding:3px 8px;font-size:0.74rem' data-action='all-search-show-map' data-search-idx='" + cIdx + "'>Map</button>" +
-                  ((c.kind === "achievement" || c.kind === "collection") && Number(c.id || 0) > 0 ? ("<button type='button' class='btn btn-gold' style='min-height:30px;padding:3px 8px;font-size:0.74rem' data-action='inspect-ach' data-ach-id='" + Number(c.id) + "'>Hunter</button>") : "") +
-                  (isItem ? ("<button type='button' class='btn btn-gold' style='min-height:30px;padding:3px 8px;font-size:0.74rem' data-action='all-search-craft' data-item-id='" + Number(c.id || 0) + "' data-item-name='" + escapeHtml(c.name) + "'>Crafter</button>") : "") +
-                  "<button type='button' class='btn btn-emerald' style='min-height:30px;padding:3px 8px;font-size:0.74rem' data-action='all-search-add-todo' data-search-idx='" + cIdx + "'>+ To Do</button>" +
-                  "<a class='btn' style='text-decoration:none;display:inline-flex;align-items:center;min-height:30px;padding:3px 8px;font-size:0.74rem' href='" + escapeHtml(c.wikiUrl) + "' target='_blank' rel='noopener noreferrer'>Wiki &nearr;</a>" +
+                  (c.kind === "app"
+                    ? ("<button type='button' class='btn btn-gold' style='min-height:30px;padding:3px 8px;font-size:0.74rem' data-action='all-search-open-app' data-app-id='" + escapeHtml(c.appId) + "'>Open App &rarr;</button>")
+                    : ("<button type='button' class='btn btn-sky' style='min-height:30px;padding:3px 8px;font-size:0.74rem' data-action='all-search-show-map' data-search-idx='" + cIdx + "'>Map</button>" +
+                       ((c.kind === "achievement" || c.kind === "collection") && Number(c.id || 0) > 0 ? ("<button type='button' class='btn btn-gold' style='min-height:30px;padding:3px 8px;font-size:0.74rem' data-action='inspect-ach' data-ach-id='" + Number(c.id) + "'>Hunter</button>") : "") +
+                       (isItem ? ("<button type='button' class='btn btn-gold' style='min-height:30px;padding:3px 8px;font-size:0.74rem' data-action='all-search-craft' data-item-id='" + Number(c.id || 0) + "' data-item-name='" + escapeHtml(c.name) + "'>Crafter</button>") : "") +
+                       "<button type='button' class='btn btn-emerald' style='min-height:30px;padding:3px 8px;font-size:0.74rem' data-action='all-search-add-todo' data-search-idx='" + cIdx + "'>+ To Do</button>" +
+                       "<a class='btn' style='text-decoration:none;display:inline-flex;align-items:center;min-height:30px;padding:3px 8px;font-size:0.74rem' href='" + escapeHtml(c.wikiUrl) + "' target='_blank' rel='noopener noreferrer'>Wiki &nearr;</a>")) +
                   "</div></div>";
               }).join("") + "</div></div>";
           }).join("") + "</div>";

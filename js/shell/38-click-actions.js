@@ -208,6 +208,19 @@
         handleShowSearchResultOnMap(Number(el.getAttribute("data-search-idx") || -1));
         return;
       }
+      if (act === "all-search-open-app") {
+        var searchAppId = el.getAttribute("data-app-id") || "";
+        var searchApp = (Array.isArray(state.apps) ? state.apps : []).find(function (a) { return a && a.id === searchAppId; });
+        if (searchApp) {
+          state.activeAppId = searchApp.id;
+          state.viewMode = "app-page";
+          state.pinErrorMsg = "";
+          var searchAppDd = document.getElementById("appsDdWrap");
+          if (searchAppDd) searchAppDd.classList.remove("open");
+          renderAll();
+        }
+        return;
+      }
       if (act === "all-search-craft") {
         handleOpenItemInCrafter(Number(el.getAttribute("data-item-id") || 0), el.getAttribute("data-item-name") || "", 1);
         return;
