@@ -67,7 +67,7 @@
       var header = "\x3csection class='fest-shell'>" +
         "\x3cdiv class='app-page-bar'>" +
         "\x3cdiv>\x3ch2 style='margin:0;color:var(--gold-bright)'>GW2 Black Lion &amp; Site Sales (Gem Store, Expansions &amp; Upgrades)\x3c/h2>" +
-        "\x3cdiv class='sub'>Live-synced from GW2 Wiki &amp; ArenaNet API • Gem Store: " + gemstoreCount + " • Site / Expansions: " + siteCount +
+        "\x3cdiv class='sub'>Live-synced from GW2 Wiki &amp; ArenaNet API • Site / Expansions: " + siteCount +
         (g100 ? (" • 100 Gems ≈ " + escapeHtml(formatGold(g100))) : "") +
         (bs.wikiRevisionTs ? (" • Wiki rev: " + escapeHtml(bs.wikiRevisionTs)) : "") +
         " • Synced: " + escapeHtml(bs.lastFetched) + "\x3c/div>\x3c/div>" +
