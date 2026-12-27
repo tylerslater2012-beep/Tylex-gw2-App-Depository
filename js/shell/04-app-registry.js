@@ -71,6 +71,22 @@
         pinHint: ""
       },
       {
+        id: "currency-farm-guide",
+        name: "GW2 Currency & Grind Command Center",
+        version: "Currency & Farm Module",
+        fileVersion: "v1.0.0",
+        category: "Farming",
+        accessMode: "public",
+        fileHint: "gw2-currency-farm-guide.html",
+        handles: ["currency", "farm", "currency-farm"],
+        description: "Untradable currency & farm command center: legendary currency goals with owned vs. needed tracking, daily express routines, step-by-step farm walkthroughs with interactive route maps, and GW2 API wallet, materials, bank and character sync.",
+        trusted: true,
+        pinHash: "",
+        pinSalt: "",
+        pinVersion: 0,
+        pinHint: ""
+      },
+      {
         id: "ai-admin-console",
         name: "Central AI Brain & Admin Suite",
         version: "AI Admin Module",
