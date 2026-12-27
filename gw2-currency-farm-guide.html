@@ -1181,7 +1181,7 @@
           },
           {
             tier: "Refined → Upgraded (Legendary Tier)",
-            cost: "500 Chromatic Sap (2,500 Aether-Rich Sap) + 250 Ectos + 300,000 Karma",
+            cost: "500 Chromatic Sap (2,500 Aether-Rich Sap) + 250 gold + 300,000 Karma",
             detail: "Produces 1 Concentrated Chromatic Sap at Tyrian Alliance Rep. Sharpwhisker (Glimmering Arches). Requires Shipwreck Strand Mastery."
           },
           {
@@ -1243,12 +1243,12 @@
           },
           {
             title: "Upgrade to Concentrated Chromatic Sap (Legendary Step)",
-            yield: "500 Chromatic Sap + 250 Ectos + 300k Karma",
+            yield: "500 Chromatic Sap + 250 gold + 300k Karma",
             wp: "[&BHUPAAA=]",
-            summary: "Required for Aetheric Anchor, Endless Summer, and Wages of Stars legendary crafting at Tyrian Alliance Rep. Sharpwhisker.",
+            summary: "Required for Aetheric Anchor and Endless Summer legendary crafting at Tyrian Alliance Rep. Sharpwhisker.",
             steps: [
               { title: "Train Shipwreck Strand Mastery", desc: "Unlock the final vendor tier at Glimmering Arches." },
-              { title: "Purchase Concentrated Chromatic Sap", desc: "Exchange 500 Chromatic Sap, 250 Globs of Ectoplasm, and 300,000 Karma." }
+              { title: "Purchase Concentrated Chromatic Sap", desc: "Exchange 500 Chromatic Sap, 250 gold, and 300,000 Karma." }
             ]
           }
         ]
@@ -1273,7 +1273,7 @@
           },
           {
             tier: "Refined → Upgraded (Legendary Tier)",
-            cost: "500 Raw Enchanting Stones (2,500 Ducats) + 250 Ectos + 300,000 Karma",
+            cost: "500 Raw Enchanting Stones (2,500 Ducats) + 250 gold + 300,000 Karma",
             detail: "Produces 1 Patron of the Magical Arts Plaque at Huntmaster Arnorr (Untamed Crags [&BIoPAAA=]). Requires Starlit Weald Mastery."
           },
           {
@@ -1334,11 +1334,11 @@
           },
           {
             title: "Upgrade to Patron of the Magical Arts Plaque",
-            yield: "500 Raw Enchanting Stones + 250 Ectos + 300k Karma",
+            yield: "500 Raw Enchanting Stones + 250 gold + 300k Karma",
             wp: "[&BIoPAAA=]",
             summary: "Craft the upgraded legendary material at Huntmaster Arnorr in Untamed Crags.",
             steps: [
-              { title: "Unlock Starlit Weald Mastery", desc: "Speak to Huntmaster Arnorr ([&BIoPAAA=]) with 500 Raw Enchanting Stones, 250 Ectos, and 300k Karma." }
+              { title: "Unlock Starlit Weald Mastery", desc: "Speak to Huntmaster Arnorr ([&BIoPAAA=]) with 500 Raw Enchanting Stones, 250 gold, and 300k Karma." }
             ]
           }
         ]
@@ -2140,6 +2140,7 @@
         requirements: [
           { label: "Aether-Rich Sap (Map 1 • 12,500 Sap = 2,500 Chromatic Sap)", currencyId: "voe-shipwreck-strand", walletId: null, walletNames: ["Aether-Rich Sap"], itemNames: ["Chromatic Sap"], ratioToWallet: 5, matId: null, needed: 12500, dailyRate: 300, unit: "sap/day", sourceNote: "Source: GW2 Wiki — Banner of the Tenebral Ward requires 2,500 Chromatic Sap; 5:1 conversion = 12,500 Aether-Rich Sap, checked 27 Dec 2026. wiki.guildwars2.com/wiki/Wages_of_Stars | wiki.guildwars2.com/wiki/Chromatic_Sap" },
           { label: "Antiquated Ducats (Map 2 • 12,500 Ducats = 2,500 Raw Enchanting Stones)", currencyId: "voe-starlit-weald", walletId: null, walletNames: ["Antiquated Ducat", "Antiquated Ducats"], itemNames: ["Raw Enchanting Stone"], ratioToWallet: 5, matId: null, needed: 12500, dailyRate: 275, unit: "ducats/day", sourceNote: "Source: GW2 Wiki — Banner of the Tenebral Ward requires 2,500 Raw Enchanting Stones; 5:1 conversion = 12,500 Antiquated Ducats, checked 27 Dec 2026. wiki.guildwars2.com/wiki/Wages_of_Stars | wiki.guildwars2.com/wiki/Raw_Enchanting_Stone" },
+          { label: "Shadowstone Fragments (Map 3 • 500 for Banner of the Tenebral Ward)", currencyId: "voe-eternitys-garden", walletId: null, walletNames: ["Shadowstone Fragment", "Shadowstone Fragments"], itemNames: ["Shadowstone Fragment"], matId: null, needed: 500, dailyRate: 45, unit: "fragments/day", sourceNote: "Source: GW2 Wiki — Wages of Stars requires 500 Shadowstone Fragments for Banner of the Tenebral Ward, checked 27 Dec 2026. wiki.guildwars2.com/wiki/Wages_of_Stars | wiki.guildwars2.com/wiki/Shadowstone_Fragment" },
           { label: "Shadowstone Research Data (Map 4 • 500 for Adv. Crystal)", currencyId: "voe-leyspring-hollows", walletId: null, walletNames: ["Shadowstone Research Data"], itemNames: ["Shadowstone Research Data"], matId: null, needed: 500, dailyRate: 40, unit: "data/day" },
           { label: "Gift of Battle / WvW Badges of Honor (500 Badges)", currencyId: "instanced-currencies", walletId: 15, matId: null, needed: 500, dailyRate: 150, unit: "badges/day" },
           { label: "Spirit Shards (Bloodstone Shard + Mystic Clovers)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
@@ -2152,9 +2153,8 @@
         name: "VoE Legendary Ring: Endless Summer (Complete Untradable Breakdown)",
         recipeQuery: "Endless Summer",
         requirements: [
-          { label: "Aether-Rich Sap (Map 1 • 2,500 Sap = 500 Chromatic Sap)", currencyId: "voe-shipwreck-strand", walletId: null, walletNames: ["Aether-Rich Sap"], itemNames: ["Chromatic Sap"], ratioToWallet: 5, matId: null, needed: 2500, dailyRate: 300, unit: "sap/day" },
-          { label: "Antiquated Ducats (Map 2 • 2,500 Ducats = 500 Raw Enchanting Stones)", currencyId: "voe-starlit-weald", walletId: null, walletNames: ["Antiquated Ducat", "Antiquated Ducats"], itemNames: ["Raw Enchanting Stone"], ratioToWallet: 5, matId: null, needed: 2500, dailyRate: 275, unit: "ducats/day" },
-          { label: "Shadowstone Fragments (Map 3 • 500 for Shadowstone Orb)", currencyId: "voe-eternitys-garden", walletId: null, walletNames: ["Shadowstone Fragment"], itemNames: ["Shadowstone Fragment"], matId: null, needed: 500, dailyRate: 45, unit: "fragments/day" },
+          { label: "Aether-Rich Sap (Map 1 • 3,000 Sap equivalent = 500 Aether-Rich Sap + 500 Chromatic Sap)", currencyId: "voe-shipwreck-strand", walletId: null, walletNames: ["Aether-Rich Sap"], itemNames: ["Chromatic Sap"], ratioToWallet: 5, matId: null, needed: 3000, dailyRate: 300, unit: "sap/day", sourceNote: "Source: GW2 Wiki — Endless Summer's Gift of the Survivors and Gift of the People each require 500 raw + 500 refined currency, totaling 3,000 raw-equivalent, checked 27 Dec 2026. wiki.guildwars2.com/wiki/Endless_Summer | wiki.guildwars2.com/wiki/Gift_of_the_Survivors | wiki.guildwars2.com/wiki/Gift_of_the_People" },
+          { label: "Antiquated Ducats (Map 2 • 3,000 Ducats equivalent = 500 Antiquated Ducats + 500 Raw Enchanting Stones)", currencyId: "voe-starlit-weald", walletId: null, walletNames: ["Antiquated Ducat", "Antiquated Ducats"], itemNames: ["Raw Enchanting Stone"], ratioToWallet: 5, matId: null, needed: 3000, dailyRate: 275, unit: "ducats/day", sourceNote: "Source: GW2 Wiki — Endless Summer's Gift of the Survivors and Gift of the People each require 500 raw + 500 refined currency, totaling 3,000 raw-equivalent, checked 27 Dec 2026. wiki.guildwars2.com/wiki/Endless_Summer | wiki.guildwars2.com/wiki/Gift_of_the_Survivors | wiki.guildwars2.com/wiki/Gift_of_the_People" },
           { label: "Gift of Battle / WvW Badges of Honor (500 Badges)", currencyId: "instanced-currencies", walletId: 15, matId: null, needed: 500, dailyRate: 150, unit: "badges/day" },
           { label: "Spirit Shards (Bloodstone Shard + Mystic Clovers)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
           { label: "Obsidian Shards (Gift of Mastery / Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 481, dailyRate: 50, unit: "shards/day" },
@@ -2166,10 +2166,9 @@
         name: "VoE Legendary Spear/Staff: Aetheric Anchor & Stella Radians",
         recipeQuery: "Aetheric Anchor",
         requirements: [
-          { label: "Aether-Rich Sap (Map 1 • 2,500 Sap = 500 Chromatic Sap)", currencyId: "voe-shipwreck-strand", walletId: null, walletNames: ["Aether-Rich Sap"], itemNames: ["Chromatic Sap"], ratioToWallet: 5, matId: null, needed: 2500, dailyRate: 300, unit: "sap/day" },
-          { label: "Antiquated Ducats (Map 2 • 2,500 Ducats = 500 Raw Enchanting Stones)", currencyId: "voe-starlit-weald", walletId: null, walletNames: ["Antiquated Ducat", "Antiquated Ducats"], itemNames: ["Raw Enchanting Stone"], ratioToWallet: 5, matId: null, needed: 2500, dailyRate: 275, unit: "ducats/day" },
-          { label: "Shadowstone Fragments (Map 3 • 500 for Shadowstone Orb)", currencyId: "voe-eternitys-garden", walletId: null, walletNames: ["Shadowstone Fragment"], itemNames: ["Shadowstone Fragment"], matId: null, needed: 500, dailyRate: 45, unit: "fragments/day" },
-          { label: "Shadowstone Research Data (Map 4 • 500 for Adv. Crystal)", currencyId: "voe-leyspring-hollows", walletId: null, walletNames: ["Shadowstone Research Data"], itemNames: ["Shadowstone Research Data"], matId: null, needed: 500, dailyRate: 40, unit: "data/day" },
+          { label: "Aether-Rich Sap (Map 1 • 3,000 Sap equivalent = 500 Aether-Rich Sap + 500 Chromatic Sap)", currencyId: "voe-shipwreck-strand", walletId: null, walletNames: ["Aether-Rich Sap"], itemNames: ["Chromatic Sap"], ratioToWallet: 5, matId: null, needed: 3000, dailyRate: 300, unit: "sap/day", sourceNote: "Source: GW2 Wiki — Aetheric Anchor's Gift of the Survivors and Gift of the People each require 500 raw + 500 refined currency, totaling 3,000 raw-equivalent, checked 27 Dec 2026. wiki.guildwars2.com/wiki/Aetheric_Anchor | wiki.guildwars2.com/wiki/Gift_of_the_Survivors | wiki.guildwars2.com/wiki/Gift_of_the_People" },
+          { label: "Antiquated Ducats (Map 2 • 3,000 Ducats equivalent = 500 Antiquated Ducats + 500 Raw Enchanting Stones)", currencyId: "voe-starlit-weald", walletId: null, walletNames: ["Antiquated Ducat", "Antiquated Ducats"], itemNames: ["Raw Enchanting Stone"], ratioToWallet: 5, matId: null, needed: 3000, dailyRate: 275, unit: "ducats/day", sourceNote: "Source: GW2 Wiki — Aetheric Anchor's Gift of the Survivors and Gift of the People each require 500 raw + 500 refined currency, totaling 3,000 raw-equivalent, checked 27 Dec 2026. wiki.guildwars2.com/wiki/Aetheric_Anchor | wiki.guildwars2.com/wiki/Gift_of_the_Survivors | wiki.guildwars2.com/wiki/Gift_of_the_People" },
+          { label: "Shadowstone Fragments (Map 3 • 500 for Shadowstone Orb, Stella Radians)", currencyId: "voe-eternitys-garden", walletId: null, walletNames: ["Shadowstone Fragment"], itemNames: ["Shadowstone Fragment"], matId: null, needed: 500, dailyRate: 45, unit: "fragments/day" },
           { label: "Spirit Shards (Bloodstone Shard + Mystic Clovers)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
           { label: "Obsidian Shards (Gift of Mastery / Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 481, dailyRate: 50, unit: "shards/day" },
           { label: "Karma (7,600,000 for Aetheric Anchor + Stella Radians gifts)", currencyId: "karma", walletId: 2, matId: null, needed: 7600000, dailyRate: null, eventKarma: 378, unit: "karma", sourceNote: "Sources: GW2 Wiki — Aetheric Anchor (600,000) and Stella Radians (7,000,000), checked 27 Dec 2026. wiki.guildwars2.com/wiki/Aetheric_Anchor | wiki.guildwars2.com/wiki/Stella_Radians" }
