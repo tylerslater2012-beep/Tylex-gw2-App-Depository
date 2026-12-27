@@ -2434,11 +2434,6 @@ function postToShellWindow(targetWindow, payload) {
               (mergedNotes.length ? ("\n" + mergedNotes.join("\n")) : "Zero duplicate or near-identical cross-site builds remain in the active directory.");
             outEl.textContent = summaryReport;
           }
-          callAiOracle(
-            "data_audit",
-            "Audit these " + unique.length + " multi-site GW2 builds (GW2Mists, MetaBattle, Snow Crows, GuildJen, Hardstuck, Vallun) across Meta, Great, Good, and Experimental tiers to verify there are no overlapping duplicate archetypes and highlight any missing class/mode gaps.",
-            "metaDedupOutput"
-          );
         }
       }
 
@@ -2589,68 +2584,263 @@ function postToShellWindow(targetWindow, payload) {
         }
       } catch (eBc) {}
 
-      function callAiOracle(modeType, userPrompt, targetOutputId) {
+      function aiModeLabel() {
+        try {
+          if (typeof META_MODE_LABEL !== "undefined" && META_MODE_LABEL[state.mode]) return META_MODE_LABEL[state.mode];
+        } catch (eMode) {}
+        return state.mode;
+      }
+
+      function aiIdList(primary, fallback) {
+        var src = Array.isArray(primary) ? primary : (Array.isArray(fallback) ? fallback : []);
+        var out = [];
+        for (var i = 0; i < src.length; i++) {
+          var n = Number(src[i]);
+          if (isFinite(n) && n > 0 && n === Math.floor(n) && out.indexOf(n) === -1) out.push(n);
+        }
+        return out;
+      }
+
+      function aiCollectIds(b) {
+        var o = (b && typeof b === "object") ? b : {};
+        var skillIds = aiIdList(o.skillIds, o.skills);
+        var traitIds = aiIdList(o.traitIds, o.traits);
+        var specializationIds = aiIdList(o.specializationIds, o.specializations);
+        var itemIds = aiIdList(o.itemIds, o.items);
+        return {
+          skillIds: skillIds,
+          traitIds: traitIds,
+          specializationIds: specializationIds,
+          itemIds: itemIds,
+          total: skillIds.length + traitIds.length + specializationIds.length + itemIds.length
+        };
+      }
+
+      function aiTextList(v) {
+        var out = [];
+        if (!Array.isArray(v)) return out;
+        for (var i = 0; i < v.length; i++) {
+          if (typeof v[i] === "string" && v[i].trim()) out.push(v[i].trim());
+        }
+        return out;
+      }
+
+      function aiEntityName(v) {
+        if (v && typeof v === "object") return String(v.name || v.title || v.id || "").trim();
+        return String(v === 0 || v ? v : "").trim();
+      }
+
+      function aiWikiCitation(c) {
+        var title = c && c.title ? String(c.title).trim() : "";
+        var url = c && c.url ? String(c.url).trim() : "";
+        if (url) {
+          try {
+            var u = new URL(url);
+            if (u.protocol === "https:" && u.hostname === "wiki.guildwars2.com") {
+              var label = title || u.pathname.replace(/^\/wiki\//, "").replace(/_/g, " ");
+              return "- " + label + " \u2014 " + u.toString();
+            }
+          } catch (eUrl) {}
+        }
+        return title ? "- " + title : "";
+      }
+
+      function formatAiAnswer(res) {
+        var answer = res && res.answer ? String(res.answer).trim() : "";
+        if (!answer) return "";
+        var lines = [answer];
+        var cites = Array.isArray(res && res.citations) ? res.citations : [];
+        var citeLines = [];
+        for (var i = 0; i < cites.length && citeLines.length < 5; i++) {
+          var line = aiWikiCitation(cites[i]);
+          if (line) citeLines.push(line);
+        }
+        if (citeLines.length) {
+          lines.push("", "Wiki sources:");
+          for (var j = 0; j < citeLines.length; j++) lines.push(citeLines[j]);
+        }
+        if (res && res.confidence) lines.push("", "Confidence: " + String(res.confidence) + (res.cached ? " (cached)" : ""));
+        return lines.join("\n");
+      }
+
+      function formatAiBuild(res) {
+        var b = (res && res.build && typeof res.build === "object") ? res.build : null;
+        if (!b) return "";
+        var lines = [];
+        lines.push("AI BUILD \u2014 " + String(b.title || "Untitled"));
+        lines.push("Profession: " + String(b.profession || "\u2014") + " | Mode: " + String(b.mode || "\u2014"));
+        var specs = Array.isArray(b.specializations) ? b.specializations : [];
+        if (specs.length) {
+          lines.push("", "Specializations:");
+          for (var i = 0; i < specs.length; i++) {
+            var sp = specs[i] || {};
+            var traits = Array.isArray(sp.traits) ? sp.traits.map(aiEntityName).filter(function (x) { return x; }) : [];
+            lines.push("- " + (aiEntityName(sp) || "Specialization") + (traits.length ? ": " + traits.join(", ") : ""));
+          }
+        }
+        var skills = Array.isArray(b.skills) ? b.skills : [];
+        if (skills.length) {
+          var skillNames = skills.map(aiEntityName).filter(function (x) { return x; });
+          if (skillNames.length) lines.push("", "Skills: " + skillNames.join(", "));
+        }
+        var weapons = aiTextList(b.weapons);
+        if (weapons.length) lines.push("Weapons: " + weapons.join(", "));
+        if (res.summary) lines.push("", String(res.summary));
+        var playstyle = aiTextList(res.playstyle);
+        if (playstyle.length) {
+          lines.push("", "Playstyle:");
+          for (var p = 0; p < playstyle.length; p++) lines.push("- " + playstyle[p]);
+        }
+        var weaknesses = aiTextList(res.weaknesses);
+        if (weaknesses.length) {
+          lines.push("", "Weaknesses:");
+          for (var w = 0; w < weaknesses.length; w++) lines.push("- " + weaknesses[w]);
+        }
+        var check;
+        if (res.verified === true) check = "every skill, specialization and trait ID was validated against the ArenaNet API.";
+        else if (Number(res.droppedInvalidIds) > 0) check = Number(res.droppedInvalidIds) + " invalid ID(s) were dropped by the proxy.";
+        else check = "the proxy did not report validation status.";
+        lines.push("", "ID check: " + check);
+        return lines.join("\n");
+      }
+
+      function formatAiReview(res) {
+        if (!res) return "";
+        var lines = [];
+        if (res.summary) lines.push(String(res.summary));
+        if (res.modeFit) lines.push("", "Mode fit: " + String(res.modeFit));
+        var groups = [["Strengths", res.strengths], ["Problems", res.problems], ["Synergies", res.synergies], ["Tips", res.tips]];
+        for (var i = 0; i < groups.length; i++) {
+          var items = aiTextList(groups[i][1]);
+          if (!items.length) continue;
+          lines.push("", groups[i][0] + ":");
+          for (var j = 0; j < items.length; j++) lines.push("- " + items[j]);
+        }
+        var swaps = Array.isArray(res.swaps) ? res.swaps : [];
+        if (swaps.length) {
+          lines.push("", "Suggested swaps:");
+          for (var k = 0; k < swaps.length && k < 8; k++) {
+            var s = swaps[k] || {};
+            var removeName = aiEntityName(s.removeName || s.removeId);
+            var addName = aiEntityName(s.addName || s.addId);
+            if (!removeName && !addName) continue;
+            lines.push("- " + (removeName || "?") + " \u2192 " + (addName || "?") + (s.reason ? " \u2014 " + String(s.reason) : ""));
+          }
+        }
+        var ex = Array.isArray(res.explanations) ? res.explanations : [];
+        if (ex.length) {
+          lines.push("", "Why each piece is there:");
+          for (var m = 0; m < ex.length && m < 20; m++) {
+            var e = ex[m] || {};
+            if (!e.why) continue;
+            lines.push("- " + (aiEntityName(e.name || e.id) || "?") + ": " + String(e.why));
+          }
+        }
+        if (res.verified === false && Array.isArray(res.unresolvedIds) && res.unresolvedIds.length) {
+          lines.push("", "Note: " + res.unresolvedIds.length + " ID(s) could not be resolved against the ArenaNet API.");
+        }
+        return lines.join("\n");
+      }
+
+      function aiProxyCall(action, payload) {
+        if (!state.proxyUrl) {
+          return Promise.reject(new Error("No Module 1 /exec URL is configured. Open 'AI Bridge & Mesh [ADMIN]' and save the Apps Script /exec URL."));
+        }
+        var body;
+        try {
+          body = JSON.stringify({ action: action, payload: payload || {} });
+        } catch (eBody) {
+          return Promise.reject(new Error("Could not encode the AI request."));
+        }
+        return safeFetch(state.proxyUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: body
+        }, 28000).then(function (r) {
+          if (!r.ok) throw new Error("AI proxy returned HTTP " + r.status + ".");
+          return r.json();
+        }).then(function (res) {
+          if (!res || typeof res !== "object") throw new Error("AI proxy returned an unreadable response.");
+          if (res.ok === false) throw new Error(String(res.error || "AI proxy rejected the request."));
+          return res;
+        }).catch(function (err) {
+          if (err && err.name === "AbortError") throw new Error("AI request timed out after 28 seconds.");
+          throw (err instanceof Error) ? err : new Error(String(err || "AI request failed."));
+        });
+      }
+
+      function callAiOracle(modeType, userPrompt, targetOutputId, buildOverride) {
         var outEl = $(targetOutputId || "aiOracleOutput");
         if (!outEl) return;
         outEl.style.display = "block";
-        var ed = state.ed;
-        ensureDetailedBuild(ed);
+        var ed = buildOverride || state.ed;
+        if (!buildOverride && typeof ensureDetailedBuild === "function") ensureDetailedBuild(ed);
 
-        var constraints = [];
-        if ($("chkPug") && $("chkPug").checked) constraints.push("PUG Reality (Self-Sufficient Boons)");
-        if ($("chkLi") && $("chkLi").checked) constraints.push("Low-Intensity / APM Cap");
-        if ($("chkCondi") && $("chkCondi").checked) constraints.push("Heavy Condi / Strip Env");
-        if ($("chkBudget") && $("chkBudget").checked) constraints.push("Owned Armory / Budget Cap");
-
-        var localAnalysis =
-          "TACTICAL ENGINE BRIEF (" + ed.profession + " • " + ed.spec + " | Mode: " + state.mode.toUpperCase() + "):\n" +
-          "• Active Sheet: " + ed.title + " | Gear: " + ed.gear + "\n" +
-          "• Weapon Set 1: " + ed.weaponSet1.weapons + " (" + ed.weaponSet1.sigil1 + " / " + ed.weaponSet1.sigil2 + ")\n" +
-          "• Weapon Set 2: " + ed.weaponSet2.weapons + " (" + ed.weaponSet2.sigil1 + " / " + ed.weaponSet2.sigil2 + ")\n" +
-          "• Active Constraints: " + (constraints.length ? constraints.join(", ") : "Standard Competitive") + "\n" +
-          "• Mode-Split Reminder: Hard-CC skills deal 0.01 strike coefficient in WvW/sPvP; WvW Celestial removes Concentration/Expertise.";
-
-        outEl.textContent = localAnalysis + "\n\nQuerying Module 1 AI Brain...";
-
-        var payload = {
-          mode: modeType,
-          gameMode: state.mode,
-          profession: ed.profession,
-          spec: ed.spec,
-          build: ed,
-          constraints: constraints,
-          prompt: userPrompt,
-          apiBuildId: state.apiBuildId
-        };
-
-        try {
-          if (window.parent && window.parent !== window) {
-            postToShellWindow(window.parent, { type: "TYLEX_AI_REQUEST", payload: payload });
-          }
-        } catch (eRel) {}
-
-        if (state.proxyUrl) {
-          safeFetch(state.proxyUrl, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          }, 15000)
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
-              var reply = (res && (res.reply || res.answer || res.text || res.output)) || "";
-              if (reply) {
-                outEl.textContent = reply;
-                toast("AI Oracle response received.");
-              } else {
-                outEl.textContent = localAnalysis + "\n\n[Bridge Pinged — Received empty payload from proxy.]";
-              }
-            })
-            .catch(function () {
-              outEl.textContent = localAnalysis + "\n\n[Local Tactical Engine Active — Connect Module 1 /exec URL in Builder Admin for live LLM text.]";
-            });
-        } else {
-          outEl.textContent = localAnalysis + "\n\n[Tip: Open 'Builder' in the footer to paste your Module 1 /exec URL if not inside the Depository shell.]";
+        var localAnalysis = "";
+        if (!buildOverride) {
+          var constraints = [];
+          if ($("chkPug") && $("chkPug").checked) constraints.push("PUG Reality (Self-Sufficient Boons)");
+          if ($("chkLi") && $("chkLi").checked) constraints.push("Low-Intensity / APM Cap");
+          if ($("chkCondi") && $("chkCondi").checked) constraints.push("Heavy Condi / Strip Env");
+          if ($("chkBudget") && $("chkBudget").checked) constraints.push("Owned Armory / Budget Cap");
+          localAnalysis =
+            "Current sheet (local data, not AI):\n" +
+            "\u2022 " + ed.profession + " \u2022 " + ed.spec + " | Mode: " + String(state.mode).toUpperCase() + "\n" +
+            "\u2022 Title: " + ed.title + " | Gear: " + ed.gear + "\n" +
+            "\u2022 Weapon Set 1: " + ed.weaponSet1.weapons + " (" + ed.weaponSet1.sigil1 + " / " + ed.weaponSet1.sigil2 + ")\n" +
+            "\u2022 Weapon Set 2: " + ed.weaponSet2.weapons + " (" + ed.weaponSet2.sigil1 + " / " + ed.weaponSet2.sigil2 + ")\n" +
+            "\u2022 Constraints: " + (constraints.length ? constraints.join(", ") : "Standard Competitive");
         }
+
+        var action;
+        var payload;
+        if (modeType === "qa") {
+          action = "help_search";
+          payload = { question: userPrompt, module: "Builds Generator - The Mists Bible" };
+        } else if (modeType === "audit") {
+          var ids = aiCollectIds(ed);
+          if (!ids.total) {
+            outEl.textContent = "AI audit unavailable for this build: it has no ArenaNet skill, trait, specialization or item IDs, and the audit endpoint only reviews ID-backed builds. Generate a build with the AI first, then run the audit again.";
+            return;
+          }
+          action = "audit_build";
+          payload = {
+            build: {
+              title: ed.title,
+              profession: ed.profession,
+              mode: aiModeLabel(),
+              notes: ed.summary || "",
+              skillIds: ids.skillIds,
+              traitIds: ids.traitIds,
+              specializationIds: ids.specializationIds,
+              itemIds: ids.itemIds
+            }
+          };
+        } else if (modeType === "build_gen") {
+          action = "generate_build";
+          payload = { prompt: userPrompt, profession: ed.profession, mode: aiModeLabel() };
+        } else {
+          outEl.textContent = "This request needs a general analysis endpoint that Module 1 does not expose yet. Available AI actions are build generation, build audit or explanation for ID-backed builds, and wiki-grounded Q&A.";
+          return;
+        }
+
+        state.aiSeq = (state.aiSeq || 0) + 1;
+        var seq = state.aiSeq;
+        outEl.textContent = "Contacting Module 1 AI Brain (" + action + ")...";
+
+        aiProxyCall(action, payload).then(function (res) {
+          if (seq !== state.aiSeq) return;
+          var text = "";
+          if (action === "help_search") text = formatAiAnswer(res);
+          else if (action === "generate_build") text = formatAiBuild(res);
+          else text = formatAiReview(res);
+          outEl.textContent = text || "The AI returned an empty result for this request.";
+          if (text) toast("AI response received.");
+        }).catch(function (err) {
+          if (seq !== state.aiSeq) return;
+          var msg = (err && err.message) ? err.message : "Unknown AI error.";
+          outEl.textContent = "AI request failed: " + msg + (localAnalysis ? "\n\n" + localAnalysis : "");
+        });
       }
 
       function syncApis(notify) {
@@ -3872,9 +4062,10 @@ function postToShellWindow(targetWindow, payload) {
         modal.classList.add("open");
 
         callAiOracle(
-          "data_audit",
+          "audit",
           "Audit this GW2 build (" + b.title + " | " + b.profession + " " + b.spec + " | Gear: " + b.gear + " | Weapons: " + b.weapons + " | Sigils: " + b.sigils + " | Relic: " + b.relic + ") for " + state.mode.toUpperCase() + " and list 3 specific trait/gear improvements and why.",
-          "modalLiveAiOutput"
+          "modalLiveAiOutput",
+          b
         );
       }
 
@@ -4150,11 +4341,11 @@ function postToShellWindow(targetWindow, payload) {
           var userVibe = ($("aiPromptInput") && $("aiPromptInput").value.trim()) || "";
           synthesizeThreeOptions(userVibe);
           if (userVibe) {
-            callAiOracle("build_gen", "Create 3 distinct, super-synergistic GW2 builds tailored to this player mood & request: " + userVibe, "aiOracleOutput");
+            callAiOracle("build_gen", "Create one super-synergistic GW2 build tailored to this player mood and request: " + userVibe, "aiOracleOutput");
           }
         } else if (act === "ai-ask-oracle") {
           var q = ($("aiPromptInput") && $("aiPromptInput").value.trim()) || "Optimize this setup for competitive performance.";
-          callAiOracle("build_gen", q, "aiOracleOutput");
+          callAiOracle("qa", q, "aiOracleOutput");
         } else if (act === "audit-build-popup") {
           var src = btn.getAttribute("data-source");
           var targetB = null;
@@ -4378,7 +4569,7 @@ function postToShellWindow(targetWindow, payload) {
         } else if (act === "sync-tp-prices") {
           syncTpPrices();
         } else if (act === "ai-track-watchdog") {
-          callAiOracle("data_audit", "Evaluate the highest gold-per-hour WvW Reward Track right now considering Mystic Clovers, Gift of Battle, and Visions of Eternity chests.", "trackYieldOutput");
+          callAiOracle("qa", "Evaluate the highest gold-per-hour WvW Reward Track right now considering Mystic Clovers, Gift of Battle, and Visions of Eternity chests.", "trackYieldOutput");
         } else if (act === "filter-op") {
           state.opFilter = btn.getAttribute("data-opfilter");
           renderOpLab();
@@ -4386,7 +4577,7 @@ function postToShellWindow(targetWindow, payload) {
           inventNewOpBuild();
         } else if (act === "ai-op-proof") {
           var opQ = ($("opAiQueryInput") && $("opAiQueryInput").value.trim()) || "Analyze the strongest current WvW roaming mechanic interaction with a 4-step proof.";
-          callAiOracle("build_gen", "Provide a 4-Step Broken Mechanic Proof (1. Engine Loop, 2. Mode-Split Check, 3. Survival Floor, 4. Hard Counters & Nerf Risk) for: " + opQ, "opAiProofOutput");
+          callAiOracle("qa", opQ, "opAiProofOutput");
         } else if (act === "load-op" || act === "pin-op") {
           var oid = btn.getAttribute("data-id");
           var foundOp = null;
