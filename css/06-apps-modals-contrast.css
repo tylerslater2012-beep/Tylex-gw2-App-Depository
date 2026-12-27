@@ -149,11 +149,11 @@
       background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(8, 12, 20, 0.35) 100%),
         linear-gradient(135deg, rgba(34, 46, 68, 0.92) 0%, rgba(22, 32, 51, 0.96) 100%);
-      color: #fffbeb;
-      border-color: rgba(245, 215, 110, 0.34);
+      color: #f0fdf4;
+      border-color: rgba(134, 239, 172, 0.55);
       border-top-color: rgba(255, 255, 255, 0.28);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36), 0 0 10px rgba(251, 191, 36, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36), 0 0 14px rgba(74, 222, 128, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
       position: relative;
       overflow: hidden;
       transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
@@ -168,9 +168,9 @@
       pointer-events: none;
     }
     .nav-btn:hover {
-      border-color: #fde047;
-      color: #fffbeb;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 12px rgba(251, 191, 36, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      border-color: #86efac;
+      color: #f0fdf4;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 16px rgba(74, 222, 128, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.3);
       transform: translateY(-1px);
       filter: brightness(1.05);
     }
