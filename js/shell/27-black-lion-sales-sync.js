@@ -123,11 +123,18 @@
           .catch(function () { return null; });
       }
 
-      /* Fast parallel Wiki calls (7s timeout each, no heavy search crawl) */
-      var smwGemQuery = "[[Has vendor::Gem Store]][[Has availability::Current]][[Has discounted gem cost::+]]|?Has gem cost|?Has discounted gem cost|?Has notes|?Has canonical name|?Has game id|limit=250";
+      /* Fast parallel Wiki calls (7s timeout each, no heavy search crawl)
+         The wiki marks a live Gem Store markdown with [[Is discounted::Y]] on the
+         Gem Store/data subobjects, and the marked-down price is what it stores in
+         Has item cost. "Has gem cost" and "Has discounted gem cost" do not exist as
+         wiki properties, so the old conditions matched nothing and this page always
+         reported zero sales. Has vendor =Gem Store only covers on-sale items; the
+         unavailable and historical rows are filed under Gem Store/unavailable etc. */
+      var smwPrintouts = "|?Sells item|?Has item cost";
+      var smwGemQuery = "[[Has vendor::Gem Store]][[Is discounted::Y]]" + smwPrintouts + "|limit=250";
       var pSmwGem = safeWikiCall("action=ask&query=" + encodeURIComponent(smwGemQuery), 7000);
 
-      var smwBlQuery = "[[Has vendor::Black Lion Trading Company||Black Lion Chest||Black Lion Statuette Vendor]][[Has availability::Current]][[Has discounted gem cost::+]]|?Has gem cost|?Has discounted gem cost|?Has notes|?Has canonical name|?Has game id|limit=250";
+      var smwBlQuery = "[[Has vendor::Black Lion Trading Company||Black Lion Chest||Black Lion Statuette Vendor]][[Is discounted::Y]]" + smwPrintouts + "|limit=250";
       var pSmwBl = safeWikiCall("action=ask&query=" + encodeURIComponent(smwBlQuery), 7000);
 
       var pGemStorePage = safeWikiCall("action=parse&page=" + encodeURIComponent("Gem_Store") + "&prop=text&formatversion=2", 7500);
@@ -165,26 +172,38 @@
             var entry = smwResults[resKey];
             if (!entry || !entry.printouts) return;
             var po = entry.printouts;
-            var regArr = Array.isArray(po["Has gem cost"]) ? po["Has gem cost"] : [];
-            var discArr = Array.isArray(po["Has discounted gem cost"]) ? po["Has discounted gem cost"] : [];
-            var notesArr = Array.isArray(po["Has notes"]) ? po["Has notes"] : [];
-            var noteStr = notesArr.map(function (n) {
-              return (n && typeof n === "object") ? (n.fulltext || n.raw || "") : String(n || "");
-            }).filter(Boolean).join(" • ");
+            var soldArr = Array.isArray(po["Sells item"]) ? po["Sells item"] : [];
+            var costArr = Array.isArray(po["Has item cost"]) ? po["Has item cost"] : [];
 
-            var regCost = regArr.length ? Number(regArr[0]) : 0;
-            var discCost = discArr.length ? Number(discArr[0]) : 0;
+            /* Has item cost is an SMW record shaped
+               { "Has item value": { item: ["400"] }, "Has item currency": { item: ["Gem"] } }.
+               While a markdown is running this value is the marked-down price, so it is
+               used as the sale price. The wiki does not publish the regular price or an
+               end date for the current markdown, so both stay empty here instead of
+               being estimated. */
+            function smwRecordField(record, key) {
+              if (!record || typeof record !== "object") return "";
+              var field = record[key];
+              if (field === undefined || field === null) return "";
+              var raw = field && typeof field === "object" && field.item !== undefined ? field.item : field;
+              if (Array.isArray(raw)) raw = raw[0];
+              return raw === undefined || raw === null ? "" : String(raw).trim();
+            }
+
+            var discCost = Number(smwRecordField(costArr[0], "Has item value").replace(/[^0-9.]/g, ""));
             if (!Number.isFinite(discCost) || 0 >= discCost) return;
-            if (regCost > 0 && discCost >= regCost) return;
+            var costCurrency = smwRecordField(costArr[0], "Has item currency").toLowerCase();
+            if (costCurrency && costCurrency !== "gem") return;
+            var regCost = 0;
+            var noteStr = "";
 
             var dtInfo = extractSaleDatesFromText(noteStr);
             if ((dtInfo.datesFound.length >= 1 || Number.isFinite(dtInfo.endMs)) && !isSaleWindowCurrentOrUpcoming(dtInfo.startMs, dtInfo.endMs, NaN)) return;
 
-            var itemName = (Array.isArray(po["Has canonical name"]) && po["Has canonical name"][0])
-              ? String(po["Has canonical name"][0]).trim()
-              : String(entry.fulltext || resKey).replace(/#.*$/, "").trim();
-            var gid = (Array.isArray(po["Has game id"]) && Number(po["Has game id"][0]) > 0) ? Number(po["Has game id"][0]) : 0;
-            if (gid > 0 && itemIdsToPrice.indexOf(gid) === -1) itemIdsToPrice.push(gid);
+            var sold = soldArr[0] && typeof soldArr[0] === "object" ? soldArr[0] : null;
+            var itemName = sold && sold.fulltext ? String(sold.fulltext).trim() : "";
+            if (!itemName) itemName = String(entry.fulltext || resKey).replace(/#.*$/, "").trim();
+            var soldUrl = sold && sold.fullurl ? String(sold.fullurl) : "";
 
             var pctOff = (regCost > 0 && discCost > 0 && regCost > discCost)
               ? Math.round(((regCost - discCost) / regCost) * 100)
@@ -204,7 +223,7 @@
               id: "bl-smw-" + srcLabel.slice(0, 4) + "-" + idx + "-" + itemName.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 28),
               name: itemName,
               saleType: sType,
-              itemId: gid,
+              itemId: 0,
               gemCost: regCost > 0 ? regCost : 0,
               discountedGemCost: discCost > 0 ? discCost : 0,
               discount: discLabel,
@@ -216,7 +235,7 @@
               notes: detailParts.join(" • "),
               source: srcLabel,
               storeUrl: sType === "site" ? "https://buy.guildwars2.com/" : "",
-              wikiUrl: sanitizeWikiHref(entry.fullurl) || buildWikiPageUrl(itemName)
+              wikiUrl: sanitizeWikiHref(soldUrl) || buildWikiPageUrl(itemName)
             });
           });
         } catch (e) {}
