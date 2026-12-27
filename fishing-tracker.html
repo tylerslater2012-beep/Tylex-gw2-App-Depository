@@ -737,7 +737,7 @@
       </button>
       <button type="button" id="tabBtnRoutes" class="primary-tab-btn" role="tab">
         <span>2. Profitable Routes &amp; Interactive Map</span>
-        <span class="badge badge-emerald">9 Routes &bull; Live TP</span>
+        <span class="badge badge-emerald">9 Routes &bull; Published GPH</span>
       </button>
       <button type="button" id="tabBtnDaily" class="primary-tab-btn" role="tab">
         <span id="tabDailyLabel">3. Daily Catch</span>
@@ -955,11 +955,11 @@
       <div class="tactical-map-panel" id="tacticalMapPanel">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;margin-bottom:0.75rem;">
           <div>
-            <div class="panel-title" style="font-size:1rem;">Fishing Route Map &mdash; Live Atlas &amp; Tactical Chart (Drag to Pan)</div>
-            <div style="font-size:0.77rem;color:var(--text-muted);">Select any of the 9 routes below. Live Atlas shows the official map snippet; Tactical Chart enables numbered fishing hole nodes.</div>
+            <div class="panel-title" style="font-size:1rem;">Fishing Route Map &mdash; Published Areas &amp; Documented Spawn Points (Drag to Pan)</div>
+            <div style="font-size:0.77rem;color:var(--text-muted);">Nine distinct published map routes, using the best-performing bait variant for each, ranked by sell-order gold/hour. The live atlas crops to each route area; the chart plots the same documented coordinates.</div>
           </div>
           <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
-            <button type="button" id="btnCopySelectedRouteWp" class="wp-btn">[&amp;BE8KAAA=]</button>
+            <button type="button" id="btnCopySelectedRouteWp" class="wp-btn">[&amp;BFALAAA=]</button>
             <button type="button" id="btnCopyAllRouteWps" class="btn btn-ghost btn-sm">Copy Route WPs</button>
             <button type="button" id="btnFocusSelectedRouteQueue" class="btn btn-emerald btn-sm">Filter Queue to This Region</button>
             <button type="button" id="btnToggleLiveTyriaMap" class="btn btn-ghost btn-sm">Live Map: ON</button>
@@ -971,8 +971,8 @@
         <div class="tactical-workspace">
           <div class="map-canvas-shell" id="mapCanvasShell">
             <div class="map-hud-top">
-              <span class="map-hud-badge" id="mapHudTitle">Domain of Kourna &mdash; Eastern Front Coastal Loop</span>
-              <span class="map-hud-badge" id="mapHudSub" style="color:var(--gold-bright);">Scorpion Bait &bull; Day Peak</span>
+              <span class="map-hud-badge" id="mapHudTitle">Domain of Kourna &mdash; Daytime Route</span>
+              <span class="map-hud-badge" id="mapHudSub" style="color:var(--gold-bright);">Scorpion &bull; Day &bull; 875 FP &bull; 27 documented spawn points</span>
             </div>
             <div class="map-tile-stage" id="mapTileStage"><div class="map-tile-plane" id="mapTilePlane"><canvas id="mapSnippetCanvas" class="map-snippet-canvas" width="800" height="440"></canvas></div></div>
             <svg id="tacticalMapSvg" class="map-svg-overlay" width="100%" height="100%" viewBox="0 0 800 440" preserveAspectRatio="none"></svg>
@@ -984,21 +984,17 @@
           </div>
           <div class="node-inspector-card" id="nodeInspectorCard"></div>
         </div>
+        <div id="routeDataSourceNote" style="font-size:0.73rem;line-height:1.5;color:var(--text-muted);margin-top:0.65rem;"></div>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;margin-bottom:0.8rem;">
         <div>
-          <h2 style="font-size:1.05rem;font-weight:800;color:var(--gold);">Most Profitable Fishing Routes &amp; Avid Collection Synergy (9 Routes)</h2>
-          <p style="font-size:0.78rem;color:var(--text-muted);">Dynamically ranked by live Trading Post Gold/Hour, active day/night phase, and your missing Standard/Avid fish.</p>
+          <h2 style="font-size:1.05rem;font-weight:800;color:var(--gold);">Top Published Fishing Routes &amp; Avid Collection Synergy (9 Routes)</h2>
+          <p style="font-size:0.78rem;color:var(--text-muted);">Ranked by Fast Farming published sell-order gold/hour, audited 27 Dec 2026. One best-performing bait variant is used per distinct map and time window. Measured account sessions are shown separately.</p>
         </div>
         <div class="badges-row">
-          <select id="routeCostPresetSelect" class="styled-select">
-            <option value="FULL_GEAR" selected>Cost: Redfish Sushi + Bait/Jerky</option>
-            <option value="BUDGET_GEAR">Cost: Budget Food + Basic Bait</option>
-            <option value="GROSS_ZERO">Cost: Raw Gross Yield (0 Cost)</option>
-          </select>
           <select id="routesSortSelect" class="styled-select">
-            <option value="GPH_DESC" selected>Sort: Highest Live Gold/Hour</option>
+            <option value="GPH_DESC" selected>Sort: Highest Published Gold/Hour</option>
             <option value="PEAK_FIRST">Sort: Active Peak Window First</option>
             <option value="SYNERGY_DESC">Sort: Best Avid Collection Synergy</option>
           </select>
@@ -1727,158 +1723,253 @@
     */
     const TP_ITEM_IDS = [96347, 95673, 97075, 97771, 99955];
 
-    /* 9 Profitable Farming Routes with Interactive SVG Maps */
+    /* Nine distinct published fishing routes. Source audit: Fast Farming Community list and route details, 27 Dec 2026. */
+    const ROUTE_DATA_AUDIT_DATE = '27 Dec 2026';
     const PROFITABLE_ROUTES_DATA = [
       {
-        id: 'kourna', name: 'Eastern Front Coastal Loop', mapName: 'Crystal Desert', zoneLabel: 'Domain of Kourna', waypoint: '[&BE8KAAA=]', bait: 'Scorpion', holeType: 'Desert Fish (Coastal)', timeWindow: 'Day', cycleType: 'tyria', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
-        steps: ['Waypoint to Allied Encampment [&BE8KAAA=] and spawn Skiff.', 'Equip Scorpion bait and Redfish Sushi (+150 FP).', 'Sweep the 4 eastern Desert Fish holes clockwise for Bone-Plated Sturgeon & Vundu.', 'Restock Scorpion bait at the Allied Encampment Fishmonger.'],
+        id: "domain-of-kourna-daytime-scorpion",
+        name: "Daytime Route",
+        sourceKey: "domain-of-kourna-daytime-scorpion",
+        sourceName: "Domain of Kourna (Daytime)",
+        mapName: "Crystal Desert",
+        zoneLabel: "Domain of Kourna",
+        waypoint: "[&BFALAAA=]",
+        bait: "Scorpion",
+        fishingPower: 875,
+        holeType: "Desert Fish",
+        timeWindow: "Day",
+        cycleType: "tyria",
+        durationMin: 12,
+        publishedGphCopper: 488958.76794068026,
+        nodeCountNote: "Fast Farming's route detail counts 10 Desert Fish nodes for this route.",
+        areaBasis: "Route area derived from the Fast Farming route map and georeferenced to the official GW2 atlas.",
         mapConfig: {
-          themeBg: '#1a140d', waterColor: '#102a3a',
-          landPaths: ['M 0,0 L 420,0 L 380,140 L 310,250 L 350,360 L 280,440 L 0,440 Z'],
-          landmarks: [{ x: 185, y: 110, label: 'Allied Encampment' }, { x: 165, y: 310, label: 'Gandara Outskirts' }],
-          loopPoints: [[445, 70], [505, 145], [540, 235], [470, 325], [390, 375], [355, 275], [445, 70]],
-          nodes: [
-            { id: 'k_wp1', type: 'wp', code: '[&BE8KAAA=]', x: 350, y: 65, title: 'Allied Encampment WP', hole: 'Skiff Spawn', targetFish: 'Spawn Skiff east of WP', bait: 'Scorpion', time: 'Day' },
-            { id: 'k_fm1', type: 'fm', code: '[&BE8KAAA=]', x: 305, y: 115, title: 'Kourna Fishmonger', hole: 'Bait & Ambergris Vendor', targetFish: 'Stock Scorpion Bait & Mackerel', bait: 'Vendor', time: 'Always' },
-            { id: 'k_h1', type: 'hole', num: 1, x: 445, y: 70, title: 'Hole #1: North Reef Shelf', hole: 'Desert Fish', targetFish: 'Bone-Plated Sturgeon, Vundu', bait: 'Scorpion', time: 'Day' },
-            { id: 'k_h2', type: 'hole', num: 2, x: 505, y: 145, title: 'Hole #2: Eastern Watch Channel', hole: 'Desert Fish', targetFish: 'Desert Perch, Scorpionfish', bait: 'Scorpion', time: 'Day' },
-            { id: 'k_h3', type: 'hole', num: 3, x: 540, y: 235, title: 'Hole #3: Sunken Docks', hole: 'Desert Fish', targetFish: 'Bone-Plated Sturgeon, Duskfin Grouper', bait: 'Scorpion', time: 'Day / Dawn' },
-            { id: 'k_h4', type: 'hole', num: 4, x: 470, y: 325, title: 'Hole #4: South Shoal Turn', hole: 'Desert Fish', targetFish: 'Vundu, Camel Spider Crab', bait: 'Scorpion', time: 'Day / Night' }
-          ]
+          themeBg: "#1a140d",
+          waterColor: "#102a3a",
+          areaBounds: [65389.1, 62355.5, 66315.0, 63262.6],
+          holes: [[66279.2,63242.4],[66180.6,63134.7],[66089,63122.6],[66120.9,63230.5],[66100.1,62935.4],[66044.6,62879.3],[66098.8,62797.9],[66086.8,62725.2],[65885.3,62815],[65816,62841.7],[65738.5,62938],[65639.3,62945.8],[65639.3,62868.5],[65566.7,62814.2],[65497.3,62842.5],[65557.4,62912.1],[65639.1,62755.8],[65565.9,62702.5],[65638.5,62640.3],[65618.8,62587.2],[65564.7,62566.4],[65488.8,62535.5],[65440.5,62497.6],[65481.5,62427.8],[65490.3,62378.3],[65691.1,62614.1],[65753.1,62622.7]]
         }
       },
       {
-        id: 'kaineng', name: 'Inner Canals & Docks Night Loop', mapName: 'New Kaineng City', zoneLabel: 'New Kaineng City', waypoint: '[&BBkNAAA=]', bait: 'Mackerel / Glow Worm', holeType: 'Channel & Deep Water Fish', timeWindow: 'Night', cycleType: 'cantha', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
-        steps: ['Start at Lutgardis Plaza [&BBkNAAA=] during Canthan Night.', 'Use Mackerel in Channel holes and Glow Worm in Deep Water outer harbor.', 'Loop central canals and outer harbor shelf for Goblin Shark & Vampire Squid.'],
+        id: "crystal-oasis-daytime-scorpion",
+        name: "Bay of Elon",
+        sourceKey: "crystal-oasis-daytime-scorpion",
+        sourceName: "Crystal Oasis - Bay of Elon (Daytime)",
+        mapName: "Crystal Desert",
+        zoneLabel: "Crystal Oasis",
+        waypoint: "[&BLsKAAA=]",
+        bait: "Scorpion",
+        fishingPower: 875,
+        holeType: "Desert Fish",
+        timeWindow: "Day",
+        cycleType: "tyria",
+        durationMin: 15,
+        publishedGphCopper: 352050.3129172898,
+        nodeCountNote: "Fast Farming's route detail counts 9 Desert Fish nodes for this route.",
+        areaBasis: "Route area derived from the Fast Farming route map and georeferenced to the official GW2 atlas.",
         mapConfig: {
-          themeBg: '#0d161a', waterColor: '#0e2933',
-          landPaths: ['M 50,35 L 285,35 L 285,175 L 50,175 Z', 'M 355,35 L 610,35 L 610,175 L 355,175 Z', 'M 50,245 L 285,245 L 285,395 L 50,395 Z'],
-          landmarks: [{ x: 165, y: 105, label: 'Lutgardis Plaza' }, { x: 480, y: 105, label: 'Old Kaineng Quarter' }],
-          loopPoints: [[320, 75], [320, 205], [510, 205], [665, 205], [665, 340], [320, 340], [320, 75]],
-          nodes: [
-            { id: 'nk_wp1', type: 'wp', code: '[&BBkNAAA=]', x: 265, y: 90, title: 'Lutgardis Plaza WP', hole: 'Canal Access', targetFish: 'Drop into central canal', bait: 'Mackerel', time: 'Night' },
-            { id: 'nk_fm1', type: 'fm', code: '[&BBkNAAA=]', x: 225, y: 145, title: 'Kaineng Fishmonger', hole: 'Bait Vendor', targetFish: 'Buy Mackerel & Glow Worms', bait: 'Vendor', time: 'Always' },
-            { id: 'nk_h1', type: 'hole', num: 1, x: 320, y: 75, title: 'Hole #1: North Aqueduct', hole: 'Channel Fish', targetFish: 'Black Lionfish, Hagfish', bait: 'Mackerel', time: 'Night' },
-            { id: 'nk_h2', type: 'hole', num: 2, x: 320, y: 205, title: 'Hole #2: Central Crossing', hole: 'Channel Fish', targetFish: 'Spiny Lobster, Boxfish', bait: 'Shrimpling', time: 'Any Time' },
-            { id: 'nk_h3', type: 'hole', num: 3, x: 510, y: 205, title: 'Hole #3: Jade Pier Approach', hole: 'Channel Fish', targetFish: 'Emperor Dani, Black Lionfish', bait: 'Mackerel', time: 'Night' },
-            { id: 'nk_h4', type: 'hole', num: 4, x: 665, y: 205, title: 'Hole #4: Outer Harbor Shelf', hole: 'Deep Water Fish', targetFish: 'Goblin Shark, Vampire Squid, Oarfish', bait: 'Glow Worm', time: 'Night' }
-          ]
+          themeBg: "#1b160e",
+          waterColor: "#0e2d3d",
+          areaBounds: [57363.1, 43415.0, 58067.2, 44460.1],
+          holes: [[58030.9,44432],[58035,44367.6],[57980.2,44329.4],[58030.1,44209.6],[57914,44199.5],[57899.7,44128.5],[57877,44043.7],[57778.2,44028.6],[57706.6,44089.9],[57692.8,43965.6],[57626.8,43906],[57538.1,44025.7],[57445.7,44000],[57445.5,44089.2],[57481.6,44206.9],[57442.7,44285.7],[57420.1,44381.4],[57455.9,44410.1],[57617.9,44208.4],[57828.7,44247.6],[57823.3,43867.3],[57815.1,43757.5],[57957.2,43734.1],[58040.4,43767],[57674.9,43702.4],[57627,43626.7],[57683.8,43508.4],[57770.1,43453.3],[57562.9,43486.8],[57462,43552.7],[57439.7,43482.5],[57410.1,43649.9],[57425.5,43700.8],[57475.1,43768],[57574.9,43756.1],[57476.2,43903]]
         }
       },
       {
-        id: 'seitung', name: 'Jaya Bluffs & Harbor Loop', mapName: 'Seitung Province', zoneLabel: 'Seitung Province', waypoint: '[&BGUNAAA=]', bait: 'Shrimpling / Sardines', holeType: 'Coastal & Offshore Fish', timeWindow: 'Any Time', cycleType: 'cantha', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
-        steps: ['Waypoint to Seitung Harbor [&BGUNAAA=] and launch Skiff south.', 'Sweep Coastal Fish holes with Shrimpling, then swing south to Offshore holes with Sardines.', 'Restock at Seitung Harbor Fishmonger.'],
+        id: "straits-of-devastation-nighttime-sardine",
+        name: "Strait of Sacrilege",
+        sourceKey: "straits-of-devastation-nighttime-sardine",
+        sourceName: "Straits of Devastation - Strait of Sacrilege (Nighttime)",
+        mapName: "Orr",
+        zoneLabel: "Straits of Devastation",
+        waypoint: "[&BPICAAA=]",
+        bait: "Sardine",
+        fishingPower: 875,
+        holeType: "Offshore Fish",
+        timeWindow: "Night",
+        cycleType: "tyria",
+        durationMin: 11,
+        publishedGphCopper: 308905.5943037193,
+        nodeCountNote: "Fast Farming's route detail counts 9 Offshore Fish nodes for this route.",
+        areaBasis: "Route area from the official GW2 Strait of Sacrilege sector boundary.",
         mapConfig: {
-          themeBg: '#0f1916', waterColor: '#0e2f38',
-          landPaths: ['M 0,0 L 800,0 L 800,150 Q 600,195 420,165 Q 220,210 0,175 Z'],
-          landmarks: [{ x: 210, y: 85, label: 'Seitung Harbor' }, { x: 580, y: 80, label: 'Jaya Bluffs' }],
-          loopPoints: [[180, 215], [335, 200], [505, 215], [645, 345], [410, 360], [180, 215]],
-          nodes: [
-            { id: 'sp_wp1', type: 'wp', code: '[&BGUNAAA=]', x: 215, y: 145, title: 'Seitung Harbor WP', hole: 'Harbor Dock', targetFish: 'Spawn Skiff at pier', bait: 'Shrimpling', time: 'Any Time' },
-            { id: 'sp_fm1', type: 'fm', code: '[&BGUNAAA=]', x: 270, y: 145, title: 'Seitung Fishmonger', hole: 'Dockside Vendor', targetFish: 'Buy Shrimpling & Sardines', bait: 'Vendor', time: 'Always' },
-            { id: 'sp_h1', type: 'hole', num: 1, x: 180, y: 215, title: 'Hole #1: Harbor Mouth', hole: 'Coastal Fish', targetFish: 'Cutlassfish, Crimson Snapper, Tarpon', bait: 'Shrimpling', time: 'Any Time' },
-            { id: 'sp_h2', type: 'hole', num: 2, x: 335, y: 200, title: 'Hole #2: Monastery Cove', hole: 'Coastal Fish', targetFish: 'Dragonet, Cherry Salmon', bait: 'Shrimpling', time: 'Day / Dawn' },
-            { id: 'sp_h3', type: 'hole', num: 3, x: 505, y: 215, title: 'Hole #3: Bluffs Dropoff', hole: 'Offshore Fish', targetFish: 'Fugu Fish, Humphead Wrasse', bait: 'Sardines', time: 'Any Time' },
-            { id: 'sp_h4', type: 'hole', num: 4, x: 645, y: 345, title: 'Hole #4: Deep Offshore Trench', hole: 'Offshore Fish', targetFish: 'Giant Octopus, Stargazer', bait: 'Sardines', time: 'Night' }
-          ]
+          themeBg: "#121514",
+          waterColor: "#0c2429",
+          areaBounds: [48311.4, 39149.8, 49431.6, 40782.9],
+          areaPolygon: [[48895.7, 39149.8], [48969.7, 39276.7], [49082.6, 39961.7], [49431.6, 40321.2], [48934.1, 40688.2], [48783.9, 40782.9], [48674.3, 40724.4], [48582.3, 40451.8], [48567.6, 40273.6], [48601, 40074.1], [48545, 39970.6], [48407.4, 39828.4], [48311.4, 39564.6], [48666.5, 39519.7], [48895.7, 39149.8]],
+          holes: [[48886.4,40472.7],[48853.7,40375.2],[48762.7,40333],[48782.5,40250.6],[48763.3,40163.1],[48782.3,40080.2],[48832,40046.7],[48759.6,40003.7],[48798.9,39905.3],[48831.6,39835.5],[48904.7,39877.2],[48990.2,39905.1],[48970.7,39804],[48870.8,39736.3],[48835,39657.7],[48835.4,39656.3],[48788,39608.7],[48712.4,39572.5],[48635.5,39558.8],[48723.8,39475.3],[48784.3,39396.1],[48860,39433.1],[48876.2,39559.4],[48975.8,39626.4],[48756.5,39709.5],[48950.7,40003],[49022.4,40045.2],[49100.4,40048],[49089.6,39971.8],[49060.6,40146.3],[49133.2,40190.1],[49199.8,40113.8],[49229.9,40241.9],[49209.2,40339.1],[49126.4,40341.2],[48997.5,40355.5],[48929,40305.1],[48979.4,40210.3],[49027.8,40456.8]]
         }
       },
       {
-        id: 'echovald', name: 'Kropa River & Mori Lake Loop', mapName: 'The Echovald Wilds', zoneLabel: 'The Echovald Wilds', waypoint: '[&BMwMAAA=]', bait: 'Freshwater Minnows / Mackerel', holeType: 'Grotto & Lake Fish', timeWindow: 'Day', cycleType: 'cantha', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
-        steps: ['Waypoint to Mori Village [&BMwMAAA=] and drop into the river.', 'Farm Lake Fish holes with Freshwater Minnows during Day for Emerald Koi & Snakehead.', 'Loop north into Grotto holes with Mackerel for Goliath Tigerfish.'],
+        id: "new-kaineng-city-kaineng-docks-nighttime",
+        name: "Kaineng Docks",
+        sourceKey: "new-kaineng-city-kaineng-docks-nighttime",
+        sourceName: "New Kaineng City - Kaineng Docks (Nighttime)",
+        mapName: "New Kaineng City",
+        zoneLabel: "New Kaineng City",
+        waypoint: "[&BMYMAAA=]",
+        bait: "Mackerel",
+        fishingPower: 925,
+        holeType: "Coastal Fish",
+        timeWindow: "Night",
+        cycleType: "cantha",
+        durationMin: 11,
+        publishedGphCopper: 305102.61940364056,
+        nodeCountNote: "Fast Farming's route detail counts 10 Coastal Fish nodes for this route.",
+        areaBasis: "Route area derived from the Fast Farming route map and georeferenced to the official GW2 atlas.",
         mapConfig: {
-          themeBg: '#0e1712', waterColor: '#0c2624',
-          landPaths: ['M 0,0 L 800,0 L 800,105 L 0,105 Z', 'M 0,340 L 800,340 L 800,440 L 0,440 Z'],
-          landmarks: [{ x: 200, y: 55, label: 'Mori Village' }, { x: 580, y: 390, label: 'Arborstone Outskirts' }],
-          loopPoints: [[155, 195], [330, 170], [520, 215], [645, 285], [385, 290], [155, 195]],
-          nodes: [
-            { id: 'ev_wp1', type: 'wp', code: '[&BMwMAAA=]', x: 185, y: 105, title: 'Mori Village WP', hole: 'River Dock', targetFish: 'Launch Skiff south', bait: 'Freshwater Minnows', time: 'Day' },
-            { id: 'ev_h1', type: 'hole', num: 1, x: 155, y: 195, title: 'Hole #1: Mori Basin', hole: 'Lake Fish', targetFish: 'Emerald Koi, Snakehead', bait: 'Freshwater Minnows', time: 'Day' },
-            { id: 'ev_h2', type: 'hole', num: 2, x: 330, y: 170, title: 'Hole #2: Root Canopy Bend', hole: 'Grotto Fish', targetFish: 'Goliath Tigerfish, Piranha', bait: 'Mackerel', time: 'Day' },
-            { id: 'ev_h3', type: 'hole', num: 3, x: 520, y: 215, title: 'Hole #3: Sunken Cathedral Pool', hole: 'Grotto Fish', targetFish: 'Mekong Giant Catfish, Vampire Payara', bait: 'Freshwater Minnows', time: 'Dawn / Night' }
-          ]
+          themeBg: "#0d161a",
+          waterColor: "#0e2933",
+          areaBounds: [25009.8, 99016.4, 25611.7, 99924.5],
+          holes: [[25422.2,99907.7],[25481.2,99820],[25402,99788.4],[25476.7,99712.7],[25483.8,99641.6],[25594.5,99660.7],[25564.8,99734.2],[25311.2,99676.1],[25206.4,99664.3],[25087.5,99699.5],[25120.1,99574.3],[25016,99507.2],[25125.6,99383.1],[25219.7,99409],[25219.7,99450],[25226,99501.5],[25243.1,99521],[25287.8,99538.6],[25344.9,99483],[25396.4,99512.9],[25342,99393.4],[25359.7,99328],[25304.5,99255.4],[25307.4,99241.4],[25398.9,99220.4],[25466.1,99190.8],[25590.5,99173.4],[25583.4,99035.3],[25324.6,99097.7],[25102.4,99152.4],[25033.2,99332],[25223.5,99319.5],[25279.6,99852.9],[25103,99870.2]]
         }
       },
       {
-        id: 'dragonsend', name: 'Jade Sea Quarry & Cavern Loop', mapName: "Dragon's End", zoneLabel: "Dragon's End", waypoint: '[&BKIMAAA=]', bait: 'Glow Worm / Sardines', holeType: 'Cavern & Quarry Fish', timeWindow: 'Night', cycleType: 'cantha', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
-        steps: ["Join a fresh Dragon's End map at [&BKIMAAA=] with high Skiff stacks.", 'Equip Glow Worm for Cavern holes and Sardines for Quarry pools.', 'Farm Voidfin, Blind Cavefish, and Jade Sea Sturgeon before meta starts.'],
+        id: "sandswept-isles-daytime",
+        name: "Atholma",
+        sourceKey: "sandswept-isles-daytime",
+        sourceName: "Sandswept Isles - Atholma (Daytime)",
+        mapName: "Desert Isles",
+        zoneLabel: "Sandswept Isles",
+        waypoint: "[&BEMLAAA=]",
+        bait: "Fish Egg",
+        fishingPower: 875,
+        holeType: "Shore Fish",
+        timeWindow: "Day",
+        cycleType: "tyria",
+        durationMin: 12,
+        publishedGphCopper: 278712.32469106495,
+        nodeCountNote: "Fast Farming's route detail counts 9 Shore Fish nodes for this route.",
+        areaBasis: "Route area derived from the Fast Farming route map and georeferenced to the official GW2 atlas.",
         mapConfig: {
-          themeBg: '#0c181a', waterColor: '#0c2c30',
-          landPaths: ['M 0,0 L 270,0 L 230,210 L 290,440 L 0,440 Z', 'M 560,0 L 800,0 L 800,440 L 620,440 L 580,220 Z'],
-          landmarks: [{ x: 120, y: 150, label: 'Jade Quarry' }, { x: 695, y: 180, label: 'Harvest Temple Ridge' }],
-          loopPoints: [[320, 95], [470, 115], [520, 235], [465, 355], [335, 325], [320, 95]],
-          nodes: [
-            { id: 'de_wp1', type: 'wp', code: '[&BKIMAAA=]', x: 230, y: 125, title: 'Jade Quarry WP', hole: 'Quarry Pier', targetFish: 'Spawn Skiff in jade basin', bait: 'Glow Worm', time: 'Night' },
-            { id: 'de_h1', type: 'hole', num: 1, x: 320, y: 95, title: 'Hole #1: North Jade Trench', hole: 'Quarry Fish', targetFish: 'Mantis Shrimp, Dunkleosteus', bait: 'Sardines', time: 'Any Time' },
-            { id: 'de_h2', type: 'hole', num: 2, x: 520, y: 235, title: 'Hole #2: Echoing Cavern Mouth', hole: 'Cavern Fish', targetFish: 'Voidfin, Blind Cavefish', bait: 'Glow Worm', time: 'Night' },
-            { id: 'de_h3', type: 'hole', num: 3, x: 465, y: 355, title: 'Hole #3: Deep Jade Shelf', hole: 'Cavern Fish', targetFish: 'Jade Sea Sturgeon, Jade Lamprey', bait: 'Glow Worm', time: 'Any Time' }
-          ]
+          themeBg: "#1b160e",
+          waterColor: "#0e2d3d",
+          areaBounds: [52239.3, 56254.9, 53379.5, 56806.2],
+          holes: [[52699.9,56781.4],[52651.8,56659.1],[52644.9,56594],[52660.5,56563.4],[52694.6,56574.4],[52787.4,56557.3],[52841.3,56610.9],[52867.8,56521.6],[52935.9,56466.4],[52900.2,56425.1],[52859.6,56412.4],[52840.6,56437.8],[52758.4,56483.6],[52648.2,56451],[52642.1,56440.4],[52610.9,56383.9],[52598.5,56302.3],[52470.2,56449.3],[52371.5,56393.9],[52257.6,56427.7],[52328.8,56581],[52437,56640.3],[52513.4,56661.5],[52606.2,56515.4],[52985.3,56558.5],[53033.2,56545.6],[53070.8,56463.7],[53067.5,56424.3],[53133.1,56444.8],[53162.3,56437.4],[53137.6,56475.4],[53107.6,56364],[53152.5,56345.4]]
         }
       },
       {
-        id: 'desert_isles', name: 'Amnoon Bay & Sandswept Reef Loop', mapName: 'Desert Isles', zoneLabel: 'Desert Isles (Crystal Oasis)', waypoint: '[&BHcKAAA=]', bait: 'Sardines / Shrimpling', holeType: 'Offshore & Coastal Fish', timeWindow: 'Day', cycleType: 'tyria', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
-        steps: ['Waypoint to Sandswept Isles / Amnoon Coast [&BHcKAAA=].', 'Alternate between Coastal Fish (Shrimpling) and Offshore Fish (Sardines).', 'Target Tiger Shark, Swordfish, and Giant Trevally during Tyrian Day.'],
+        id: "frostgorge-sound-daytime",
+        name: "Daytime Route",
+        sourceKey: "frostgorge-sound-daytime",
+        sourceName: "Frostgorge Sound (Daytime)",
+        mapName: "Shiverpeak Mountains",
+        zoneLabel: "Frostgorge Sound",
+        waypoint: "[&BEMFAAA=]",
+        bait: "Ramshorn Snail",
+        fishingPower: 875,
+        holeType: "Boreal Fish",
+        timeWindow: "Day",
+        cycleType: "tyria",
+        durationMin: 10,
+        publishedGphCopper: 278530.39375538717,
+        nodeCountNote: "Fast Farming's route detail counts 7 Boreal Fish nodes for this route.",
+        areaBasis: "Route area derived from the Fast Farming route map and georeferenced to the official GW2 atlas.",
         mapConfig: {
-          themeBg: '#1b160e', waterColor: '#0e2d3d',
-          landPaths: ['M 0,0 L 310,0 L 260,180 L 180,440 L 0,440 Z'],
-          landmarks: [{ x: 130, y: 130, label: 'Amnoon Harbor' }],
-          loopPoints: [[340, 90], [490, 120], [600, 240], [470, 355], [300, 315], [340, 90]],
-          nodes: [
-            { id: 'di_wp1', type: 'wp', code: '[&BHcKAAA=]', x: 255, y: 115, title: 'Desert Isles WP', hole: 'Bay Launch', targetFish: 'Spawn Skiff in bay', bait: 'Sardines', time: 'Day' },
-            { id: 'di_h1', type: 'hole', num: 1, x: 340, y: 90, title: 'Hole #1: Coral Shoals', hole: 'Coastal Fish', targetFish: 'Giant Trevally, Mahi-Mahi', bait: 'Shrimpling', time: 'Day' },
-            { id: 'di_h2', type: 'hole', num: 2, x: 600, y: 240, title: 'Hole #2: Open Sea Drop', hole: 'Offshore Fish', targetFish: 'Tiger Shark, Swordfish, Blue Marlin', bait: 'Sardines', time: 'Day / Dawn' },
-            { id: 'di_h3', type: 'hole', num: 3, x: 470, y: 355, title: 'Hole #3: South Reef', hole: 'Coastal Fish', targetFish: 'Stingray, Giant Trevally', bait: 'Sardines', time: 'Night' }
-          ]
+          themeBg: "#101a21",
+          waterColor: "#0d2a38",
+          areaBounds: [54608.8, 24692.5, 55707.1, 25317.1],
+          holes: [[55543.2,25282.1],[55529.9,25160.9],[55419,25224.5],[55276.3,25187.4],[55243.2,25278.2],[54991.2,25245.9],[54858.1,25233.1],[54836.7,25057.2],[54798.5,24949.3],[54830.8,24817.8],[54937.5,24881.4],[55002.8,24773.8],[55210.9,24847.6],[55283.6,24724.7],[55413.2,24785.2],[55657.4,24970.7],[55677.5,25230],[54627.2,24982.3]]
         }
       },
       {
-        id: 'soto_amnytas', name: 'Skywatch & Amnytas Riftwater Loop', mapName: 'Horn of Maguuma', zoneLabel: 'Horn of Maguuma (SotO)', waypoint: '[&BB8OAAA=]', bait: 'Lightning Bug / Glow Worm', holeType: 'Skywatch & Amnytas Fish', timeWindow: 'Any Time', cycleType: 'cantha', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
-        steps: ['Waypoint to Skywatch Archipelago [&BB8OAAA=] and glide to the central reservoir.', 'Use Lightning Bug bait for Skywatch holes and Glow Worm in Amnytas pools.', 'Consistent all-day farm with strong Avid Horn of Maguuma synergy.'],
+        id: "straits-of-devastation-daytime-leech",
+        name: "Strait of Sacrilege",
+        sourceKey: "straits-of-devastation-daytime-leech",
+        sourceName: "Straits of Devastation - Strait of Sacrilege (Daytime)",
+        mapName: "Orr",
+        zoneLabel: "Straits of Devastation",
+        waypoint: "[&BPICAAA=]",
+        bait: "Leech",
+        fishingPower: 875,
+        holeType: "Offshore Fish",
+        timeWindow: "Day",
+        cycleType: "tyria",
+        durationMin: 11,
+        publishedGphCopper: 268479.11017722875,
+        nodeCountNote: "Fast Farming's route detail counts 9 Offshore Fish nodes for this route.",
+        areaBasis: "Route area from the official GW2 Strait of Sacrilege sector boundary.",
         mapConfig: {
-          themeBg: '#151221', waterColor: '#11223a',
-          landPaths: ['M 40,40 L 280,40 L 260,180 L 60,180 Z', 'M 510,230 L 750,230 L 750,390 L 530,390 Z'],
-          landmarks: [{ x: 160, y: 110, label: 'Skywatch Spire' }, { x: 640, y: 310, label: 'Amnytas Bastion' }],
-          loopPoints: [[325, 95], [485, 115], [465, 275], [310, 325], [220, 235], [325, 95]],
-          nodes: [
-            { id: 'so_wp1', type: 'wp', code: '[&BB8OAAA=]', x: 255, y: 110, title: 'Skywatch WP', hole: 'Sky Dock', targetFish: 'Drop to reservoir water', bait: 'Lightning Bug', time: 'Any Time' },
-            { id: 'so_h1', type: 'hole', num: 1, x: 325, y: 95, title: 'Hole #1: Fractured Reservoir', hole: 'Skywatch Fish', targetFish: 'Rift-Touched Salmon, Cloudskipper', bait: 'Lightning Bug', time: 'Any Time' },
-            { id: 'so_h2', type: 'hole', num: 2, x: 465, y: 275, title: 'Hole #2: Astral Basin', hole: 'Amnytas Fish', targetFish: 'Astral Jellyfish, Bastion Koi', bait: 'Glow Worm', time: 'Night / Dawn' }
-          ]
+          themeBg: "#121514",
+          waterColor: "#0c2429",
+          areaBounds: [48311.4, 39149.8, 49431.6, 40782.9],
+          areaPolygon: [[48895.7, 39149.8], [48969.7, 39276.7], [49082.6, 39961.7], [49431.6, 40321.2], [48934.1, 40688.2], [48783.9, 40782.9], [48674.3, 40724.4], [48582.3, 40451.8], [48567.6, 40273.6], [48601, 40074.1], [48545, 39970.6], [48407.4, 39828.4], [48311.4, 39564.6], [48666.5, 39519.7], [48895.7, 39149.8]],
+          holes: [[48886.4,40472.7],[48853.7,40375.2],[48762.7,40333],[48782.5,40250.6],[48763.3,40163.1],[48782.3,40080.2],[48832,40046.7],[48759.6,40003.7],[48798.9,39905.3],[48831.6,39835.5],[48904.7,39877.2],[48990.2,39905.1],[48970.7,39804],[48870.8,39736.3],[48835,39657.7],[48835.4,39656.3],[48788,39608.7],[48712.4,39572.5],[48635.5,39558.8],[48723.8,39475.3],[48784.3,39396.1],[48860,39433.1],[48876.2,39559.4],[48975.8,39626.4],[48756.5,39709.5],[48950.7,40003],[49022.4,40045.2],[49100.4,40048],[49089.6,39971.8],[49060.6,40146.3],[49133.2,40190.1],[49199.8,40113.8],[49229.9,40241.9],[49209.2,40339.1],[49126.4,40341.2],[48997.5,40355.5],[48929,40305.1],[48979.4,40210.3],[49027.8,40456.8]]
         }
       },
       {
-        id: 'janthir', name: "Autumn's Vale & Harvest Shore Loop", mapName: 'Lowland Shore', zoneLabel: 'Lowland Shore (Janthir)', waypoint: '[&BCIPAAA=]', bait: 'Freshwater Minnows', holeType: 'Lowland Fish', timeWindow: 'Day', cycleType: 'cantha', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
-        steps: ['Waypoint to Harvest Den [&BCIPAAA=] in Lowland Shore.', 'Any bait works for every Janthir Fisher fish (wiki). Day favours Lowland Grunt and Mohawk Bream; Night favours Spectacled Lumper, Violet Screamer and Viperfish.', 'Hand in Daily Catch to Bending Reed right beside the river loop.'],
+        id: "mount-maelstrom-benthic-kelp-beds-daytime",
+        name: "Benthic Kelp Beds",
+        sourceKey: "mount-maelstrom-benthic-kelp-beds-daytime",
+        sourceName: "Mount Maelstrom - Benthic Kelp Beds (Daytime)",
+        mapName: "Maguuma Jungle",
+        zoneLabel: "Mount Maelstrom",
+        waypoint: "[&BNQCAAA=]",
+        bait: "Sardine",
+        fishingPower: 875,
+        holeType: "Saltwater Fish",
+        timeWindow: "Day",
+        cycleType: "tyria",
+        durationMin: 10,
+        publishedGphCopper: 259853.82852069577,
+        nodeCountNote: "Fast Farming's route detail counts 8 Saltwater Fish nodes for this route.",
+        areaBasis: "Route area derived from the Fast Farming route map and georeferenced to the official GW2 atlas.",
         mapConfig: {
-          themeBg: '#171410', waterColor: '#112c36',
-          landPaths: ['M 0,0 L 340,0 L 310,165 L 220,240 L 260,440 L 0,440 Z'],
-          landmarks: [{ x: 145, y: 120, label: 'Harvest Den' }, { x: 120, y: 340, label: "Autumn's Vale" }],
-          loopPoints: [[365, 85], [465, 145], [435, 255], [345, 365], [315, 225], [365, 85]],
-          nodes: [
-            { id: 'jw_wp1', type: 'wp', code: '[&BCIPAAA=]', x: 245, y: 120, title: 'Harvest Den WP', hole: 'River Launch', targetFish: 'Launch Skiff into river', bait: 'Freshwater Minnows', time: 'Day' },
-            { id: 'jw_fm1', type: 'fm', code: '[&BC4PAAA=]', x: 215, y: 295, title: 'Bending Reed (Daily Catch)', hole: 'Daily Catch NPC', targetFish: 'Turn in Lowland Daily Catch (+1 Ambergris)', bait: 'Vendor', time: 'Daily' },
-            { id: 'jw_h1', type: 'hole', num: 1, x: 365, y: 85, title: 'Hole #1: North Falls Pool', hole: 'Lowland Fish', targetFish: 'Lowland Shore collection fish (hole-specific spawns not verified)', bait: 'Any Bait', time: 'Any Time' },
-            { id: 'jw_h2', type: 'hole', num: 2, x: 465, y: 145, title: 'Hole #2: Timberline Eddy', hole: 'Lowland Fish', targetFish: 'Lowland Shore collection fish (hole-specific spawns not verified)', bait: 'Any Bait', time: 'Any Time' },
-            { id: 'jw_h3', type: 'hole', num: 3, x: 345, y: 365, title: 'Hole #3: Vale Outflow', hole: 'Lowland Fish', targetFish: 'Lowland Shore collection fish (hole-specific spawns not verified)', bait: 'Any Bait', time: 'Any Time' }
-          ]
+          themeBg: "#0e1712",
+          waterColor: "#0c2624",
+          areaBounds: [53584.7, 39257.4, 54253.7, 40071.7],
+          holes: [[54162.8,40052.6],[53955.2,39949.2],[53897.3,40004.3],[53756.3,39764.1],[53854.2,39685.5],[53931.1,39669.5],[53897.6,39562.5],[53983.6,39505.9],[53932,39436.5],[53897.3,39378.1],[53851.7,39309.5],[53746.7,39275],[53732.3,39376.8],[53653,39429.9],[53646.8,39500.3],[53601,39541.9],[53693,39621.2],[54081.6,39454.2],[54190.2,39441.5],[54240.7,39327.4],[54129,39557.9],[54115.9,39778.5]]
         }
       },
       {
-        id: 'orr_sirens', name: "Siren's Landing & Orrian Reef Loop", mapName: 'Orr', zoneLabel: "Orr (Siren's Landing)", waypoint: '[&BBsDAAA=]', bait: 'Sardines / Glow Worm', holeType: 'Orrian & Offshore Fish', timeWindow: 'Night', cycleType: 'tyria', ambergrisPerHrPeak: null, ambergrisPerHrAvg: null, flawlessPerHr: null, crustaceanPerHr: null, jerkyPerHr: null,
-        steps: ['Waypoint to Orr coast [&BBsDAAA=] during Tyrian Night.', 'Use Glow Worm in Orrian Fish holes and Sardines offshore.', 'High-density coastal spawns for Spectral Jellyfish, Drowned Angler, and Orrian Coelacanth.'],
+        id: "domain-of-kourna-nighttime-scorpion",
+        name: "Nighttime Route",
+        sourceKey: "domain-of-kourna-nighttime-scorpion",
+        sourceName: "Domain of Kourna (Nighttime)",
+        mapName: "Crystal Desert",
+        zoneLabel: "Domain of Kourna",
+        waypoint: "[&BFALAAA=]",
+        bait: "Scorpion",
+        fishingPower: 875,
+        holeType: "Desert Fish",
+        timeWindow: "Night",
+        cycleType: "tyria",
+        durationMin: 12,
+        publishedGphCopper: 244989.16240940813,
+        nodeCountNote: "Fast Farming's route detail counts 10 Desert Fish nodes for this route.",
+        areaBasis: "Route area derived from the Fast Farming route map and georeferenced to the official GW2 atlas.",
         mapConfig: {
-          themeBg: '#121514', waterColor: '#0c2429',
-          landPaths: ['M 0,0 L 320,0 L 290,190 L 210,330 L 0,360 Z'],
-          landmarks: [{ x: 140, y: 120, label: 'Orrian Coast' }],
-          loopPoints: [[360, 85], [510, 140], [580, 275], [420, 365], [310, 275], [360, 85]],
-          nodes: [
-            { id: 'or_wp1', type: 'wp', code: '[&BBsDAAA=]', x: 270, y: 105, title: 'Orrian Shore WP', hole: 'Shoreline Launch', targetFish: 'Spawn Skiff east of ruins', bait: 'Sardines', time: 'Night' },
-            { id: 'or_h1', type: 'hole', num: 1, x: 360, y: 85, title: 'Hole #1: Sunken Reliquary', hole: 'Orrian Fish', targetFish: 'Spectral Jellyfish, Risen Sea Bass', bait: 'Glow Worm', time: 'Night' },
-            { id: 'or_h2', type: 'hole', num: 2, x: 580, y: 275, title: 'Hole #2: Deep Orrian Trench', hole: 'Offshore Fish', targetFish: 'Drowned Angler, Orrian Coelacanth', bait: 'Sardines', time: 'Night / Dawn' }
-          ]
+          themeBg: "#1a140d",
+          waterColor: "#102a3a",
+          areaBounds: [65389.1, 62355.5, 66315.0, 63262.6],
+          holes: [[66279.2,63242.4],[66180.6,63134.7],[66089,63122.6],[66120.9,63230.5],[66100.1,62935.4],[66044.6,62879.3],[66098.8,62797.9],[66086.8,62725.2],[65885.3,62815],[65816,62841.7],[65738.5,62938],[65639.3,62945.8],[65639.3,62868.5],[65566.7,62814.2],[65497.3,62842.5],[65557.4,62912.1],[65639.1,62755.8],[65565.9,62702.5],[65638.5,62640.3],[65618.8,62587.2],[65564.7,62566.4],[65488.8,62535.5],[65440.5,62497.6],[65481.5,62427.8],[65490.3,62378.3],[65691.1,62614.1],[65753.1,62622.7]]
         }
       }
     ];
+
+    function buildRouteNodes(route) {
+      return (route.mapConfig?.holes || []).map((pt, idx) => ({
+        id: route.id + '_h' + (idx + 1),
+        type: 'hole',
+        num: idx + 1,
+        cx: pt[0],
+        cy: pt[1],
+        title: 'Potential ' + route.holeType + ' spawn #' + (idx + 1),
+        hole: route.holeType,
+        targetFish: 'Documented fishing-hole position from Metal Marker Myriad. Spawns vary on each map instance.',
+        bait: route.bait,
+        time: route.timeWindow
+      }));
+    }
+
+    PROFITABLE_ROUTES_DATA.forEach(route => {
+      route.steps = [
+        'Waypoint to ' + route.waypoint + '.',
+        'Fish ' + route.holeType + ' with ' + route.bait + ' at ' + route.fishingPower + ' Fishing Power during ' + route.timeWindow + '.',
+        'Source duration: ' + route.durationMin + ' min. ' + route.nodeCountNote,
+        'Fish-node spawns vary per map instance; cycle all documented potential spawn points.'
+      ];
+      route.mapConfig.nodes = buildRouteNodes(route);
+    });
 
     /* All GW2 Daily Catch Ambergris Exchange Merchants (End of Dragons + Janthir Wilds; SotO & VoE/Castora have no separate Daily Catch NPCs) */
     const DAILY_CATCH_VENDORS = [
@@ -1908,8 +1999,7 @@
       editingDailyVendorId: '',
       avidIncludeGlobal: false,
       tpPrices: {}, tpLiveSynced: false, tpHealthWarn: '',
-      selectedRouteId: 'kourna', selectedNodeId: 'k_h1', routesSort: 'GPH_DESC', liveMapOverlay: true, aiBridgeConnected: false, lastAiInsight: null,
-      routeCostPreset: SafeStore.getItem('gw2_fishing_cost_preset_v1') || 'FULL_GEAR',
+      selectedRouteId: 'domain-of-kourna-daytime-scorpion', selectedNodeId: 'domain-of-kourna-daytime-scorpion_h1', routesSort: 'GPH_DESC', liveMapOverlay: true, aiBridgeConnected: false, lastAiInsight: null,
       sessionCatches: 0,
       sessionAmbergris: Number(SafeStore.getItem('gw2_fishing_session_ambergris_v1') || 0),
       ambergrisGoalTarget: Number(SafeStore.getItem('gw2_fishing_ambergris_goal_v1') || 100),
@@ -2031,7 +2121,7 @@
       const cc = getCycleInfo(true);
       const missing = state.allFishItems.filter(f => !f.caught && !shouldHideMapByExpansion(f.map));
       const catchableNow = missing.filter(f => isFishCatchableNow(f, tc, cc));
-      const rankMetric = x => measuredRankValue(x.m);
+      const rankMetric = x => routeRankValue(x.m);
       const enrRoutes = PROFITABLE_ROUTES_DATA.map(r => ({ route: r, m: computeRouteGph(r) }))
         .sort((a, b) => rankMetric(b) - rankMetric(a));
       const topRoute = (enrRoutes[0] && rankMetric(enrRoutes[0]) >= 0) ? enrRoutes[0] : null;
@@ -2055,7 +2145,7 @@
           zone: topRoute.route.zoneLabel,
           bait: topRoute.route.bait,
           peakNow: topRoute.m.isPeakNow,
-          netCopperPerHr: topRoute.m.netCopperPerHr,
+          publishedCopperPerHr: topRoute.m.publishedCopperPerHr,
           synergyMissing: topRoute.m.synergy.totalMissing
         } : null
       };
@@ -2065,8 +2155,8 @@
       const snap = buildAnglerSnapshotForAi();
       const parts = [];
       if (snap.topRoute) {
-        const gphTxt = Number.isFinite(snap.topRoute.netCopperPerHr)
-          ? (' (~' + formatGw2Gold(snap.topRoute.netCopperPerHr) + '/hr net)')
+        const gphTxt = Number.isFinite(snap.topRoute.publishedCopperPerHr)
+          ? (' (~' + formatGw2Gold(snap.topRoute.publishedCopperPerHr) + '/hr published sell-order)')
           : '';
         parts.push('Best Route Now: ' + snap.topRoute.zone + gphTxt + ' using ' + snap.topRoute.bait + (snap.topRoute.peakNow ? ' [Peak Active]' : ''));
       }
@@ -2094,7 +2184,7 @@
       const ambP = Number(s.tpPrices?.[96347] || 0);
       const sushiP = Number(s.tpPrices?.[97771] || 0);
       const peakLabel = s.topRoute?.peakNow ? 'Peak Now' : ('Off-Peak (' + (routeObj?.timeWindow || 'Any Time') + ')');
-      const gphStr = Number.isFinite(s.topRoute?.netCopperPerHr) ? (' • Net ' + formatGw2Gold(s.topRoute.netCopperPerHr) + '/hr') : '';
+      const gphStr = Number.isFinite(s.topRoute?.publishedCopperPerHr) ? (' • Published ' + formatGw2Gold(s.topRoute.publishedCopperPerHr) + '/hr sell-order') : '';
       const summary = 'Parent AI Route: ' + (s.topRoute?.zone || routeObj.zoneLabel) + ' (' + peakLabel + gphStr + ') • Catchable Now: ' + s.catchableNowCount + '/' + s.missingFishTotal;
       const nextAction = (ambP > 0 && sushiP > 0)
         ? ('Use ' + (s.topRoute?.bait || routeObj.bait) + ' + Redfish Sushi (' + formatGw2Gold(sushiP) + ' vs Ambergris ' + formatGw2Gold(ambP) + ') and sync waypoints to Interactable Map.')
@@ -3391,10 +3481,8 @@
       return { sessions: rows.length, hours: hours, ambPerHr: ambPerHr, flawPerHr: flawPerHr, crusPerHr: crusPerHr, grossCopperPerHr: Number.isFinite(gross) ? gross : null };
     }
 
-    function measuredRankValue(m) {
-      if (Number.isFinite(m.netCopperPerHr)) return m.netCopperPerHr;
-      if (m.measured && Number.isFinite(m.measured.grossCopperPerHr)) return m.measured.grossCopperPerHr;
-      return Number.isFinite(m.ambRate) ? m.ambRate : -1;
+    function routeRankValue(m) {
+      return Number.isFinite(m.publishedCopperPerHr) ? m.publishedCopperPerHr : -1;
     }
     /* ---- end Measured helpers ---- */
 
@@ -3403,38 +3491,26 @@
       const peak = r.timeWindow === 'Day'
         ? (ap === 'Day' || ap === 'Dawn' || ap === 'Dusk')
         : (r.timeWindow === 'Night' ? (ap === 'Night' || ap === 'Dawn' || ap === 'Dusk') : true);
-      const hasRates = [r.ambergrisPerHrPeak, r.ambergrisPerHrAvg, r.flawlessPerHr, r.crustaceanPerHr, r.jerkyPerHr].every(Number.isFinite);
-      const rate = hasRates ? (peak ? r.ambergrisPerHrPeak : r.ambergrisPerHrAvg) : null;
-      const ambP = state.tpPrices[96347];
-      const flawP = state.tpPrices[95673];
-      const crusP = state.tpPrices[97075];
-      const sushiP = state.tpPrices[97771];
-      const jerkyP = state.tpPrices[99955];
-      const hasLive = hasAllLiveTpPrices();
-      let net = null;
-      if (hasLive && hasRates) {
-        const gross = (rate * ambP * 0.85) + (r.flawlessPerHr * flawP * 0.85) + (r.crustaceanPerHr * crusP * 0.85);
-        let cost = (sushiP * 1.5) + (jerkyP * r.jerkyPerHr);
-        if (state.routeCostPreset === 'BUDGET_GEAR') cost = (jerkyP * Math.max(4, Math.round(r.jerkyPerHr * 0.5)));
-        else if (state.routeCostPreset === 'GROSS_ZERO') cost = 0;
-        const calc = gross - cost;
-        net = Number.isFinite(calc) ? Math.max(0, calc) : null;
-      }
       const measured = measuredAggregate(measuredLoadSessions(), r.id, state.tpPrices);
-      return { isPeakNow: peak, netCopperPerHr: net, hasLive, hasRates, ambRate: rate, measured, synergy: getRouteSynergy(r.mapName) };
+      return {
+        isPeakNow: peak,
+        publishedCopperPerHr: Number.isFinite(r.publishedGphCopper) ? r.publishedGphCopper : null,
+        measured,
+        synergy: getRouteSynergy(r.mapName)
+      };
     }
 
     /* Dynamic GW2 In-Game Map Snippet Cropper (/v2/maps/{id} -> continent_rect -> cropped 800x440 canvas snippet) */
     const ROUTE_CONTINENT_MAP_IDS = {
-      kourna: { continentId: 1, floorId: 1, mapId: 1288, mapName: 'Domain of Kourna', z: 5 },
-      desert_isles: { continentId: 1, floorId: 1, mapId: 1210, mapName: 'Crystal Oasis', z: 5 },
-      orr_sirens: { continentId: 1, floorId: 1, mapId: 1203, mapName: "Siren's Landing", z: 5 },
-      kaineng: { continentId: 1, floorId: 1, mapId: 1438, mapName: 'New Kaineng City', z: 5 },
-      seitung: { continentId: 1, floorId: 1, mapId: 1442, mapName: 'Seitung Province', z: 5 },
-      echovald: { continentId: 1, floorId: 1, mapId: 1452, mapName: 'The Echovald Wilds', z: 5 },
-      dragonsend: { continentId: 1, floorId: 1, mapId: 1422, mapName: "Dragon's End", z: 5 },
-      soto_amnytas: { continentId: 1, floorId: 1, mapId: 1510, mapName: 'Skywatch Archipelago', z: 5 },
-      janthir: { continentId: 1, floorId: 1, mapId: 1550, mapName: 'Lowland Shore', z: 5 }
+      'domain-of-kourna-daytime-scorpion': { continentId: 1, floorId: 1, mapId: 1288, mapName: 'Domain of Kourna', z: 7 },
+      'crystal-oasis-daytime-scorpion': { continentId: 1, floorId: 1, mapId: 1210, mapName: 'Crystal Oasis', z: 7 },
+      'straits-of-devastation-nighttime-sardine': { continentId: 1, floorId: 1, mapId: 51, mapName: 'Straits of Devastation', z: 7 },
+      'new-kaineng-city-kaineng-docks-nighttime': { continentId: 1, floorId: 1, mapId: 1438, mapName: 'New Kaineng City', z: 7 },
+      'sandswept-isles-daytime': { continentId: 1, floorId: 1, mapId: 1271, mapName: 'Sandswept Isles', z: 7 },
+      'frostgorge-sound-daytime': { continentId: 1, floorId: 1, mapId: 30, mapName: 'Frostgorge Sound', z: 7 },
+      'straits-of-devastation-daytime-leech': { continentId: 1, floorId: 1, mapId: 51, mapName: 'Straits of Devastation', z: 7 },
+      'mount-maelstrom-benthic-kelp-beds-daytime': { continentId: 1, floorId: 1, mapId: 39, mapName: 'Mount Maelstrom', z: 7 },
+      'domain-of-kourna-nighttime-scorpion': { continentId: 1, floorId: 1, mapId: 1288, mapName: 'Domain of Kourna', z: 7 }
     };
 
     const continentFloorsCache = {};
@@ -3473,6 +3549,69 @@
       return { continentId, floorId, z, minX, minY, maxX, maxY, startX, endX, startY, endY };
     }
 
+    function computeRouteCropRect(areaBounds, mapContinentRect) {
+      const mr = Array.isArray(mapContinentRect) && mapContinentRect.length === 2 ? mapContinentRect : null;
+      if (!mr) return null;
+      const mapMinX = Math.min(Number(mr[0][0]), Number(mr[1][0]));
+      const mapMaxX = Math.max(Number(mr[0][0]), Number(mr[1][0]));
+      const mapMinY = Math.min(Number(mr[0][1]), Number(mr[1][1]));
+      const mapMaxY = Math.max(Number(mr[0][1]), Number(mr[1][1]));
+      if (![mapMinX, mapMaxX, mapMinY, mapMaxY].every(Number.isFinite)) return null;
+      const b = Array.isArray(areaBounds) && areaBounds.length === 4 ? areaBounds.map(Number) : null;
+      if (!b || !b.every(Number.isFinite)) return [[mapMinX, mapMinY], [mapMaxX, mapMaxY]];
+      let x1 = Math.min(b[0], b[2]), x2 = Math.max(b[0], b[2]);
+      let y1 = Math.min(b[1], b[3]), y2 = Math.max(b[1], b[3]);
+      if (isLte(x2, x1) || isLte(y2, y1)) return [[mapMinX, mapMinY], [mapMaxX, mapMaxY]];
+      const targetAspect = 800 / 440;
+      const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+      let w = (x2 - x1) * 1.16, h = (y2 - y1) * 1.16;
+      if (isLt(w / h, targetAspect)) w = h * targetAspect;
+      else h = w / targetAspect;
+      if (isLte(mapMaxX - mapMinX, w)) {
+        x1 = mapMinX; x2 = mapMaxX;
+      } else {
+        x1 = cx - w / 2; x2 = cx + w / 2;
+        if (isLt(x1, mapMinX)) { x2 += mapMinX - x1; x1 = mapMinX; }
+        if (isLt(mapMaxX, x2)) { x1 -= x2 - mapMaxX; x2 = mapMaxX; }
+      }
+      if (isLte(mapMaxY - mapMinY, h)) {
+        y1 = mapMinY; y2 = mapMaxY;
+      } else {
+        y1 = cy - h / 2; y2 = cy + h / 2;
+        if (isLt(y1, mapMinY)) { y2 += mapMinY - y1; y1 = mapMinY; }
+        if (isLt(mapMaxY, y2)) { y1 -= y2 - mapMaxY; y2 = mapMaxY; }
+      }
+      w = x2 - x1; h = y2 - y1;
+      if (isLt(w / h, targetAspect)) {
+        const targetW = h * targetAspect;
+        if (isLte(targetW, mapMaxX - mapMinX)) {
+          const ncx = (x1 + x2) / 2;
+          x1 = ncx - targetW / 2; x2 = ncx + targetW / 2;
+          if (isLt(x1, mapMinX)) { x2 += mapMinX - x1; x1 = mapMinX; }
+          if (isLt(mapMaxX, x2)) { x1 -= x2 - mapMaxX; x2 = mapMaxX; }
+        } else {
+          const targetH = w / targetAspect, ncy = (y1 + y2) / 2;
+          y1 = ncy - targetH / 2; y2 = ncy + targetH / 2;
+          if (isLt(y1, mapMinY)) { y2 += mapMinY - y1; y1 = mapMinY; }
+          if (isLt(mapMaxY, y2)) { y1 -= y2 - mapMaxY; y2 = mapMaxY; }
+        }
+      } else {
+        const targetH = w / targetAspect;
+        if (isLte(targetH, mapMaxY - mapMinY)) {
+          const ncy = (y1 + y2) / 2;
+          y1 = ncy - targetH / 2; y2 = ncy + targetH / 2;
+          if (isLt(y1, mapMinY)) { y2 += mapMinY - y1; y1 = mapMinY; }
+          if (isLt(mapMaxY, y2)) { y1 -= y2 - mapMaxY; y2 = mapMaxY; }
+        } else {
+          const targetW = h * targetAspect, ncx = (x1 + x2) / 2;
+          x1 = ncx - targetW / 2; x2 = ncx + targetW / 2;
+          if (isLt(x1, mapMinX)) { x2 += mapMinX - x1; x1 = mapMinX; }
+          if (isLt(mapMaxX, x2)) { x1 -= x2 - mapMaxX; x2 = mapMaxX; }
+        }
+      }
+      return [[x1, y1], [x2, y2]];
+    }
+
     function ensureRouteTileSpec(routeId) {
       if (resolvedRouteTileSpecs[routeId]) return Promise.resolve(resolvedRouteTileSpecs[routeId]);
       if (routeTileSpecRequests[routeId]) return routeTileSpecRequests[routeId];
@@ -3482,7 +3621,9 @@
         if (!mapData || !Array.isArray(mapData.continent_rect)) return null;
         const continentId = Number(mapData.continent_id) || hint.continentId;
         const floorId = Number(mapData.default_floor) || hint.floorId;
-        const spec = computeTileSpecFromRect(continentId, floorId, hint.z, mapData.continent_rect);
+        const route = PROFITABLE_ROUTES_DATA.find(r => r.id === routeId);
+        const cropRect = computeRouteCropRect(route?.mapConfig?.areaBounds, mapData.continent_rect);
+        const spec = computeTileSpecFromRect(continentId, floorId, hint.z, cropRect || mapData.continent_rect);
         if (spec) resolvedRouteTileSpecs[routeId] = spec;
         return spec;
       }).catch(() => null).finally(() => {
@@ -3672,6 +3813,37 @@
       }).catch(() => {});
     }
 
+    function makeRouteCanvasProjector(route, tileSpec) {
+      const cw = 800, ch = 440;
+      if (tileSpec) {
+        const srcW = Math.max(1, tileSpec.maxX - tileSpec.minX);
+        const srcH = Math.max(1, tileSpec.maxY - tileSpec.minY);
+        const coverScale = Math.max(cw / srcW, ch / srcH);
+        const drawW = srcW * coverScale, drawH = srcH * coverScale;
+        const offsetX = (cw - drawW) / 2, offsetY = (ch - drawH) / 2;
+        const coordScale = Math.pow(2, Number(tileSpec.z) - 7);
+        return pt => ({
+          x: offsetX + ((Number(pt[0]) * coordScale - tileSpec.minX) / srcW) * drawW,
+          y: offsetY + ((Number(pt[1]) * coordScale - tileSpec.minY) / srcH) * drawH
+        });
+      }
+      const b = route?.mapConfig?.areaBounds;
+      if (!Array.isArray(b) || b.length !== 4 || !b.every(Number.isFinite)) {
+        return pt => ({ x: Number(pt[0]) || 0, y: Number(pt[1]) || 0 });
+      }
+      const x1 = Math.min(b[0], b[2]), x2 = Math.max(b[0], b[2]);
+      const y1 = Math.min(b[1], b[3]), y2 = Math.max(b[1], b[3]);
+      const srcW = Math.max(1, x2 - x1), srcH = Math.max(1, y2 - y1);
+      const pad = 36;
+      const scale = Math.min((cw - pad * 2) / srcW, (ch - pad * 2) / srcH);
+      const drawW = srcW * scale, drawH = srcH * scale;
+      const offsetX = (cw - drawW) / 2, offsetY = (ch - drawH) / 2;
+      return pt => ({
+        x: offsetX + ((Number(pt[0]) - x1) / srcW) * drawW,
+        y: offsetY + ((Number(pt[1]) - y1) / srcH) * drawH
+      });
+    }
+
     function applyBackgroundTheme(themeObj) {
       if (!themeObj || typeof themeObj !== 'object') return;
       try { SafeStore.setItem('tylex_gw2_active_theme', JSON.stringify(themeObj)); } catch (_) {}
@@ -3777,7 +3949,6 @@
           waypoint: n.code || route.waypoint
         })),
         activeTab: state.activeTab,
-        costPreset: state.routeCostPreset,
         routesSort: state.routesSort,
         filters: {
           map: route.mapName,
@@ -3834,7 +4005,7 @@
             type: 'button',
             className: 'map-pill-btn' + (r.id === route.id ? ' active' : ''),
             dataset: { routeId: r.id },
-            text: r.zoneLabel
+            text: r.zoneLabel + ' (' + r.timeWindow + ')'
           })
         ));
       }
@@ -3842,7 +4013,6 @@
       const act = cfg.nodes.find(n => n.id === state.selectedNodeId) || cfg.nodes[0];
       state.selectedNodeId = act.id;
       if (ht) ht.textContent = route.zoneLabel + ' — ' + route.name;
-      if (hs) hs.textContent = route.bait + ' • ' + route.timeWindow + ' Peak • Tactical Chart';
       if (wb) wb.textContent = route.waypoint;
 
       const tileSpec = state.liveMapOverlay ? (resolvedRouteTileSpecs[route.id] || null) : null;
@@ -3855,7 +4025,7 @@
         });
       }
       if (hs) {
-        hs.textContent = route.bait + ' • ' + route.timeWindow + ' Peak' + (state.liveMapOverlay && tileSpec ? ' • Live GW2 Atlas' : ' • Tactical Chart');
+        hs.textContent = route.bait + ' • ' + route.timeWindow + ' • ' + route.fishingPower + ' FP • ' + cfg.nodes.length + ' documented spawn points' + (state.liveMapOverlay && tileSpec ? ' • Live atlas crop' : ' • Sourced node chart');
       }
 
       if (tilePlane) {
@@ -3877,47 +4047,64 @@
 
       if (svg) {
         const viewportChildren = [];
+        const liveAtlas = Boolean(state.liveMapOverlay && tileSpec);
+        const project = makeRouteCanvasProjector(route, liveAtlas ? tileSpec : null);
         viewportChildren.push(svgEl('rect', { x: 0, y: 0, width: 800, height: 440, fill: 'rgba(7, 10, 15, 0.14)' }));
-        if (!state.liveMapOverlay) {
-        for (let gx = 100; isLt(gx, 800); gx += 100) {
-          viewportChildren.push(svgEl('line', { x1: gx, y1: 0, x2: gx, y2: 440, stroke: 'rgba(148,163,184,0.14)', 'stroke-width': '1', 'stroke-dasharray': '3 5' }));
+        if (!liveAtlas) {
+          for (let gx = 100; isLt(gx, 800); gx += 100) {
+            viewportChildren.push(svgEl('line', { x1: gx, y1: 0, x2: gx, y2: 440, stroke: 'rgba(148,163,184,0.14)', 'stroke-width': '1', 'stroke-dasharray': '3 5' }));
+          }
+          for (let gy = 110; isLt(gy, 440); gy += 110) {
+            viewportChildren.push(svgEl('line', { x1: 0, y1: gy, x2: 800, y2: gy, stroke: 'rgba(148,163,184,0.14)', 'stroke-width': '1', 'stroke-dasharray': '3 5' }));
+          }
         }
-        for (let gy = 110; isLt(gy, 440); gy += 110) {
-          viewportChildren.push(svgEl('line', { x1: 0, y1: gy, x2: 800, y2: gy, stroke: 'rgba(148,163,184,0.14)', 'stroke-width': '1', 'stroke-dasharray': '3 5' }));
+
+        const b = cfg.areaBounds || [];
+        const areaContour = Array.isArray(cfg.areaPolygon) && cfg.areaPolygon.length >= 3
+          ? cfg.areaPolygon
+          : (b.length === 4 ? [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]] : []);
+        if (areaContour.length >= 3) {
+          const areaPts = areaContour.map(pt => {
+            const p = project(pt);
+            return p.x.toFixed(1) + ',' + p.y.toFixed(1);
+          }).join(' ');
+          viewportChildren.push(svgEl('polygon', {
+            points: areaPts,
+            fill: 'rgba(56,189,248,0.05)',
+            stroke: 'rgba(200,155,60,0.8)',
+            'stroke-width': liveAtlas ? '2' : '1.6',
+            'stroke-dasharray': '7 5'
+          }));
         }
-        cfg.landPaths.forEach(d => {
-          viewportChildren.push(svgEl('path', {
-            d,
-            fill: cfg.themeBg,
-            'fill-opacity': '0.35',
-            stroke: '#c89b3c',
-            'stroke-opacity': '0.65',
-            'stroke-width': '1.5'
-          }));
+
+        const holePoints = cfg.nodes.map(nd => {
+          const p = project([nd.cx, nd.cy]);
+          return p.x.toFixed(1) + ',' + p.y.toFixed(1);
         });
-        cfg.landmarks.forEach(lm => {
-          viewportChildren.push(svgEl('text', {
-            x: lm.x, y: lm.y, fill: 'rgba(241,245,249,0.85)', 'font-size': '11', 'font-weight': '800', 'text-anchor': 'middle',
-            text: lm.label.toUpperCase()
+        if (holePoints.length > 1) {
+          viewportChildren.push(svgEl('polyline', {
+            points: holePoints.join(' '),
+            fill: 'none',
+            stroke: 'rgba(56,189,248,0.55)',
+            'stroke-width': liveAtlas ? '1.8' : '2.2',
+            'stroke-dasharray': '5 5',
+            'stroke-linejoin': 'round'
           }));
-        });
-        const pts = cfg.loopPoints.map(pt => pt[0] + ',' + pt[1]).join(' ');
-        viewportChildren.push(svgEl('polyline', { points: pts, fill: 'none', stroke: 'rgba(56,189,248,0.28)', 'stroke-width': '6' }));
-        viewportChildren.push(svgEl('polyline', { class: 'skiff-route-line', points: pts, fill: 'none', stroke: '#38bdf8', 'stroke-width': '2.5', 'stroke-dasharray': '10 8' }));
+        }
 
         cfg.nodes.forEach(nd => {
           const sel = nd.id === act.id;
-          const fl = nd.type === 'wp' ? '#facc15' : (nd.type === 'fm' ? '#38bdf8' : '#10b981');
-          const lb = nd.type === 'wp' ? 'WP' : (nd.type === 'fm' ? 'FM' : String(nd.num || 'H'));
+          const p = project([nd.cx, nd.cy]);
+          const denseRoute = cfg.nodes.length > 24;
+          const radius = liveAtlas ? 9.5 : (denseRoute ? 9.5 : 14);
           const gKids = [];
           if (sel) {
-            gKids.push(svgEl('circle', { cx: nd.x, cy: nd.y, r: '22', fill: 'none', stroke: '#ffffff', 'stroke-width': '2', 'stroke-dasharray': '4 3' }));
+            gKids.push(svgEl('circle', { cx: p.x, cy: p.y, r: radius + 5, fill: 'none', stroke: '#ffffff', 'stroke-width': '2', 'stroke-dasharray': '4 3' }));
           }
-          gKids.push(svgEl('circle', { cx: nd.x, cy: nd.y, r: '15', fill: fl, stroke: '#0b0e14', 'stroke-width': '2.5' }));
-          gKids.push(svgEl('text', { x: nd.x, y: nd.y + 4, fill: '#041318', 'font-size': '10.5', 'font-weight': '900', 'text-anchor': 'middle', text: lb }));
+          gKids.push(svgEl('circle', { cx: p.x, cy: p.y, r: radius, fill: '#10b981', stroke: '#0b0e14', 'stroke-width': '2.2' }));
+          gKids.push(svgEl('text', { x: p.x, y: p.y + ((liveAtlas || denseRoute) ? 2.8 : 4), fill: '#041318', 'font-size': (liveAtlas || denseRoute) ? '7.6' : '10.5', 'font-weight': '900', 'text-anchor': 'middle', text: String(nd.num || '') }));
           viewportChildren.push(svgEl('g', { class: 'map-node-group', dataset: { nodeId: nd.id } }, gKids));
         });
-        }
 
         const vpG = svgEl('g', {
           id: 'tacticalMapViewportG',
@@ -3936,7 +4123,7 @@
               el('div', { style: { fontSize: '0.84rem', fontWeight: '700', color: 'var(--sky)' }, text: act.hole })
             ]),
             el('div', { className: 'inspector-box' }, [
-              el('div', { className: 'inspector-section-lbl', text: 'Primary Catches' }),
+              el('div', { className: 'inspector-section-lbl', text: 'Node Note' }),
               el('div', { style: { fontSize: '0.82rem' }, text: act.targetFish })
             ]),
             el('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' } }, [
@@ -3959,6 +4146,16 @@
           ])
         );
       }
+
+      const srcNote = document.getElementById('routeDataSourceNote');
+      if (srcNote) {
+        srcNote.replaceChildren(
+          el('div', { text: route.areaBasis + ' Source: Fast Farming Community route list and route details, audited ' + ROUTE_DATA_AUDIT_DATE + '. Published gold/hour is sell-order profit per hour, not a measured account result.' }),
+          el('div', { text: 'Fishing-hole coordinates: Metal Marker Myriad by Metallis, licensed CC BY-NC-SA 4.0. Coordinates were converted to GW2 continent coordinates and filtered to this route area; this adapted dataset is shared under the same licence.' }),
+          el('div', { text: 'The dashed sequence is a derived nearest-neighbour search order through documented potential spawn points, not an official or optimal route. ' + route.nodeCountNote + ' Spawns vary on each map instance.' }),
+          el('div', { text: 'Fishing requires Guild Wars 2: End of Dragons. No endorsement by Fast Farming Community or Metallis is implied.' })
+        );
+      }
     }
 
     function renderProfitableRoutesTab() {
@@ -3969,7 +4166,7 @@
       enr.sort((a, b) => {
         if (state.routesSort === 'PEAK_FIRST' && a.metrics.isPeakNow !== b.metrics.isPeakNow) return a.metrics.isPeakNow ? -1 : 1;
         if (state.routesSort === 'SYNERGY_DESC' && a.metrics.synergy.totalMissing !== b.metrics.synergy.totalMissing) return b.metrics.synergy.totalMissing - a.metrics.synergy.totalMissing;
-        const rk = mt => measuredRankValue(mt);
+        const rk = mt => routeRankValue(mt);
         return rk(b.metrics) - rk(a.metrics);
       });
 
@@ -3978,8 +4175,19 @@
         const synBadge = syn.totalMissing > 0
           ? el('span', { className: 'badge badge-emerald', text: syn.stdMissing + ' Std \u2022 ' + syn.avidMissing + ' Avid Needed' })
           : el('span', { className: 'badge', text: 'Map Complete / Pure Gold' });
+        const measuredGph = m.measured && Number.isFinite(m.measured.grossCopperPerHr) ? m.measured.grossCopperPerHr : null;
+        const publishedGph = Number.isFinite(m.publishedCopperPerHr) ? m.publishedCopperPerHr : null;
+        const measuredAmbTxt = m.measured
+          ? '~' + m.measured.ambPerHr.toFixed(1) + ' Ambergris/hr measured (' + m.measured.sessions + ' sessions)'
+          : 'Ambergris/hr: -- (no measured session)';
+        const gphMain = measuredGph !== null
+          ? formatGw2Gold(measuredGph) + '/hr'
+          : (publishedGph !== null ? formatGw2Gold(publishedGph) + '/hr' : '--/hr');
+        const gphSub = measuredGph !== null
+          ? ('Measured gross' + (publishedGph !== null ? ' \u2022 Published ' + formatGw2Gold(publishedGph) + '/hr' : ''))
+          : (publishedGph !== null ? 'Published sell-order \u2022 No measured session' : 'No published or measured rate');
         const subChildren = [
-          r.holeType + ' \u2022 ' + (Number.isFinite(m.ambRate) ? '~' + m.ambRate.toFixed(1) + ' Ambergris/hr' : (m.measured ? '~' + m.measured.ambPerHr.toFixed(1) + ' Ambergris/hr (measured, ' + m.measured.sessions + ' sessions)' : 'Rate: -- (no verified data)')) + ' \u2022 ',
+          r.timeWindow + ' \u2022 ' + r.holeType + ' \u2022 ' + r.mapConfig.nodes.length + ' documented spawn points \u2022 ' + r.fishingPower + ' FP \u2022 ' + measuredAmbTxt + ' \u2022 ',
           m.isPeakNow
             ? el('span', { style: { color: 'var(--emerald)', fontWeight: '700' }, text: 'Peak Active' })
             : 'Off-Peak'
@@ -3992,8 +4200,8 @@
               el('div', { className: 'route-subtitle' }, subChildren)
             ]),
             el('div', { className: 'gph-box' }, [
-              el('div', { className: 'gph-main', text: Number.isFinite(m.netCopperPerHr) ? formatGw2Gold(m.netCopperPerHr) + '/hr' : (m.measured && Number.isFinite(m.measured.grossCopperPerHr) ? formatGw2Gold(m.measured.grossCopperPerHr) + '/hr' : '--/hr') }),
-              el('div', { className: 'gph-sub', text: Number.isFinite(m.netCopperPerHr) ? 'Net Live TP' : (m.measured && Number.isFinite(m.measured.grossCopperPerHr) ? 'Measured gross' : (m.hasLive ? 'Rates unverified' : 'Awaiting Live TP')) })
+              el('div', { className: 'gph-main', text: gphMain }),
+              el('div', { className: 'gph-sub', text: gphSub })
             ])
           ]),
           el('div', { className: 'badges-row' }, [
@@ -5674,15 +5882,6 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
         document.getElementById('showUnownedExpToggle')?.addEventListener('change', e => { state.filters.showUnownedExpansions = e.target.checked; saveFilterPrefs(); populateFilterDropdowns(); renderAll(); });
         document.getElementById('avidIncludeGlobalToggle')?.addEventListener('change', e => { state.avidIncludeGlobal = e.target.checked; renderAll(); });
         document.getElementById('btnRefreshTp')?.addEventListener('click', () => fetchLiveTradingPostPrices());
-        const costSel = document.getElementById('routeCostPresetSelect');
-        if (costSel) {
-          costSel.value = state.routeCostPreset;
-          costSel.addEventListener('change', e => {
-            state.routeCostPreset = e.target.value;
-            SafeStore.setItem('gw2_fishing_cost_preset_v1', state.routeCostPreset);
-            renderProfitableRoutesTab();
-          });
-        }
         document.getElementById('routesSortSelect')?.addEventListener('change', e => { state.routesSort = e.target.value; renderProfitableRoutesTab(); });
 
         document.getElementById('btnResetFilters')?.addEventListener('click', () => {
@@ -5759,7 +5958,7 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
           this.textContent = state.liveMapOverlay ? 'Live Map: ON' : 'Live Map: Chart';
           renderedTileGridKey = '';
           renderInteractiveTacticalMap();
-          showToast(state.liveMapOverlay ? 'Live GW2 atlas map ON.' : 'Tactical Chart ON.');
+          showToast(state.liveMapOverlay ? 'Live GW2 atlas map ON.' : 'Sourced node chart ON.');
         });
 
         document.getElementById('btnForceSyncRoute')?.addEventListener('click', () => {
