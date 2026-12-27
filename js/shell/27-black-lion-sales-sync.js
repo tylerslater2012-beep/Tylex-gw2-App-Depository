@@ -333,53 +333,113 @@
             var expDoc = expParser.parseFromString(String(expHtml), "text/html");
             hydrateAndCleanWikiDom(expDoc);
             var expTables = Array.from(expDoc.querySelectorAll("table"));
+
+            /* The expansion sale table abbreviates its product columns (PoF, EoD, EDS)
+               and keeps the real product name in a title attribute, with the edition in
+               a second header row under each product's colspan. */
+            var expCell = function (node) {
+              var text = String((node && node.textContent) || "").replace(/\s+/g, " ").trim();
+              var titled = node && node.getAttribute ? String(node.getAttribute("title") || "") : "";
+              if (!titled && node && node.querySelector) {
+                var innerNode = node.querySelector("[title]");
+                titled = innerNode ? String(innerNode.getAttribute("title") || "") : "";
+              }
+              return { text: text, title: String(titled || "").replace(/\s+/g, " ").trim() };
+            };
+
+            var expExpand = function (nodes) {
+              var expanded = [];
+              for (var xi = 0; nodes.length > xi; xi += 1) {
+                var info = expCell(nodes[xi]);
+                var span = Number(nodes[xi].getAttribute("colspan") || 1);
+                if (!Number.isFinite(span) || 1 > span) span = 1;
+                for (var sj = 0; span > sj; sj += 1) expanded.push(info);
+              }
+              return expanded;
+            };
+
             for (var eti = 0; expTables.length > eti; eti += 1) {
               var eRows = Array.from(expTables[eti].querySelectorAll("tr"));
-              var headers = [];
+              var expGroups = null;
+              var expSubs = [];
+              var expYear = now.getUTCFullYear();
               for (var eri = 0; eRows.length > eri; eri += 1) {
-                var eCells = Array.from(eRows[eri].querySelectorAll("th, td")).map(function (c) {
-                  return String(c.textContent || "").replace(/\s+/g, " ").trim();
-                });
-                if (3 > eCells.length) continue;
-                if (eCells[0].toLowerCase() === "start" || eCells[1].toLowerCase() === "end") {
-                  headers = eCells;
+                var eNodes = Array.from(eRows[eri].querySelectorAll("th, td"));
+                if (0 === eNodes.length) continue;
+
+                /* Year separator rows hold a single four-digit cell and set the year
+                   for every sale row listed beneath them. */
+                if (1 === eNodes.length) {
+                  var yearTxt = String(eNodes[0].textContent || "").replace(/\s+/g, " ").trim();
+                  if (/^(?:19|20)\d{2}$/.test(yearTxt)) expYear = Number(yearTxt);
                   continue;
                 }
-                var datesInRow = (eCells[0] + " " + eCells[1]).match(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2}(?:,\s*\d{4})?\b/gi) || [];
+
+                /* Two-row header: the product groups with their colspans, then the
+                   edition cells that sit under them. */
+                if (null === expGroups && "start" === String(eNodes[0].textContent || "").trim().toLowerCase()) {
+                  expGroups = expExpand(eNodes);
+                  var subRow = eRows[eri + 1];
+                  expSubs = subRow ? expExpand(Array.from(subRow.querySelectorAll("th, td"))) : [];
+                  continue;
+                }
+                if (null === expGroups) continue;
+
+                var eCells = eNodes.map(expCell);
+                var datesInRow = (eCells[0].text + " " + eCells[1].text).match(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2}(?:,\s*\d{4})?\b/gi) || [];
                 if (2 > datesInRow.length) continue;
-                var dStart = parseYearSafeDate(datesInRow[0], now.getUTCFullYear());
-                var dEnd = parseYearSafeDate(datesInRow[1], now.getUTCFullYear());
+                var dStart = parseYearSafeDate(datesInRow[0], expYear);
+                var dEnd = parseYearSafeDate(datesInRow[1], expYear);
                 if (!Number.isFinite(dStart) || !Number.isFinite(dEnd)) continue;
+
+                /* A sale that opens in December and closes in January ends in the
+                   following year, which is why these rows used to read as expired. */
+                if (dStart > dEnd) {
+                  var bumpedEnd = parseYearSafeDate(datesInRow[1], expYear + 1);
+                  if (Number.isFinite(bumpedEnd) && bumpedEnd > dStart) dEnd = bumpedEnd;
+                }
                 var dEndFull = dEnd + 86399000;
                 if (!isSaleWindowCurrentOrUpcoming(dStart, dEndFull, NaN)) continue;
 
-                var saleLabelParts = [];
-                for (var ci = 2; eCells.length > ci; ci += 1) {
-                  var val = eCells[ci];
-                  if (!val || val === "—" || val === "-" || val === "N/A") continue;
-                  var hdrName = headers[ci] ? (headers[ci] + ": ") : "";
-                  saleLabelParts.push(hdrName + val);
-                }
-                var saleTitle = saleLabelParts.length > 0
-                  ? ("GW2 Expansion / Store Sale — " + saleLabelParts.slice(0, 3).join(" | "))
-                  : "GW2 Official Expansion & Store Sale";
+                var expPlatform = eCells[3] ? eCells[3].text : "";
+                var expLabel = eCells[2] ? eCells[2].text : "";
+                var expNote = eCells[18] ? eCells[18].text : "";
                 var isUpcomingExp = dStart > nowMs;
-                pushUniqueEntry({
-                  id: "bl-exp-" + eti + "-" + eri,
-                  name: saleTitle,
-                  saleType: "site",
-                  itemId: 0,
-                  discount: saleLabelParts.length > 0 ? saleLabelParts[0] : "Official Store / Steam Sale",
-                  category: "Site & Expansion Sale",
-                  startIso: new Date(dStart).toISOString(),
-                  endIso: new Date(dEndFull).toISOString(),
-                  statusHint: isUpcomingExp ? "upcoming" : "active",
-                  isAnnouncedUpcoming: isUpcomingExp,
-                  notes: saleLabelParts.join(" • ") || "Official ArenaNet / Steam expansion sale tracked on GW2 Wiki.",
-                  source: "GW2 Wiki (Expansion Sales)",
-                  storeUrl: "https://buy.guildwars2.com/",
-                  wikiUrl: "https://wiki.guildwars2.com/wiki/User:Dak393/Expansion_Sales"
-                });
+
+                /* One entry per discounted edition, so the page lists what is actually
+                   on sale instead of one card with the details tucked into small text. */
+                for (var pci = 4; eCells.length > pci; pci += 1) {
+                  var expGroup = expGroups[pci];
+                  if (!expGroup || !expGroup.text) continue;
+                  if ("notes" === expGroup.text.toLowerCase()) continue;
+                  var rawVal = String(eCells[pci].text || "").replace(/\s+/g, " ").trim();
+                  if (!rawVal || "\u2014" === rawVal || "-" === rawVal || "\u2013" === rawVal || "N/A" === rawVal) continue;
+                  var subInfo = expSubs[pci];
+                  var subLabel = subInfo ? String(subInfo.title || subInfo.text || "").replace(/\s*\([^()]*\)\s*$/, "").trim() : "";
+                  var expProduct = expGroup.title || expGroup.text;
+                  if (subLabel && subLabel.toLowerCase() !== expProduct.toLowerCase()) expProduct += " \u2014 " + subLabel;
+                  var expName = expPlatform ? (expProduct + " (" + expPlatform + ")") : expProduct;
+                  var expNoteParts = [];
+                  if (expLabel) expNoteParts.push(expLabel);
+                  if (expPlatform) expNoteParts.push("Platform: " + expPlatform);
+                  if (expNote) expNoteParts.push(expNote);
+                  pushUniqueEntry({
+                    id: "bl-exp-" + eti + "-" + eri + "-" + pci,
+                    name: expName,
+                    saleType: "site",
+                    itemId: 0,
+                    discount: rawVal,
+                    category: "Site & Expansion Sale",
+                    startIso: new Date(dStart).toISOString(),
+                    endIso: new Date(dEndFull).toISOString(),
+                    statusHint: isUpcomingExp ? "upcoming" : "active",
+                    isAnnouncedUpcoming: isUpcomingExp,
+                    notes: expNoteParts.join(" \u2022 ") || "Official ArenaNet / Steam expansion sale tracked on GW2 Wiki.",
+                    source: "GW2 Wiki (Expansion Sales)",
+                    storeUrl: "https://buy.guildwars2.com/",
+                    wikiUrl: "https://wiki.guildwars2.com/wiki/User:Dak393/Expansion_Sales"
+                  });
+                }
               }
             }
           }
