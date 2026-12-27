@@ -3930,6 +3930,8 @@
         waypoint: route.waypoint,
         bait: route.bait,
         timeWindow: route.timeWindow,
+        holeType: route.holeType,
+        areaBounds: Array.isArray(route.mapConfig?.areaBounds) ? route.mapConfig.areaBounds.slice(0, 4) : null,
         selectedNode: activeNode ? {
           id: activeNode.id,
           title: activeNode.title,
@@ -3937,6 +3939,7 @@
           targetFish: activeNode.targetFish,
           bait: activeNode.bait,
           time: activeNode.time,
+          coord: [activeNode.cx, activeNode.cy],
           waypoint: activeNode.code || route.waypoint
         } : null,
         waypoints: (route.mapConfig?.nodes || []).map(n => ({
@@ -3946,6 +3949,7 @@
           hole: n.hole,
           bait: n.bait,
           time: n.time,
+          coord: [n.cx, n.cy],
           waypoint: n.code || route.waypoint
         })),
         activeTab: state.activeTab,
@@ -3982,6 +3986,11 @@
               label: payload.selectedNode?.title || payload.routeName || payload.zoneLabel || 'Fishing waypoint'
             }, getTargetParentOrigin());
           }
+        } else if (openRequested) {
+          const atlasUrl = new URL('tyria-atlas.html', window.location.href);
+          atlasUrl.searchParams.set('source', 'fishing-tracker');
+          atlasUrl.searchParams.set('routeId', payload.routeId);
+          window.open(atlasUrl.href, '_blank', 'noopener,noreferrer');
         }
       } catch (_) {}
       if (openRequested) {

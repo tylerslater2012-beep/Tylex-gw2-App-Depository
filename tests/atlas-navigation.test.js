@@ -114,6 +114,10 @@ function makeNavigationContext(searchResults = []) {
   };
   const functions = [
     'isSafeAtlasWaypoint',
+    'safeAtlasFishingText',
+    'safeAtlasFishingCoord',
+    'safeAtlasFishingBounds',
+    'buildAtlasFishingRouteFromSync',
     'navigateToAtlas',
     'dispatchPendingAtlasWaypointFocus',
     'handleShowSearchResultOnMap'
@@ -143,6 +147,196 @@ test('waypoint focus messages require the exact validated schema', () => {
   assert.equal(isAtlasWaypointFocusMessage({ ...valid, label: 'x'.repeat(81) }), false);
 });
 
+function makeFishingRoutePayload() {
+  return {
+    sourceModule: 'fishing-tracker',
+    routeId: 'domain-of-kourna-daytime-scorpion',
+    routeName: 'Daytime Route',
+    zoneLabel: 'Domain of Kourna',
+    region: 'Crystal Desert',
+    holeType: 'Desert Fish',
+    bait: 'Scorpion',
+    timeWindow: 'Day',
+    waypoint: '[&BFALAAA=]',
+    areaBounds: [65389.1, 62355.5, 66315, 63262.6],
+    waypoints: [
+      { title: 'Potential Desert Fish spawn #1', coord: [66279.2, 63242.4] },
+      { title: 'Potential Desert Fish spawn #2', coord: [66180.6, 63134.7] }
+    ]
+  };
+}
+
+test('fishing route focus messages require the exact bounded schema', () => {
+  const { isAtlasFishingRouteFocusMessage } = runAtlasFunctions([
+    'isAtlasWaypointCode',
+    'safeAtlasFishingText',
+    'safeAtlasFishingCoord',
+    'safeAtlasFishingBounds',
+    'normalizeAtlasFishingRoute',
+    'isExactAtlasFishingRouteObject',
+    'isAtlasFishingRouteFocusMessage'
+  ]);
+  const raw = makeFishingRoutePayload();
+  const route = {
+    routeId: raw.routeId,
+    routeName: raw.routeName,
+    zoneLabel: raw.zoneLabel,
+    mapName: raw.region,
+    holeType: raw.holeType,
+    bait: raw.bait,
+    timeWindow: raw.timeWindow,
+    waypoint: raw.waypoint,
+    areaBounds: raw.areaBounds,
+    nodes: raw.waypoints
+  };
+  const valid = { type: 'TYLEX_ATLAS_FISHING_ROUTE_FOCUS', sourceModule: 'Fishing Tracker', route };
+
+  assert.equal(isAtlasFishingRouteFocusMessage(valid), true);
+  assert.equal(isAtlasFishingRouteFocusMessage({ ...valid, extra: true }), false);
+  assert.equal(isAtlasFishingRouteFocusMessage({ ...valid, route: { ...route, extra: true } }), false);
+  assert.equal(isAtlasFishingRouteFocusMessage({
+    ...valid,
+    route: { ...route, nodes: [{ ...route.nodes[0], extra: true }] }
+  }), false);
+  assert.equal(isAtlasFishingRouteFocusMessage({ ...valid, route: { ...route, areaBounds: [0, 0, 0, 0] } }), false);
+  assert.equal(isAtlasFishingRouteFocusMessage({
+    ...valid,
+    route: { ...route, nodes: [{ ...route.nodes[0], coord: [90000, 30000] }] }
+  }), false);
+});
+
+test('shell converts fishing sync data into a stripped Atlas route message', () => {
+  const { context, sent } = makeNavigationContext();
+  const raw = makeFishingRoutePayload();
+  raw.untrustedExtra = '<img src=x onerror=alert(1)>';
+
+  assert.equal(context.navigateToAtlas('[&BFALAAA=]', 'Potential Desert Fish spawn #1', 'Fishing Tracker', raw), true);
+  assert.equal(context.dispatchPendingAtlasWaypointFocus(), true);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].type, 'TYLEX_ATLAS_FISHING_ROUTE_FOCUS');
+  assert.equal(sent[0].sourceModule, 'Fishing Tracker');
+  assert.deepEqual(Object.keys(sent[0].route).sort(), [
+    'areaBounds', 'bait', 'holeType', 'mapName', 'nodes', 'routeId',
+    'routeName', 'timeWindow', 'waypoint', 'zoneLabel'
+  ]);
+  assert.equal(sent[0].route.routeId, raw.routeId);
+  assert.equal(sent[0].route.mapName, 'Crystal Desert');
+  assert.deepEqual({
+    title: sent[0].route.nodes[0].title,
+    coord: Array.from(sent[0].route.nodes[0].coord)
+  }, {
+    title: 'Potential Desert Fish spawn #1',
+    coord: [66279.2, 63242.4]
+  });
+  assert.equal(sent[0].route.untrustedExtra, undefined);
+});
+
+test('Atlas applies and resets the linked route filter safely', () => {
+  const status = { textContent: '' };
+  const resetButton = { style: { display: 'none' } };
+  const calls = [];
+  const route = {
+    routeId: 'domain-of-kourna-daytime-scorpion',
+    routeName: 'Daytime Route',
+    zoneLabel: '<img src=x onerror=alert(1)>',
+    mapName: 'Crystal Desert',
+    holeType: 'Desert Fish',
+    bait: 'Scorpion',
+    timeWindow: 'Day',
+    waypoint: '[&BFALAAA=]',
+    areaBounds: [65389.1, 62355.5, 66315, 63262.6],
+    nodes: [{ title: 'Hole 1', coord: [66279.2, 63242.4] }]
+  };
+  const context = runAtlasFunctions([
+    'renderFishingFilterStatus',
+    'resetAtlasFishingFilter',
+    'atlasFishingBoundsZoom',
+    'focusAtlasFishingRoute'
+  ], {
+    CONTINENTS: { 1: { dims: [81920, 114688], maxZoom: 7 } },
+    state: { linkedFishingRoute: null, layers: { fishing: false }, floorId: 49 },
+    canvas: { clientWidth: 1200, clientHeight: 800 },
+    document: {
+      getElementById(id) {
+        if (id === 'fishing-filter-status') return status;
+        if (id === 'btn-reset-fishing-filter') return resetButton;
+        if (id === 'floor-select') return { value: '' };
+        return null;
+      },
+      querySelector() { return { checked: false }; }
+    },
+    flyTo(coord, zoom, continentId) { calls.push(['fly', Array.from(coord), zoom, continentId]); },
+    switchLeftTab(tab) { calls.push(['tab', tab]); },
+    showToast(message) { calls.push(['toast', message]); },
+    requestRender() { calls.push(['render']); }
+  });
+
+  assert.equal(context.focusAtlasFishingRoute(route, false), true);
+  assert.equal(context.state.layers.fishing, true);
+  assert.equal(context.state.floorId, 1);
+  assert.equal(context.state.linkedFishingRoute, route);
+  assert.equal(status.textContent.includes('<img src=x onerror=alert(1)>'), true);
+  assert.equal(status.innerHTML, undefined);
+  assert.equal(resetButton.style.display, '');
+  assert.deepEqual(calls[0].slice(0, 2), ['fly', [65852.05, 62809.05]]);
+  assert.deepEqual(calls[1], ['tab', 'fishing']);
+
+  assert.equal(context.resetAtlasFishingFilter(false), true);
+  assert.equal(context.state.linkedFishingRoute, null);
+  assert.equal(status.textContent, 'Showing all mapped fishing circuits.');
+  assert.equal(resetButton.style.display, 'none');
+});
+
+test('fishing route payloads are extracted without trailing sync fields', () => {
+  const { context } = makeNavigationContext();
+  const raw = makeFishingRoutePayload();
+  const route = context.buildAtlasFishingRouteFromSync(raw);
+  assert.ok(route);
+  assert.equal(route.nodes.length, 2);
+  assert.deepEqual(Array.from(route.areaBounds), raw.areaBounds);
+  assert.equal(route.routeName, raw.routeName);
+});
+
+test('standalone fishing handoff opens Atlas with only source and route id', () => {
+  assert.match(fishingSource, /new URL\('tyria-atlas\.html', window\.location\.href\)/);
+  assert.match(fishingSource, /atlasUrl\.searchParams\.set\('source', 'fishing-tracker'\)/);
+  assert.match(fishingSource, /atlasUrl\.searchParams\.set\('routeId', payload\.routeId\)/);
+  assert.match(fishingSource, /window\.open\(atlasUrl\.href, '_blank', 'noopener,noreferrer'\)/);
+  assert.match(fishingSource, /coord: \[n\.cx, n\.cy\]/);
+  assert.match(tyriaAtlasSource(), /params\.get\("source"\) === "fishing-tracker"/);
+  assert.match(tyriaAtlasSource(), /applyFishingRouteFromStorage\(params\.get\("routeId"\)\)/);
+});
+
+function tyriaAtlasSource() {
+  return atlasSource;
+}
+
+test('standalone Atlas applies only a matching fishing route sync from storage', () => {
+  const focused = [];
+  const raw = JSON.stringify(makeFishingRoutePayload());
+  const context = runAtlasFunctions([
+    'isAtlasWaypointCode',
+    'safeAtlasFishingText',
+    'safeAtlasFishingCoord',
+    'safeAtlasFishingBounds',
+    'normalizeAtlasFishingRoute',
+    'applyFishingRouteFromStorage'
+  ], {
+    SafeStore: { get: () => raw },
+    focusAtlasFishingRoute(route) {
+      focused.push(route);
+      return true;
+    }
+  });
+
+  assert.equal(context.applyFishingRouteFromStorage('domain-of-kourna-daytime-scorpion'), true);
+  assert.equal(focused.length, 1);
+  assert.equal(focused[0].routeId, 'domain-of-kourna-daytime-scorpion');
+  assert.equal(focused[0].nodes.length, 2);
+  assert.equal(context.applyFishingRouteFromStorage('different-route'), false);
+  assert.equal(focused.length, 1);
+});
+
 test('Atlas accepts focus only from its trusted parent or opener', () => {
   const listenerMatch = atlasSource.match(/window\.addEventListener\("message", function \(event\) \{[\s\S]*?\n  \}\);/);
   assert.ok(listenerMatch, 'Atlas message listener exists');
@@ -156,6 +350,7 @@ test('Atlas accepts focus only from its trusted parent or opener', () => {
       addEventListener(_type, listener) { context.listener = listener; }
     },
     isTrustedOrigin: (origin) => origin === 'https://shell.example',
+    isAtlasFishingRouteFocusMessage: () => false,
     isAtlasWaypointFocusMessage: () => true,
     focusAtlasWaypointMessage: (data) => calls.push(data),
     handleIncomingBusMessage() {}
@@ -190,6 +385,8 @@ test('shell accepts only the Fishing module Atlas-open message shape', () => {
         }
       : null,
     isSafeAtlasWaypoint: (value) => typeof value === 'string' && /^\[&[A-Za-z0-9+/=]+\]$/.test(value),
+    setPendingAtlasFishingRoutePayload() {},
+    takePendingAtlasFishingRoutePayload: () => null,
     navigateToAtlas: (...args) => calls.push(args),
     injectApiKeyIntoActiveIframe() {},
     dispatchPendingDeepLink() {},
@@ -224,6 +421,85 @@ test('shell accepts only the Fishing module Atlas-open message shape', () => {
     ['[&BNQCAAA=]', 'Fishing spot', 'Fishing Tracker'],
     ['', 'Fishing spot', 'Fishing Tracker']
   ]);
+});
+
+test('shell caches only trusted fishing route syncs before opening Atlas', () => {
+  const listenerMatch = shellMessages.match(/window\.addEventListener\("message", function \(ev\) \{[\s\S]*?\n    \}\);/);
+  assert.ok(listenerMatch, 'shell message listener exists');
+  const activeSource = {};
+  let cachedPayload = null;
+  const calls = [];
+  const context = {
+    window: { addEventListener(_type, listener) { context.listener = listener; } },
+    getActiveFrameSecurityContext: (source) => source === activeSource
+      ? {
+          appId: 'fishing-tracker-full',
+          isTrusted: true,
+          hasHttpOrigin: true,
+          isLocalFile: false,
+          origin: 'https://shell.example',
+          frame: {}
+        }
+      : null,
+    isSafeAtlasWaypoint: (value) => typeof value === 'string' && /^\[&[A-Za-z0-9+/=]+\]$/.test(value),
+    setPendingAtlasFishingRoutePayload(payload) { cachedPayload = payload; },
+    takePendingAtlasFishingRoutePayload() {
+      const payload = cachedPayload;
+      cachedPayload = null;
+      return payload;
+    },
+    navigateToAtlas: (...args) => calls.push(args),
+    injectApiKeyIntoActiveIframe() {},
+    dispatchPendingDeepLink() {},
+    sendSharedDataResponseToChild() {},
+    state: {},
+    renderChrome() {},
+    Date
+  };
+  vm.runInNewContext(listenerMatch[0], context);
+
+  const sync = {
+    type: 'TYLEX_GW2_ROUTE_SYNC',
+    module: 'fishing-tracker',
+    openInteractableMap: true,
+    payload: makeFishingRoutePayload()
+  };
+  context.listener({ source: {}, origin: 'https://shell.example', data: sync });
+  assert.equal(cachedPayload, null);
+
+  context.listener({ source: activeSource, origin: 'https://shell.example', data: sync });
+  assert.equal(cachedPayload.routeId, 'domain-of-kourna-daytime-scorpion');
+
+  context.listener({
+    source: activeSource,
+    origin: 'https://shell.example',
+    data: {
+      type: 'TYLEX_GW2_OPEN_MODULE',
+      target: 'tyria-interactive-map',
+      source: 'fishing-tracker',
+      waypoint: '[&BFALAAA=]',
+      label: 'Potential Desert Fish spawn #1'
+    }
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], '[&BFALAAA=]');
+  assert.equal(calls[0][2], 'Fishing Tracker');
+  assert.equal(calls[0][3].routeId, 'domain-of-kourna-daytime-scorpion');
+  assert.equal(cachedPayload, null);
+
+  context.listener({
+    source: activeSource,
+    origin: 'https://shell.example',
+    data: { ...sync, openInteractableMap: false }
+  });
+  assert.equal(cachedPayload, null);
+
+  context.listener({
+    source: activeSource,
+    origin: 'https://shell.example',
+    data: { ...sync, extra: true }
+  });
+  assert.equal(cachedPayload, null);
 });
 
 test('live waypoint lookup uses HTTPS, omits credentials, validates API shape, and fails safely', async () => {

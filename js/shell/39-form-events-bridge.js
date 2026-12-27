@@ -272,6 +272,16 @@
       if (!ctx.isTrusted && ev.origin !== "null") return;
       if (ctx.isLocalFile && ev.origin !== "null") return;
       var frame = ctx.frame;
+      if (ev.data.type === "TYLEX_GW2_ROUTE_SYNC") {
+        var syncKeys = Object.keys(ev.data).sort();
+        if (ctx.appId !== "fishing-tracker-full" || !ctx.isTrusted ||
+            syncKeys.length !== 4 || syncKeys[0] !== "module" || syncKeys[1] !== "openInteractableMap" ||
+            syncKeys[2] !== "payload" || syncKeys[3] !== "type" ||
+            ev.data.module !== "fishing-tracker" || typeof ev.data.openInteractableMap !== "boolean" ||
+            !ev.data.payload || typeof ev.data.payload !== "object" || Array.isArray(ev.data.payload)) return;
+        setPendingAtlasFishingRoutePayload(ev.data.openInteractableMap ? ev.data.payload : null);
+        return;
+      }
       if (ev.data.type === "TYLEX_GW2_OPEN_MODULE") {
         var openKeys = Object.keys(ev.data).sort();
         if (ctx.appId !== "fishing-tracker-full" || !ctx.isTrusted ||
@@ -282,7 +292,9 @@
         var focusLabel = typeof ev.data.label === "string" && ev.data.label.trim() && ev.data.label.length <= 80
           ? ev.data.label.trim()
           : "Fishing waypoint";
-        navigateToAtlas(focusWaypoint, focusLabel, "Fishing Tracker");
+        var routePayload = takePendingAtlasFishingRoutePayload();
+        if (routePayload) navigateToAtlas(focusWaypoint, focusLabel, "Fishing Tracker", routePayload);
+        else navigateToAtlas(focusWaypoint, focusLabel, "Fishing Tracker");
         return;
       }
       if (ev.data.type === "TYLEX_GW2_READY") {
