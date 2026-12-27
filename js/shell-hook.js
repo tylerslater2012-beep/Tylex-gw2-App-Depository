@@ -1,10 +1,10 @@
-/* Tylex' GW2 App Depository - shell hook (AI bridge / module script hook, HOOK_VERSION 2.2.4).
+/* Tylex' GW2 App Depository - shell hook (AI bridge / module script hook, HOOK_VERSION 2.2.5).
    Loaded last by js/shell-loader.js, after tylex-fresh-cache.js and tylex-ai-bridge.js.
    Moved unchanged from the second inline script of the old single-file index.html (lines 19977-20556). */
 (function () {
   "use strict";
 
-  var HOOK_VERSION = "2.2.4";
+  var HOOK_VERSION = "2.2.5";
   var ALLOWED_PROXY_HOSTS = ["script.google.com", "script.googleusercontent.com"];
   var SCRIPT_PREFIXES = ["tylex_module_script_", "tylex_custom_script_"];
   var volatileAdminSecretMem = (function () {
@@ -160,6 +160,8 @@
       try {
         var frameWindow = frames[i] && frames[i].contentWindow;
         if (!frameWindow) continue;
+        // Only the shell's own module iframe receives unsolicited config.
+        if (!isShellModuleFrame(frameWindow)) continue;
         var frameOrigin = frameWindow.location.origin;
         if (!frameOrigin || frameOrigin === "null") continue;
         frameWindow.postMessage(payload, frameOrigin);

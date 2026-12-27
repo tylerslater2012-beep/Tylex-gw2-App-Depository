@@ -187,3 +187,12 @@ test('unsolicited config pushes skip unreadable and opaque frame origins', () =>
   assert.equal(sameOriginFrame.sent.length, 1);
   assert.equal(sameOriginFrame.sent[0].targetOrigin, shellOrigin);
 });
+
+test('unsolicited config pushes skip iframes that are not the shell module frame', () => {
+  const embed = makeFrame(shellOrigin, { moduleFrame: false });
+  const hook = createHook({ frames: [embed] });
+
+  hook.window.TylexShellAI.pushConfigToFrames();
+
+  assert.deepEqual(embed.sent, []);
+});
