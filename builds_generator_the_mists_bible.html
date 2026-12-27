@@ -326,6 +326,90 @@
       .meta-filter-strip { gap: 5px; }
       .meta-title, .meta-sub { white-space: normal; }
     }
+    /* ===== STAGE 2: GW2SKILLS-STYLE OPENED BUILD SHEET ===== */
+    .bs-shell { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
+    .bs-header { --pc: var(--gold); background: linear-gradient(135deg, #131a2b 0%, #0e1422 100%); border-left: 4px solid var(--pc); border-bottom: 1px solid var(--border); border-radius: 10px 10px 0 0; padding: 10px 12px; }
+    .bs-head-top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 9px; }
+    .bs-prof-ico { width: 46px; height: 46px; flex: 0 0 46px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--pc); color: var(--pc); font-size: 1rem; font-weight: 900; }
+    .bs-prof-ico img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .bs-head-main { flex: 1 1 280px; min-width: 0; }
+    .bs-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 3px; }
+    .bs-title { font-size: 1rem; font-weight: 800; color: var(--text); line-height: 1.25; overflow-wrap: anywhere; }
+    .bs-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .bs-head-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 5px; margin-left: auto; }
+    .bs-edit-btn { border-color: var(--gold-dim); color: var(--gold); background: var(--gold-soft); }
+    .bs-edit-btn.active { background: var(--gold); border-color: var(--gold); color: #081018; font-weight: 800; }
+    .bs-head-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .bs-strip-item { display: flex; align-items: baseline; gap: 5px; min-width: 0; max-width: 100%; padding: 4px 7px; background: var(--input); border: 1px solid var(--border); border-radius: 6px; }
+    .bs-strip-lbl { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.35px; white-space: nowrap; }
+    .bs-strip-val { font-size: 0.73rem; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+    .bs-body { display: grid; grid-template-columns: 86px minmax(0, 1fr) minmax(210px, 250px); align-items: stretch; }
+    .bs-rail { background: var(--input); border-right: 1px solid var(--border); padding: 8px 6px; display: flex; flex-direction: column; gap: 5px; }
+    .bs-rail-btn { width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--muted); padding: 7px 4px; cursor: pointer; font-size: 0.63rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; line-height: 1.2; overflow-wrap: anywhere; }
+    .bs-rail-btn:hover { background: var(--hover); color: var(--text); border-color: var(--gold-dim); }
+    .bs-rail-btn.active { background: var(--gold-soft); border-color: var(--gold-dim); color: var(--gold); box-shadow: inset 3px 0 0 var(--gold); }
+    .bs-rail-code { display: block; font-size: 0.82rem; font-weight: 900; letter-spacing: 0.5px; margin-bottom: 2px; }
+    .bs-main { min-width: 0; padding: 10px 12px; }
+    .bs-ready { background: var(--input); border-left: 1px solid var(--border); padding: 10px; display: flex; flex-direction: column; gap: 6px; align-self: start; position: sticky; top: 12px; }
+    .bs-ready-title { font-size: 0.72rem; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
+    .bs-ready .ready-cell { padding: 7px 8px; }
+    .bs-ready .ready-val { font-size: 0.8rem; }
+    .bs-view-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 5px 8px; border-bottom: 1px solid var(--border); padding-bottom: 7px; margin-bottom: 9px; }
+    .bs-view-title { font-size: 0.82rem; font-weight: 800; color: var(--text); text-transform: uppercase; letter-spacing: 0.4px; }
+    .bs-skill-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 6px; }
+    .bs-skill-slot { display: flex; align-items: center; gap: 7px; min-width: 0; background: var(--input); border: 1px solid var(--border); border-radius: 7px; padding: 6px; }
+    .bs-skill-ico { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); color: var(--gold); font-size: 0.72rem; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .bs-skill-ico img, .bs-mini-ico img, .bs-trait-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bs-skill-copy { min-width: 0; }
+    .bs-skill-key { font-size: 0.62rem; color: var(--gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+    .bs-skill-name { font-size: 0.73rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+    .bs-skill-strip-mini { display: flex; flex-wrap: wrap; gap: 4px; }
+    .bs-mini-skill { display: flex; align-items: center; justify-content: center; }
+    .bs-mini-ico { width: 31px; height: 31px; flex: 0 0 31px; border-radius: 6px; background: var(--input); border: 1px solid var(--border); color: var(--gold); font-size: 0.62rem; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .bs-trait-list { display: flex; flex-direction: column; gap: 6px; }
+    .bs-trait-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 7px 9px; background: var(--input); border: 1px solid var(--border); border-left: 3px solid var(--pc, var(--border)); border-radius: 7px; padding: 7px 8px; }
+    .bs-trait-row.no-spec { grid-template-columns: minmax(0, 1fr) auto; }
+    .bs-trait-spec { width: 34px; height: 34px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); color: var(--muted); font-size: 0.72rem; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .bs-trait-spec img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .bs-trait-copy { min-width: 0; }
+    .bs-trait-name { font-size: 0.78rem; font-weight: 800; overflow-wrap: anywhere; }
+    .bs-trait-choice { font-size: 0.7rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+    .bs-trait-icons { display: flex; gap: 4px; justify-content: flex-end; }
+    .bs-trait-ico { width: 30px; height: 30px; border-radius: 5px; background: var(--card); border: 1px solid var(--border); color: var(--muted); font-size: 0.65rem; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .bs-equip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+    .bs-equip-card { background: var(--input); border: 1px solid var(--border); border-radius: 7px; padding: 8px 9px; min-width: 0; }
+    .bs-equip-title { font-size: 0.7rem; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.35px; margin-bottom: 5px; }
+    .bs-data-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 3px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.15); font-size: 0.71rem; }
+    .bs-data-row:last-child { border-bottom: 0; }
+    .bs-data-lbl { color: var(--muted); white-space: nowrap; }
+    .bs-data-val { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+    .bs-slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+    .bs-edit-wrap { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 10px; }
+    .bs-hide { display: none !important; }
+    .bs-synth-card { border-left: 4px solid var(--pc, var(--border)); }
+    .bs-synth-head { display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 7px; }
+    .bs-synth-head .bs-prof-ico { width: 40px; height: 40px; flex-basis: 40px; }
+    .bs-synth-main { flex: 1 1 auto; min-width: 0; }
+    .bs-mini-visuals { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+    @media (max-width: 1050px) {
+      .bs-body { grid-template-columns: 86px minmax(0, 1fr); }
+      .bs-ready { grid-column: 1 / -1; position: static; border-left: 0; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+      .bs-ready-title { grid-column: 1 / -1; }
+      .bs-ready .ready-cell { margin-bottom: 0; }
+    }
+    @media (max-width: 760px) {
+      .bs-header { padding: 9px 10px; }
+      .bs-head-actions { width: 100%; justify-content: flex-start; margin-left: 0; }
+      .bs-body { grid-template-columns: 1fr; }
+      .bs-rail { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border); padding: 6px; scrollbar-width: thin; }
+      .bs-rail-btn { flex: 1 0 92px; width: auto; display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 5px 7px; }
+      .bs-rail-code { display: inline; margin-bottom: 0; font-size: 0.72rem; }
+      .bs-main { padding: 9px; }
+      .bs-skill-strip { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+      .bs-trait-row { grid-template-columns: 32px minmax(0, 1fr); }
+      .bs-trait-icons { grid-column: 2; justify-content: flex-start; }
+      .bs-ready { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -2417,6 +2501,8 @@ function postToShellWindow(targetWindow, payload) {
         pinned: [],
         prefs: { up: 0, down: 0, tags: {} },
         ed: JSON.parse(JSON.stringify(BASE_META[11])),
+        edView: "skills",
+        edEditOpen: false,
         pendingAuditUpgrade: null
       };
 
@@ -3433,33 +3519,48 @@ function postToShellWindow(targetWindow, payload) {
         clearEl(grid);
         for (var i = 0; i !== state.synthBuilds.length; i++) {
           var b = state.synthBuilds[i];
-          grid.appendChild(
-            el("div", { className: "card" }, [
-              el("div", null, [
-                el("div", { className: "flex-between" }, [
-                  el("span", { className: "badge b-sky", text: b.profession + " • " + b.spec }),
-                  el("span", { className: "badge b-gold", text: b.tier })
-                ]),
-                el("div", { style: { fontWeight: "700", fontSize: "0.9rem", marginTop: "5px" }, text: b.title }),
-                el("div", { style: { fontSize: "0.76rem", color: "var(--muted)", marginTop: "3px" }, text: b.summary }),
-                el("div", { className: "info-box", style: { marginTop: "6px" } }, [
-                  infoLine("Hybrid Gear:", b.gear),
-                  infoLine("Set 1:", b.weaponSet1.weapons + " (" + b.weaponSet1.sigil1 + " / " + b.weaponSet1.sigil2 + ")"),
-                  infoLine("Set 2:", b.weaponSet2.weapons + " (" + b.weaponSet2.sigil1 + " / " + b.weaponSet2.sigil2 + ")"),
-                  infoLine("Relic & Rune:", b.relic + " | " + b.rune)
-                ]),
-                makeMatchupBox(b)
+          prefetchBuildIcons(b);
+          var pColor = buildProfColor(b.profession);
+          var head = el("div", { className: "bs-synth-head" }, [
+            makeBuildProfIcon(b.profession),
+            el("div", { className: "bs-synth-main" }, [
+              el("div", { className: "flex-between" }, [
+                el("span", { className: "badge b-sky", text: b.profession + " • " + b.spec }),
+                el("span", { className: "badge b-gold", text: b.tier })
               ]),
-              el("div", { className: "row" }, [
-                el("button", { type: "button", className: "btn btn-primary btn-sm", dataset: { action: "load-synth", idx: String(i) }, text: "Load Sheet" }),
-                el("button", { type: "button", className: "btn btn-sky btn-sm", dataset: { action: "audit-build-popup", source: "synth", idx: String(i) }, text: "AI Audit & Improve" }),
-                el("button", { type: "button", className: "btn btn-sm", dataset: { action: "pin-synth", idx: String(i) }, text: "Pin" }),
-                el("button", { type: "button", className: "btn btn-ok btn-sm", dataset: { action: "vote-synth", idx: String(i), vote: "1" }, text: "+1" }),
-                el("button", { type: "button", className: "btn btn-bad btn-sm", dataset: { action: "vote-synth", idx: String(i), vote: "-1" }, text: "-1" })
-              ])
+              el("div", { style: { fontWeight: "700", fontSize: "0.9rem", marginTop: "5px" }, text: b.title })
             ])
-          );
+          ]);
+          head.style.setProperty("--pc", pColor);
+          var specIcons = makeMetaSpecIcons(b);
+          var visuals = el("div", { className: "bs-mini-visuals" }, [
+            makeBuildSkillStrip(b, true),
+            specIcons
+          ]);
+          var card = el("div", { className: "card bs-synth-card" }, [
+            head,
+            visuals,
+            el("div", { style: { fontSize: "0.76rem", color: "var(--muted)", marginTop: "3px" }, text: b.summary }),
+            el("div", { className: "info-box", style: { marginTop: "6px" } }, [
+              infoLine("Hybrid Gear:", b.gear),
+              infoLine("Set 1:", b.weaponSet1.weapons + " (" + b.weaponSet1.sigil1 + " / " + b.weaponSet1.sigil2 + ")"),
+              infoLine("Set 2:", b.weaponSet2.weapons + " (" + b.weaponSet2.sigil1 + " / " + b.weaponSet2.sigil2 + ")"),
+              infoLine("Relic & Rune:", b.relic + " | " + b.rune)
+            ]),
+            makeMatchupBox(b),
+            el("div", { className: "row" }, [
+              el("button", { type: "button", className: "btn btn-primary btn-sm", dataset: { action: "load-synth", idx: String(i) }, text: "Load Sheet" }),
+              el("button", { type: "button", className: "btn btn-sky btn-sm", dataset: { action: "audit-build-popup", source: "synth", idx: String(i) }, text: "AI Audit & Improve" }),
+              el("button", { type: "button", className: "btn btn-sm", dataset: { action: "pin-synth", idx: String(i) }, text: "Pin" }),
+              el("button", { type: "button", className: "btn btn-ok btn-sm", dataset: { action: "vote-synth", idx: String(i), vote: "1" }, text: "+1" }),
+              el("button", { type: "button", className: "btn btn-bad btn-sm", dataset: { action: "vote-synth", idx: String(i), vote: "-1" }, text: "-1" })
+            ])
+          ]);
+          card.style.setProperty("--pc", pColor);
+          grid.appendChild(card);
         }
+        hydrateBuildIcons(grid);
+        hydrateMetaIcons(grid);
       }
 
       function renderEditor() {
@@ -3468,22 +3569,17 @@ function postToShellWindow(targetWindow, payload) {
         clearEl(host);
         var ed = state.ed;
         ensureDetailedBuild(ed);
+        prefetchBuildIcons(ed);
+        loadMetaIcons();
 
         var blob = [ed.gear, ed.weapons, ed.relic, ed.sigils, ed.utilities, ed.rune].join(" ").toLowerCase();
         var hasWvwCelestial = (state.mode === "wvw_roam" || state.mode === "wvw_zerg") && blob.indexOf("celestial") !== -1;
-
-        var rGrid = el("div", { className: "readiness-grid" });
         var metrics = [
           ["Stun Breaks", (blob.indexOf("stun") !== -1 || blob.indexOf("liquid") !== -1 || blob.indexOf("walk") !== -1 || blob.indexOf("outrage") !== -1 || blob.indexOf("shake") !== -1 || blob.indexOf("step") !== -1 || blob.indexOf("purity") !== -1) ? "Active" : "Check Utility"],
           ["Condi Cleanses", (blob.indexOf("cleanse") !== -1 || blob.indexOf("cleansing") !== -1 || blob.indexOf("purging") !== -1 || blob.indexOf("consume") !== -1) ? "High / Ready" : "Standard"],
           ["Strips / Corrupts", (blob.indexOf("corrupt") !== -1 || blob.indexOf("nullification") !== -1 || blob.indexOf("cerus") !== -1 || blob.indexOf("absorption") !== -1) ? "Corrupt / Strip" : "Moderate"],
           ["Mode Stat Check", hasWvwCelestial ? "WvW Celestial Warning" : (state.mode === "spvp" ? "sPvP Amulet Only" : "Split Validated")]
         ];
-        for (var m = 0; m !== metrics.length; m++) {
-          var valNode = el("div", { className: "ready-val", text: metrics[m][1] });
-          if (metrics[m][1].indexOf("Warning") !== -1) valNode.style.color = "var(--warn)";
-          rGrid.appendChild(el("div", { className: "ready-cell" }, [el("div", { className: "ready-lbl", text: metrics[m][0] }), valNode]));
-        }
 
         function makeTextField(labelTxt, pathAttr, valTxt) {
           return el("div", null, [
@@ -3504,15 +3600,72 @@ function postToShellWindow(targetWindow, payload) {
           return el("div", null, [el("label", { text: labelTxt }), sel]);
         }
 
-        var topBar = el("div", { className: "flex-between", style: { marginBottom: "10px" } }, [
-          el("div", { style: { fontWeight: "700", fontSize: "0.95rem", color: "var(--gold)" }, text: "Build Template Sheet: " + ed.title + " [" + ed.profession + " • " + ed.spec + "]" }),
-          el("div", { className: "row" }, [
-            el("button", { type: "button", className: "btn btn-sky btn-sm", dataset: { action: "audit-build-popup", source: "editor" }, text: "AI Audit & Improve" }),
-            el("button", { type: "button", className: "btn btn-ok btn-sm", dataset: { action: "save-ed-library" }, text: "Save to Library" }),
-            el("button", { type: "button", className: "btn btn-sm", dataset: { action: "pin-ed" }, text: "Pin to Loadout" }),
-            el("button", { type: "button", className: "btn btn-sm", dataset: { action: "copy-ed-summary" }, text: "Copy Sheet Summary" })
-          ])
-        ]);
+        function makeStripItem(labelTxt, valTxt) {
+          return el("div", { className: "bs-strip-item" }, [
+            el("span", { className: "bs-strip-lbl", text: labelTxt }),
+            el("span", { className: "bs-strip-val", text: valTxt || "\u2014" })
+          ]);
+        }
+
+        function makeDataRow(labelTxt, valTxt) {
+          return el("div", { className: "bs-data-row" }, [
+            el("span", { className: "bs-data-lbl", text: labelTxt }),
+            el("span", { className: "bs-data-val", text: valTxt || "\u2014" })
+          ]);
+        }
+
+        function sigilPair(a, b) {
+          var vals = [];
+          if (a) vals.push(String(a));
+          if (b) vals.push(String(b));
+          return vals.length ? vals.join(" / ") : "\u2014";
+        }
+
+        function makeEquipmentView() {
+          var cards = [];
+          var w1 = ed.weaponSet1 || {};
+          var w2 = ed.weaponSet2 || {};
+          cards.push(el("div", { className: "bs-equip-card" }, [
+            el("div", { className: "bs-equip-title", text: "Weapons" }),
+            makeDataRow("Set 1", w1.weapons),
+            makeDataRow("Set 1 Sigils", sigilPair(w1.sigil1, w1.sigil2)),
+            makeDataRow("Set 2", w2.weapons),
+            makeDataRow("Set 2 Sigils", sigilPair(w2.sigil1, w2.sigil2))
+          ]));
+          if (state.mode === "spvp") {
+            cards.push(el("div", { className: "bs-equip-card" }, [
+              el("div", { className: "bs-equip-title", text: "sPvP Normalized" }),
+              makeDataRow("sPvP Amulet", ed.pvpAmulet),
+              makeDataRow("6-Piece PvP Rune", ed.rune),
+              makeDataRow("PvP Relic", ed.relic)
+            ]));
+          } else {
+            var armorGrid = el("div", { className: "bs-slot-grid" });
+            for (var a = 0; a !== ARMOR_SLOTS.length; a++) {
+              armorGrid.appendChild(makeDataRow(ARMOR_SLOTS[a][1], ed.armorSlots[ARMOR_SLOTS[a][0]]));
+            }
+            cards.push(el("div", { className: "bs-equip-card" }, [
+              el("div", { className: "bs-equip-title", text: "Armor" }),
+              armorGrid
+            ]));
+            var trinketGrid = el("div", { className: "bs-slot-grid" });
+            for (var tr = 0; tr !== TRINKET_SLOTS.length; tr++) {
+              trinketGrid.appendChild(makeDataRow(TRINKET_SLOTS[tr][1], ed.trinketSlots[TRINKET_SLOTS[tr][0]]));
+            }
+            cards.push(el("div", { className: "bs-equip-card" }, [
+              el("div", { className: "bs-equip-title", text: "Accessories" }),
+              trinketGrid
+            ]));
+            cards.push(el("div", { className: "bs-equip-card" }, [
+              el("div", { className: "bs-equip-title", text: "Buffs" }),
+              makeDataRow("Rune", ed.rune),
+              makeDataRow("Relic", ed.relic),
+              makeDataRow("Food", ed.food),
+              makeDataRow("Enhancement", ed.enhancement)
+            ]));
+          }
+          return el("div", { className: "bs-equip-grid" }, cards);
+        }
 
         var idSec = el("div", { className: "ed-section" }, [
           el("div", { className: "ed-sec-title", text: "1. Template Identity & In-Game Chat Link" }),
@@ -3615,13 +3768,95 @@ function postToShellWindow(targetWindow, payload) {
           barGrid
         ]);
 
-        host.appendChild(topBar);
-        host.appendChild(rGrid);
-        host.appendChild(idSec);
-        host.appendChild(eqSec);
-        host.appendChild(wpSec);
-        host.appendChild(skSec);
+        var modeLabel = (typeof META_MODE_LABEL !== "undefined" && META_MODE_LABEL[state.mode]) || state.mode || "\u2014";
+        var pColor = buildProfColor(ed.profession);
+        var header = el("div", { className: "bs-header" }, [
+          el("div", { className: "bs-head-top" }, [
+            makeBuildProfIcon(ed.profession),
+            el("div", { className: "bs-head-main" }, [
+              el("div", { className: "bs-kicker" }, [
+                el("span", { className: "badge", text: modeLabel })
+              ]),
+              el("div", { className: "bs-title", text: ed.title || "\u2014" }),
+              el("div", { className: "bs-sub", text: (ed.profession || "\u2014") + " \u2022 " + (ed.spec || "\u2014") })
+            ]),
+            el("div", { className: "bs-head-actions" }, [
+              el("button", { type: "button", className: "btn btn-sky btn-sm", dataset: { action: "audit-build-popup", source: "editor" }, text: "AI Audit & Improve" }),
+              el("button", { type: "button", className: "btn btn-ok btn-sm", dataset: { action: "save-ed-library" }, text: "Save to Library" }),
+              el("button", { type: "button", className: "btn btn-sm", dataset: { action: "pin-ed" }, text: "Pin to Loadout" }),
+              el("button", { type: "button", className: "btn btn-sm", dataset: { action: "copy-ed-summary" }, text: "Copy Sheet Summary" }),
+              el("button", { type: "button", className: "btn btn-sm bs-edit-btn" + (state.edEditOpen ? " active" : ""), dataset: { action: "ed-toggle-edit" }, "aria-expanded": state.edEditOpen ? "true" : "false", text: state.edEditOpen ? "Close editor" : "Edit details" })
+            ])
+          ]),
+          el("div", { className: "bs-head-strip" }, [
+            makeStripItem("Weapon Set 1", ed.weaponSet1 && ed.weaponSet1.weapons),
+            makeStripItem("Weapon Set 2", ed.weaponSet2 && ed.weaponSet2.weapons),
+            makeStripItem("Mode", modeLabel)
+          ])
+        ]);
+        header.style.setProperty("--pc", pColor);
+
+        var views = [
+          ["skills", "SK", "Skills"],
+          ["traits", "TR", "Traits"],
+          ["equipment", "EQ", "Equipment"]
+        ];
+        var rail = el("div", { className: "bs-rail", role: "group", "aria-label": "Build sheet sections" });
+        for (var v = 0; v !== views.length; v++) {
+          rail.appendChild(el("button", {
+            type: "button",
+            className: "bs-rail-btn" + (state.edView === views[v][0] ? " active" : ""),
+            dataset: { action: "ed-view", val: views[v][0] },
+            "aria-pressed": state.edView === views[v][0] ? "true" : "false"
+          }, [
+            el("span", { className: "bs-rail-code", text: views[v][1] }),
+            el("span", { text: views[v][2] })
+          ]));
+        }
+
+        var activeView = state.edView === "traits" || state.edView === "equipment" ? state.edView : "skills";
+        var panel;
+        if (activeView === "traits") {
+          panel = el("div", { className: "bs-view-panel", "data-ed-panel": "traits" }, [
+            el("div", { className: "bs-view-head" }, [el("div", { className: "bs-view-title", text: "Specializations" })]),
+            makeBuildTraitRows(ed)
+          ]);
+        } else if (activeView === "equipment") {
+          panel = el("div", { className: "bs-view-panel", "data-ed-panel": "equipment" }, [
+            el("div", { className: "bs-view-head" }, [el("div", { className: "bs-view-title", text: "Equipment" })]),
+            makeEquipmentView()
+          ]);
+        } else {
+          panel = el("div", { className: "bs-view-panel", "data-ed-panel": "skills" }, [
+            el("div", { className: "bs-view-head" }, [el("div", { className: "bs-view-title", text: "Skill Bar" })]),
+            makeBuildSkillStrip(ed, false)
+          ]);
+        }
+
+        var editWrap = el("div", {
+          id: "edEditWrap",
+          className: "bs-edit-wrap" + (state.edEditOpen ? "" : " bs-hide"),
+          "aria-hidden": state.edEditOpen ? "false" : "true"
+        }, [idSec, eqSec, wpSec, skSec]);
+
+        var main = el("div", { className: "bs-main" }, [panel, editWrap]);
+        var readyRail = el("aside", { className: "bs-ready", "aria-label": "Build readiness" }, [
+          el("div", { className: "bs-ready-title", text: "Readiness" })
+        ]);
+        for (var m = 0; m !== metrics.length; m++) {
+          var valNode = el("div", { className: "ready-val", text: metrics[m][1] });
+          if (metrics[m][1].indexOf("Warning") !== -1) valNode.style.color = "var(--warn)";
+          readyRail.appendChild(el("div", { className: "ready-cell" }, [el("div", { className: "ready-lbl", text: metrics[m][0] }), valNode]));
+        }
+
+        var shell = el("div", { className: "bs-shell" }, [
+          header,
+          el("div", { className: "bs-body" }, [rail, main, readyRail])
+        ]);
+        host.appendChild(shell);
         host.appendChild(makeMatchupBox(ed));
+        hydrateBuildIcons(host);
+        hydrateMetaIcons(host);
       }
 
       // ===== TAB 2 LIST VIEW PATCH (replaces renderMetaFilters + renderMeta) =====
@@ -3640,6 +3875,10 @@ function postToShellWindow(targetWindow, payload) {
       var META_OUTDATED_DAYS = 365;
       var metaIconMap = null;
       var metaIconLoading = false;
+      var buildIconMap = {};
+      var buildIconNameIndex = {};
+      var buildIconLoading = {};
+      var buildIconFailedAt = {};
 
       function ensureMetaState() {
         if (state._metaPatchInit) return;
@@ -3729,6 +3968,7 @@ function postToShellWindow(targetWindow, payload) {
           metaIconMap = map;
           metaIconLoading = false;
           renderMeta();
+          hydrateMetaIcons(document);
         }).catch(function () {
           metaIconMap = {};
           metaIconLoading = false;
@@ -3778,13 +4018,14 @@ function postToShellWindow(targetWindow, payload) {
         var fallback = prof === "ALL" ? "9" : String(prof || "?").charAt(0).toUpperCase();
         var box = el("span", { className: "meta-class-ico", "aria-hidden": "true" });
         box.style.setProperty("--pc", color);
+        if (prof !== "ALL") box.setAttribute("data-prof-icon", prof);
         var url = prof === "ALL" ? "" : metaProfessionIconUrl(prof);
         if (url && isAllowedMetaIcon(url)) {
           var img = document.createElement("img");
           img.alt = "";
           img.loading = "lazy";
           img.referrerPolicy = "no-referrer";
-          img.addEventListener("error", function () { clearEl(box); box.textContent = fallback; });
+          img.addEventListener("error", function () { box.setAttribute("data-icon-failed", "1"); clearEl(box); box.textContent = fallback; });
           img.src = url;
           box.appendChild(img);
         } else {
@@ -3798,13 +4039,14 @@ function postToShellWindow(targetWindow, payload) {
         if (!clean) return null;
         var fallback = clean.charAt(0).toUpperCase();
         var box = el("span", { className: "meta-spec-ico", role: "img", title: clean, "aria-label": clean });
+        box.setAttribute("data-spec-icon", clean);
         var url = metaSpecIconUrl(clean);
         if (url && isAllowedMetaIcon(url)) {
           var img = document.createElement("img");
           img.alt = "";
           img.loading = "lazy";
           img.referrerPolicy = "no-referrer";
-          img.addEventListener("error", function () { clearEl(box); box.textContent = fallback; });
+          img.addEventListener("error", function () { box.setAttribute("data-icon-failed", "1"); clearEl(box); box.textContent = fallback; });
           img.src = url;
           box.appendChild(img);
         } else {
@@ -3822,6 +4064,270 @@ function postToShellWindow(targetWindow, payload) {
           if (icon) { wrap.appendChild(icon); added++; }
         }
         return added ? wrap : null;
+      }
+
+      function hydrateMetaIcons(root) {
+        if (!root || !root.querySelectorAll) return;
+        var profs = root.querySelectorAll("[data-prof-icon]");
+        for (var p = 0; p !== profs.length; p++) {
+          var pBox = profs[p];
+          if (pBox.getAttribute("data-icon-failed") === "1" || pBox.querySelector("img")) continue;
+          var prof = pBox.getAttribute("data-prof-icon");
+          var pUrl = metaProfessionIconUrl(prof);
+          if (!pUrl || !isAllowedMetaIcon(pUrl)) continue;
+          var pFallback = pBox.textContent || String(prof || "?").charAt(0).toUpperCase();
+          clearEl(pBox);
+          (function (box, fallback) {
+            var img = document.createElement("img");
+            img.alt = "";
+            img.loading = "lazy";
+            img.referrerPolicy = "no-referrer";
+            img.addEventListener("error", function () { box.setAttribute("data-icon-failed", "1"); clearEl(box); box.textContent = fallback; });
+            img.src = pUrl;
+            box.appendChild(img);
+          })(pBox, pFallback);
+        }
+        var specs = root.querySelectorAll("[data-spec-icon]");
+        for (var s = 0; s !== specs.length; s++) {
+          var sBox = specs[s];
+          if (sBox.getAttribute("data-icon-failed") === "1" || sBox.querySelector("img")) continue;
+          var specName = sBox.getAttribute("data-spec-icon");
+          var sUrl = metaSpecIconUrl(specName);
+          if (!sUrl || !isAllowedMetaIcon(sUrl)) continue;
+          var sFallback = sBox.textContent || String(specName || "?").charAt(0).toUpperCase();
+          clearEl(sBox);
+          (function (box, fallback) {
+            var img = document.createElement("img");
+            img.alt = "";
+            img.loading = "lazy";
+            img.referrerPolicy = "no-referrer";
+            img.addEventListener("error", function () { box.setAttribute("data-icon-failed", "1"); clearEl(box); box.textContent = fallback; });
+            img.src = sUrl;
+            box.appendChild(img);
+          })(sBox, sFallback);
+        }
+      }
+
+      function normalizeIconLookup(name) {
+        return String(name || "").replace(/\s*\([^)]*\)\s*$/, "").replace(/\s+/g, " ").trim().toLowerCase();
+      }
+
+      function fillBuildIconBox(box, rec) {
+        if (!box || !rec || !isAllowedMetaIcon(rec.icon)) return;
+        if (box.getAttribute("data-icon-filled") === "1" || box.getAttribute("data-icon-failed") === "1") return;
+        var expected = box.getAttribute("data-bicon-label");
+        if (expected && rec.name && normalizeIconLookup(expected) !== normalizeIconLookup(rec.name)) {
+          box.setAttribute("data-icon-failed", "1");
+          return;
+        }
+        var fallback = box.getAttribute("data-icon-fallback") || box.textContent || "?";
+        clearEl(box);
+        var img = document.createElement("img");
+        img.alt = "";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("error", function () { box.setAttribute("data-icon-failed", "1"); clearEl(box); box.textContent = fallback; });
+        img.src = rec.icon;
+        box.appendChild(img);
+        box.setAttribute("data-icon-filled", "1");
+        if (rec.name) {
+          box.title = rec.name;
+          box.setAttribute("aria-label", rec.name);
+        }
+      }
+
+      function hydrateBuildIcons(root) {
+        if (!root || !root.querySelectorAll) return;
+        var boxes = root.querySelectorAll("[data-bicon], [data-bicon-name]");
+        for (var i = 0; i !== boxes.length; i++) {
+          var box = boxes[i];
+          if (box.getAttribute("data-icon-filled") === "1" || box.getAttribute("data-icon-failed") === "1") continue;
+          var rec = null;
+          var idKey = box.getAttribute("data-bicon");
+          var nameKey = box.getAttribute("data-bicon-name");
+          if (idKey) rec = buildIconMap[idKey] || null;
+          else if (nameKey) rec = buildIconNameIndex[nameKey] || null;
+          if (rec) fillBuildIconBox(box, rec);
+        }
+      }
+
+      function loadBuildIconIds(type, ids) {
+        var path = type === "skill" ? "skills" : (type === "trait" ? "traits" : "");
+        if (!path || !Array.isArray(ids)) return;
+        var wanted = [];
+        var seen = {};
+        var now = Date.now();
+        for (var i = 0; i !== ids.length; i++) {
+          var id = Number(ids[i]);
+          if (!isFinite(id) || id <= 0 || id !== Math.floor(id)) continue;
+          var key = type + ":" + id;
+          if (seen[key] || buildIconMap[key] || buildIconLoading[key]) continue;
+          if (buildIconFailedAt[key] && buildIconFailedAt[key] > now) continue;
+          seen[key] = true;
+          wanted.push(key);
+        }
+        if (!wanted.length) return;
+        for (var w = 0; w !== wanted.length; w++) buildIconLoading[wanted[w]] = true;
+        safeFetch("https://api.guildwars2.com/v2/" + path + "?ids=" + wanted.map(function (k) { return k.split(":")[1]; }).join(","), {}, 8000).then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        }).then(function (list) {
+          if (!Array.isArray(list)) throw new Error("Invalid icon response");
+          var found = {};
+          for (var j = 0; j !== list.length; j++) {
+            var item = list[j];
+            if (!item || typeof item !== "object") continue;
+            var itemId = Number(item.id);
+            var itemKey = type + ":" + itemId;
+            if (!isFinite(itemId) || itemId <= 0 || wanted.indexOf(itemKey) === -1) continue;
+            if (typeof item.name !== "string" || typeof item.icon !== "string" || !isAllowedMetaIcon(item.icon)) continue;
+            buildIconMap[itemKey] = { name: item.name, icon: item.icon };
+            found[itemKey] = true;
+            if (type === "skill") {
+              var lookupKey = "skill:" + normalizeIconLookup(item.name);
+              if (lookupKey !== "skill:" && !buildIconNameIndex[lookupKey]) buildIconNameIndex[lookupKey] = buildIconMap[itemKey];
+            }
+          }
+          for (var m = 0; m !== wanted.length; m++) {
+            delete buildIconLoading[wanted[m]];
+            if (!found[wanted[m]]) buildIconFailedAt[wanted[m]] = Date.now() + 300000;
+          }
+          hydrateBuildIcons($("editorContainer"));
+          hydrateBuildIcons($("synthResultsGrid"));
+        }).catch(function () {
+          for (var f = 0; f !== wanted.length; f++) {
+            delete buildIconLoading[wanted[f]];
+            buildIconFailedAt[wanted[f]] = Date.now() + 300000;
+          }
+        });
+      }
+
+      function prefetchBuildIcons(b) {
+        if (!b || typeof b !== "object") return;
+        loadBuildIconIds("skill", Array.isArray(b.skillIds) ? b.skillIds : []);
+        var traitIds = Array.isArray(b.traitIds) ? b.traitIds.slice() : [];
+        if (!traitIds.length && Array.isArray(b.traitLines)) {
+          for (var i = 0; i !== b.traitLines.length; i++) {
+            var lineIds = b.traitLines[i] && b.traitLines[i].traitIds;
+            if (!Array.isArray(lineIds)) continue;
+            for (var t = 0; t !== lineIds.length; t++) {
+              if (traitIds.indexOf(lineIds[t]) === -1) traitIds.push(lineIds[t]);
+            }
+          }
+        }
+        loadBuildIconIds("trait", traitIds);
+      }
+
+      function buildProfColor(prof) {
+        return (PROF_CATALOG[prof] && PROF_CATALOG[prof].color) || "var(--gold)";
+      }
+
+      function makeBuildProfIcon(prof) {
+        var color = buildProfColor(prof);
+        var fallback = String(prof || "?").charAt(0).toUpperCase();
+        var box = el("span", { className: "bs-prof-ico", role: "img", "aria-label": prof || "Profession" });
+        box.style.setProperty("--pc", color);
+        if (prof) box.setAttribute("data-prof-icon", prof);
+        box.textContent = fallback;
+        var url = prof ? metaProfessionIconUrl(prof) : "";
+        if (url && isAllowedMetaIcon(url)) {
+          clearEl(box);
+          var img = document.createElement("img");
+          img.alt = "";
+          img.loading = "lazy";
+          img.referrerPolicy = "no-referrer";
+          img.addEventListener("error", function () { box.setAttribute("data-icon-failed", "1"); clearEl(box); box.textContent = fallback; });
+          img.src = url;
+          box.appendChild(img);
+        }
+        return box;
+      }
+
+      function makeBuildSkillIcon(keyText, name, compact) {
+        var box = el("span", { className: compact ? "bs-mini-ico" : "bs-skill-ico", "aria-hidden": "true", title: name || "" });
+        box.setAttribute("data-icon-fallback", keyText);
+        var cleanName = String(name || "").trim();
+        if (cleanName) {
+          box.setAttribute("data-bicon-name", "skill:" + normalizeIconLookup(cleanName));
+          box.setAttribute("data-bicon-label", cleanName);
+        }
+        box.textContent = keyText;
+        return box;
+      }
+
+      function makeBuildSkillStrip(b, compact) {
+        var bar = b && b.skillBar && typeof b.skillBar === "object" ? b.skillBar : {};
+        var slots = [
+          ["heal", "6", "6 \u2022 Healing Skill"],
+          ["util1", "7", "7 \u2022 Utility 1"],
+          ["util2", "8", "8 \u2022 Utility 2"],
+          ["util3", "9", "9 \u2022 Utility 3"],
+          ["elite", "0", "0 \u2022 Elite Skill"]
+        ];
+        var wrap = el("div", { className: "bs-skill-strip" + (compact ? " bs-skill-strip-mini" : ""), role: "group", "aria-label": "Skill bar" });
+        for (var i = 0; i !== slots.length; i++) {
+          var slotKey = slots[i][0];
+          var keyText = slots[i][1];
+          var slotLabel = slots[i][2];
+          var name = String(bar[slotKey] || "").trim();
+          var icon = makeBuildSkillIcon(keyText, name, compact);
+          if (compact) {
+            wrap.appendChild(el("span", { className: "bs-mini-skill", title: slotLabel + ": " + (name || "\u2014") }, [icon]));
+          } else {
+            wrap.appendChild(el("div", { className: "bs-skill-slot" }, [
+              icon,
+              el("div", { className: "bs-skill-copy" }, [
+                el("div", { className: "bs-skill-key", text: slotLabel }),
+                el("div", { className: "bs-skill-name", text: name || "\u2014" })
+              ])
+            ]));
+          }
+        }
+        return wrap;
+      }
+
+      function makeBuildTraitIcon(id, expectedName) {
+        var traitId = Number(id);
+        if (!isFinite(traitId) || traitId <= 0 || traitId !== Math.floor(traitId)) return null;
+        var fallback = expectedName ? String(expectedName).charAt(0).toUpperCase() : "?";
+        var box = el("span", { className: "bs-trait-ico", "aria-hidden": "true", title: expectedName || "" });
+        box.setAttribute("data-bicon", "trait:" + traitId);
+        box.setAttribute("data-icon-fallback", fallback);
+        if (expectedName) box.setAttribute("data-bicon-label", expectedName);
+        box.textContent = fallback;
+        return box;
+      }
+
+      function makeBuildTraitRows(b) {
+        var lines = Array.isArray(b && b.traitLines) ? b.traitLines : [];
+        var list = el("div", { className: "bs-trait-list" });
+        var color = buildProfColor(b && b.profession);
+        for (var i = 0; i !== 3; i++) {
+          var line = lines[i] || {};
+          var lineName = String(line.line || "").trim();
+          var choices = String(line.choices || "").trim();
+          var specIcon = makeMetaSpecIcon(lineName);
+          if (specIcon) specIcon.classList.add("bs-trait-spec");
+          var row = el("div", { className: "bs-trait-row" + (specIcon ? "" : " no-spec") });
+          row.style.setProperty("--pc", color);
+          if (specIcon) row.appendChild(specIcon);
+          row.appendChild(el("div", { className: "bs-trait-copy" }, [
+            el("div", { className: "bs-trait-name", text: lineName || ("Trait Line " + (i + 1)) }),
+            el("div", { className: "bs-trait-choice", text: choices || "\u2014" })
+          ]));
+          var ids = Array.isArray(line.traitIds) ? line.traitIds : [];
+          var choiceNames = choices.indexOf(" / ") !== -1 ? choices.split(" / ") : [];
+          var useExpected = choiceNames.length === ids.length;
+          var icons = el("div", { className: "bs-trait-icons" });
+          var added = 0;
+          for (var t = 0; t !== ids.length && added < 3; t++) {
+            var icon = makeBuildTraitIcon(ids[t], useExpected ? String(choiceNames[t] || "").trim() : "");
+            if (icon) { icons.appendChild(icon); added++; }
+          }
+          if (added) row.appendChild(icons);
+          list.appendChild(row);
+        }
+        return list;
       }
 
       function metaBadges(b, reason) {
@@ -4721,6 +5227,24 @@ function postToShellWindow(targetWindow, payload) {
         var btn = e.target.closest("[data-action]");
         if (!btn) return;
         var act = btn.getAttribute("data-action");
+        if (act === "ed-view") {
+          var viewVal = btn.getAttribute("data-val");
+          state.edView = (viewVal === "traits" || viewVal === "equipment") ? viewVal : "skills";
+          renderEditor();
+          return;
+        }
+        if (act === "ed-toggle-edit") {
+          state.edEditOpen = !state.edEditOpen;
+          var editWrap = $("edEditWrap");
+          if (editWrap) {
+            editWrap.classList.toggle("bs-hide", !state.edEditOpen);
+            editWrap.setAttribute("aria-hidden", state.edEditOpen ? "false" : "true");
+          }
+          btn.setAttribute("aria-expanded", state.edEditOpen ? "true" : "false");
+          btn.classList.toggle("active", state.edEditOpen);
+          btn.textContent = state.edEditOpen ? "Close editor" : "Edit details";
+          return;
+        }
         if (act === "sync-apis") {
           syncApis(true);
           syncTpPrices();
