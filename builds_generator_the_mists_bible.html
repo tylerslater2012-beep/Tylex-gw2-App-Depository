@@ -419,7 +419,7 @@
         <div class="brand-ico">GW2</div>
         <div>
           <h1>Builds Generator &amp; The Mists Bible <span class="badge b-ok">v3.27.1</span></h1>
-          <p>AI Mood Theorycrafter &bull; 1-Click AI Build Audit &amp; Improve Popup &bull; AI-Audited OP Lab &bull; 9 Classes &bull; 45 Specs</p>
+          <p>AI Mood Theorycrafter &bull; Build Audit &amp; Improve Popup &bull; Curated + AI-Synthesized OP Lab &bull; 9 Classes &bull; 45 Specs</p>
         </div>
       </div>
       <div class="row">
@@ -431,6 +431,7 @@
           <option value="fractals">Fractals &amp; Strikes</option>
         </select>
         <span id="gw2ApiBadge" class="badge b-warn">GW2 v2 API: Syncing...</span>
+        <span id="gw2SyncBadge" class="badge" title="Last successful ArenaNet API fetch">ArenaNet sync: not yet</span>
         <span id="bridgeBadge" class="badge b-warn">AI Brain: Standby</span>
         <button type="button" class="btn btn-primary btn-sm" data-action="sync-apis">Sync APIs</button>
       </div>
@@ -533,19 +534,19 @@
             <button type="button" class="btn btn-primary" data-action="boom-synth-ai">Boom: Synthesize Personalized Builds</button>
             <button type="button" class="btn btn-sky" data-action="ai-ask-oracle">Ask AI Oracle / Chat</button>
             <button type="button" class="btn btn-ok" data-action="audit-build-popup" data-source="editor">AI Audit &amp; Improve Active Build</button>
-            <button type="button" class="btn btn-sm" data-action="swap-midmatch" data-swap="stealth">Swap: vs. Stealth</button>
-            <button type="button" class="btn btn-sm" data-action="swap-midmatch" data-swap="boonball">Swap: vs. Boonball</button>
-            <button type="button" class="btn btn-sm" data-action="swap-midmatch" data-swap="condi">Swap: vs. Condi Bomb</button>
+            <button type="button" class="btn btn-sm" data-action="swap-midmatch" data-swap="stealth">Gear: vs. Stealth</button>
+            <button type="button" class="btn btn-sm" data-action="swap-midmatch" data-swap="boonball">Gear: vs. Boonball</button>
+            <button type="button" class="btn btn-sm" data-action="swap-midmatch" data-swap="condi">Gear: vs. Condi Bomb</button>
           </div>
 
-          <div id="aiOracleOutput" class="info-box" style="margin-top:10px;white-space:pre-wrap;">AI Theorycraft Studio Ready: Type how you're feeling to play above and hit "Boom: Synthesize Personalized Builds" to generate tailored, mode-split-verified builds on the spot.</div>
+          <div id="aiOracleOutput" class="info-box" style="margin-top:10px;white-space:pre-wrap;">AI Theorycraft Studio Ready: Type how you're feeling to play above and hit "Boom: Synthesize Personalized Builds" to generate tailored builds with ArenaNet-validated skill and trait IDs.</div>
         </div>
 
         <div id="synthResultsGrid" class="cards-grid" style="margin-bottom:12px;"></div>
 
         <div class="panel">
           <div class="panel-head">
-            <div class="panel-title">GW2Mists / MetaBattle-Style Live Build Template Sheet</div>
+            <div class="panel-title">GW2Mists / MetaBattle-Style Build Template Sheet</div>
             <div class="row">
               <input type="text" id="chatCodeDecodeInput" placeholder="Paste [&...] chat link to decode..." style="width:230px;" />
               <button type="button" class="btn btn-sm" data-action="decode-chat-link">Decode Link</button>
@@ -563,8 +564,8 @@
             <div class="row">
               <span id="metaCountBadge" class="badge b-gold">0 Builds Shown</span>
               <span id="metaDedupBadge" class="badge b-ok">0 Overlaps Removed</span>
-              <button type="button" class="btn btn-sky btn-sm" data-action="ai-dedup-audit">AI Cross-Site Overlap Audit</button>
-              <button type="button" class="btn btn-ok btn-sm" data-action="gen-9-class-meta">+ Synthesize 9 Class Setups</button>
+              <button type="button" class="btn btn-sky btn-sm" data-action="ai-dedup-audit">Local Overlap Audit</button>
+              <button type="button" class="btn btn-ok btn-sm" data-action="gen-9-class-meta" title="Runs nine live AI requests in sequence. Only ArenaNet-validated builds are added; the run stops and reports if a request fails.">+ Synthesize 9 Class Setups (AI)</button>
             </div>
           </div>
 
@@ -603,8 +604,12 @@
               <select id="weapProfSelect"></select>
             </div>
             <div>
-              <label for="weapSetSelect">Weapon Set</label>
-              <select id="weapSetSelect"></select>
+              <label for="weapMainSelect">Main Hand</label>
+              <select id="weapMainSelect"></select>
+            </div>
+            <div>
+              <label for="weapOffSelect">Off Hand</label>
+              <select id="weapOffSelect"></select>
             </div>
           </div>
         </div>
@@ -693,7 +698,7 @@
             <div class="panel-title">WvW Reward Track &amp; Post-Tax Trading Post Gold Yield Calculator</div>
             <div class="row">
               <button type="button" class="btn btn-primary btn-sm" data-action="sync-tp-prices">Sync Live TP Prices</button>
-              <button type="button" class="btn btn-sky btn-sm" data-action="ai-track-watchdog">AI Track Watchdog</button>
+              <button type="button" class="btn btn-sky btn-sm" data-action="ai-track-watchdog" title="Asks the AI for a general reward-track comparison. It is not given live trading-post prices and does not claim a current gold-per-hour.">AI Track Analysis</button>
             </div>
           </div>
           <div class="grid" style="margin-bottom:10px;">
@@ -741,9 +746,9 @@
       <section id="pane-t8" class="tab-pane">
         <div class="panel">
           <div class="panel-head">
-            <div class="panel-title">AI-Audited &amp; Synthesized OP / Broken Mechanics Lab (4-Step Synergy Proof Engine)</div>
+            <div class="panel-title">OP / Broken Mechanics Lab (Curated + AI-Synthesized, 4-Step Synergy Notes)</div>
             <div class="row">
-              <span class="badge b-gold">AI-Audited &amp; Synthesized OP Setups</span>
+              <span class="badge b-gold">Curated &amp; AI-Synthesized Setups — not AI-audited</span>
               <button type="button" class="btn btn-sm btn-primary" data-action="filter-op" data-opfilter="all">All OP Setups</button>
               <button type="button" class="btn btn-sm" data-action="filter-op" data-opfilter="roam">WvW Roaming</button>
               <button type="button" class="btn btn-sm" data-action="filter-op" data-opfilter="zerg">WvW Zerg</button>
@@ -753,7 +758,7 @@
           <div class="row" style="margin-bottom:10px;">
             <input type="text" id="opAiQueryInput" placeholder="Describe a trait/relic/skill combo or class you want broken (e.g. 'Broken Warrior Spear + Relic of Nourys sustain loop')..." style="flex:1;" />
             <button type="button" class="btn btn-primary btn-sm" data-action="ai-invent-op">AI Invent New OP / Broken Build</button>
-            <button type="button" class="btn btn-sky btn-sm" data-action="ai-op-proof">Run AI 4-Step Proof</button>
+            <button type="button" class="btn btn-sky btn-sm" data-action="ai-op-proof">Ask AI for 4-Step Analysis</button>
           </div>
           <div id="opAiProofOutput" class="info-box" style="margin-bottom:10px;display:none;white-space:pre-wrap;"></div>
           <div id="opBuildsGrid" class="cards-grid"></div>
@@ -1089,6 +1094,8 @@ function postToShellWindow(targetWindow, payload) {
           ],
           skillBar: { heal: "Mantra of Solace", util1: "Stand Your Ground! (Stun Break)", util2: "Mantra of Liberation", util3: "Purging Flames", elite: "Feel My Wrath!" },
           chatLink: "[&DQEQGi4fPh4nDwAAegAAAI0AAACBAAAAlwAAAAAAAAAAAAAAAAAAAAAAAAA=]",
+          validationStatus: "invalid",
+          validationReason: "Mantra of Liberation is an elite skill placed in the utility2 slot (checked against the ArenaNet API on 2026-12-27).",
           summary: "Backbone of every 5-man WvW subgroup providing continuous Stability, Aegis, Resistance, and burst Tome cleanses."
         },
         {
@@ -1388,6 +1395,8 @@ function postToShellWindow(targetWindow, payload) {
           ],
           skillBar: { heal: "Healing Turret", util1: "Liquid State (Stun Break)", util2: "Solid State", util3: "Flux State", elite: "Supply Crate" },
           chatLink: "[&DQMGOyYvRh4qDwAAWgEAAIYBAADHAQAAmAEAAAAAAAAAAAAAAAAAAAAAAAA=]",
+          validationStatus: "invalid",
+          validationReason: "Flux State is an elite skill placed in the utility3 slot (checked against the ArenaNet API on 2026-12-27).",
           summary: "Top-performing WvW roaming bruiser combining Hammer reflects/blocks, Spear bursts, and Evolve (+10% stats) barrier loops."
         },
         {
@@ -1577,6 +1586,8 @@ function postToShellWindow(targetWindow, payload) {
           ],
           skillBar: { heal: "Ether Renewal", util1: "Mist Form (Stun Break)", util2: "Armor of Earth", util3: "Lightning Flash", elite: "Tornado / Fiery Greatsword" },
           chatLink: "[&DQYfFR4vPh6qAAAAhwAAAI8AAACRAAAAmQAAAAAAAAAAAAAAAAAAAAAAAAA=]",
+          validationStatus: "invalid",
+          validationReason: "The elite slot lists \"Tornado / Fiery Greatsword\", which is not one resolvable skill ID (checked against the ArenaNet API on 2026-12-27).",
           summary: "Strong 1vX roaming duelist combining Spear range pressure with Mist Form, Lightning Flash, and Water cleanses."
         },
         {
@@ -1604,6 +1615,8 @@ function postToShellWindow(targetWindow, payload) {
           ],
           skillBar: { heal: "False Oasis", util1: "Blink (Stun Break)", util2: "Jaunt", util3: "Illusionary Ambush", elite: "Jaunt" },
           chatLink: "[&DQcBHR4vPh6qAAAAhwAAAI8AAACRAAAAmQAAAAAAAAAAAAAAAAAAAAAAAAA=]",
+          validationStatus: "invalid",
+          validationReason: "Jaunt is an elite skill placed in the utility2 slot (checked against the ArenaNet API on 2026-12-27).",
           summary: "Solid situational 1v1 ambush duelist; slightly gated by single-dodge competitive tuning but lethal vs low-cleanse targets."
         },
         {
@@ -2383,20 +2396,17 @@ function postToShellWindow(targetWindow, payload) {
         stealth: {
           label: "vs. Stealth",
           relic: "Relic of the Eagle",
-          sigils: "Cleansing + Absorption",
-          utilities: "Class Sustain Heal | Reveal / Sight Utility | Primary Stun-Break | Mobility / Gap-Closer | High-Impact Elite"
+          sigils: "Cleansing + Absorption"
         },
         boonball: {
           label: "vs. Boonball",
           relic: "Relic of Cerus",
-          sigils: "Nullification + Absorption",
-          utilities: "Class Sustain Heal | AoE Boon Corrupt / Strip | Primary Stun-Break | Stability / Cleanse | AoE Denial Elite"
+          sigils: "Nullification + Absorption"
         },
         condi: {
           label: "vs. Condi Bomb",
           relic: "Relic of Nourys",
-          sigils: "Cleansing + Generosity",
-          utilities: "Condition-Convert Heal | AoE Condition Cleanse | Resistance Stun-Break | Defensive Stance | Sustain Elite"
+          sigils: "Cleansing + Generosity"
         }
       };
 
@@ -2448,34 +2458,6 @@ function postToShellWindow(targetWindow, payload) {
         }
       ];
 
-      var WEAPON_PROFILES = {
-        "Necromancer|Sword / Sword": {
-          summary: "High-mobility necrotic projectile and flip-over reactivation kit combining piercing ranged sustain, life force generation, double-dash kiting, and AoE Fear disruption.",
-          scores: { "Condition DPS": 84, "Power Strike": 86, "Fear / CC": 90, "Boon Strip / Corrupt": 65, "Sustain / Barrier": 88, "Mobility / Kite": 92 },
-          traits: ["Curses: Terror (Fear deals direct condition damage)", "Curses: Insidious Disruption (Fear/CC inflicts Torment)", "Spite: Dread (Fury, Quickness & cooldown reduction on Fear)"],
-          splits: "WvW / sPvP Split: Consume (Slot 5) Fear duration is reduced in competitive modes and hard-CC strike coefficient is 0.01; Path of Gluttony flip-over dash carries an 18s competitive cooldown.",
-          skills: [
-            { slot: "1", name: "Enervation Blade Chain", role: "Piercing Ranged Auto + Self-Heal", desc: "Fires wide necrotic blades that pierce foes and heal on hit." },
-            { slot: "2", name: "Ravenous Wave -> Flip-Over Detonation", role: "Life Force + Delayed Burst", desc: "Sends a necrotic wave generating Life Force; flip-over detonates marked enemies." },
-            { slot: "3", name: "Path of Gluttony -> Second Dash", role: "Double Dash Mobility", desc: "Dashes through foes, damaging and healing; flip-over grants a second dash for WvW kiting." },
-            { slot: "4", name: "Gormandize -> Maelstrom", role: "Vulnerability + Siphon", desc: "Spawns a dark maelstrom applying Vulnerability and siphoning health." },
-            { slot: "5", name: "Consume -> Strength Drain", role: "AoE Fear + Life Force Spike", desc: "Explodes into AoE Fear and Life Force; flip-over weakens struck enemies." }
-          ]
-        },
-        "Engineer|Hammer": {
-          summary: "Frontline WvW bruiser and Amalgam/Scrapper powerhouse combining triple leap finishers, projectile reflects, stun, Evade frames, and heavy melee cleave.",
-          scores: { "Condition DPS": 45, "Power Strike": 91, "Fear / CC": 86, "Boon Strip / Corrupt": 58, "Sustain / Barrier": 89, "Mobility / Kite": 82 },
-          traits: ["Inventions: Mecha Legs / Anticorrosion Plating", "Explosives: Glass Cannon / Big Boomer", "Amalgam: Innervating Alloy / Hardened Chrome"],
-          splits: "WvW / sPvP Split: Thunderclap (Slot 5) stun deals 0.01 initial strike coefficient in WvW/sPvP.",
-          skills: [
-            { slot: "1", name: "Positive Strike Chain", role: "Cleave + Vulnerability", desc: "Fast 3-hit melee cleave applying Vulnerability and Might." },
-            { slot: "2", name: "Electro-Whirl", role: "Projectile Reflect + Whirl", desc: "Spins the hammer to reflect incoming projectiles and cleave surrounding foes." },
-            { slot: "3", name: "Rocket Charge", role: "Triple Leap + Evade", desc: "Three consecutive leaping strikes with Evade frames for gap-closing or disengaging." },
-            { slot: "4", name: "Shock Shield", role: "2s Full Block", desc: "Blocks incoming attacks for 2 seconds and shocks melee attackers." },
-            { slot: "5", name: "Thunderclap", role: "AoE Stun + Lightning Field", desc: "Creates a pulsing lightning field that stuns foes." }
-          ]
-        }
-      };
 
       var state = {
         mode: "wvw_roam",
@@ -2497,53 +2479,78 @@ function postToShellWindow(targetWindow, payload) {
         synthBuilds: [],
         synthBusy: false,
         synthSeq: 0,
+        nineBusy: false,
+        opBusy: false,
         saved: [],
         pinned: [],
         prefs: { up: 0, down: 0, tags: {} },
         ed: JSON.parse(JSON.stringify(BASE_META[11])),
         edView: "skills",
         edEditOpen: false,
-        pendingAuditUpgrade: null
+        pendingAuditUpgrade: null,
+        ratingBuild: null,
+        ratingBusy: false,
+        lastGw2Sync: 0,
+        weaponProfCache: {},
+        weaponProfRequests: {},
+        weaponSkillCache: {},
+        weaponSpecCache: {},
+        weaponReqSeq: 0,
+        weaponSelectSeq: 0,
+        weaponError: "",
+        chatDecodeSeq: 0
       };
 
       function ensureDetailedBuild(b) {
         if (!b) return;
-        var gStr = String(b.gear || "Marauder");
+        var usedFallback = false;
+        var gStr = String(b.gear || "Not provided");
         var parts = gStr.split("+").map(function (s) { return s.replace(/\(.*?\)/g, "").replace(/PvP Amulet/gi, "").trim(); }).filter(Boolean);
-        var pMain = parts[0] || "Marauder";
+        var pMain = parts[0] || "Not provided";
         var pAlt = parts[1] || pMain;
-        if (!b.armorSlots) b.armorSlots = { head: pMain, shoulders: pMain, chest: pMain, hands: pMain, legs: pMain, feet: pMain };
-        if (!b.trinketSlots) b.trinketSlots = { back: pAlt, amulet: pAlt, ring1: pAlt, ring2: pMain, acc1: pMain, acc2: pAlt };
-        if (!b.pvpAmulet) b.pvpAmulet = pMain + " Amulet";
-        var wSets = String(b.weapons || "Hammer + Sword / Shield").split("+").map(function (s) { return s.trim(); });
-        var sList = String(b.sigils || "Cleansing + Energy").split("+").map(function (s) { return s.trim(); });
+        if (!b.armorSlots) {
+          b.armorSlots = { head: pMain, shoulders: pMain, chest: pMain, hands: pMain, legs: pMain, feet: pMain };
+          usedFallback = true;
+        }
+        if (!b.trinketSlots) {
+          b.trinketSlots = { back: pAlt, amulet: pAlt, ring1: pAlt, ring2: pMain, acc1: pMain, acc2: pAlt };
+          usedFallback = true;
+        }
+        if (!b.pvpAmulet) { b.pvpAmulet = pMain === "Not provided" ? "Not provided" : pMain + " Amulet"; usedFallback = true; }
+        var wSets = String(b.weapons || "Not provided").split("+").map(function (s) { return s.trim(); });
+        var sList = String(b.sigils || "Not provided").split("+").map(function (s) { return s.trim(); });
         if (!b.weaponSet1) {
-          b.weaponSet1 = { weapons: wSets[0] || "Hammer", sigil1: sList[0] || "Superior Sigil of Cleansing", sigil2: sList[1] || "Superior Sigil of Energy" };
+          b.weaponSet1 = { weapons: wSets[0] || "Not provided", sigil1: sList[0] || "Not provided", sigil2: sList[1] || "Not provided" };
+          usedFallback = true;
         }
         if (!b.weaponSet2) {
-          b.weaponSet2 = { weapons: wSets[1] || wSets[0] || "Sword / Shield", sigil1: sList[1] || "Superior Sigil of Nullification", sigil2: sList[0] || "Superior Sigil of Absorption" };
+          b.weaponSet2 = { weapons: wSets[1] || wSets[0] || "Not provided", sigil1: sList[1] || "Not provided", sigil2: sList[0] || "Not provided" };
+          usedFallback = true;
         }
         if (!b.skillBar) {
           var uArr = String(b.utilities || "").split("|").map(function (s) { return s.trim(); });
           b.skillBar = {
-            heal: uArr[0] || "Class Sustain Heal",
-            util1: uArr[1] || "Primary Stun-Break",
-            util2: uArr[2] || "Boon Strip / Cleanse",
-            util3: uArr[3] || "Mobility / Defensive",
-            elite: uArr[4] || "High-Impact Elite"
+            heal: uArr[0] || "Not provided",
+            util1: uArr[1] || "Not provided",
+            util2: uArr[2] || "Not provided",
+            util3: uArr[3] || "Not provided",
+            elite: uArr[4] || "Not provided"
           };
+          usedFallback = true;
         }
         if (!b.traitLines) {
-          var pCat = PROF_CATALOG[b.profession] || PROF_CATALOG.Engineer;
           b.traitLines = [
-            { line: pCat.coreLines[0], choices: "2 - 2 - 2" },
-            { line: pCat.coreLines[2], choices: "2 - 3 - 2" },
-            { line: b.spec || pCat.specs[pCat.specs.length - 1], choices: "2 - 2 - 3" }
+            { line: "Not provided", choices: "Not provided" },
+            { line: "Not provided", choices: "Not provided" },
+            { line: b.spec || "Not provided", choices: "Not provided" }
           ];
+          usedFallback = true;
         }
-        if (!b.rune) b.rune = "Superior Rune of Durability";
-        if (!b.food) b.food = "Cilantro Lime Sous-Vide Steak";
-        if (!b.enhancement) b.enhancement = "Superior Sharpening Stone";
+        if (!b.rune) { b.rune = "Not provided"; usedFallback = true; }
+        if (!b.food) { b.food = "Not provided"; usedFallback = true; }
+        if (!b.enhancement) { b.enhancement = "Not provided"; usedFallback = true; }
+        if (!b.relic) { b.relic = "Not provided"; usedFallback = true; }
+        if (usedFallback) b.hasPlaceholderData = true;
         syncBuildSummaryFields(b);
       }
 
@@ -2564,7 +2571,7 @@ function postToShellWindow(targetWindow, payload) {
             if (st) counts[st] = (counts[st] || 0) + 1;
           }
           var keys = Object.keys(counts).sort(function (a, c) { return counts[c] - counts[a]; });
-          b.gear = keys.length > 1 ? (keys[0] + " (" + counts[keys[0]] + ") + " + keys[1] + " (" + counts[keys[1]] + ")") : (keys[0] || "Marauder");
+          b.gear = keys.length > 1 ? (keys[0] + " (" + counts[keys[0]] + ") + " + keys[1] + " (" + counts[keys[1]] + ")") : (keys[0] || "Not provided");
         }
         if (b.weaponSet1 && b.weaponSet2) {
           b.weapons = b.weaponSet1.weapons + " + " + b.weaponSet2.weapons;
@@ -2584,7 +2591,8 @@ function postToShellWindow(targetWindow, payload) {
           String(b.profession || "").toLowerCase().trim(),
           String(b.spec || "").toLowerCase().trim(),
           wPair,
-          pMain
+          pMain,
+          b.hasPlaceholderData ? String(b.title || "") : ""
         ].join("|");
       }
 
@@ -2608,7 +2616,7 @@ function postToShellWindow(targetWindow, payload) {
             if ((tierRank[item.tier] || 0) > (tierRank[existing.tier] || 0)) {
               existing.tier = item.tier;
             }
-            mergedNotes.push("• Merged duplicate across sites: \"" + item.title + "\" into \"" + existing.title + "\" (" + existing.source + ")");
+            mergedNotes.push("• Merged duplicate catalog entry: \"" + item.title + "\" into \"" + existing.title + "\" (" + existing.source + ")");
           }
         }
 
@@ -2624,10 +2632,10 @@ function postToShellWindow(targetWindow, payload) {
           if (outEl) {
             outEl.style.display = "block";
             var summaryReport =
-              "AI CROSS-SITE OVERLAP & DEDUPLICATION AUDIT COMPLETE:\n" +
-              "• Scanned Catalog Size: " + unique.length + " distinct competitive builds across WvW Zerg, WvW Roaming, sPvP Conquest, Fractals/Strikes & Open World PvE.\n" +
+              "LOCAL OVERLAP & DEDUPLICATION AUDIT COMPLETE (no AI or network request):\n" +
+              "• Scanned Catalog Size: " + unique.length + " distinct catalog entries across the loaded modes.\n" +
               "• Structural Fingerprint Check (Profession + Spec + Weapon Pair + Stat Role + Game Mode): " +
-              (mergedNotes.length ? ("\n" + mergedNotes.join("\n")) : "Zero duplicate or near-identical cross-site builds remain in the active directory.");
+              (mergedNotes.length ? ("\n" + mergedNotes.join("\n")) : "Zero duplicate catalog entries detected by the local fingerprint check.");
             outEl.textContent = summaryReport;
           }
         }
@@ -2669,9 +2677,9 @@ function postToShellWindow(targetWindow, payload) {
 
       function makeMatchupBox(b) {
         var m = computeMatchup(b);
-        var sList = el("div", null, [el("strong", { style: { color: "var(--ok)" }, text: "Strong Against:" })]);
+        var sList = el("div", null, [el("strong", { style: { color: "var(--ok)" }, text: "Strong Against (profession-level tendency):" })]);
         for (var i = 0; i !== m.strong.length; i++) sList.appendChild(el("div", { text: "• " + m.strong[i] }));
-        var wList = el("div", null, [el("strong", { style: { color: "var(--bad)" }, text: "Weak Against:" })]);
+        var wList = el("div", null, [el("strong", { style: { color: "var(--bad)" }, text: "Weak Against (profession-level tendency):" })]);
         for (var j = 0; j !== m.weak.length; j++) wList.appendChild(el("div", { text: "• " + m.weak[j] }));
         return el("div", { className: "matchup-grid" }, [
           el("div", { className: "m-col strong" }, [sList]),
@@ -2742,14 +2750,17 @@ function postToShellWindow(targetWindow, payload) {
 
       function requestParentHandshake() {
         var msg = { type: "TYLEX_REQUEST_BRIDGE", app: "builds-generator-mists-bible", version: "3.27.1" };
-        try { if (window.parent && window.parent !== window) postToShellWindow(window.parent, msg); } catch (e) {}
-        try { if (window.top && window.top !== window && window.top !== window.parent) postToShellWindow(window.top, msg); } catch (e2) {}
+        var sent = 0;
+        try { if (window.parent && window.parent !== window && postToShellWindow(window.parent, msg)) sent++; } catch (e) {}
+        try { if (window.top && window.top !== window && window.top !== window.parent && postToShellWindow(window.top, msg)) sent++; } catch (e2) {}
         try {
           if (window.BroadcastChannel) {
             var bc = new window.BroadcastChannel("tylex_depository_mesh");
             bc.postMessage(msg);
+            sent++;
           }
         } catch (e3) {}
+        return sent;
       }
 
       function handleBridgePayload(d) {
@@ -2780,11 +2791,12 @@ function postToShellWindow(targetWindow, payload) {
         }
       } catch (eBc) {}
 
-      function aiModeLabel() {
+      function aiModeLabel(modeOverride) {
+        var mode = modeOverride || state.mode;
         try {
-          if (typeof META_MODE_LABEL !== "undefined" && META_MODE_LABEL[state.mode]) return META_MODE_LABEL[state.mode];
+          if (typeof META_MODE_LABEL !== "undefined" && META_MODE_LABEL[mode]) return META_MODE_LABEL[mode];
         } catch (eMode) {}
-        return state.mode;
+        return mode;
       }
 
       function aiIdList(primary, fallback) {
@@ -2989,7 +3001,7 @@ function postToShellWindow(targetWindow, payload) {
           if ($("chkBudget") && $("chkBudget").checked) constraints.push("Owned Armory / Budget Cap");
           localAnalysis =
             "Current sheet (local data, not AI):\n" +
-            "\u2022 " + ed.profession + " \u2022 " + ed.spec + " | Mode: " + String(state.mode).toUpperCase() + "\n" +
+            "\u2022 " + ed.profession + " \u2022 " + ed.spec + " | Mode: " + aiModeLabel((ed && ed.mode) || state.mode) + "\n" +
             "\u2022 Title: " + ed.title + " | Gear: " + ed.gear + "\n" +
             "\u2022 Weapon Set 1: " + ed.weaponSet1.weapons + " (" + ed.weaponSet1.sigil1 + " / " + ed.weaponSet1.sigil2 + ")\n" +
             "\u2022 Weapon Set 2: " + ed.weaponSet2.weapons + " (" + ed.weaponSet2.sigil1 + " / " + ed.weaponSet2.sigil2 + ")\n" +
@@ -2998,9 +3010,14 @@ function postToShellWindow(targetWindow, payload) {
 
         var action;
         var payload;
+        var edMode = (ed && ed.mode) || state.mode;
         if (modeType === "qa") {
           action = "help_search";
-          payload = { question: userPrompt, module: "Builds Generator - The Mists Bible" };
+          var qaContext = "";
+          if (ed) {
+            qaContext = "\n\nActive build context (local sheet data): " + String(ed.title || "Untitled") + " | " + String(ed.profession || "") + " " + String(ed.spec || "") + " | Mode: " + aiModeLabel(edMode) + " | Gear: " + String(ed.gear || "Not provided") + " | Weapons: " + String(ed.weapons || "Not provided") + " | Sigils: " + String(ed.sigils || "Not provided") + " | Relic: " + String(ed.relic || "Not provided") + " | Skill bar: " + [ed.skillBar && ed.skillBar.heal, ed.skillBar && ed.skillBar.util1, ed.skillBar && ed.skillBar.util2, ed.skillBar && ed.skillBar.util3, ed.skillBar && ed.skillBar.elite].filter(Boolean).join(" / ");
+          }
+          payload = { question: String(userPrompt || "") + qaContext, module: "Builds Generator - The Mists Bible" };
         } else if (modeType === "audit") {
           var ids = aiCollectIds(ed);
           if (!ids.total) {
@@ -3012,8 +3029,8 @@ function postToShellWindow(targetWindow, payload) {
             build: {
               title: ed.title,
               profession: ed.profession,
-              mode: aiModeLabel(),
-              notes: ed.summary || "",
+              mode: aiModeLabel(edMode),
+              notes: (ed.summary || "") + " | Gear: " + String(ed.gear || "Not provided") + " | Weapons: " + String(ed.weapons || "Not provided") + " | Sigils: " + String(ed.sigils || "Not provided") + " | Relic: " + String(ed.relic || "Not provided"),
               skillIds: ids.skillIds,
               traitIds: ids.traitIds,
               specializationIds: ids.specializationIds,
@@ -3022,7 +3039,7 @@ function postToShellWindow(targetWindow, payload) {
           };
         } else if (modeType === "build_gen") {
           action = "generate_build";
-          payload = { prompt: userPrompt, profession: ed.profession, mode: aiModeLabel() };
+          payload = { prompt: userPrompt, profession: ed.profession, mode: aiModeLabel(edMode) };
         } else {
           outEl.textContent = "This request needs a general analysis endpoint that Module 1 does not expose yet. Available AI actions are build generation, build audit or explanation for ID-backed builds, and wiki-grounded Q&A.";
           return;
@@ -3047,6 +3064,45 @@ function postToShellWindow(targetWindow, payload) {
         });
       }
 
+      var GW2_REFRESH_MS = 5 * 60 * 1000;
+      var gw2RefreshTimer = null;
+
+      function updateGw2SyncBadge() {
+        var b = $("gw2SyncBadge");
+        if (!b) return;
+        if (!state.lastGw2Sync) {
+          b.className = "badge";
+          b.textContent = "ArenaNet sync: not yet";
+          b.title = "No successful ArenaNet API fetch has been recorded in this session.";
+          return;
+        }
+        var age = Date.now() - state.lastGw2Sync;
+        b.className = "badge " + (age <= GW2_REFRESH_MS * 2 ? "b-ok" : "b-warn");
+        b.textContent = "ArenaNet sync: " + new Date(state.lastGw2Sync).toLocaleTimeString() + (age > GW2_REFRESH_MS ? " (stale)" : "");
+        b.title = "Last successful ArenaNet API fetch: " + new Date(state.lastGw2Sync).toLocaleString() + ". Auto-refresh runs every 5 minutes while this page is visible.";
+      }
+
+      function refreshGw2LiveData(notify) {
+        state.weaponProfCache = {};
+        state.weaponProfRequests = {};
+        state.weaponSkillCache = {};
+        state.weaponSpecCache = {};
+        syncApis(notify);
+        if ($("weapProfSelect")) updateWeaponSelects();
+      }
+
+      function scheduleGw2AutoRefresh() {
+        if (gw2RefreshTimer) window.clearInterval(gw2RefreshTimer);
+        gw2RefreshTimer = window.setInterval(function () {
+          if (document.visibilityState === "visible") refreshGw2LiveData(false);
+        }, GW2_REFRESH_MS);
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState !== "visible") return;
+          updateGw2SyncBadge();
+          if (!state.lastGw2Sync || Date.now() - state.lastGw2Sync > GW2_REFRESH_MS) refreshGw2LiveData(false);
+        });
+      }
+
       function syncApis(notify) {
         safeFetch("https://api.guildwars2.com/v2/build", {}, 8000)
           .then(function (r) { return r.ok ? r.json() : null; })
@@ -3059,6 +3115,8 @@ function postToShellWindow(targetWindow, payload) {
                 b.textContent = "GW2 v2 API: Build #" + d.id;
               }
               if ($("profApiSummary")) $("profApiSummary").textContent = "Live GW2 v2 Build #" + d.id + " • 9 Profs / 45 Specs";
+              state.lastGw2Sync = Date.now();
+              updateGw2SyncBadge();
               if (notify) toast("Synced live ArenaNet GW2 Build #" + d.id);
             }
           })
@@ -3071,6 +3129,8 @@ function postToShellWindow(targetWindow, payload) {
             .then(function (pData) {
               if (pData && pData.name) {
                 state.apiProfCache[prof] = pData;
+                state.lastGw2Sync = Date.now();
+                updateGw2SyncBadge();
                 if ($("weapProfSelect") && $("weapProfSelect").value === prof) renderWeaponAnalyzer();
               }
             })
@@ -4055,6 +4115,10 @@ function postToShellWindow(targetWindow, payload) {
           el("div", { className: "bs-body" }, [rail, main, readyRail])
         ]);
         host.appendChild(shell);
+        var dataWarn = buildDataWarnings(ed);
+        if (dataWarn) host.appendChild(dataWarn);
+        var sourceProv = renderSourceProvenance(ed);
+        if (sourceProv) host.appendChild(sourceProv);
         host.appendChild(makeMatchupBox(ed));
         hydrateBuildIcons(host);
         hydrateMetaIcons(host);
@@ -4121,6 +4185,14 @@ function postToShellWindow(targetWindow, payload) {
         if (key === "ALL") return true;
         if (key === "ALL_WVW") return String(b.mode || "").indexOf("wvw_") === 0;
         return b.mode === key;
+      }
+
+      function metaHasFreshnessData() {
+        for (var i = 0; i !== state.metaCatalog.length; i++) {
+          var b = state.metaCatalog[i];
+          if (b && (b.updated || b.status || b.behindLatestPatch !== undefined)) return true;
+        }
+        return false;
       }
 
       function metaOutdatedReason(b) {
@@ -4536,10 +4608,74 @@ function postToShellWindow(targetWindow, payload) {
         var out = [
           el("span", { className: "badge " + tierClass, text: b.tier }),
           el("span", { className: "badge", text: META_MODE_LABEL[b.mode] || b.mode }),
-          el("span", { className: "badge", text: b.source || "Community" })
+          el("span", { className: "badge", title: b.sourceUrl ? "Source link available in build details" : "No source URL recorded for this build", text: (b.source || "Community") + (b.sourceUrl ? "" : " (no link)") })
         ];
+        if (b.validationStatus === "invalid") out.push(el("span", { className: "badge b-bad", text: "INVALID — API CHECK" }));
         if (reason) out.push(el("span", { className: "badge b-warn", text: "Outdated: " + reason }));
+        if (!b.updated && !b.status && b.behindLatestPatch !== true) out.push(el("span", { className: "badge b-warn", text: "Freshness not tracked" }));
+        if (b.hasPlaceholderData) out.push(el("span", { className: "badge b-warn", text: "Missing fields shown" }));
         return out;
+      }
+
+      var SOURCE_LINK_HOSTS = {
+        "gw2mists.com": true, "www.gw2mists.com": true,
+        "metabattle.com": true, "www.metabattle.com": true,
+        "hardstuck.gg": true, "www.hardstuck.gg": true,
+        "guildjen.com": true, "www.guildjen.com": true,
+        "snowcrows.com": true, "www.snowcrows.com": true,
+        "gw2skills.net": true, "en.gw2skills.net": true,
+        "youtube.com": true, "www.youtube.com": true, "youtu.be": true
+      };
+
+      function makeSourceLink(url, text) {
+        try {
+          var u = new URL(url);
+          if (u.protocol !== "https:" || !SOURCE_LINK_HOSTS[u.hostname]) return null;
+          return el("a", { href: u.toString(), target: "_blank", rel: "noopener noreferrer", text: text, title: u.toString() });
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function renderSourceProvenance(b) {
+        if (!b) return null;
+        var box = el("div", { className: "info-box", style: { marginTop: "8px" } });
+        box.appendChild(el("strong", { text: "Source provenance" }));
+        box.appendChild(el("div", { style: { marginTop: "4px", fontSize: "0.79rem" }, text: "Listed source: " + (b.source || "Not recorded") }));
+        if (b.sourceUrl) {
+          var link = makeSourceLink(b.sourceUrl, "Open source link");
+          var line = el("div", { style: { marginTop: "3px", fontSize: "0.79rem" } }, [document.createTextNode("Source URL: ")]);
+          if (link) line.appendChild(link);
+          else line.appendChild(document.createTextNode(String(b.sourceUrl) + " (recorded, but not a permitted HTTPS source host; not opened as a link)"));
+          box.appendChild(line);
+        } else {
+          box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.79rem", color: "var(--warn)" }, text: "Source URL: not recorded. This build cannot be independently verified from its listed source." }));
+        }
+        if (b.updated) box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.79rem" }, text: "Source updated: " + b.updated }));
+        if (b.status) box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.79rem" }, text: "Source status: " + b.status }));
+        if (b.behindLatestPatch !== undefined) box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.79rem" }, text: "Behind latest patch: " + (b.behindLatestPatch ? "yes" : "no") }));
+        return box;
+      }
+
+      function buildDataWarnings(b) {
+        var notes = [];
+        if (b && b.validationStatus === "invalid") {
+          notes.push("ArenaNet API validation: INVALID. " + (b.validationReason || "The build contains a skill that does not match its slot."));
+        }
+        if (b && b.hasPlaceholderData) {
+          notes.push("Some fields were not supplied by the source. They are shown as \"Not provided\" and were not invented.");
+        }
+        if (b && b.dataNotes && b.dataNotes.length) {
+          for (var n = 0; n !== b.dataNotes.length; n++) notes.push(String(b.dataNotes[n]));
+        }
+        if (b && !b.updated && !b.status && b.behindLatestPatch !== true) {
+          notes.push("Patch freshness is not tracked for this build.");
+        }
+        if (!notes.length) return null;
+        var box = el("div", { className: "info-box", style: { marginTop: "8px", borderLeft: "3px solid var(--bad)" } });
+        box.appendChild(el("strong", { text: "Data provenance & validation warnings" }));
+        for (var i = 0; i !== notes.length; i++) box.appendChild(el("div", { style: { marginTop: "3px" }, text: "• " + notes[i] }));
+        return box;
       }
 
       function metaActionButtons(b, detailsLabel) {
@@ -4588,6 +4724,8 @@ function postToShellWindow(targetWindow, payload) {
             ]),
             el("div", { style: { fontWeight: "700", fontSize: "0.92rem", marginTop: "6px" }, text: b.title }),
             el("div", { style: { fontSize: "0.77rem", color: "var(--muted)", marginTop: "3px" }, text: b.summary }),
+            buildDataWarnings(b),
+            renderSourceProvenance(b),
             el("div", { className: "info-box", style: { marginTop: "7px" } }, [
               infoLine("Hybrid Gear:", b.gear),
               infoLine("Set 1:", b.weaponSet1.weapons + " (" + b.weaponSet1.sigil1 + " / " + b.weaponSet1.sigil2 + ")"),
@@ -4671,13 +4809,17 @@ function postToShellWindow(targetWindow, payload) {
         ]);
         strip.appendChild(viewToggle);
 
-        strip.appendChild(el("button", {
+        var hasFreshness = metaHasFreshnessData();
+        var outdatedBtn = el("button", {
           type: "button",
-          className: "pill-filter meta-adv" + (state.metaShowOutdated ? " active" : ""),
+          className: "pill-filter meta-adv" + (state.metaShowOutdated && hasFreshness ? " active" : ""),
           dataset: { action: "meta-outdated" },
-          "aria-pressed": state.metaShowOutdated ? "true" : "false",
-          text: "Show outdated builds: " + (state.metaShowOutdated ? "On" : "Off")
-        }));
+          "aria-pressed": state.metaShowOutdated && hasFreshness ? "true" : "false",
+          title: hasFreshness ? "Filter builds by recorded source freshness" : "Unavailable: no build has a source update date, status or patch-freshness field. The catalog therefore cannot hide outdated builds.",
+          text: hasFreshness ? ("Show outdated builds: " + (state.metaShowOutdated ? "On" : "Off")) : "Outdated filter unavailable — no freshness data"
+        });
+        if (!hasFreshness) outdatedBtn.disabled = true;
+        strip.appendChild(outdatedBtn);
         strip.appendChild(el("span", { id: "metaOutdatedNote", className: "badge", text: "" }));
         strip.appendChild(el("input", {
           type: "text",
@@ -4723,7 +4865,7 @@ function postToShellWindow(targetWindow, payload) {
 
         if ($("metaCountBadge")) $("metaCountBadge").textContent = filtered.length + " Builds Shown";
         var note = $("metaOutdatedNote");
-        if (note) note.textContent = state.metaShowOutdated ? "Outdated builds shown" : hiddenOutdated + " outdated hidden";
+        if (note) note.textContent = metaHasFreshnessData() ? (state.metaShowOutdated ? "Outdated builds shown" : hiddenOutdated + " outdated hidden") : "Freshness not tracked for catalog";
 
         for (var i = 0; i !== filtered.length; i++) ensureDetailedBuild(filtered[i]);
 
@@ -4759,85 +4901,844 @@ function postToShellWindow(targetWindow, payload) {
       }
 
 
+      var WEAPON_DAMAGE_CONDITIONS = { "Bleeding": true, "Burning": true, "Poisoned": true, "Torment": true, "Confusion": true };
+      var WEAPON_ALL_CONDITIONS = { "Bleeding": true, "Burning": true, "Poisoned": true, "Torment": true, "Confusion": true, "Fear": true, "Chilled": true, "Crippled": true, "Immobilized": true, "Immobile": true, "Weakness": true, "Vulnerability": true, "Blind": true, "Blinded": true, "Slow": true, "Taunt": true };
+      var WEAPON_BOONS = { "Aegis": true, "Alacrity": true, "Fury": true, "Might": true, "Protection": true, "Quickness": true, "Regeneration": true, "Resistance": true, "Resolution": true, "Stability": true, "Swiftness": true, "Vigor": true };
+      var WEAPON_DEFENSE_BOONS = { "Aegis": true, "Protection": true, "Resolution": true, "Stability": true };
+      var WEAPON_CC_TEXTS = { "Stun": true, "Daze": true, "Knockdown": true, "Knockback": true, "Launch": true, "Float": true, "Pull": true, "Sink": true, "Taunt": true };
+      var WEAPON_CC_STATUSES = { "Fear": true, "Chilled": true, "Crippled": true, "Immobilized": true, "Immobile": true, "Slow": true, "Taunt": true };
+      var WEAPON_ROLE_ORDER = ["condition", "power", "control", "strip", "heal", "boon", "defense", "mobility", "stealth"];
+      var WEAPON_ROLE_LABELS = {
+        condition: "Condition damage",
+        power: "Power damage",
+        control: "Control / CC",
+        strip: "Boon strip / corrupt",
+        heal: "Healing / sustain",
+        boon: "Boon application",
+        defense: "Defense / mitigation",
+        mobility: "Mobility / kiting",
+        stealth: "Stealth"
+      };
+
+      function hasFlag(obj, flag) {
+        return !!(obj && Array.isArray(obj.flags) && obj.flags.indexOf(flag) !== -1);
+      }
+
+      function weaponFlagLabel(flag) {
+        if (flag === "Mainhand") return "main hand";
+        if (flag === "Offhand") return "off hand";
+        if (flag === "TwoHand") return "two-handed";
+        if (flag === "Aquatic") return "aquatic";
+        return String(flag || "unspecified");
+      }
+
+      function weaponHandLabel(weapon) {
+        if (!weapon || !Array.isArray(weapon.flags) || !weapon.flags.length) return "handedness not listed";
+        var labels = [];
+        for (var i = 0; i !== weapon.flags.length; i++) labels.push(weaponFlagLabel(weapon.flags[i]));
+        return labels.join(" / ");
+      }
+
+      function weaponSlotNumber(slot) {
+        var m = /^Weapon_(\d+)$/.exec(String(slot || ""));
+        return m ? parseInt(m[1], 10) : 0;
+      }
+
+      function uniqueStrings(values) {
+        var seen = {};
+        var out = [];
+        for (var i = 0; i !== values.length; i++) {
+          var v = values[i];
+          if (v === null || v === undefined) continue;
+          v = String(v);
+          if (!v || seen[v]) continue;
+          seen[v] = true;
+          out.push(v);
+        }
+        return out;
+      }
+
+      function fmtWeaponNumber(value) {
+        var n = Number(value);
+        if (!isFinite(n)) return String(value);
+        return String(Math.round(n * 100) / 100);
+      }
+
+      function makeAllowedLink(url, text) {
+        try {
+          var u = new URL(url);
+          if (u.protocol !== "https:" || !ALLOWED_HOSTS[u.hostname]) {
+            return el("span", { text: text });
+          }
+          return el("a", { href: u.toString(), target: "_blank", rel: "noopener noreferrer", text: text });
+        } catch (e) {
+          return el("span", { text: text });
+        }
+      }
+
+      function cachedWeaponProfession(prof) {
+        var c = state.weaponProfCache[prof];
+        return c && c.data ? c.data : c;
+      }
+
+      function validateWeaponProfession(data, prof) {
+        if (!data || typeof data !== "object" || !data.weapons || typeof data.weapons !== "object") {
+          throw new Error("ArenaNet did not return a weapon map for " + prof + ".");
+        }
+        return data;
+      }
+
+      function getWeaponProfession(prof) {
+        var cached = cachedWeaponProfession(prof);
+        if (cached) return Promise.resolve(cached);
+        if (state.weaponProfRequests[prof]) return state.weaponProfRequests[prof];
+        var url = "https://api.guildwars2.com/v2/professions/" + encodeURIComponent(prof) + "?lang=en";
+        var req = safeFetch(url, { cache: "no-store" }, 9000).then(function (res) {
+          if (!res.ok) throw new Error("ArenaNet profession request failed with HTTP " + res.status + ".");
+          return res.json();
+        }).then(function (data) {
+          validateWeaponProfession(data, prof);
+          state.weaponProfCache[prof] = { data: data, fetchedAt: Date.now() };
+          state.lastGw2Sync = Date.now();
+          delete state.weaponProfRequests[prof];
+          return data;
+        }).catch(function (err) {
+          delete state.weaponProfRequests[prof];
+          throw err;
+        });
+        state.weaponProfRequests[prof] = req;
+        return req;
+      }
+
+      function getWeaponSkills(ids) {
+        var unique = uniqueStrings(ids.map(function (id) { return String(id); }));
+        var missing = [];
+        for (var i = 0; i !== unique.length; i++) {
+          if (!state.weaponSkillCache[unique[i]]) missing.push(unique[i]);
+        }
+        if (!missing.length) {
+          return Promise.resolve(unique.map(function (id) {
+            var c = state.weaponSkillCache[id];
+            return c && c.data ? c.data : c;
+          }));
+        }
+        var url = "https://api.guildwars2.com/v2/skills?ids=" + missing.join(",") + "&lang=en";
+        return safeFetch(url, { cache: "no-store" }, 9000).then(function (res) {
+          if (!res.ok) throw new Error("ArenaNet skill request failed with HTTP " + res.status + ".");
+          return res.json();
+        }).then(function (arr) {
+          if (!Array.isArray(arr)) throw new Error("ArenaNet did not return a skill list.");
+          for (var i = 0; i !== arr.length; i++) {
+            var skill = arr[i];
+            if (skill && skill.id) state.weaponSkillCache[String(skill.id)] = { data: skill, fetchedAt: Date.now() };
+          }
+          state.lastGw2Sync = Date.now();
+          return unique.map(function (id) {
+            var c = state.weaponSkillCache[id];
+            return c && c.data ? c.data : c;
+          });
+        });
+      }
+
+      function getWeaponSpecializations(ids) {
+        var unique = uniqueStrings(ids.map(function (id) { return String(id); }));
+        if (!unique.length) return Promise.resolve({});
+        var missing = [];
+        for (var i = 0; i !== unique.length; i++) {
+          if (!state.weaponSpecCache[unique[i]]) missing.push(unique[i]);
+        }
+        var finish = function () {
+          var out = {};
+          for (var j = 0; j !== unique.length; j++) {
+            var c = state.weaponSpecCache[unique[j]];
+            out[unique[j]] = c && c.data ? c.data : (c || null);
+          }
+          return out;
+        };
+        if (!missing.length) return Promise.resolve(finish());
+        var url = "https://api.guildwars2.com/v2/specializations?ids=" + missing.join(",") + "&lang=en";
+        return safeFetch(url, { cache: "no-store" }, 9000).then(function (res) {
+          if (!res.ok) throw new Error("ArenaNet specialization request failed with HTTP " + res.status + ".");
+          return res.json();
+        }).then(function (arr) {
+          if (!Array.isArray(arr)) throw new Error("ArenaNet did not return a specialization list.");
+          for (var i = 0; i !== arr.length; i++) {
+            var spec = arr[i];
+            if (spec && spec.id) state.weaponSpecCache[String(spec.id)] = { data: spec, fetchedAt: Date.now() };
+          }
+          state.lastGw2Sync = Date.now();
+          return finish();
+        });
+      }
+
+      function weaponOptionLabel(name, weapon) {
+        return name + " — " + weaponHandLabel(weapon);
+      }
+
+      function populateWeaponOffhandSelect(profData, mainName, preferredOff) {
+        var offSel = $("weapOffSelect");
+        if (!offSel) return;
+        var mainWeapon = profData && profData.weapons ? profData.weapons[mainName] : null;
+        clearEl(offSel);
+        if (hasFlag(mainWeapon, "TwoHand")) {
+          offSel.disabled = true;
+          offSel.appendChild(el("option", { value: "", text: "Not available — two-handed" }));
+          return;
+        }
+        offSel.disabled = false;
+        offSel.appendChild(el("option", { value: "", text: "None (main-hand only)" }));
+        var names = [];
+        var allNames = profData && profData.weapons ? Object.keys(profData.weapons) : [];
+        for (var i = 0; i !== allNames.length; i++) {
+          var w = profData.weapons[allNames[i]];
+          if (hasFlag(w, "Offhand")) names.push(allNames[i]);
+        }
+        names.sort();
+        var chosen = "";
+        if (preferredOff && names.indexOf(preferredOff) !== -1) chosen = preferredOff;
+        else if (names.indexOf(mainName) !== -1) chosen = mainName;
+        else if (names.length) chosen = names[0];
+        for (var j = 0; j !== names.length; j++) {
+          offSel.appendChild(el("option", { value: names[j], text: weaponOptionLabel(names[j], profData.weapons[names[j]]) }));
+        }
+        offSel.value = chosen;
+      }
+
+      function populateWeaponSelects(profData, preferredMain, preferredOff) {
+        var mainSel = $("weapMainSelect");
+        var offSel = $("weapOffSelect");
+        if (!mainSel || !offSel) return;
+        var mainNames = [];
+        var allNames = Object.keys(profData.weapons);
+        for (var i = 0; i !== allNames.length; i++) {
+          var w = profData.weapons[allNames[i]];
+          if (hasFlag(w, "Mainhand") || hasFlag(w, "TwoHand")) mainNames.push(allNames[i]);
+        }
+        mainNames.sort();
+        clearEl(mainSel);
+        clearEl(offSel);
+        if (!mainNames.length) {
+          mainSel.disabled = true;
+          offSel.disabled = true;
+          mainSel.appendChild(el("option", { value: "", text: "No land weapons returned" }));
+          offSel.appendChild(el("option", { value: "", text: "No land weapons returned" }));
+          return;
+        }
+        mainSel.disabled = false;
+        for (var j = 0; j !== mainNames.length; j++) {
+          mainSel.appendChild(el("option", { value: mainNames[j], text: weaponOptionLabel(mainNames[j], profData.weapons[mainNames[j]]) }));
+        }
+        var chosenMain = preferredMain && mainNames.indexOf(preferredMain) !== -1 ? preferredMain : (mainNames.indexOf("Sword") !== -1 ? "Sword" : mainNames[0]);
+        mainSel.value = chosenMain;
+        populateWeaponOffhandSelect(profData, chosenMain, preferredOff);
+      }
+
+      function refreshWeaponOffhandSelect(mainName, preferredOff) {
+        var profSel = $("weapProfSelect");
+        if (!profSel) return;
+        var profData = cachedWeaponProfession(profSel.value);
+        if (!profData) return;
+        populateWeaponOffhandSelect(profData, mainName, preferredOff);
+      }
+
+      function updateWeaponSelects() {
+        var profSel = $("weapProfSelect");
+        var mainSel = $("weapMainSelect");
+        var offSel = $("weapOffSelect");
+        if (!profSel || !mainSel || !offSel) return;
+        var prof = profSel.value;
+        var seq = ++state.weaponSelectSeq;
+        var prevMain = mainSel.value;
+        var prevOff = offSel.value;
+        clearEl(mainSel);
+        clearEl(offSel);
+        mainSel.disabled = true;
+        offSel.disabled = true;
+        mainSel.appendChild(el("option", { value: "", text: "Loading live weapons…" }));
+        offSel.appendChild(el("option", { value: "", text: "Loading live weapons…" }));
+        getWeaponProfession(prof).then(function (profData) {
+          if (seq !== state.weaponSelectSeq) return;
+          state.weaponError = "";
+          mainSel.disabled = false;
+          offSel.disabled = false;
+          populateWeaponSelects(profData, prevMain, prevOff);
+          renderWeaponAnalyzer();
+        }).catch(function (err) {
+          if (seq !== state.weaponSelectSeq) return;
+          state.weaponError = err && err.message ? err.message : "ArenaNet profession data did not load.";
+          clearEl(mainSel);
+          clearEl(offSel);
+          mainSel.disabled = true;
+          offSel.disabled = true;
+          mainSel.appendChild(el("option", { value: "", text: "Live data unavailable" }));
+          offSel.appendChild(el("option", { value: "", text: "Live data unavailable" }));
+          renderWeaponAnalyzer();
+        });
+      }
+
+      function weaponAnalyzerMessage(title, body) {
+        return el("div", { className: "panel" }, [
+          el("div", { className: "panel-head" }, [el("div", { className: "panel-title", text: title })]),
+          el("p", { style: { fontSize: "0.81rem", color: "var(--muted)", margin: 0 }, text: body })
+        ]);
+      }
+
+      function renderWeaponAnalyzerError(prof, message) {
+        var panel = el("div", { className: "panel" }, [
+          el("div", { className: "panel-head" }, [
+            el("div", { className: "panel-title", text: "Live weapon data unavailable" }),
+            el("button", { type: "button", className: "btn btn-primary btn-sm", dataset: { action: "retry-weapon" }, text: "Retry live data" })
+          ]),
+          el("p", { style: { fontSize: "0.81rem", color: "var(--muted)", marginBottom: "6px" }, text: message || "ArenaNet data did not load." }),
+          el("div", { className: "alert-bar", text: "No skill names, role labels or scores are shown because the ArenaNet response was not available. Nothing was invented to fill the gap." })
+        ]);
+        panel.appendChild(el("div", { style: { fontSize: "0.72rem", color: "var(--muted)", marginTop: "6px" } }, [
+          document.createTextNode("Source: "),
+          makeAllowedLink("https://api.guildwars2.com/v2/professions/" + encodeURIComponent(prof) + "?lang=en", "ArenaNet profession endpoint")
+        ]));
+        return panel;
+      }
+
+      function selectWeaponSkillEntries(weapon, role) {
+        var out = [];
+        var seen = {};
+        var skills = weapon && Array.isArray(weapon.skills) ? weapon.skills : [];
+        for (var i = 0; i !== skills.length; i++) {
+          var entry = skills[i];
+          if (!entry || !entry.id) continue;
+          var n = weaponSlotNumber(entry.slot);
+          if (!n) continue;
+          if (role === "main" && n > 3) continue;
+          if (role === "off" && n < 4) continue;
+          var key = String(entry.id);
+          if (seen[key]) continue;
+          seen[key] = true;
+          out.push({ id: entry.id, slot: entry.slot });
+        }
+        return out;
+      }
+
+      function filterLandWeaponEntries(entries, skillsById) {
+        var bySlot = {};
+        for (var i = 0; i !== entries.length; i++) {
+          var n = weaponSlotNumber(entries[i].slot);
+          if (!bySlot[n]) bySlot[n] = [];
+          bySlot[n].push(entries[i]);
+        }
+        var keep = {};
+        var slots = Object.keys(bySlot);
+        for (var s = 0; s !== slots.length; s++) {
+          var group = bySlot[slots[s]];
+          var land = [];
+          for (var g = 0; g !== group.length; g++) {
+            var skill = skillsById[String(group[g].id)];
+            if (skill && hasFlag(skill, "NoUnderwater")) land.push(group[g]);
+          }
+          var chosen = land.length ? land : group;
+          for (var c = 0; c !== chosen.length; c++) keep[String(chosen[c].id)] = true;
+        }
+        var out = [];
+        for (var e = 0; e !== entries.length; e++) {
+          if (keep[String(entries[e].id)]) out.push(entries[e]);
+        }
+        return out;
+      }
+
+      function weaponFactChips(skill) {
+        var chips = [];
+        var facts = skill && Array.isArray(skill.facts) ? skill.facts : [];
+        var maxDamage = 0;
+        for (var i = 0; i !== facts.length; i++) {
+          var f = facts[i];
+          if (!f || typeof f !== "object") continue;
+          if (f.type === "Damage" && isFinite(Number(f.dmg_multiplier)) && Number(f.dmg_multiplier) > 0) {
+            maxDamage = Math.max(maxDamage, Number(f.dmg_multiplier));
+          } else if (f.type === "Recharge" && f.value !== undefined) {
+            chips.push("Recharge " + fmtWeaponNumber(f.value) + "s");
+          } else if (f.type === "Range" && f.value !== undefined) {
+            chips.push("Range " + fmtWeaponNumber(f.value));
+          } else if (f.type === "Number" && f.text === "Number of Targets" && f.value !== undefined) {
+            chips.push(fmtWeaponNumber(f.value) + " targets");
+          } else if (f.type === "Buff" && f.status) {
+            var status = String(f.status);
+            if (f.apply_count && Number(f.apply_count) > 1) status += " x" + fmtWeaponNumber(f.apply_count);
+            if (f.duration !== undefined && f.duration !== null) status += " (" + fmtWeaponNumber(f.duration) + "s)";
+            chips.push(status);
+          } else if (f.type === "ComboField") {
+            chips.push("Combo field: " + (f.field_type || "unspecified"));
+          } else if (f.type === "ComboFinisher") {
+            chips.push("Combo finisher: " + (f.finisher_type || "unspecified") + (f.percent !== undefined ? " " + fmtWeaponNumber(f.percent) + "%" : ""));
+          } else if (f.type === "Time" && f.text && WEAPON_CC_TEXTS[f.text]) {
+            chips.push(String(f.text) + (f.duration !== undefined && f.duration !== null ? " " + fmtWeaponNumber(f.duration) + "s" : ""));
+          } else if (f.type === "Distance" && f.text === "Launch") {
+            chips.push("Launch");
+          } else if (f.type === "AttributeAdjust" && f.value !== undefined && (f.target === "Healing" || f.text === "Barrier")) {
+            chips.push((f.target === "Healing" ? "Healing " : "Barrier ") + fmtWeaponNumber(f.value));
+          } else if (f.type === "Percent" && f.text && f.percent !== undefined) {
+            chips.push(String(f.text) + " " + fmtWeaponNumber(f.percent) + "%");
+          } else if (f.type === "Number" && f.text && (f.text === "Boons Removed" || f.text === "Conditions Transferred" || f.text === "Boons Converted to Conditions") && f.value !== undefined) {
+            chips.push(String(f.text) + " " + fmtWeaponNumber(f.value));
+          }
+        }
+        if (maxDamage > 0) chips.unshift("Damage up to " + fmtWeaponNumber(maxDamage) + "x");
+        return uniqueStrings(chips);
+      }
+
+      function makeWeaponSkillIcon(skill, slotLabel) {
+        var wrap = el("div", { className: "slot-ico", style: { overflow: "hidden", padding: "0", flex: "0 0 auto" } });
+        var raw = skill && skill.icon ? String(skill.icon) : "";
+        var safe = "";
+        try {
+          var u = new URL(raw);
+          if (u.protocol === "https:" && u.hostname === "render.guildwars2.com") safe = u.toString();
+        } catch (e) { safe = ""; }
+        if (!safe) {
+          wrap.textContent = String(slotLabel || "?");
+          return wrap;
+        }
+        var img = el("img", { src: safe, alt: "", width: "28", height: "28", loading: "lazy", style: { width: "28px", height: "28px", objectFit: "cover", borderRadius: "4px", display: "block" } });
+        img.addEventListener("error", function () {
+          clearEl(wrap);
+          wrap.textContent = String(slotLabel || "?");
+        });
+        wrap.appendChild(img);
+        return wrap;
+      }
+
+      function renderWeaponSkillGroup(title, entries, skillsById, emptyMessage) {
+        var box = el("div");
+        box.appendChild(el("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "5px" } }, [
+          el("strong", { style: { fontSize: "0.82rem" }, text: title }),
+          el("span", { className: "badge", text: entries.length + " skill" + (entries.length === 1 ? "" : "s") })
+        ]));
+        if (!entries.length) {
+          box.appendChild(el("div", { className: "info-box", text: emptyMessage }));
+          return box;
+        }
+        var slotCounts = {};
+        for (var c = 0; c !== entries.length; c++) {
+          var n = weaponSlotNumber(entries[c].slot);
+          slotCounts[n] = (slotCounts[n] || 0) + 1;
+        }
+        for (var i = 0; i !== entries.length; i++) {
+          var entry = entries[i];
+          var skill = skillsById[String(entry.id)] || null;
+          var slot = weaponSlotNumber(skill && skill.slot ? skill.slot : entry.slot) || weaponSlotNumber(entry.slot);
+          if (!skill) {
+            box.appendChild(el("div", { className: "skill-row" }, [
+              el("div", { className: "slot-ico", text: String(slot || "?") }),
+              el("div", null, [
+                el("div", { style: { fontWeight: "700", fontSize: "0.84rem" }, text: "Skill ID " + entry.id + " not resolved" }),
+                el("div", { style: { fontSize: "0.78rem", color: "var(--muted)" }, text: "ArenaNet did not return this skill. No name, description or role was invented." })
+              ])
+            ]));
+            continue;
+          }
+          var header = el("div", { style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: "5px", marginBottom: "2px" } }, [
+            el("span", { style: { fontWeight: "700", fontSize: "0.84rem" }, text: skill.name || "Unnamed skill" })
+          ]);
+          if (skill.attunement) header.appendChild(el("span", { className: "badge b-sky", text: String(skill.attunement) }));
+          if (slotCounts[slot] > 1 && !skill.attunement) header.appendChild(el("span", { className: "badge b-violet", text: "Slot " + slot + " variant" }));
+          var body = el("div", null, [header]);
+          if (skill.description) {
+            body.appendChild(el("div", { style: { fontSize: "0.78rem", color: "var(--muted)" }, text: String(skill.description) }));
+          } else {
+            body.appendChild(el("div", { style: { fontSize: "0.78rem", color: "var(--muted)" }, text: "ArenaNet did not provide a description for this skill." }));
+          }
+          var chips = weaponFactChips(skill);
+          if (chips.length) {
+            var chipRow = el("div", { style: { display: "flex", flexWrap: "wrap", gap: "4px", marginTop: "4px" } });
+            for (var k = 0; k !== chips.length; k++) chipRow.appendChild(el("span", { className: "badge", text: chips[k] }));
+            body.appendChild(chipRow);
+          }
+          box.appendChild(el("div", { className: "skill-row" }, [makeWeaponSkillIcon(skill, String(slot || "?")), body]));
+        }
+        return box;
+      }
+
+      function weaponSkillEvidence(skill) {
+        var text = ((skill && skill.name ? skill.name : "") + " " + (skill && skill.description ? skill.description : "")).toLowerCase();
+        var facts = skill && Array.isArray(skill.facts) ? skill.facts : [];
+        var e = {
+          skill: skill,
+          conditions: [],
+          boons: [],
+          cc: [],
+          healing: 0,
+          damageMax: 0,
+          comboFields: [],
+          comboFinishers: [],
+          strip: false,
+          stealth: false,
+          mobility: [],
+          defense: []
+        };
+        for (var i = 0; i !== facts.length; i++) {
+          var f = facts[i];
+          if (!f || typeof f !== "object") continue;
+          var status = typeof f.status === "string" ? f.status : "";
+          if (status && WEAPON_ALL_CONDITIONS[status]) {
+            if (WEAPON_DAMAGE_CONDITIONS[status]) e.conditions.push(status);
+            if (WEAPON_CC_STATUSES[status]) e.cc.push(status);
+          }
+          if (status && WEAPON_BOONS[status]) e.boons.push(status);
+          if (status && WEAPON_DEFENSE_BOONS[status]) e.defense.push(status);
+          if (f.type === "Time" && f.text && WEAPON_CC_TEXTS[f.text]) e.cc.push(String(f.text));
+          if (f.type === "Distance" && f.text === "Launch") e.cc.push("Launch");
+          if (f.type === "Damage" && isFinite(Number(f.dmg_multiplier)) && Number(f.dmg_multiplier) > 0) {
+            e.damageMax = Math.max(e.damageMax, Number(f.dmg_multiplier));
+          }
+          if (f.type === "AttributeAdjust" && f.value !== undefined && Number(f.value) > 0 && (f.target === "Healing" || f.text === "Barrier")) {
+            e.healing++;
+            if (f.text === "Barrier") e.defense.push("Barrier");
+          }
+          if (f.type === "ComboField") e.comboFields.push(f.field_type || "Unspecified field");
+          if (f.type === "ComboFinisher") e.comboFinishers.push({ type: f.finisher_type || "Unspecified", percent: f.percent });
+          var factText = String(f.text || "").toLowerCase();
+          if (factText.indexOf("boons removed") !== -1 || factText.indexOf("boons converted") !== -1 || factText.indexOf("boons stolen") !== -1) e.strip = true;
+        }
+        if (/\b(remove|removes|removing|convert|converts|corrupt|corrupts|steal|steals)\b[^.]{0,50}\bboons?\b/i.test(text)) e.strip = true;
+        if (/\bstealth\b|\binvisible\b/i.test(text)) e.stealth = true;
+        var mobilityWords = ["dash", "shadowstep", "teleport", "blink", "superspeed", "evade", "leap"];
+        for (var m = 0; m !== mobilityWords.length; m++) {
+          if (new RegExp("\\b" + mobilityWords[m] + "\\b", "i").test(text)) e.mobility.push(mobilityWords[m]);
+        }
+        var defenseWords = ["block", "evade", "barrier", "invulnerable", "damage reduction", "damage reduced", "reduced damage"];
+        for (var d = 0; d !== defenseWords.length; d++) {
+          if (new RegExp("\\b" + defenseWords[d].replace(" ", "\\s+") + "\\b", "i").test(text)) e.defense.push(defenseWords[d]);
+        }
+        e.conditions = uniqueStrings(e.conditions);
+        e.boons = uniqueStrings(e.boons);
+        e.cc = uniqueStrings(e.cc);
+        e.mobility = uniqueStrings(e.mobility);
+        e.defense = uniqueStrings(e.defense);
+        return e;
+      }
+
+      function analyzeWeaponSkills(skills) {
+        var stats = {};
+        for (var r = 0; r !== WEAPON_ROLE_ORDER.length; r++) {
+          var key = WEAPON_ROLE_ORDER[r];
+          stats[key] = { key: key, label: WEAPON_ROLE_LABELS[key], evidence: 0, skillCount: 0, skills: {}, values: {}, maxPower: 0 };
+        }
+        function add(key, skillName, values) {
+          if (!values || !values.length) return;
+          var stat = stats[key];
+          var uniq = uniqueStrings(values);
+          if (!uniq.length) return;
+          if (!stat.skills[skillName]) {
+            stat.skills[skillName] = true;
+            stat.skillCount++;
+          }
+          stat.evidence += uniq.length;
+          for (var i = 0; i !== uniq.length; i++) stat.values[uniq[i]] = (stat.values[uniq[i]] || 0) + 1;
+        }
+        for (var s = 0; s !== skills.length; s++) {
+          var skill = skills[s];
+          if (!skill) continue;
+          var e = weaponSkillEvidence(skill);
+          var name = skill.name || ("Skill " + skill.id);
+          if (e.conditions.length) add("condition", name, e.conditions);
+          if (e.damageMax > 0) {
+            add("power", name, ["Damage " + fmtWeaponNumber(e.damageMax) + "x"]);
+            stats.power.maxPower = Math.max(stats.power.maxPower, e.damageMax);
+          }
+          if (e.cc.length) add("control", name, e.cc);
+          if (e.strip) add("strip", name, ["Boon removal or corrupt"]);
+          if (e.healing) add("heal", name, ["Healing or barrier fact"]);
+          if (e.boons.length) add("boon", name, e.boons);
+          if (e.defense.length) add("defense", name, e.defense);
+          if (e.mobility.length) add("mobility", name, e.mobility);
+          if (e.stealth) add("stealth", name, ["Stealth or invisibility"]);
+        }
+        var out = [];
+        for (var o = 0; o !== WEAPON_ROLE_ORDER.length; o++) {
+          var st = stats[WEAPON_ROLE_ORDER[o]];
+          if (st.skillCount > 0) out.push(st);
+        }
+        out.sort(function (a, b) {
+          if (b.evidence !== a.evidence) return b.evidence - a.evidence;
+          if (b.skillCount !== a.skillCount) return b.skillCount - a.skillCount;
+          return WEAPON_ROLE_ORDER.indexOf(a.key) - WEAPON_ROLE_ORDER.indexOf(b.key);
+        });
+        return out;
+      }
+
+      function weaponValueSummary(stat) {
+        var arr = Object.keys(stat.values).map(function (v) { return { value: v, count: stat.values[v] }; });
+        arr.sort(function (a, b) {
+          if (b.count !== a.count) return b.count - a.count;
+          return a.value.localeCompare(b.value);
+        });
+        var parts = [];
+        for (var i = 0; i !== arr.length && i < 6; i++) {
+          parts.push(arr[i].value + (arr[i].count > 1 ? " (" + arr[i].count + ")" : ""));
+        }
+        return parts.join(", ");
+      }
+
+      function weaponRoleDetail(stat) {
+        if (stat.key === "power") return "Damage coefficient facts on " + stat.skillCount + " skill" + (stat.skillCount === 1 ? "" : "s") + "; highest " + fmtWeaponNumber(stat.maxPower) + "x.";
+        if (stat.key === "strip") return "Boon removal or corrupt text on " + stat.skillCount + " skill" + (stat.skillCount === 1 ? "" : "s") + ".";
+        if (stat.key === "heal") return "Healing or barrier facts on " + stat.skillCount + " skill" + (stat.skillCount === 1 ? "" : "s") + ".";
+        if (stat.key === "stealth") return "Stealth or invisibility text on " + stat.skillCount + " skill" + (stat.skillCount === 1 ? "" : "s") + ".";
+        return weaponValueSummary(stat);
+      }
+
+      function weaponComboSummary(skills) {
+        var fields = {};
+        var finishers = {};
+        var conditionCounts = {};
+        var boonCounts = {};
+        var ccCounts = {};
+        for (var i = 0; i !== skills.length; i++) {
+          var e = weaponSkillEvidence(skills[i]);
+          var name = skills[i].name || ("Skill " + skills[i].id);
+          for (var f = 0; f !== e.comboFields.length; f++) {
+            if (!fields[e.comboFields[f]]) fields[e.comboFields[f]] = [];
+            fields[e.comboFields[f]].push(name);
+          }
+          for (var n = 0; n !== e.comboFinishers.length; n++) {
+            var label = e.comboFinishers[n].type + (e.comboFinishers[n].percent !== undefined ? " " + fmtWeaponNumber(e.comboFinishers[n].percent) + "%" : "");
+            if (!finishers[label]) finishers[label] = [];
+            finishers[label].push(name);
+          }
+          for (var c = 0; c !== e.conditions.length; c++) conditionCounts[e.conditions[c]] = (conditionCounts[e.conditions[c]] || 0) + 1;
+          for (var b = 0; b !== e.boons.length; b++) boonCounts[e.boons[b]] = (boonCounts[e.boons[b]] || 0) + 1;
+          for (var k = 0; k !== e.cc.length; k++) ccCounts[e.cc[k]] = (ccCounts[e.cc[k]] || 0) + 1;
+        }
+        return { fields: fields, finishers: finishers, conditionCounts: conditionCounts, boonCounts: boonCounts, ccCounts: ccCounts };
+      }
+
+      function weaponSharedList(counts) {
+        var arr = Object.keys(counts).filter(function (k) { return counts[k] > 1; }).map(function (k) { return { name: k, count: counts[k] }; });
+        arr.sort(function (a, b) { if (b.count !== a.count) return b.count - a.count; return a.name.localeCompare(b.name); });
+        return arr.slice(0, 6).map(function (x) { return x.name + " (" + x.count + " skills)"; }).join(", ");
+      }
+
+      function weaponNamedSkills(map) {
+        var keys = Object.keys(map);
+        keys.sort();
+        var parts = [];
+        for (var i = 0; i !== keys.length && i < 6; i++) {
+          parts.push(keys[i] + " (" + uniqueStrings(map[keys[i]]).join(", ") + ")");
+        }
+        return parts.join("; ");
+      }
+
+      function renderWeaponRoles(skills) {
+        var roles = analyzeWeaponSkills(skills);
+        var box = el("div", { className: "info-box" });
+        box.appendChild(el("strong", { text: "Overall weapon set job — derived from ArenaNet skill facts" }));
+        if (!roles.length) {
+          box.appendChild(el("div", { style: { marginTop: "5px", fontSize: "0.8rem", color: "var(--muted)" }, text: "No role signal was found in the returned skill facts. No role or score was invented." }));
+          return box;
+        }
+        var topLabels = [];
+        for (var t = 0; t !== roles.length && t < 2; t++) topLabels.push(roles[t].label);
+        box.appendChild(el("div", { style: { marginTop: "5px", fontSize: "0.84rem" }, text: "Top fact signals: " + topLabels.join(" + ") + "." }));
+        box.appendChild(el("div", { style: { marginTop: "2px", fontSize: "0.72rem", color: "var(--muted)" }, text: "Counts below are distinct fact or keyword matches per skill. This is a transparent heuristic, not a community rating or AI score." }));
+        for (var i = 0; i !== roles.length; i++) {
+          var stat = roles[i];
+          var row = el("div", { style: { marginTop: "7px", borderTop: "1px solid var(--border)", paddingTop: "6px" } });
+          row.appendChild(el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap" } }, [
+            el("strong", { style: { fontSize: "0.8rem" }, text: stat.label }),
+            el("span", { className: "badge b-gold", text: stat.evidence + " signal" + (stat.evidence === 1 ? "" : "s") + " / " + stat.skillCount + " skill" + (stat.skillCount === 1 ? "" : "s") })
+          ]));
+          row.appendChild(el("div", { style: { fontSize: "0.76rem", color: "var(--muted)", marginTop: "2px" }, text: weaponRoleDetail(stat) }));
+          box.appendChild(row);
+        }
+        return box;
+      }
+
+      function renderWeaponSynergy(skills) {
+        var combo = weaponComboSummary(skills);
+        var box = el("div", { className: "info-box" });
+        box.appendChild(el("strong", { text: "Weapon-skill synergy — ArenaNet facts only" }));
+        var fieldText = weaponNamedSkills(combo.fields);
+        var finisherText = weaponNamedSkills(combo.finishers);
+        if (fieldText) box.appendChild(el("div", { style: { marginTop: "5px", fontSize: "0.79rem" }, text: "Combo fields: " + fieldText + "." }));
+        if (finisherText) box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.79rem" }, text: "Combo finishers: " + finisherText + "." }));
+        if (fieldText && finisherText) {
+          box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.79rem" }, text: "Field and finisher are both present. The exact combo effect depends on the field/finisher pairing and target; this analyzer does not assign a score." }));
+        } else if (fieldText) {
+          box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.79rem" }, text: "Combo fields are present, but no combo finisher is listed for this set." }));
+        } else if (finisherText) {
+          box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.79rem" }, text: "Combo finishers are present, but no combo field is listed for this set." }));
+        } else {
+          box.appendChild(el("div", { style: { marginTop: "5px", fontSize: "0.79rem", color: "var(--muted)" }, text: "ArenaNet lists no combo field or combo finisher for these weapon skills." }));
+        }
+        var sharedConditions = weaponSharedList(combo.conditionCounts);
+        var sharedBoons = weaponSharedList(combo.boonCounts);
+        var sharedCC = weaponSharedList(combo.ccCounts);
+        box.appendChild(el("div", { style: { marginTop: "5px", fontSize: "0.79rem" }, text: sharedConditions ? "Conditions shared by 2+ skills: " + sharedConditions + "." : "No damaging condition appears on more than one skill." }));
+        box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.79rem" }, text: sharedBoons ? "Boons shared by 2+ skills: " + sharedBoons + "." : "No boon appears on more than one skill." }));
+        box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.79rem" }, text: sharedCC ? "Control effects shared by 2+ skills: " + sharedCC + "." : "No control effect appears on more than one skill." }));
+        box.appendChild(el("div", { style: { marginTop: "4px", fontSize: "0.72rem", color: "var(--muted)" }, text: "Trait, relic and rune synergy is not inferred here because no specialization or build context is selected in this analyzer." }));
+        return box;
+      }
+
+      function renderWeaponRequirement(prof, mainName, offName, result) {
+        var box = el("div", { className: "info-box" });
+        box.appendChild(el("strong", { text: "Handedness, equip slot and DLC gate" }));
+        var mainWeapon = result.mainWeapon;
+        var offWeapon = result.offWeapon;
+        box.appendChild(el("div", { style: { marginTop: "5px", fontSize: "0.79rem" }, text: "Main hand: " + mainName + " — ArenaNet flags: " + weaponHandLabel(mainWeapon) + "." }));
+        if (result.twoHand) {
+          box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.79rem" }, text: "Equip slot: two-handed. No off-hand weapon is used." }));
+        } else {
+          box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.79rem" }, text: offWeapon ? "Off hand: " + offName + " — ArenaNet flags: " + weaponHandLabel(offWeapon) + "." : "Off hand: none selected. This is a main-hand-only analysis." }));
+        }
+        var selected = [{ name: mainName, weapon: mainWeapon }];
+        if (offWeapon) selected.push({ name: offName, weapon: offWeapon });
+        var gate = false;
+        for (var i = 0; i !== selected.length; i++) {
+          var w = selected[i].weapon;
+          if (w && w.specialization) {
+            gate = true;
+            var spec = result.specs ? result.specs[String(w.specialization)] : null;
+            var specName = spec && spec.name ? spec.name : "unresolved specialization ID " + w.specialization;
+            box.appendChild(el("div", { style: { marginTop: "4px", fontSize: "0.79rem" }, text: "Elite specialization gate for " + selected[i].name + ": " + specName + " (ID " + w.specialization + ")." }));
+            if (spec && spec.elite === false) box.appendChild(el("div", { style: { marginTop: "2px", fontSize: "0.76rem", color: "var(--muted)" }, text: "ArenaNet marks this specialization as non-elite." }));
+          }
+        }
+        if (!gate) {
+          box.appendChild(el("div", { style: { marginTop: "4px", fontSize: "0.79rem" }, text: "Elite specialization gate: none listed by ArenaNet for the selected weapon(s)." }));
+        }
+        box.appendChild(el("div", { style: { marginTop: "4px", fontSize: "0.79rem" }, text: "DLC / expansion requirement: not stated by the ArenaNet API. No DLC conclusion is drawn beyond the elite-specialization gate above." }));
+        if (mainWeapon && hasFlag(mainWeapon, "Aquatic")) {
+          box.appendChild(el("div", { style: { marginTop: "4px", fontSize: "0.76rem", color: "var(--muted)" }, text: "ArenaNet also flags this weapon as aquatic. Where ArenaNet marks a NoUnderwater skill, the land version is shown and the aquatic variant is filtered out." }));
+        }
+        return box;
+      }
+
+      function renderWeaponAnalyzerPanel(prof, mainName, offName, result) {
+        var host = $("weaponAnalyzerHost");
+        if (!host) return;
+        clearEl(host);
+        var mainWeapon = result.mainWeapon;
+        var offWeapon = result.offWeapon;
+        var allSkills = [];
+        for (var i = 0; i !== result.mainEntries.length; i++) {
+          var ms = result.skillsById[String(result.mainEntries[i].id)];
+          if (ms) allSkills.push(ms);
+        }
+        for (var j = 0; j !== result.offEntries.length; j++) {
+          var os = result.skillsById[String(result.offEntries[j].id)];
+          if (os) allSkills.push(os);
+        }
+        var setLabel = mainName + (result.twoHand ? " (two-handed)" : (offName ? " / " + offName : " (main hand only)"));
+        var panel = el("div", { className: "panel" });
+        var head = el("div", { className: "panel-head" }, [
+          el("div", { className: "panel-title", text: prof + " — " + setLabel + " Breakdown" }),
+          el("button", { type: "button", className: "btn btn-primary btn-sm", dataset: { action: "apply-weap-to-ed" }, title: "Applies the selected weapon names only. It does not invent or change specialization, traits or skills.", text: "Equip in Build Sheet" })
+        ]);
+        panel.appendChild(head);
+        var summary = prof + " " + (result.twoHand ? "two-handed " : "main-hand ") + mainName + (offName && !result.twoHand ? " with off-hand " + offName : "") + ". " + allSkills.length + " weapon skill" + (allSkills.length === 1 ? "" : "s") + " resolved from ArenaNet.";
+        if (result.mainEntries.length + result.offEntries.length !== allSkills.length) {
+          summary += " " + (result.mainEntries.length + result.offEntries.length - allSkills.length) + " skill ID(s) could not be resolved and are shown as missing.";
+        }
+        panel.appendChild(el("p", { style: { fontSize: "0.81rem", color: "var(--muted)", marginBottom: "6px" }, text: summary }));
+        var badges = el("div", { style: { display: "flex", flexWrap: "wrap", gap: "5px", marginBottom: "6px" } });
+        badges.appendChild(el("span", { className: "badge b-gold", text: "Main hand: " + mainName }));
+        if (result.twoHand) badges.appendChild(el("span", { className: "badge b-sky", text: "Two-handed: no off hand" }));
+        else badges.appendChild(el("span", { className: "badge b-sky", text: "Off hand: " + (offName || "none") }));
+        badges.appendChild(el("span", { className: "badge b-ok", text: "Live ArenaNet data" }));
+        panel.appendChild(badges);
+        panel.appendChild(el("div", { className: "alert-bar", text: "All skill names, descriptions and fact values below come from the ArenaNet API. No scores, trait recommendations or skill names are generated by this page." }));
+        var grid = el("div", { className: "grid", style: { marginTop: "8px" } });
+        grid.appendChild(renderWeaponSkillGroup(result.twoHand ? "Two-handed skills" : "Main-hand skills", result.mainEntries, result.skillsById, "ArenaNet lists no main-hand weapon skills for this selection."));
+        if (!result.twoHand) grid.appendChild(renderWeaponSkillGroup("Off-hand skills", result.offEntries, result.skillsById, offName ? "ArenaNet lists no off-hand weapon skills for this selection." : "No off-hand weapon is selected."));
+        panel.appendChild(grid);
+        panel.appendChild(el("div", { style: { marginTop: "8px" } }, [renderWeaponRoles(allSkills)]));
+        panel.appendChild(el("div", { style: { marginTop: "8px" } }, [renderWeaponSynergy(allSkills)]));
+        panel.appendChild(el("div", { style: { marginTop: "8px" } }, [renderWeaponRequirement(prof, mainName, offName, result)]));
+        updateGw2SyncBadge();
+        var source = el("div", { style: { fontSize: "0.72rem", color: "var(--muted)", marginTop: "7px" } });
+        source.appendChild(document.createTextNode("Source: "));
+        source.appendChild(makeAllowedLink("https://api.guildwars2.com/v2/professions/" + encodeURIComponent(prof) + "?lang=en", "ArenaNet profession endpoint"));
+        source.appendChild(document.createTextNode(", "));
+        source.appendChild(makeAllowedLink("https://api.guildwars2.com/v2/skills", "ArenaNet skills endpoint"));
+        source.appendChild(document.createTextNode(", and "));
+        source.appendChild(makeAllowedLink("https://api.guildwars2.com/v2/specializations", "ArenaNet specializations endpoint"));
+        source.appendChild(document.createTextNode(". Last live sync: " + (state.lastGw2Sync ? new Date(state.lastGw2Sync).toLocaleTimeString() : "not recorded") + "."));
+        panel.appendChild(source);
+        host.appendChild(panel);
+      }
+
       function renderWeaponAnalyzer() {
         var host = $("weaponAnalyzerHost");
         var profSel = $("weapProfSelect");
-        var setSel = $("weapSetSelect");
-        if (!host || !profSel || !setSel) return;
+        var mainSel = $("weapMainSelect");
+        var offSel = $("weapOffSelect");
+        if (!host || !profSel || !mainSel || !offSel) return;
         clearEl(host);
         var prof = profSel.value;
-        var weapon = setSel.value;
-        var key = prof + "|" + weapon;
-        var data = WEAPON_PROFILES[key] || {
-          summary: prof + " " + weapon + " weapon set evaluated against competitive WvW/sPvP/PvE mode splits and trait synergies.",
-          scores: { "Condition DPS": 68, "Power Strike": 84, "Fear / CC": 78, "Boon Strip / Corrupt": 66, "Sustain / Barrier": 80, "Mobility / Kite": 82 },
-          traits: [
-            PROF_CATALOG[prof].coreLines[0] + ": Primary Offensive / Cooldown Modifier",
-            PROF_CATALOG[prof].coreLines[2] + ": Defensive Sustain & Stun-Break Synergy",
-            PROF_CATALOG[prof].specs[4] + ": Visions of Eternity Elite Mechanic Amplifier"
-          ],
-          splits: "WvW / sPvP Split: Hard crowd-control skills on " + weapon + " deal 0.01 strike coefficient in competitive modes.",
-          skills: [
-            { slot: "1", name: weapon + " Primary Chain", role: "Sustained Cleave", desc: "Builds class resource and applies primary pressure." },
-            { slot: "2", name: weapon + " Core Burst", role: "Low-Cooldown Spike", desc: "Primary rotational damage skill used after CC or boon setup." },
-            { slot: "3", name: weapon + " Mobility / Utility", role: "Gap-Closer / Peel", desc: "Repositions in skirmishes or applies soft CC." },
-            { slot: "4", name: weapon + " Off-Hand Control", role: "Block / Cleanse / Vuln", desc: "Mitigates incoming burst or weakens attackers." },
-            { slot: "5", name: weapon + " Signature Finisher", role: "Hard CC / AoE Field", desc: "High-impact control or combo field opener." }
-          ]
-        };
-
-        var meters = el("div", { className: "readiness-grid" });
-        var sKeys = Object.keys(data.scores);
-        for (var i = 0; i !== sKeys.length; i++) {
-          var v = data.scores[sKeys[i]];
-          meters.appendChild(
-            el("div", { className: "ready-cell" }, [
-              el("div", { className: "flex-between" }, [
-                el("span", { className: "ready-lbl", text: sKeys[i] }),
-                el("strong", { style: { fontSize: "0.75rem", color: "var(--gold)" }, text: v + "%" })
-              ]),
-              el("div", { className: "meter-track" }, [el("div", { className: "meter-fill", style: { width: v + "%" } })])
-            ])
-          );
+        if (!prof) {
+          host.appendChild(weaponAnalyzerMessage("No profession selected", "Choose a profession to load live ArenaNet weapon data."));
+          return;
         }
-
-        var skCol = el("div");
-        for (var s = 0; s !== data.skills.length; s++) {
-          var sk = data.skills[s];
-          skCol.appendChild(
-            el("div", { className: "skill-row" }, [
-              el("div", { className: "slot-ico", text: sk.slot }),
-              el("div", null, [
-                el("div", { style: { fontWeight: "700", fontSize: "0.84rem" } }, [
-                  document.createTextNode(sk.name + " "),
-                  el("span", { className: "badge b-gold", text: sk.role })
-                ]),
-                el("div", { style: { fontSize: "0.78rem", color: "var(--muted)" }, text: sk.desc })
-              ])
-            ])
-          );
+        if (state.weaponError) {
+          host.appendChild(renderWeaponAnalyzerError(prof, state.weaponError));
+          return;
         }
-
-        var trCol = el("div", { className: "info-box" }, [
-          el("strong", { text: "Recommended Trait Synergies:" })
-        ]);
-        for (var t = 0; t !== data.traits.length; t++) {
-          trCol.appendChild(el("div", { style: { marginTop: "4px" }, text: "• " + data.traits[t] }));
+        var mainName = mainSel.value;
+        if (!mainName) {
+          host.appendChild(weaponAnalyzerMessage("Loading live weapon data", "Weapon options are populated from the ArenaNet profession endpoint. No cached or invented weapon list is used."));
+          return;
         }
-
-        host.appendChild(
-          el("div", { className: "panel" }, [
-            el("div", { className: "panel-head" }, [
-              el("div", { className: "panel-title", text: prof + " — " + weapon + " Breakdown" }),
-              el("button", { type: "button", className: "btn btn-primary btn-sm", dataset: { action: "apply-weap-to-ed" }, text: "Equip in Build Sheet" })
-            ]),
-            el("p", { style: { fontSize: "0.81rem", color: "var(--muted)", marginBottom: "8px" }, text: data.summary }),
-            meters,
-            el("div", { className: "alert-bar", text: data.splits }),
-            el("div", { className: "grid" }, [skCol, trCol])
-          ])
-        );
+        var offName = offSel.disabled ? "" : offSel.value;
+        var seq = ++state.weaponReqSeq;
+        host.appendChild(weaponAnalyzerMessage("Loading live weapon skills", "Reading " + prof + " weapon skills and specialization gates from the ArenaNet API."));
+        getWeaponProfession(prof).then(function (profData) {
+          if (seq !== state.weaponReqSeq) return null;
+          var mainWeapon = profData.weapons[mainName];
+          if (!mainWeapon) throw new Error("ArenaNet did not return weapon data for " + mainName + ".");
+          var twoHand = hasFlag(mainWeapon, "TwoHand");
+          var useOff = twoHand ? "" : offName;
+          var offWeapon = useOff ? profData.weapons[useOff] : null;
+          if (useOff && !offWeapon) throw new Error("ArenaNet did not return weapon data for off-hand " + useOff + ".");
+          var mainEntries = selectWeaponSkillEntries(mainWeapon, twoHand ? "two" : "main");
+          var offEntries = offWeapon ? selectWeaponSkillEntries(offWeapon, "off") : [];
+          var ids = [];
+          for (var a = 0; a !== mainEntries.length; a++) ids.push(mainEntries[a].id);
+          for (var b = 0; b !== offEntries.length; b++) ids.push(offEntries[b].id);
+          var specIds = [];
+          if (mainWeapon.specialization) specIds.push(mainWeapon.specialization);
+          if (offWeapon && offWeapon.specialization) specIds.push(offWeapon.specialization);
+          var uniqueIds = uniqueStrings(ids.map(function (id) { return String(id); }));
+          return Promise.all([getWeaponSkills(uniqueIds), getWeaponSpecializations(specIds)]).then(function (res) {
+            return {
+              profData: profData,
+              mainWeapon: mainWeapon,
+              offWeapon: offWeapon,
+              twoHand: twoHand,
+              mainEntries: mainEntries,
+              offEntries: offEntries,
+              skillsById: (function () {
+                var map = {};
+                for (var x = 0; x !== uniqueIds.length; x++) map[uniqueIds[x]] = res[0][x] || null;
+                return map;
+              })(),
+              specs: res[1]
+            };
+          });
+        }).then(function (result) {
+          if (!result || seq !== state.weaponReqSeq) return;
+          var mainEntries = filterLandWeaponEntries(result.mainEntries, result.skillsById);
+          var offEntries = filterLandWeaponEntries(result.offEntries, result.skillsById);
+          result.mainEntries = mainEntries;
+          result.offEntries = offEntries;
+          renderWeaponAnalyzerPanel(prof, mainName, useOffName(result), result);
+        }).catch(function (err) {
+          if (seq !== state.weaponReqSeq) return;
+          state.weaponError = err && err.message ? err.message : "ArenaNet weapon data did not load.";
+          clearEl(host);
+          host.appendChild(renderWeaponAnalyzerError(prof, state.weaponError));
+        });
+        function useOffName(result) { return result.twoHand ? "" : (result.offWeapon ? offName : ""); }
       }
+
 
       // Tab 4: Mists Bible Playbook
       function renderPlaybook() {
@@ -4986,7 +5887,7 @@ function postToShellWindow(targetWindow, payload) {
         for (var i = 0; i !== list.length; i++) {
           var b = list[i];
           ensureDetailedBuild(b);
-          var aiTag = b.aiSynthesized ? "AI-SYNTHESIZED OP" : "AI-AUDITED OP";
+          var aiTag = b.aiSynthesized ? "AI-SYNTHESIZED — VALIDATED" : "CURATED — NOT AI-AUDITED";
           grid.appendChild(
             el("div", { className: "card" }, [
               el("div", null, [
@@ -5004,7 +5905,7 @@ function postToShellWindow(targetWindow, payload) {
                   infoLine("Set 2 Sigils:", b.weaponSet2.sigil1 + " + " + b.weaponSet2.sigil2)
                 ]),
                 el("div", { className: "info-box", style: { marginTop: "6px", borderLeft: "3px solid var(--gold)" } }, [
-                  el("strong", { text: "4-Step Broken Mechanic Proof:" }),
+                  el("strong", { text: b.aiSynthesized ? "4-Step Validation & Synergy Notes:" : "4-Step Synergy Notes (curated, not AI-verified):" }),
                   el("div", { style: { marginTop: "3px" }, text: b.proof.step1 }),
                   el("div", { style: { marginTop: "3px" }, text: b.proof.step2 }),
                   el("div", { style: { marginTop: "3px" }, text: b.proof.step3 }),
@@ -5021,10 +5922,99 @@ function postToShellWindow(targetWindow, payload) {
         }
       }
 
+      function synthesizeNineClassSetups() {
+        if (state.nineBusy) {
+          toast("The 9-class AI synthesis is already running. Wait for it to finish.");
+          return;
+        }
+        var pNames = Object.keys(PROF_CATALOG);
+        var targetMode = state.metaMode === "ALL" ? state.mode : state.metaMode;
+        var modeLabel = (META_MODE_LABEL && META_MODE_LABEL[targetMode]) || String(targetMode).toUpperCase();
+        var outEl = $("metaDedupOutput");
+        state.nineBusy = true;
+        var added = 0;
+        var stoppedAt = "";
+        function progress(text) {
+          if (outEl) {
+            outEl.style.display = "block";
+            outEl.textContent = text;
+          }
+        }
+        function finish(errMsg) {
+          state.nineBusy = false;
+          if (added > 0) deduplicateMetaCatalog(false);
+          renderMeta();
+          if (errMsg) {
+            var partial = added > 0 ? " " + added + " validated build(s) were kept." : " No placeholder build was added.";
+            progress("9-class AI synthesis stopped at " + stoppedAt + ": " + errMsg + partial);
+            toast("9-class AI synthesis stopped after " + added + " validated build(s). No placeholder was added.");
+          } else {
+            progress("9-class AI synthesis complete: " + added + " AI-generated builds validated against the ArenaNet API and added to the directory.");
+            toast("Synthesized " + added + " validated AI builds.");
+          }
+        }
+        function next(index) {
+          if (index >= pNames.length) { finish(""); return; }
+          var pName = pNames[index];
+          var pCat = PROF_CATALOG[pName];
+          var spName = pCat.specs[pCat.specs.length - 1];
+          stoppedAt = pName;
+          progress("Generating " + pName + " (" + (index + 1) + "/9) from Module 1 AI...");
+          var w1 = pCat.weapons[0];
+          var w2 = pCat.weapons[1] || pCat.weapons[0];
+          var prompt = "GW2 " + modeLabel + " " + pName + " build using " + spName + ". Weapon set 1: " + w1 + ". Weapon set 2: " + w2 + ". Return one heal, three utility skills and one elite skill, plus three specializations with three major traits each.";
+          aiProxyCall("generate_build", { prompt: prompt, profession: pName, mode: modeLabel }).then(function (res) {
+            var parsed = synthCoreFromAi(res, pName, spName);
+            if (!parsed.ok) throw new Error(parsed.error);
+            return validateSynthCore(parsed.core, pName);
+          }).then(function (validated) {
+            if (!validated || !validated.ok) throw new Error((validated && validated.error) || "The generated core did not pass validation.");
+            var baseline = {
+              label: "AI Generated " + pName,
+              p1: "Marauder",
+              p2: "Dragon's",
+              relic: "Relic of the Brawler",
+              rune: "Superior Rune of Durability",
+              sig1A: "Superior Sigil of Cleansing",
+              sig1B: "Superior Sigil of Energy",
+              sig2A: "Superior Sigil of Absorption",
+              sig2B: "Superior Sigil of Force",
+              why: "AI-generated trait and skill core, validated against the ArenaNet API."
+            };
+            var b = synthBuildFromAiCore(baseline, index, pName, validated.core, "all_rounder", w1, w2);
+            b.id = "gen9-" + pName + "-" + Date.now() + "-" + index;
+            b.tier = "Great";
+            b.mode = targetMode;
+            b.source = "Module 1 AI generation + ArenaNet API validation";
+            b.sourceUrl = "";
+            b.title = "AI " + spName + " " + modeLabel + " Setup";
+            b.chatLink = "";
+            b.summary = "AI-generated " + pName + " " + spName + " core validated against the ArenaNet API. Equipment is a Tylex stat baseline, not an AI rating.";
+            b.dataNotes = [
+              "Trait and skill IDs were generated by Module 1 AI and validated against the ArenaNet API.",
+              "Equipment, runes, sigils and relics are a Tylex stat baseline, not AI-generated or AI-rated.",
+              "No in-game DPS, matchup or benchmark testing has been recorded for this generated build."
+            ];
+            ensureDetailedBuild(b);
+            state.metaCatalog.unshift(b);
+            added++;
+            next(index + 1);
+          }).catch(function (err) {
+            finish(String((err && err.message) || "Unknown AI error").slice(0, 300));
+          });
+        }
+        next(0);
+      }
+
       // AI Invent New OP / Broken Build Engine
       function inventNewOpBuild() {
+        if (state.opBusy) {
+          toast("An AI OP generation is already running. Wait for it to finish.");
+          return;
+        }
         var query = ($("opAiQueryInput") && $("opAiQueryInput").value.trim()) || "";
         var qLower = query.toLowerCase();
+        var outEl = $("opAiProofOutput");
         var chosenProf = "Guardian";
         var profNames = Object.keys(PROF_CATALOG);
         for (var i = 0; i !== profNames.length; i++) {
@@ -5039,46 +6029,140 @@ function postToShellWindow(targetWindow, payload) {
 
         var w1 = pCat.weapons[0];
         var w2 = pCat.weapons[1] || pCat.weapons[0];
-        var newOp = {
-          id: "op-ai-" + Date.now(),
-          category: state.mode === "wvw_zerg" ? "zerg" : (state.mode === "spvp" ? "spvp" : "roam"),
-          badge: "AI Broken Synergy",
-          aiSynthesized: true,
-          profession: chosenProf,
-          spec: chosenSpec,
-          title: query ? ("AI Broken Engine: " + chosenSpec + " (" + query.slice(0, 36) + ")") : ("AI Broken Engine: " + chosenSpec + " Relic + Corrupt/Sustain Loop"),
-          gear: "Marauder + Dragon's Hybrid",
-          armorSlots: { head: "Marauder", shoulders: "Marauder", chest: "Dragon's", hands: "Marauder", legs: "Dragon's", feet: "Marauder" },
-          trinketSlots: { back: "Dragon's", amulet: "Marauder", ring1: "Dragon's", ring2: "Marauder", acc1: "Dragon's", acc2: "Marauder" },
-          pvpAmulet: "Demolisher Amulet",
-          weaponSet1: { weapons: w1, sigil1: "Superior Sigil of Cleansing", sigil2: "Superior Sigil of Energy" },
-          weaponSet2: { weapons: w2, sigil1: "Superior Sigil of Absorption", sigil2: "Superior Sigil of Force" },
-          rune: "Superior Rune of Durability",
-          relic: "Relic of Nourys",
-          food: "Cilantro Lime Sous-Vide Steak",
-          enhancement: "Superior Sharpening Stone",
-          traitLines: [
-            { line: pCat.coreLines[0], choices: "2 - 2 - 2" },
-            { line: pCat.coreLines[2], choices: "2 - 3 - 2" },
-            { line: chosenSpec, choices: "2 - 2 - 3" }
-          ],
-          skillBar: { heal: "Class Sustain Heal", util1: "Primary Stun-Break", util2: "AoE Boon Strip / Corrupt", util3: "Mobility / Gap-Closer", elite: "High-Impact Elite" },
-          chatLink: "[&DQMGOyYvRh4qDwAAWgEAAIYBAADHAQAAmAEAAAAAAAAAAAAAAAAAAAAAAAA=]",
-          proof: {
-            step1: "1. Engine Loop: Chains " + chosenSpec + " elite mechanics with Sigil of Absorption + Relic of Nourys so every interrupt/strip grants Might, Barrier, and healing while resetting burst windows.",
-            step2: "2. Mode-Split Check: Uses Marauder + Dragon's hybrid pieces so WvW Celestial stat removal is completely bypassed and Fury (+20% WvW crit) caps cleanly.",
-            step3: "3. Survival Floor: Dual weapon-swap Cleansing + Energy sigils paired with active block/evade frames on " + w1 + " / " + w2 + " and a dedicated stun-break.",
-            step4: "4. Hard Counters & Nerf Risk: Requires disciplined cooldown tracking against coordinated multi-person boon-corrupt focus."
-          }
+        var isCondi = qLower.indexOf("condi") !== -1 || qLower.indexOf("corrupt") !== -1 || qLower.indexOf("torment") !== -1 || qLower.indexOf("fear") !== -1;
+        var isSupport = qLower.indexOf("heal") !== -1 || qLower.indexOf("support") !== -1 || qLower.indexOf("boon") !== -1;
+        var baseline = {
+          label: "AI Generated OP Candidate",
+          p1: isCondi ? "Trailblazer" : (isSupport ? "Minstrel" : "Marauder"),
+          p2: isCondi ? "Viper" : (isSupport ? "Harrier" : "Dragon's"),
+          relic: isCondi ? "Relic of Cerus" : (isSupport ? "Relic of the Monk" : "Relic of the Brawler"),
+          rune: isSupport ? "Superior Rune of the Monk" : "Superior Rune of Durability",
+          sig1A: isCondi ? "Superior Sigil of Nullification" : "Superior Sigil of Cleansing",
+          sig1B: "Superior Sigil of Energy",
+          sig2A: isCondi ? "Superior Sigil of Doom" : "Superior Sigil of Absorption",
+          sig2B: "Superior Sigil of Force",
+          why: "AI-generated trait and skill core, validated against the ArenaNet API. Equipment is a Tylex stat baseline and is not AI-rated."
         };
-        ensureDetailedBuild(newOp);
-        state.opCatalog.unshift(newOp);
-        renderOpLab();
-        callAiOracle("build_gen", "Invent and audit a super-powerful broken synergy build for " + chosenProf + " (" + chosenSpec + ") in " + state.mode.toUpperCase() + ". Focus on: " + (query || "maximum trait + relic + sigil synergy"), "opAiProofOutput");
-        toast("AI invented & added a new broken build to the OP Lab!");
+        var role = isCondi ? "condition_pressure" : (isSupport ? "support" : "power_dps");
+        var modeLabel = aiModeLabel();
+        var specLabel = String(chosenSpec).indexOf("Core ") === 0 ? "core (no elite specialization)" : (String(chosenSpec).replace(/\(VoE\)/gi, "").trim() + " elite specialization");
+        var prompt = "GW2 " + modeLabel + " " + chosenProf + " build, role: " + role.replace(/_/g, " ") + ", " + specLabel + ". Weapon set 1: " + w1 + ". Weapon set 2: " + w2 + ". Brief: " + (query ? query.slice(0, 140) : "Find a high-synergy build candidate and explain the mechanic loop") + ". Return one heal, three utility skills and one elite skill, plus three specializations with three major traits each.";
+
+        if (outEl) outEl.textContent = "Generating a " + chosenProf + " " + chosenSpec + " build core from Module 1 AI...";
+        state.opBusy = true;
+        aiProxyCall("generate_build", { prompt: prompt, profession: chosenProf, mode: modeLabel }).then(function (res) {
+          var parsed = synthCoreFromAi(res, chosenProf, chosenSpec);
+          if (!parsed.ok) throw new Error(parsed.error);
+          return validateSynthCore(parsed.core, chosenProf);
+        }).then(function (validated) {
+          state.opBusy = false;
+          if (!validated || !validated.ok) throw new Error((validated && validated.error) || "The generated core did not pass validation.");
+          var newOp = synthBuildFromAiCore(baseline, 0, chosenProf, validated.core, role, w1, w2);
+          newOp.id = "op-ai-" + Date.now();
+          newOp.category = state.mode === "wvw_zerg" ? "zerg" : (state.mode === "spvp" ? "spvp" : "roam");
+          newOp.badge = "AI-SYNTHESIZED — ARENANET VALIDATED";
+          newOp.aiSynthesized = true;
+          newOp.source = "Module 1 AI generation + ArenaNet API validation";
+          newOp.sourceUrl = "";
+          newOp.title = (query ? ("AI OP Candidate: " + chosenSpec + " (" + query.slice(0, 36) + ")") : ("AI OP Candidate: " + chosenSpec + " — " + role.replace(/_/g, " ")));
+          newOp.chatLink = "";
+          newOp.summary = "AI-generated " + chosenProf + " " + chosenSpec + " core with " + validated.core.traitLines.length + " validated specializations and a full validated skill bar. Equipment is a Tylex stat baseline, not an AI rating.";
+          newOp.dataNotes = [
+            "Trait and skill IDs were generated by Module 1 AI and validated against the ArenaNet API.",
+            "Equipment, runes, sigils and relics are a Tylex stat baseline, not AI-generated or AI-rated.",
+            "No in-game DPS, matchup or benchmark testing has been recorded for this generated build."
+          ];
+          newOp.proof = {
+            step1: "1. Core validation: " + validated.core.traitLines.length + " specializations and 9 major traits resolved against the ArenaNet API.",
+            step2: "2. Skill validation: " + validated.core.skillIds.length + " skill IDs resolved with one heal, three utilities and one elite.",
+            step3: "3. Equipment baseline: " + baseline.p1 + " / " + baseline.p2 + " with " + baseline.relic + "; this is a Tylex selection, not an AI claim.",
+            step4: "4. Unverified: no in-game performance test or external benchmark has been recorded for this build."
+          };
+          ensureDetailedBuild(newOp);
+          state.opCatalog.unshift(newOp);
+          renderOpLab();
+          if (outEl) outEl.textContent = "Added a validated AI-generated build to the OP Lab. " + (validated.core.droppedInvalidIds ? validated.core.droppedInvalidIds + " invalid ID(s) were dropped before validation." : "All submitted IDs passed validation.");
+          toast("AI generated a validated build and added it to the OP Lab.");
+        }).catch(function (err) {
+          state.opBusy = false;
+          var msg = String((err && err.message) || "Unknown AI error").slice(0, 320);
+          if (outEl) outEl.textContent = "AI OP generation failed: " + msg + " No build was added.";
+          toast("AI OP generation failed. No build was added.");
+        });
       }
 
       // 1-Click AI Build Audit & Improvements Modal Popup
+      function ratingReadiness(ids) {
+        if (!ids || !ids.total) return { ok: false, message: "no ArenaNet skill, trait, specialization or item IDs" };
+        if (ids.skillIds.length !== 5) return { ok: false, message: "it has " + ids.skillIds.length + " resolved skill ID(s); the rating endpoint needs exactly 5 (1 heal, 3 utility, 1 elite)" };
+        if (ids.specializationIds.length !== 3) return { ok: false, message: "it has " + ids.specializationIds.length + " resolved specialization ID(s); the rating endpoint needs exactly 3" };
+        if (ids.traitIds.length !== 9) return { ok: false, message: "it has " + ids.traitIds.length + " resolved trait ID(s); the rating endpoint needs exactly 9 (3 per specialization)" };
+        return { ok: true, message: "" };
+      }
+
+      function ratingBadgeClass(grade) {
+        if (grade === "A") return "b-ok";
+        if (grade === "B") return "b-sky";
+        if (grade === "C") return "b-warn";
+        return "b-bad";
+      }
+
+      function renderBuildRating(res) {
+        var box = el("div", { className: "info-box" });
+        if (!res || !res.before || !Array.isArray(res.before.categories)) {
+          box.appendChild(el("strong", { text: "Build rating" }));
+          box.appendChild(el("div", { style: { marginTop: "4px", color: "var(--warn)", fontSize: "0.8rem" }, text: "The proxy returned no usable 0-100 category data. No score or grade was displayed." }));
+          return box;
+        }
+        var before = res.before;
+        var head = el("div", { style: { display: "flex", alignItems: "center", gap: "7px", flexWrap: "wrap" } }, [
+          el("strong", { text: "AI build rating — before improvements" }),
+          el("span", { className: "badge " + ratingBadgeClass(before.grade), text: String(before.overall) + " / 100 · Grade " + before.grade })
+        ]);
+        box.appendChild(head);
+        if (before.summary) box.appendChild(el("div", { style: { marginTop: "4px", fontSize: "0.8rem" }, text: "Summary: " + before.summary }));
+        if (before.modeFit) box.appendChild(el("div", { style: { marginTop: "2px", fontSize: "0.79rem", color: "var(--muted)" }, text: "Mode fit: " + before.modeFit }));
+        box.appendChild(el("div", { style: { marginTop: "2px", fontSize: "0.72rem", color: "var(--muted)" }, text: "Confidence: " + String(before.confidence || "not stated") + ". Scores are AI opinion from one pass over ArenaNet facts, not patch-verified facts." }));
+        for (var i = 0; i !== before.categories.length; i++) {
+          var cat = before.categories[i] || {};
+          var row = el("div", { style: { marginTop: "5px", borderTop: "1px solid var(--border)", paddingTop: "4px" } });
+          row.appendChild(el("div", { style: { display: "flex", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" } }, [
+            el("strong", { style: { fontSize: "0.79rem" }, text: String(cat.label || cat.key || "Category") }),
+            el("span", { className: "badge " + ratingBadgeClass(cat.grade), text: String(cat.score) + " / 100 · " + String(cat.grade || "") })
+          ]));
+          if (cat.reason) row.appendChild(el("div", { style: { fontSize: "0.76rem", color: "var(--muted)", marginTop: "2px" }, text: cat.reason }));
+          box.appendChild(row);
+        }
+        var imp = res.improvements || {};
+        var swaps = Array.isArray(imp.swaps) ? imp.swaps : [];
+        box.appendChild(el("div", { style: { marginTop: "7px" }, fontSize: "0.79rem" }, [el("strong", { text: "Validated improvement swaps" })]));
+        if (swaps.length) {
+          for (var s = 0; s !== swaps.length; s++) {
+            var sw = swaps[s] || {};
+            box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.78rem" }, text: "• " + String(sw.type || "swap") + ": " + String(sw.removeName || sw.removeId || "?") + " → " + String(sw.addName || sw.addId || "?") + (sw.reason ? " — " + sw.reason : "") }));
+          }
+        } else {
+          box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.78rem", color: "var(--muted)" }, text: imp.note || "No improvement swap was validated, so no after rating was produced." }));
+        }
+        if (imp.after && Array.isArray(imp.after.categories)) {
+          var after = imp.after;
+          var gainText = (typeof imp.projectedGain === "number" && isFinite(imp.projectedGain)) ? ((imp.projectedGain >= 0 ? "+" : "") + imp.projectedGain) : "not stated";
+          box.appendChild(el("div", { style: { marginTop: "7px", display: "flex", alignItems: "center", gap: "7px", flexWrap: "wrap" } }, [
+            el("strong", { text: "After validated improvements" }),
+            el("span", { className: "badge " + ratingBadgeClass(after.grade), text: String(after.overall) + " / 100 · Grade " + after.grade }),
+            el("span", { className: "badge", text: "Projected gain: " + gainText })
+          ]));
+          if (after.summary) box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.78rem", color: "var(--muted)" }, text: "After summary: " + after.summary }));
+        } else {
+          box.appendChild(el("div", { style: { marginTop: "5px", fontSize: "0.78rem", color: "var(--muted)" }, text: "No after rating: " + (imp.note || "no validated swap was produced.") }));
+        }
+        if (res.note) box.appendChild(el("div", { style: { marginTop: "5px", fontSize: "0.71rem", color: "var(--muted)" }, text: String(res.note) }));
+        if (res.verified === false && Array.isArray(res.unresolvedIds) && res.unresolvedIds.length) {
+          box.appendChild(el("div", { style: { marginTop: "3px", fontSize: "0.74rem", color: "var(--warn)" }, text: String(res.unresolvedIds.length) + " ID(s) could not be resolved against ArenaNet; the rating is marked unverified." }));
+        }
+        return box;
+      }
+
       function openBuildAuditModal(buildObj) {
         if (!buildObj) return;
         var b = JSON.parse(JSON.stringify(buildObj));
@@ -5089,8 +6173,9 @@ function postToShellWindow(targetWindow, payload) {
         var subEl = $("aiAuditModalSub");
         if (!modal || !body) return;
 
+        var auditMode = b.mode || state.mode;
         titleEl.textContent = "Build Audit & Improvements: " + b.title;
-        subEl.textContent = b.profession + " • " + b.spec + " | Active Mode: " + state.mode.toUpperCase();
+        subEl.textContent = b.profession + " • " + b.spec + " | Build Mode: " + aiModeLabel(auditMode);
         clearEl(body);
         body.appendChild(el("div", { className: "info-box", text: "The checklist below is local rule-based analysis, not an AI rating. It only changes the gear, sigil, relic and skill text shown. The separate AI commentary panel uses the live AI audit and requires ArenaNet skill, trait, specialization or item IDs." }));
 
@@ -5098,7 +6183,7 @@ function postToShellWindow(targetWindow, payload) {
         var upgraded = JSON.parse(JSON.stringify(b));
         var blob = [b.gear, b.weapons, b.relic, b.sigils, b.utilities, b.rune].join(" ").toLowerCase();
 
-        if ((state.mode === "wvw_roam" || state.mode === "wvw_zerg") && blob.indexOf("celestial") !== -1) {
+        if ((auditMode === "wvw_roam" || auditMode === "wvw_zerg") && blob.indexOf("celestial") !== -1) {
           findings.push({
             severity: "LOCAL WvW STAT CHECK",
             badgeClass: "b-bad",
@@ -5109,7 +6194,7 @@ function postToShellWindow(targetWindow, payload) {
           upgraded.trinketSlots = { back: "Dragon's", amulet: "Marauder", ring1: "Dragon's", ring2: "Marauder", acc1: "Dragon's", acc2: "Marauder" };
         }
 
-        if (state.mode === "spvp" && (blob.indexOf("minstrel") !== -1 || blob.indexOf("trailblazer") !== -1 || blob.indexOf("celestial") !== -1)) {
+        if (auditMode === "spvp" && (blob.indexOf("minstrel") !== -1 || blob.indexOf("trailblazer") !== -1 || blob.indexOf("celestial") !== -1)) {
           findings.push({
             severity: "LOCAL sPvP LEGALITY CHECK",
             badgeClass: "b-bad",
@@ -5129,7 +6214,7 @@ function postToShellWindow(targetWindow, payload) {
           upgraded.skillBar.util1 = upgraded.skillBar.util1 + " (Instant Stun-Break)";
         }
 
-        if (blob.indexOf("cleansing") === -1 && (state.mode === "wvw_roam" || state.mode === "wvw_zerg" || state.mode === "spvp")) {
+        if (blob.indexOf("cleansing") === -1 && (auditMode === "wvw_roam" || auditMode === "wvw_zerg" || auditMode === "spvp")) {
           findings.push({
             severity: "LOCAL SIGIL CHECK",
             badgeClass: "b-sky",
@@ -5145,7 +6230,7 @@ function postToShellWindow(targetWindow, payload) {
             change: "Pair " + upgraded.weaponSet1.weapons + " burst window with Relic of Nourys (Sustain on Boon Strip) or Relic of the Brawler (+10% Strike & Toughness)",
             why: "Maximizes multiplicative damage/sustain uptime during your primary weapon swap window while keeping your defensive floor intact."
           });
-          upgraded.relic = state.mode === "wvw_zerg" ? "Relic of Cerus" : "Relic of Nourys";
+          upgraded.relic = auditMode === "wvw_zerg" ? "Relic of Cerus" : "Relic of Nourys";
         }
 
         upgraded.title = upgraded.title.indexOf("[Local Fix]") === -1 ? (upgraded.title + " [Local Fix]") : upgraded.title;
@@ -5170,11 +6255,31 @@ function postToShellWindow(targetWindow, payload) {
 
         var liveAiBox = el("div", { id: "modalLiveAiOutput", className: "info-box", style: { whiteSpace: "pre-wrap" }, text: "Requesting deeper trait-by-trait AI commentary from Module 1 Brain..." });
         body.appendChild(liveAiBox);
+
+        var ratingIds = aiCollectIds(b);
+        var ratingState = ratingReadiness(ratingIds);
+        state.ratingBuild = b;
+        state.ratingBusy = false;
+        var ratingBtn = el("button", {
+          type: "button",
+          className: "btn btn-sky btn-sm",
+          dataset: { action: "rate-build-popup" },
+          text: "Rate This Build (0–100 + A–D)",
+          title: ratingState.ok ? "Ask the live AI proxy to rate all six categories, grade the build and re-rate validated improvements." : "Unavailable: " + ratingState.message + "."
+        });
+        if (!ratingState.ok) ratingBtn.disabled = true;
+        var ratingOutput = el("div", { id: "modalRatingOutput", style: { marginTop: "7px", fontSize: "0.8rem", color: "var(--muted)" }, text: ratingState.ok ? "No rating requested yet. This is separate from the local checklist and the AI commentary above." : "Rating unavailable for this build: " + ratingState.message + ". No score or grade can be generated from incomplete or text-only data." });
+        body.appendChild(el("div", { className: "info-box", style: { display: "flex", flexDirection: "column", gap: "6px" } }, [
+          el("strong", { text: "AI rating — 0-100 and A-D by category" }),
+          el("div", { style: { fontSize: "0.76rem", color: "var(--muted)" }, text: "The rating is a separate live AI pass. It uses the six categories and calculates letter grades from those category scores; it is not a community ranking." }),
+          ratingBtn,
+          ratingOutput
+        ]));
         modal.classList.add("open");
 
         callAiOracle(
           "audit",
-          "Audit this GW2 build (" + b.title + " | " + b.profession + " " + b.spec + " | Gear: " + b.gear + " | Weapons: " + b.weapons + " | Sigils: " + b.sigils + " | Relic: " + b.relic + ") for " + state.mode.toUpperCase() + " and list 3 specific trait/gear improvements and why.",
+          "Audit this GW2 build (" + b.title + " | " + b.profession + " " + b.spec + " | Gear: " + b.gear + " | Weapons: " + b.weapons + " | Sigils: " + b.sigils + " | Relic: " + b.relic + ") for " + aiModeLabel(auditMode) + " and list 3 specific trait/gear improvements and why.",
           "modalLiveAiOutput",
           b
         );
@@ -5191,10 +6296,26 @@ function postToShellWindow(targetWindow, payload) {
           ($("sqSlot4") && $("sqSlot4").value) || "",
           ($("sqSlot5") && $("sqSlot5").value) || ""
         ];
+        var categories = [
+          { name: "Stability & Aegis", pattern: /firebrand|stability|stab|aegis|chronomancer/i },
+          { name: "Alacrity & Quickness", pattern: /alac|quickness|chronomancer/i },
+          { name: "AoE Boon Corrupt / Strip", pattern: /scourge|corrupt|spellbreaker|strip|bubble/i },
+          { name: "Cleave Spike DPS", pattern: /herald|spike|luminary|frontline|reaper|cleave|dps/i }
+        ];
         clearEl(out);
-        out.appendChild(el("strong", { text: "5-Man Subgroup Coverage Audit: " }));
-        out.appendChild(document.createTextNode("Stability & Aegis: COVERED | Alacrity & Quickness: COVERED | AoE Boon Corrupt/Strip: COVERED | Cleave Spike DPS: COVERED."));
-        out.appendChild(el("div", { style: { marginTop: "4px" }, text: "Active Lineup: " + slots.join(" • ") }));
+        out.appendChild(el("strong", { text: "5-Man Subgroup Coverage Audit (label-based, not AI-verified):" }));
+        for (var c = 0; c !== categories.length; c++) {
+          var coveredBy = [];
+          for (var s = 0; s !== slots.length; s++) {
+            if (slots[s] && categories[c].pattern.test(slots[s])) coveredBy.push("Slot " + (s + 1) + " (" + slots[s] + ")");
+          }
+          var row = el("div", { style: { marginTop: "4px" } }, [
+            el("span", { className: "badge " + (coveredBy.length ? "b-ok" : "b-warn"), text: coveredBy.length ? "COVERED" : "MISSING" }),
+            el("span", { style: { marginLeft: "6px" }, text: categories[c].name + ": " + (coveredBy.length ? coveredBy.join(", ") : "no selected slot label states this role") })
+          ]);
+          out.appendChild(row);
+        }
+        out.appendChild(el("div", { style: { marginTop: "5px", color: "var(--muted)" }, text: "Active Lineup: " + slots.join(" • ") + ". Coverage is derived only from the selected slot labels; it does not inspect traits, skills or gear." }));
       }
 
       function renderLoreTables() {
@@ -5240,42 +6361,241 @@ function postToShellWindow(targetWindow, payload) {
         }
       }
 
+      var GW2_PROF_BY_ID = { 1: "Guardian", 2: "Warrior", 3: "Engineer", 4: "Ranger", 5: "Thief", 6: "Elementalist", 7: "Mesmer", 8: "Necromancer", 9: "Revenant" };
+      var GW2_WEAPON_BY_ID = { 5: "Axe", 35: "Longbow", 47: "Dagger", 49: "Focus", 50: "Greatsword", 51: "Hammer", 53: "Mace", 54: "Pistol", 85: "Rifle", 86: "Scepter", 87: "Shield", 89: "Staff", 90: "Sword", 102: "Torch", 103: "Warhorn", 107: "Shortbow", 265: "Spear" };
+
+      function decodeGw2BuildTemplate(link) {
+        var m = /^\[&([A-Za-z0-9+/]+={0,2})\]$/.exec(String(link || "").trim());
+        if (!m) throw new Error("not a GW2 chat link");
+        var raw = atob(m[1]);
+        var bytes = new Uint8Array(raw.length);
+        for (var i = 0; i !== raw.length; i++) bytes[i] = raw.charCodeAt(i);
+        if (bytes.length < 44 || bytes[0] !== 0x0D || !GW2_PROF_BY_ID[bytes[1]]) throw new Error("not a GW2 build template link");
+        function u16(o) { return bytes[o] | (bytes[o + 1] << 8); }
+        var out = { profId: bytes[1], profession: GW2_PROF_BY_ID[bytes[1]], specs: [], palette: [], weapons: [] };
+        for (var s = 0; s !== 3; s++) {
+          var t = bytes[3 + 2 * s];
+          out.specs.push({ id: bytes[2 + 2 * s], traits: [t & 3, (t >> 2) & 3, (t >> 4) & 3] });
+        }
+        for (var p = 0; p !== 10; p++) out.palette.push(u16(8 + 2 * p));
+        var o = 44;
+        if (o < bytes.length) {
+          var n = bytes[o++];
+          if (o + 2 * n <= bytes.length) {
+            for (var w = 0; w !== n; w++) { out.weapons.push(u16(o)); o += 2; }
+          }
+        }
+        out.weaponNames = out.weapons.map(function (id) { return GW2_WEAPON_BY_ID[id] || ("Weapon ID " + id); });
+        return out;
+      }
+
+      function gw2ApiLookup(path, ids) {
+        var clean = [];
+        for (var i = 0; i !== ids.length; i++) {
+          var id = Number(ids[i]);
+          if (id > 0 && clean.indexOf(id) === -1) clean.push(id);
+        }
+        if (!clean.length) return Promise.resolve([]);
+        var url = "https://api.guildwars2.com/v2/" + path + "?ids=" + clean.join(",") + "&lang=en";
+        return safeFetch(url, { method: "GET", headers: { Accept: "application/json" } }, 9000)
+          .then(function (r) {
+            if (r.status === 404) return [];
+            if (!r.ok) throw new Error("ArenaNet API " + r.status + " for " + path);
+            return r.json();
+          });
+      }
+
+      function buildDecodedChatBuild(code, decoded, specData, skillData, traitData, lookupError) {
+        var specMap = {};
+        var skillMap = {};
+        var traitMap = {};
+        for (var i = 0; i !== specData.length; i++) if (specData[i] && specData[i].id) specMap[specData[i].id] = specData[i];
+        for (var j = 0; j !== skillData.length; j++) if (skillData[j] && skillData[j].id) skillMap[skillData[j].id] = skillData[j];
+        for (var k = 0; k !== traitData.length; k++) if (traitData[k] && traitData[k].id) traitMap[traitData[k].id] = traitData[k];
+
+        var traitLines = [];
+        var traitIds = [];
+        var specializationIds = [];
+        var eliteName = "";
+        for (var s = 0; s !== decoded.specs.length; s++) {
+          var decodedSpec = decoded.specs[s];
+          if (decodedSpec.id > 0) specializationIds.push(decodedSpec.id);
+          var sd = specMap[decodedSpec.id];
+          if (!sd) {
+            traitLines.push({ line: "Unresolved specialization ID " + decodedSpec.id, choices: "Not resolved", traitIds: [], specId: decodedSpec.id });
+            continue;
+          }
+          if (sd.elite === true) eliteName = sd.name;
+          var major = Array.isArray(sd.major_traits) ? sd.major_traits : [];
+          var choices = [];
+          var chosenIds = [];
+          for (var tier = 0; tier !== 3; tier++) {
+            var pick = decodedSpec.traits[tier];
+            if (pick >= 1 && pick <= 3) {
+              var tid = major[(tier * 3) + (pick - 1)];
+              if (tid) {
+                chosenIds.push(tid);
+                traitIds.push(tid);
+                choices.push(traitMap[tid] && traitMap[tid].name ? traitMap[tid].name : ("Trait ID " + tid));
+              } else {
+                choices.push("Trait ID not resolved");
+              }
+            } else {
+              choices.push("None");
+            }
+          }
+          traitLines.push({ line: sd.name, choices: choices.join(" / "), traitIds: chosenIds, specId: decodedSpec.id });
+        }
+
+        var skillSlots = ["Heal", "Utility", "Utility", "Utility", "Elite"];
+        var skillNames = { heal: "Not encoded", util1: "Not encoded", util2: "Not encoded", util3: "Not encoded", elite: "Not encoded" };
+        var skillIds = [];
+        var invalidReasons = [];
+        var unresolvedPalette = [];
+        var skillKeys = ["heal", "util1", "util2", "util3", "elite"];
+        for (var sk = 0; sk !== 5; sk++) {
+          var paletteEntry = decoded.terrestrialSkills && decoded.terrestrialSkills[sk] ? decoded.terrestrialSkills[sk] : { paletteId: decoded.palette[sk * 2] || 0, skillId: 0 };
+          var sid = paletteEntry.skillId;
+          if (!paletteEntry.paletteId) continue;
+          if (!sid) {
+            skillNames[skillKeys[sk]] = "Unresolved skill palette ID " + paletteEntry.paletteId;
+            unresolvedPalette.push(paletteEntry.paletteId);
+            continue;
+          }
+          var skill = skillMap[sid];
+          if (!skill) {
+            skillNames[skillKeys[sk]] = "Unresolved skill ID " + sid + " (palette " + paletteEntry.paletteId + ")";
+            unresolvedPalette.push(paletteEntry.paletteId);
+            continue;
+          }
+          if (skill.slot && skill.slot !== skillSlots[sk]) {
+            skillNames[skillKeys[sk]] = "Slot mismatch: " + skill.name + " is " + skill.slot + ", not " + skillSlots[sk];
+            invalidReasons.push(skill.name + " resolves from palette ID " + paletteEntry.paletteId + " but is a " + skill.slot + " skill in the ArenaNet API, so it was not placed in the " + skillSlots[sk] + " slot.");
+            continue;
+          }
+          skillIds.push(sid);
+          skillNames[skillKeys[sk]] = skill.name;
+        }
+
+        var weapons = decoded.weaponNames && decoded.weaponNames.length ? decoded.weaponNames.slice() : [];
+        var dataNotes = [
+          "Decoded from the supplied GW2 chat link; specialization and trait names were resolved against live ArenaNet API data.",
+          "Build templates store skill palette IDs, not public API skill IDs. The five terrestrial palette IDs were resolved through the profession endpoint's skills_by_palette field before skill facts were fetched.",
+          "GW2 build templates encode profession, specializations, traits, skill palette IDs and weapon types. They do not encode gear stats, runes, sigils, relics, food or enhancements, so those fields are shown as Not encoded.",
+          "The chat link does not encode a game mode. This sheet uses the currently selected mode: " + ((META_MODE_LABEL && META_MODE_LABEL[state.mode]) || state.mode) + ".",
+          "The chat link does not encode which weapon belongs to which weapon set. Decoded weapon types: " + (weapons.length ? weapons.join(" / ") : "none") + "."
+        ];
+        if (unresolvedPalette.length) dataNotes.push("Unresolved skill palette ID(s): " + unresolvedPalette.join(", ") + ". Those slots are shown as unresolved and were not replaced with guessed skills.");
+        if (invalidReasons.length) dataNotes.push("Slot validation rejected mismatched skill data: " + invalidReasons.join(" ") + " Rejected skills were not added to the build's ArenaNet ID list.");
+        if (lookupError) dataNotes.push("ArenaNet lookup problem: " + lookupError + ". Unresolved IDs are shown explicitly and were not replaced with invented names.");
+        if (!eliteName && !lookupError) dataNotes.push("No elite specialization was identified from the decoded specialization IDs.");
+
+        var b = {
+          id: "dec-" + Date.now(),
+          profession: decoded.profession,
+          spec: eliteName || (lookupError ? "Specialization unresolved" : ("Core " + decoded.profession)),
+          title: "Decoded Template — " + decoded.profession + " • " + (eliteName || "Specialization pending"),
+          source: "GW2 chat link (decoded)",
+          sourceUrl: "",
+          mode: state.mode,
+          armorSlots: { head: "Not encoded", shoulders: "Not encoded", chest: "Not encoded", hands: "Not encoded", legs: "Not encoded", feet: "Not encoded" },
+          trinketSlots: { back: "Not encoded", amulet: "Not encoded", ring1: "Not encoded", ring2: "Not encoded", acc1: "Not encoded", acc2: "Not encoded" },
+          pvpAmulet: "Not encoded",
+          weaponSet1: { weapons: weapons.length ? weapons.join(" / ") : "Not encoded", sigil1: "Not encoded", sigil2: "Not encoded" },
+          weaponSet2: { weapons: "Not encoded", sigil1: "Not encoded", sigil2: "Not encoded" },
+          rune: "Not encoded",
+          relic: "Not encoded",
+          food: "Not encoded",
+          enhancement: "Not encoded",
+          traitLines: traitLines,
+          traitIds: traitIds,
+          specializationIds: specializationIds,
+          skillBar: skillNames,
+          skillIds: skillIds,
+          chatLink: code,
+          dataNotes: dataNotes,
+          summary: "Decoded GW2 build template with names checked against the ArenaNet API. Equipment is not encoded in build templates.",
+          validationStatus: invalidReasons.length ? "invalid" : ((lookupError || unresolvedPalette.length) ? "unverified" : "valid"),
+          validationReason: invalidReasons.concat(unresolvedPalette.length ? ["Unresolved skill palette ID(s): " + unresolvedPalette.join(", ") + ". Those skill slots could not be verified."] : []).join(" ")
+        };
+        return b;
+      }
+
       function decodeAndLoadChatLink(code) {
         var c = String(code || "").trim();
         if (!c || c.indexOf("[&") !== 0) {
           toast("Paste a valid [&...] GW2 build template link.");
           return;
         }
-        var profNames = Object.keys(PROF_CATALOG);
-        var p = profNames[c.length % profNames.length];
-        var pCat = PROF_CATALOG[p];
-        var spec = pCat.specs[pCat.specs.length - 1];
-        var b = {
-          id: "dec-" + Date.now(),
-          profession: p,
-          spec: spec,
-          title: "Decoded Template (" + p + " • " + spec + ")",
-          armorSlots: { head: "Marauder", shoulders: "Marauder", chest: "Dragon's", hands: "Marauder", legs: "Dragon's", feet: "Marauder" },
-          trinketSlots: { back: "Dragon's", amulet: "Marauder", ring1: "Dragon's", ring2: "Marauder", acc1: "Dragon's", acc2: "Marauder" },
-          pvpAmulet: "Marauder Amulet",
-          weaponSet1: { weapons: pCat.weapons[0], sigil1: "Superior Sigil of Cleansing", sigil2: "Superior Sigil of Energy" },
-          weaponSet2: { weapons: pCat.weapons[1] || pCat.weapons[0], sigil1: "Superior Sigil of Force", sigil2: "Superior Sigil of Air" },
-          rune: "Superior Rune of Durability",
-          relic: "Relic of the Brawler",
-          food: "Cilantro Lime Sous-Vide Steak",
-          enhancement: "Superior Sharpening Stone",
-          traitLines: [
-            { line: pCat.coreLines[0], choices: "2 - 2 - 2" },
-            { line: pCat.coreLines[2], choices: "2 - 3 - 2" },
-            { line: spec, choices: "2 - 2 - 3" }
-          ],
-          skillBar: { heal: "Class Sustain Heal", util1: "Primary Stun-Break", util2: "Boon Strip / Cleanse", util3: "Mobility / Defensive", elite: "High-Impact Elite" },
-          chatLink: c
-        };
-        ensureDetailedBuild(b);
-        state.ed = b;
-        renderEditor();
-        toast("Decoded chat code into Build Template Sheet!");
+        var decoded;
+        try {
+          decoded = decodeGw2BuildTemplate(c);
+        } catch (err) {
+          toast("Chat link could not be decoded: " + err.message);
+          return;
+        }
+        var seq = ++state.chatDecodeSeq;
+        var specIds = decoded.specs.map(function (s) { return s.id; });
+        var landPalette = [decoded.palette[0], decoded.palette[2], decoded.palette[4], decoded.palette[6], decoded.palette[8]];
+        decoded.terrestrialSkills = landPalette.map(function (pid) { return { paletteId: pid || 0, skillId: 0 }; });
+        toast("Decoding " + decoded.profession + " build template against the ArenaNet API...");
+        var profUrl = "https://api.guildwars2.com/v2/professions/" + encodeURIComponent(decoded.profession) + "?v=latest&lang=en";
+        var profPromise = safeFetch(profUrl, { method: "GET", headers: { Accept: "application/json" } }, 9000)
+          .then(function (r) {
+            if (!r.ok) throw new Error("ArenaNet API " + r.status + " for profession palette");
+            return r.json();
+          })
+          .catch(function (err) { return { __error: err && err.message ? err.message : "profession palette lookup failed" }; });
+        Promise.all([profPromise, gw2ApiLookup("specializations", specIds)])
+          .then(function (results) {
+            var prof = results[0] || {};
+            var specs = Array.isArray(results[1]) ? results[1] : [];
+            var paletteMap = {};
+            var paletteError = "";
+            if (prof && Array.isArray(prof.skills_by_palette)) {
+              for (var pp = 0; pp !== prof.skills_by_palette.length; pp++) {
+                var pair = prof.skills_by_palette[pp];
+                if (Array.isArray(pair) && pair.length >= 2) paletteMap[Number(pair[0])] = Number(pair[1]);
+              }
+            } else {
+              paletteError = prof && prof.__error ? prof.__error : "the profession endpoint did not return skills_by_palette";
+            }
+            for (var ps = 0; ps !== decoded.terrestrialSkills.length; ps++) {
+              var pid = decoded.terrestrialSkills[ps].paletteId;
+              decoded.terrestrialSkills[ps].skillId = pid ? (paletteMap[pid] || 0) : 0;
+            }
+            var resolvedSkillIds = [];
+            for (var rs = 0; rs !== decoded.terrestrialSkills.length; rs++) {
+              if (decoded.terrestrialSkills[rs].skillId) resolvedSkillIds.push(decoded.terrestrialSkills[rs].skillId);
+            }
+            var wantedTraits = [];
+            for (var i = 0; i !== specs.length; i++) {
+              var major = specs[i] && Array.isArray(specs[i].major_traits) ? specs[i].major_traits : [];
+              for (var t = 0; t !== 9; t++) if (major[t] && wantedTraits.indexOf(major[t]) === -1) wantedTraits.push(major[t]);
+            }
+            return Promise.all([gw2ApiLookup("skills", resolvedSkillIds), gw2ApiLookup("traits", wantedTraits)]).then(function (extra) {
+              return {
+                specs: specs,
+                skills: Array.isArray(extra[0]) ? extra[0] : [],
+                traits: Array.isArray(extra[1]) ? extra[1] : [],
+                lookupError: paletteError
+              };
+            });
+          })
+          .then(function (data) {
+            if (seq !== state.chatDecodeSeq) return;
+            var b = buildDecodedChatBuild(c, decoded, data.specs, data.skills, data.traits, data.lookupError);
+            state.ed = b;
+            renderEditor();
+            toast("Decoded " + decoded.profession + " template. API validation: " + (b.validationStatus === "valid" ? "valid" : "review warnings") + ". Equipment is not encoded.");
+          })
+          .catch(function (err) {
+            if (seq !== state.chatDecodeSeq) return;
+            var b = buildDecodedChatBuild(c, decoded, [], [], [], err.message || "lookup failed");
+            state.ed = b;
+            renderEditor();
+            toast("Chat link decoded, but ArenaNet lookup failed. Unresolved IDs are shown explicitly.");
+          });
       }
 
       function switchTab(tabId) {
@@ -5317,7 +6637,7 @@ function postToShellWindow(targetWindow, payload) {
         if ($("guideProfSelect")) $("guideProfSelect").value = "Engineer";
         updateSpecSelect("synthProfSelect", "synthSpecSelect");
         updateSpecSelect("guideProfSelect", "guideSpecSelect");
-        updateWeaponSetSelect();
+        updateWeaponSelects();
       }
 
       function updateSpecSelect(profId, specId) {
@@ -5330,17 +6650,6 @@ function postToShellWindow(targetWindow, payload) {
           sSel.appendChild(el("option", { value: pCat.specs[i], text: pCat.specs[i] }));
         }
         sSel.value = pCat.specs[pCat.specs.length - 1];
-      }
-
-      function updateWeaponSetSelect() {
-        var pSel = $("weapProfSelect");
-        var wSel = $("weapSetSelect");
-        if (!pSel || !wSel) return;
-        var pCat = PROF_CATALOG[pSel.value] || PROF_CATALOG.Necromancer;
-        clearEl(wSel);
-        for (var i = 0; i !== pCat.weapons.length; i++) {
-          wSel.appendChild(el("option", { value: pCat.weapons[i], text: pCat.weapons[i] }));
-        }
       }
 
       document.addEventListener("change", function (e) {
@@ -5361,9 +6670,12 @@ function postToShellWindow(targetWindow, payload) {
           updateSpecSelect("synthProfSelect", "synthSpecSelect");
           syncApis(false);
         } else if (t.id === "weapProfSelect") {
-          updateWeaponSetSelect();
+          updateWeaponSelects();
           renderWeaponAnalyzer();
-        } else if (t.id === "weapSetSelect") {
+        } else if (t.id === "weapMainSelect") {
+          refreshWeaponOffhandSelect(t.value, $("weapOffSelect") ? $("weapOffSelect").value : "");
+          renderWeaponAnalyzer();
+        } else if (t.id === "weapOffSelect") {
           renderWeaponAnalyzer();
         } else if (t.id === "guideProfSelect") {
           updateSpecSelect("guideProfSelect", "guideSpecSelect");
@@ -5448,7 +6760,7 @@ function postToShellWindow(targetWindow, payload) {
           return;
         }
         if (act === "sync-apis") {
-          syncApis(true);
+          refreshGw2LiveData(true);
           syncTpPrices();
           requestParentHandshake();
         } else if (act === "toggle-overlay") {
@@ -5496,6 +6808,54 @@ function postToShellWindow(targetWindow, payload) {
             }
           }
           if (targetB) openBuildAuditModal(targetB);
+        } else if (act === "rate-build-popup") {
+          var ratingBuild = state.ratingBuild;
+          var ratingOut = $("modalRatingOutput");
+          if (!ratingBuild || !ratingOut) return;
+          if (state.ratingBusy) {
+            toast("A rating request is already running.");
+            return;
+          }
+          var ratingIds = aiCollectIds(ratingBuild);
+          var ratingState = ratingReadiness(ratingIds);
+          if (!ratingState.ok) {
+            clearEl(ratingOut);
+            ratingOut.appendChild(el("div", { style: { color: "var(--warn)" }, text: "Rating unavailable: " + ratingState.message + ". No score or grade was generated." }));
+            return;
+          }
+          state.ratingBusy = true;
+          btn.disabled = true;
+          clearEl(ratingOut);
+          ratingOut.appendChild(el("div", { text: "Requesting a live AI rating from the proxy. This can take several seconds..." }));
+          var ratingMode = aiModeLabel(ratingBuild.mode || state.mode);
+          var ratingPayload = {
+            build: {
+              title: ratingBuild.title,
+              profession: ratingBuild.profession,
+              mode: ratingMode,
+              notes: (ratingBuild.summary || "") + " | Gear: " + String(ratingBuild.gear || "Not provided") + " | Weapons: " + String(ratingBuild.weapons || "Not provided") + " | Sigils: " + String(ratingBuild.sigils || "Not provided") + " | Relic: " + String(ratingBuild.relic || "Not provided"),
+              skillIds: ratingIds.skillIds,
+              traitIds: ratingIds.traitIds,
+              specializationIds: ratingIds.specializationIds,
+              itemIds: ratingIds.itemIds
+            }
+          };
+          aiProxyCall("rate_build", ratingPayload).then(function (res) {
+            clearEl(ratingOut);
+            ratingOut.appendChild(renderBuildRating(res));
+            toast("AI rating received. Scores are AI opinion from one pass, not patch-verified facts.");
+          }).catch(function (err) {
+            var msg = err && err.message ? err.message : String(err || "Rating request failed.");
+            clearEl(ratingOut);
+            var fail = el("div", { style: { color: "var(--bad)" }, text: "Rating request failed: " + msg + " No score or grade was generated." });
+            if (/unknown action/i.test(msg)) {
+              fail.appendChild(el("div", { style: { marginTop: "3px", color: "var(--muted)" }, text: "The configured AI proxy does not expose the rate_build action. Deploy the updated Code.gs before retrying." }));
+            }
+            ratingOut.appendChild(fail);
+          }).then(function () {
+            state.ratingBusy = false;
+            if (btn && btn.isConnected) btn.disabled = false;
+          });
         } else if (act === "apply-audit-upgrades") {
           if (state.pendingAuditUpgrade) {
             state.ed = JSON.parse(JSON.stringify(state.pendingAuditUpgrade));
@@ -5516,16 +6876,10 @@ function postToShellWindow(targetWindow, payload) {
             var sParts = sw.sigils.split("+").map(function (s) { return s.trim(); });
             state.ed.weaponSet1.sigil1 = "Superior Sigil of " + (sParts[0] || "Cleansing");
             state.ed.weaponSet2.sigil1 = "Superior Sigil of " + (sParts[1] || "Energy");
-            var uParts = sw.utilities.split("|").map(function (s) { return s.trim(); });
-            state.ed.skillBar.heal = uParts[0] || state.ed.skillBar.heal;
-            state.ed.skillBar.util1 = uParts[1] || state.ed.skillBar.util1;
-            state.ed.skillBar.util2 = uParts[2] || state.ed.skillBar.util2;
-            state.ed.skillBar.util3 = uParts[3] || state.ed.skillBar.util3;
-            state.ed.skillBar.elite = uParts[4] || state.ed.skillBar.elite;
             state.ed.title = state.ed.title + " [" + sw.label + "]";
             syncBuildSummaryFields(state.ed);
             renderEditor();
-            toast("Applied " + sw.label + " tactical swap.");
+            toast("Applied " + sw.label + " equipment suggestion. Skill bar unchanged.");
           }
         } else if (act === "decode-chat-link") {
           decodeAndLoadChatLink($("chatCodeDecodeInput") && $("chatCodeDecodeInput").value);
@@ -5592,44 +6946,7 @@ function postToShellWindow(targetWindow, payload) {
           deduplicateMetaCatalog(true);
           renderMeta();
         } else if (act === "gen-9-class-meta") {
-          var pNames = Object.keys(PROF_CATALOG);
-          var targetMode = state.metaMode === "ALL" ? state.mode : state.metaMode;
-          for (var g = 0; g !== pNames.length; g++) {
-            var pName = pNames[g];
-            var pCat = PROF_CATALOG[pName];
-            var spName = pCat.specs[pCat.specs.length - 1];
-            var newB = {
-              id: "gen9-" + pName + "-" + Date.now() + "-" + g,
-              tier: "Great",
-              source: "Tylex AI Directory",
-              mode: targetMode,
-              profession: pName,
-              spec: spName,
-              title: spName + " " + targetMode.toUpperCase() + " Hybrid Setup",
-              armorSlots: { head: "Marauder", shoulders: "Marauder", chest: "Dragon's", hands: "Marauder", legs: "Dragon's", feet: "Marauder" },
-              trinketSlots: { back: "Dragon's", amulet: "Marauder", ring1: "Dragon's", ring2: "Marauder", acc1: "Dragon's", acc2: "Marauder" },
-              pvpAmulet: "Marauder Amulet",
-              weaponSet1: { weapons: pCat.weapons[1] || pCat.weapons[0], sigil1: "Superior Sigil of Cleansing", sigil2: "Superior Sigil of Energy" },
-              weaponSet2: { weapons: pCat.weapons[2] || pCat.weapons[0], sigil1: "Superior Sigil of Force", sigil2: "Superior Sigil of Air" },
-              rune: "Superior Rune of Durability",
-              relic: "Relic of the Brawler",
-              food: "Cilantro Lime Sous-Vide Steak",
-              enhancement: "Superior Sharpening Stone",
-              traitLines: [
-                { line: pCat.coreLines[0], choices: "2 - 2 - 2" },
-                { line: pCat.coreLines[2], choices: "2 - 3 - 2" },
-                { line: spName, choices: "2 - 2 - 3" }
-              ],
-              skillBar: { heal: "Class Sustain Heal", util1: "Primary Stun-Break", util2: "Boon Strip / Cleanse", util3: "Mobility / Defensive", elite: "High-Impact Elite" },
-              chatLink: "[&DQMGOyYvRh4qDwAAWgEAAIYBAADHAQAAmAEAAAAAAAAAAAAAAAAAAAAAAAA=]",
-              summary: "Generated multi-class setup for " + pName + " (" + spName + ")."
-            };
-            ensureDetailedBuild(newB);
-            state.metaCatalog.unshift(newB);
-          }
-          deduplicateMetaCatalog(false);
-          renderMeta();
-          toast("Synthesized & deduplicated 9 class setups!");
+          synthesizeNineClassSetups();
         } else if (act === "load-meta" || act === "pin-meta" || act === "vote-meta") {
           var mid = btn.getAttribute("data-id");
           var foundM = null;
@@ -5650,15 +6967,45 @@ function postToShellWindow(targetWindow, payload) {
           }
         } else if (act === "apply-weap-to-ed") {
           var wp = $("weapProfSelect").value;
-          var ws = $("weapSetSelect").value;
+          var wm = $("weapMainSelect").value;
+          var wo = $("weapOffSelect") && !$("weapOffSelect").disabled ? $("weapOffSelect").value : "";
+          if (!wm) {
+            toast("No live weapon selection is available to apply.");
+            return;
+          }
+          var ws = wm + (wo ? " / " + wo : "");
+          var professionChanged = String(state.ed.profession || "") !== String(wp);
           state.ed.profession = wp;
-          state.ed.spec = PROF_CATALOG[wp].specs[PROF_CATALOG[wp].specs.length - 1];
           ensureDetailedBuild(state.ed);
+          if (professionChanged) {
+            state.ed.spec = "Not provided";
+            state.ed.traitLines = [
+              { line: "Not provided", choices: "Not provided" },
+              { line: "Not provided", choices: "Not provided" },
+              { line: "Not provided", choices: "Not provided" }
+            ];
+            state.ed.skillBar = { heal: "Not provided", util1: "Not provided", util2: "Not provided", util3: "Not provided", elite: "Not provided" };
+            state.ed.chatLink = "";
+            delete state.ed.skillIds;
+            delete state.ed.traitIds;
+            delete state.ed.specializationIds;
+            delete state.ed.itemIds;
+            state.ed.validationStatus = "not-validated";
+            state.ed.validationReason = "Weapon set applied from the live ArenaNet analyzer. Specialization, traits and skills were reset because the profession changed; they were not generated or guessed.";
+          }
           state.ed.weaponSet1.weapons = ws;
+          var applyNotes = state.ed.dataNotes && state.ed.dataNotes.length ? state.ed.dataNotes.slice() : [];
+          applyNotes.push("Weapon set applied from the live ArenaNet weapon analyzer. Weapon skills and facts were read from ArenaNet; specialization, trait and skill synergy was not generated or verified.");
+          state.ed.dataNotes = applyNotes;
           syncBuildSummaryFields(state.ed);
           renderEditor();
           switchTab("t1");
-          toast("Equipped " + ws + " on Build Sheet!");
+          toast("Applied " + ws + " to the Build Sheet. Specialization, traits and skills were " + (professionChanged ? "reset because the profession changed." : "left unchanged."));
+        } else if (act === "retry-weapon") {
+          state.weaponError = "";
+          delete state.weaponProfCache[$("weapProfSelect").value];
+          updateWeaponSelects();
+          renderWeaponAnalyzer();
         } else if (act === "load-saved") {
           var sv = state.saved[parseInt(btn.getAttribute("data-idx"), 10)];
           if (sv) { state.ed = JSON.parse(JSON.stringify(sv)); renderEditor(); switchTab("t1"); toast("Loaded saved build."); }
@@ -5701,7 +7048,7 @@ function postToShellWindow(targetWindow, payload) {
         } else if (act === "sync-tp-prices") {
           syncTpPrices();
         } else if (act === "ai-track-watchdog") {
-          callAiOracle("qa", "Evaluate the highest gold-per-hour WvW Reward Track right now considering Mystic Clovers, Gift of Battle, and Visions of Eternity chests.", "trackYieldOutput");
+          callAiOracle("qa", "Compare the general value of the Gift of Battle, Drizzlewood Coast and Visions of Eternity WvW reward tracks for Mystic Clovers, Gift of Battle and chest rewards. Do not claim live trading-post prices or a current gold-per-hour; state clearly which conclusions need live market data.", "trackYieldOutput");
         } else if (act === "filter-op") {
           state.opFilter = btn.getAttribute("data-opfilter");
           renderOpLab();
@@ -5727,25 +7074,32 @@ function postToShellWindow(targetWindow, payload) {
             }
           }
         } else if (act === "broadcast-squad") {
+          var squadSent = false;
           try {
             if (window.parent && window.parent !== window) {
-              postToShellWindow(window.parent, { type: "TYLEX_SQUAD_AUDIT", slots: [
+              squadSent = postToShellWindow(window.parent, { type: "TYLEX_SQUAD_AUDIT", slots: [
                 $("sqSlot1").value, $("sqSlot2").value, $("sqSlot3").value, $("sqSlot4").value, $("sqSlot5").value
               ] });
             }
           } catch (eSq) {}
-          toast("Broadcasted 5-Man Subgroup Comp to Depository Mesh!");
+          toast(squadSent
+            ? "Subgroup broadcast request sent to the parent Depository shell. No acknowledgement channel is available."
+            : "Subgroup was not broadcast: this module is not running inside a parent Depository shell.");
         } else if (act === "toggle-admin") {
           state.adminOpen = !state.adminOpen;
           if ($("adminTabBtn")) $("adminTabBtn").style.display = state.adminOpen ? "inline-flex" : "none";
           if (state.adminOpen) switchTab("t10");
         } else if (act === "ping-bridge") {
-          requestParentHandshake();
-          toast("Pinged Module 1 Depository Mesh!");
+          var pingSent = requestParentHandshake();
+          toast(pingSent > 0
+            ? "Bridge ping request sent on " + pingSent + " channel(s). No acknowledgement channel is available."
+            : "Bridge ping was not sent: no parent window or mesh channel is available.");
         } else if (act === "save-admin-bridge") {
           persistCredentials($("adminProxyInput").value, $("adminGw2KeyInput").value);
-          requestParentHandshake();
-          toast("Saved Bridge credentials & pinged mesh.");
+          var saveSent = requestParentHandshake();
+          toast(saveSent > 0
+            ? "Saved Bridge credentials. Bridge ping request sent on " + saveSent + " channel(s); no acknowledgement channel is available."
+            : "Saved Bridge credentials. Bridge ping was not sent: no parent window or mesh channel is available.");
         } else if (act === "purge-all-data") {
           state.proxyUrl = "";
           state.gw2Key = "";
@@ -5784,6 +7138,8 @@ function postToShellWindow(targetWindow, payload) {
       renderLoreTables();
       syncApis(false);
       syncTpPrices();
+      updateGw2SyncBadge();
+      scheduleGw2AutoRefresh();
       requestParentHandshake();
     })();
   </script>
