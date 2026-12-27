@@ -178,7 +178,12 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      /* Anchor items otherwise fall back to the browser's default link colors:
+         blue when unvisited (1.96:1) and dark purple when visited (1.67:1),
+         both unreadable on --bg-panel. */
+      color: var(--text-main);
     }
+    .apps-dd-item:visited { color: var(--text-main); }
     .apps-dd-item:hover {
       background: var(--bg-elevated);
       border-color: var(--border-subtle);
