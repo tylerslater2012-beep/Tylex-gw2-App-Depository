@@ -12,8 +12,29 @@
       if (!menu || !btn) return;
       var rect = btn.getBoundingClientRect();
       var vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+      var vh = window.innerHeight || document.documentElement.clientHeight || 800;
       var pad = 12;
-      menu.style.top = Math.round(rect.bottom + 6) + "px";
+      var gap = 6;
+      var belowTop = Math.round(rect.bottom + gap);
+      var safeBottom = vh - pad;
+      var helpBtn = document.querySelector(".tylex-ai-fab");
+      if (helpBtn && helpBtn.getBoundingClientRect) {
+        var helpRect = helpBtn.getBoundingClientRect();
+        if (helpRect.height && helpRect.top > rect.bottom) {
+          safeBottom = Math.min(safeBottom, Math.round(helpRect.top) - 8);
+        }
+      }
+      var belowSpace = Math.max(0, safeBottom - belowTop);
+      var aboveSpace = Math.max(0, Math.round(rect.top) - gap - pad);
+      if (180 > belowSpace && aboveSpace > belowSpace) {
+        menu.style.top = "auto";
+        menu.style.bottom = (vh - Math.round(rect.top) + gap) + "px";
+        menu.style.maxHeight = aboveSpace + "px";
+      } else {
+        menu.style.bottom = "auto";
+        menu.style.top = belowTop + "px";
+        menu.style.maxHeight = belowSpace + "px";
+      }
       if (640 > vw) {
         menu.style.left = pad + "px";
         menu.style.right = pad + "px";
