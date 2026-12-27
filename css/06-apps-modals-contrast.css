@@ -146,15 +146,65 @@
     }
     .btn:hover { background: #2c3b55; border-color: #fde047; color: #ffffff; }
     .nav-btn {
-      background: #162033;
-      color: #f8fafc;
-      border-color: rgba(245, 215, 110, 0.34);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(8, 12, 20, 0.35) 100%),
+        linear-gradient(135deg, rgba(34, 46, 68, 0.92) 0%, rgba(22, 32, 51, 0.96) 100%);
+      color: #fffbeb;
+      border-color: rgba(134, 239, 172, 0.55);
+      border-top-color: rgba(255, 255, 255, 0.28);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36), 0 0 14px rgba(74, 222, 128, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
     }
-    .nav-btn:hover { background: #22304a; border-color: #fde047; color: #ffffff; }
+    .nav-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.18) 50%, transparent 80%);
+      transform: translateX(-120%);
+      transition: transform 0.45s ease;
+      pointer-events: none;
+    }
+    .nav-btn:hover {
+      border-color: #86efac;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45), 0 0 16px rgba(74, 222, 128, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+    .nav-btn:hover::after { transform: translateX(120%); }
+    .nav-btn:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 2px 5px rgba(0, 0, 0, 0.35);
+    }
     .nav-btn.active {
-      background: linear-gradient(135deg, #423310, #4f1d24);
-      border-color: var(--gold-bright);
-      color: var(--gold-bright);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 46%, rgba(120, 60, 0, 0.18) 100%),
+        linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #ca6f08 100%);
+      border-color: #fde047;
+      color: #1a1206;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      animation: navGoldSweep 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes navGoldSweep {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      45%, 100% { transform: translateX(220%) skewX(-20deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .nav-btn, .nav-btn::after { transition: none; }
+      .nav-btn:hover::after { transform: translateX(-120%); }
+      .nav-btn.active::before { animation: none; display: none; }
     }
     .subtab-btn { background: #162033; color: #f8fafc; border-color: rgba(245, 215, 110, 0.32); }
     .subtab-btn.active { background: linear-gradient(135deg, #3f3112, #153a54); border-color: var(--gold-bright); color: var(--gold-bright); }
