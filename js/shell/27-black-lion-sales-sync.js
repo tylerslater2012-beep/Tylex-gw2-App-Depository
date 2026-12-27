@@ -143,7 +143,7 @@
          reported zero sales. Has vendor =Gem Store only covers on-sale items; the
          unavailable and historical rows are filed under Gem Store/unavailable etc. */
       var smwPrintouts = "|?Sells item|?Has item cost";
-      var smwGemQuery = "[[Has vendor::Gem Store]][[Is discounted::Y]]" + smwPrintouts + "|limit=250";
+      var smwGemQuery = "[[Has vendor::Gem Store]][[Is discounted::Y]]" + smwPrintouts + "|?Has end date|limit=250";
       var pSmwGem = safeWikiCall("action=ask&query=" + encodeURIComponent(smwGemQuery), 7000);
 
       var smwBlQuery = "[[Has vendor::Black Lion Trading Company||Black Lion Chest||Black Lion Statuette Vendor]][[Is discounted::Y]]" + smwPrintouts + "|limit=250";
@@ -190,9 +190,9 @@
             /* Has item cost is an SMW record shaped
                { "Has item value": { item: ["400"] }, "Has item currency": { item: ["Gem"] } }.
                While a markdown is running this value is the marked-down price, so it is
-               used as the sale price. The wiki does not publish the regular price or an
-               end date for the current markdown, so both stay empty here instead of
-               being estimated. */
+               used as the sale price. The wiki does not publish the regular price for a
+               markdown, so it stays empty rather than being estimated; the sale end date
+               is read from Has end date when an entry carries one. */
             function smwRecordField(record, key) {
               if (!record || typeof record !== "object") return "";
               var field = record[key];
@@ -202,6 +202,22 @@
               return raw === undefined || raw === null ? "" : String(raw).trim();
             }
 
+            /* Has end date comes back as [{ timestamp: "1514851200", raw: "1/2018/1/2" }],
+               with the timestamp in seconds. Fall back to the raw string if a value ever
+               arrives without one. */
+            function smwDateMs(value) {
+              if (!value) return NaN;
+              var first = Array.isArray(value) ? value[0] : value;
+              if (!first) return NaN;
+              if (typeof first === "object" && first.timestamp !== undefined) {
+                var secs = Number(first.timestamp);
+                if (Number.isFinite(secs) && 0 < secs) return secs * 1000;
+              }
+              var rawText = typeof first === "string" ? first : String(first.raw || "");
+              var parsedMs = Date.parse(rawText);
+              return Number.isFinite(parsedMs) ? parsedMs : NaN;
+            }
+
             var discCost = Number(smwRecordField(costArr[0], "Has item value").replace(/[^0-9.]/g, ""));
             if (!Number.isFinite(discCost) || 0 >= discCost) return;
             var costCurrency = smwRecordField(costArr[0], "Has item currency").toLowerCase();
@@ -209,8 +225,15 @@
             var regCost = 0;
             var noteStr = "";
 
+            /* The wiki does not set Has end date on Gem Store markdowns yet. When editors
+               start publishing one, this picks it up with no further change, and an end
+               date already in the past drops the row instead of showing it as live. */
+            var wikiEndMs = smwDateMs(po["Has end date"]);
+            if (Number.isFinite(wikiEndMs) && wikiEndMs < nowMs) return;
+
             var dtInfo = extractSaleDatesFromText(noteStr);
             if ((dtInfo.datesFound.length >= 1 || Number.isFinite(dtInfo.endMs)) && !isSaleWindowCurrentOrUpcoming(dtInfo.startMs, dtInfo.endMs, NaN)) return;
+            var saleEndMs = Number.isFinite(wikiEndMs) ? wikiEndMs : dtInfo.endMs;
 
             var sold = soldArr[0] && typeof soldArr[0] === "object" ? soldArr[0] : null;
             var itemName = sold && sold.fulltext ? String(sold.fulltext).trim() : "";
@@ -241,7 +264,7 @@
               discount: discLabel,
               category: sType === "site" ? "Site & Expansion Offer" : defaultCat,
               startIso: Number.isFinite(dtInfo.startMs) ? new Date(dtInfo.startMs).toISOString() : "",
-              endIso: Number.isFinite(dtInfo.endMs) ? new Date(dtInfo.endMs).toISOString() : "",
+              endIso: Number.isFinite(saleEndMs) ? new Date(saleEndMs).toISOString() : "",
               statusHint: isUpc ? "upcoming" : "active",
               isAnnouncedUpcoming: isUpc,
               notes: detailParts.join(" • "),
