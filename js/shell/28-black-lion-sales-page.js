@@ -63,6 +63,7 @@
         (bs.wikiRevisionTs ? (" • Wiki rev: " + escapeHtml(bs.wikiRevisionTs)) : "") +
         " • Synced: " + escapeHtml(bs.lastFetched) + "\x3c/div>\x3c/div>" +
         "\x3cdiv style='display:flex;flex-wrap:wrap;gap:8px;align-items:center'>" +
+        "\x3cspan class='badge'>Gem Store Sales: " + gemstoreCount + "\x3c/span>" +
         "\x3cspan class='badge badge-ok'>Active: " + activeCount + "\x3c/span>" +
         "\x3cspan class='badge badge-pin'>Upcoming: " + upcomingCount + "\x3c/span>" +
         "\x3cbutton type='button' class='btn btn-sky' data-action='sync-bl-sales'>" + (bs.loading ? "Syncing..." : "Sync Sales Now") + "\x3c/button>" +
