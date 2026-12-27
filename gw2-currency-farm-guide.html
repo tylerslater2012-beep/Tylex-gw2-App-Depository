@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.guildwars2.com; img-src data:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.guildwars2.com; img-src data:; object-src 'none'; base-uri 'self';" />
   <title>Tylex' Moist GW2 Currency & Grind Command Center</title>
   <style>
     :root {
@@ -426,6 +426,7 @@
     .badge-pof { background: #78350f; color: #fcd34d; }
     .badge-hot { background: #14532d; color: #86efac; }
     .badge-instanced { background: #312e81; color: #c7d2fe; }
+    .badge-general { background: #374151; color: #e5e7eb; border: 1px solid #6b7280; }
 
     .card-sub {
       font-size: 0.78rem;
@@ -1003,8 +1004,8 @@
 <div class="depository-bar">
   <div class="depository-links">
     <span class="dep-tag">Tylex' Moist GW2 App Depository:</span>
-    <button class="dep-link" data-toast="Navigating to Depository Home">🏠 Home</button>
-    <button class="dep-link current" data-toast="Viewing Apps Directory">🧭 Apps</button>
+    <button type="button" class="dep-link" data-toast="Navigating to Depository Home">🏠 Home</button>
+    <button type="button" class="dep-link current" data-toast="Viewing Apps Directory">🧭 Apps</button>
   </div>
   <div class="reset-timers">
     <span>Daily Reset (00:00 UTC): <strong id="dailyResetTimer">--:--:--</strong></span>
@@ -1022,6 +1023,7 @@
     <input type="text" id="searchInput" placeholder="Search currency, map, or legendary..." maxlength="80" aria-label="Search currencies, maps, or legendary goals" />
     <select id="categoryFilter">
       <option value="ALL">All Expansions &amp; Modes</option>
+      <option value="GENERAL">General &amp; Account</option>
       <option value="VOE">Visions of Eternity (VoE • 4 Maps)</option>
       <option value="JW">Janthir Wilds (JW)</option>
       <option value="SOTO">Secrets of the Obscure (SotO)</option>
@@ -1031,12 +1033,12 @@
       <option value="HOT">Heart of Thorns (HoT)</option>
       <option value="INSTANCED">Fractals / WvW / Dungeons</option>
     </select>
-    <button class="btn btn-gold" id="toggleApiBtn">🔑 Sync GW2 API</button>
-    <button class="btn" id="copyHtmlCodeBtn" title="Copy full HTML source code for Google Sites">📋 Copy HTML Code</button>
-    <button class="btn" id="exportProgressBtn" title="Download your checklist progress as a JSON backup">⬇ Export Progress</button>
-    <button class="btn" id="importProgressBtn" title="Merge checklist progress from a JSON backup">⬆ Import Progress</button>
+    <button type="button" class="btn btn-gold" id="toggleApiBtn">🔑 Sync GW2 API</button>
+    <button type="button" class="btn" id="copyHtmlCodeBtn" title="Copy full HTML source code for Google Sites">📋 Copy HTML Code</button>
+    <button type="button" class="btn" id="exportProgressBtn" title="Download your checklist progress as a JSON backup">⬇ Export Progress</button>
+    <button type="button" class="btn" id="importProgressBtn" title="Merge checklist progress from a JSON backup">⬆ Import Progress</button>
     <input type="file" id="importProgressFile" accept="application/json,.json" style="display:none;" />
-    <button class="btn btn-danger" id="openResetModalBtn">Reset Checklists</button>
+    <button type="button" class="btn btn-danger" id="openResetModalBtn">Reset Checklists</button>
   </div>
 </header>
 
@@ -1046,9 +1048,9 @@
 <!-- View Mode Switcher -->
 <div class="mode-bar">
   <div class="mode-tabs" role="tablist" aria-label="Currency guide views">
-    <button class="mode-tab active" id="tab-explorer" data-view="explorer" role="tab" aria-selected="true" aria-controls="appContainer" tabindex="0">🧭 Currency &amp; Map Explorer</button>
-    <button class="mode-tab" id="tab-express" data-view="express" role="tab" aria-selected="false" aria-controls="appContainer" tabindex="-1">⚡ Daily Express Routine (All Currencies)</button>
-    <button class="mode-tab" id="tab-goals" data-view="goals" role="tab" aria-selected="false" aria-controls="appContainer" tabindex="-1">🎯 Legendary Goal &amp; Gap Calculator</button>
+    <button type="button" class="mode-tab active" id="tab-explorer" data-view="explorer" role="tab" aria-selected="true" aria-controls="appContainer" tabindex="0">🧭 Currency &amp; Map Explorer</button>
+    <button type="button" class="mode-tab" id="tab-express" data-view="express" role="tab" aria-selected="false" aria-controls="appContainer" tabindex="-1">⚡ Daily Express Routine (All Currencies)</button>
+    <button type="button" class="mode-tab" id="tab-goals" data-view="goals" role="tab" aria-selected="false" aria-controls="appContainer" tabindex="-1">🎯 Legendary Goal &amp; Gap Calculator</button>
   </div>
   <div style="display:flex; align-items:center; gap:0.9rem; font-size:0.78rem; color:var(--text-muted);">
     <span id="autoSyncBadge" style="color:var(--accent-blue);">Auto-Sync: Idle</span>
@@ -1059,7 +1061,7 @@
 <!-- Progress Storage Warning (shown when browser storage is blocked) -->
 <div class="storage-warning" id="storageWarning" role="status">
   <span>⚠️ <strong>Progress is memory-only right now:</strong> this embedded view blocks browser storage, so checkboxes will be lost when the page reloads. Use <strong>Export Progress</strong> to keep a copy.</span>
-  <button class="btn" id="warningExportBtn" style="padding:0.25rem 0.6rem; font-size:0.78rem;">Export Now</button>
+  <button type="button" class="btn" id="warningExportBtn" style="padding:0.25rem 0.6rem; font-size:0.78rem;">Export Now</button>
 </div>
 
 <!-- API Key Vault Drawer -->
@@ -1070,8 +1072,8 @@
       <input type="checkbox" id="sessionOnlyChk" />
       <span>Session-Only (Don't Save Key)</span>
     </label>
-    <button class="btn btn-gold" id="syncApiBtn">Sync Wallet, Materials &amp; Alts</button>
-    <button class="btn" id="clearApiBtn">Clear Key</button>
+    <button type="button" class="btn btn-gold" id="syncApiBtn">Sync Wallet, Materials &amp; Alts</button>
+    <button type="button" class="btn" id="clearApiBtn">Clear Key</button>
   </div>
   <div class="api-status" id="apiStatus">Status: Ready (Auto-syncs every 60 mins once connected • Scopes: account, wallet, inventories, characters)</div>
 </div>
@@ -1088,8 +1090,8 @@
     <h4>Reset Progress Checklists?</h4>
     <p>This will clear all completed daily, weekly, and alt-park checkboxes for the current cycle.</p>
     <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
-      <button class="btn" id="cancelResetBtn">Cancel</button>
-      <button class="btn btn-danger" id="confirmResetBtn">Reset All</button>
+      <button type="button" class="btn" id="cancelResetBtn">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirmResetBtn">Reset All</button>
     </div>
   </div>
 </div>
@@ -2097,6 +2099,35 @@
             ]
           }
         ]
+      },
+      {
+        id: "karma",
+        name: "Karma",
+        category: "GENERAL",
+        badgeText: "Account • Karma",
+        walletId: 2,
+        walletNames: ["Karma"],
+        itemNames: [],
+        matId: null,
+        craftLink: "Tyria Craft Ledger → Legendary Gifts",
+        map: "Weekly Rift Hunting rotation; Karmic Retribution maps in Living World Season 3 and 4",
+        usedFor: "Legendary gifts (Wages of Stars, Endless Summer, Aetheric Anchor, Stella Radians), Obsidian Shards, and Karma vendors",
+        methods: [
+          {
+            title: "Weekly Rift Hunting: Karmic Retribution Maps",
+            yield: "378 / 284 / 189 Karma per gold / silver / bronze rift event, plus variable Karmic Retribution drops",
+            wp: "",
+            summary: "Farm Karma alongside Rift Essences by running this week's Kryptis rifts on a map with Karmic Retribution unlocked. Six of the nine Karmic Retribution maps appear in the 11-week Kryptis rotation: Domain of Istan (week 1), Sandswept Isles (week 2), Ember Bay (week 4), Bitterfrost Frontier (week 5), Jahai Bluffs (week 6), and Thunderhead Peaks (week 11). Rift events pay base Karma by medal tier; Karmic Retribution adds consumable drops from foes.",
+            sourceNote: "Sources: GW2 Wiki — Rift Hunting, Rift event rewards (378/284/189 Karma), Karmic Retribution, and Weekly Rift Hunting. Checked 27 Dec 2026. wiki.guildwars2.com/wiki/Rift_Hunting | wiki.guildwars2.com/wiki/TIER_3:_Lure_out_the_rift_target_and_defeat_it | wiki.guildwars2.com/wiki/Karmic_Retribution | wiki.guildwars2.com/wiki/Weekly_Rift_Hunting",
+            steps: [
+              { title: "Pick a Karmic Retribution map in this week's rotation", desc: "Check the Rift Farm tab or the Weekly Rift Hunting achievement for the current three maps. Prioritize Domain of Istan, Sandswept Isles, Ember Bay, Bitterfrost Frontier, Jahai Bluffs, or Thunderhead Peaks when they are active." },
+              { title: "Unlock Karmic Retribution on that map", desc: "LWS4 maps use Volatile Magic vendors and LWS3 maps use Unbound Magic vendors. The standard unlock path is 1,000 / 5,000 / 10,000 map magic plus 5 / 10 / 15 gold; on Jahai Bluffs the third level comes from the Good, Better, Nest achievement instead of a third purchase. Buy or earn all three tiers to stack the full effect." },
+              { title: "Complete the rift events", desc: "Use Scan for Rift or join a squad, finish the pre-event, then defeat the rift target. Each level-80 rift event reward table lists 378 Karma at gold, 284 at silver, and 189 at bronze." },
+              { title: "Loot and consume Karma drops", desc: "Foes on these maps can drop Karma consumables, but only from enemies that drop loot; LWS3 drops are occasional. LWS4 tiers add 50, 100, and 200 Karma items; LWS3 uses 600, 1,000, and 1,500 Karma items. Drop rates vary, so consume what you receive and do not count on a fixed bonus per rift." },
+              { title: "Move to the next active rift or map", desc: "Rift hunting has no cooldown. The weekly rotation changes at weekly reset; re-check the rotation before committing to a map." }
+            ]
+          }
+        ]
       }
     ];
 
@@ -2112,7 +2143,8 @@
           { label: "Shadowstone Research Data (Map 4 • 500 for Adv. Crystal)", currencyId: "voe-leyspring-hollows", walletId: null, walletNames: ["Shadowstone Research Data"], itemNames: ["Shadowstone Research Data"], matId: null, needed: 500, dailyRate: 40, unit: "data/day" },
           { label: "Gift of Battle / WvW Badges of Honor (500 Badges)", currencyId: "instanced-currencies", walletId: 15, matId: null, needed: 500, dailyRate: 150, unit: "badges/day" },
           { label: "Spirit Shards (Bloodstone Shard + Mystic Clovers)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
-          { label: "Obsidian Shards (Gift of Mastery / Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 481, dailyRate: 50, unit: "shards/day" }
+          { label: "Obsidian Shards (Gift of Mastery / Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 481, dailyRate: 50, unit: "shards/day" },
+          { label: "Karma (3,500,000 for Wages of Stars gifts)", currencyId: "karma", walletId: 2, matId: null, needed: 3500000, dailyRate: null, eventKarma: 378, unit: "karma", sourceNote: "Source: GW2 Wiki — Wages of Stars, checked 27 Dec 2026. wiki.guildwars2.com/wiki/Wages_of_Stars" }
         ]
       },
       {
@@ -2125,7 +2157,8 @@
           { label: "Shadowstone Fragments (Map 3 • 500 for Shadowstone Orb)", currencyId: "voe-eternitys-garden", walletId: null, walletNames: ["Shadowstone Fragment"], itemNames: ["Shadowstone Fragment"], matId: null, needed: 500, dailyRate: 45, unit: "fragments/day" },
           { label: "Gift of Battle / WvW Badges of Honor (500 Badges)", currencyId: "instanced-currencies", walletId: 15, matId: null, needed: 500, dailyRate: 150, unit: "badges/day" },
           { label: "Spirit Shards (Bloodstone Shard + Mystic Clovers)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
-          { label: "Obsidian Shards (Gift of Mastery / Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 481, dailyRate: 50, unit: "shards/day" }
+          { label: "Obsidian Shards (Gift of Mastery / Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 481, dailyRate: 50, unit: "shards/day" },
+          { label: "Karma (605,250 for Endless Summer gifts + Sun Beads)", currencyId: "karma", walletId: 2, matId: null, needed: 605250, dailyRate: null, eventKarma: 378, unit: "karma", sourceNote: "Sources: GW2 Wiki — Endless Summer (600,000 Karma gifts) and Sun Bead (5,250 Karma for 250), checked 27 Dec 2026. wiki.guildwars2.com/wiki/Endless_Summer | wiki.guildwars2.com/wiki/Sun_Bead" }
         ]
       },
       {
@@ -2138,7 +2171,8 @@
           { label: "Shadowstone Fragments (Map 3 • 500 for Shadowstone Orb)", currencyId: "voe-eternitys-garden", walletId: null, walletNames: ["Shadowstone Fragment"], itemNames: ["Shadowstone Fragment"], matId: null, needed: 500, dailyRate: 45, unit: "fragments/day" },
           { label: "Shadowstone Research Data (Map 4 • 500 for Adv. Crystal)", currencyId: "voe-leyspring-hollows", walletId: null, walletNames: ["Shadowstone Research Data"], itemNames: ["Shadowstone Research Data"], matId: null, needed: 500, dailyRate: 40, unit: "data/day" },
           { label: "Spirit Shards (Bloodstone Shard + Mystic Clovers)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
-          { label: "Obsidian Shards (Gift of Mastery / Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 481, dailyRate: 50, unit: "shards/day" }
+          { label: "Obsidian Shards (Gift of Mastery / Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 481, dailyRate: 50, unit: "shards/day" },
+          { label: "Karma (7,600,000 for Aetheric Anchor + Stella Radians gifts)", currencyId: "karma", walletId: 2, matId: null, needed: 7600000, dailyRate: null, eventKarma: 378, unit: "karma", sourceNote: "Sources: GW2 Wiki — Aetheric Anchor (600,000) and Stella Radians (7,000,000), checked 27 Dec 2026. wiki.guildwars2.com/wiki/Aetheric_Anchor | wiki.guildwars2.com/wiki/Stella_Radians" }
         ]
       },
       {
@@ -3070,7 +3104,8 @@
         LWS: "badge-lws",
         POF: "badge-pof",
         HOT: "badge-hot",
-        INSTANCED: "badge-instanced"
+        INSTANCED: "badge-instanced",
+        GENERAL: "badge-general"
       };
       return map[cat] || "badge-voe";
     }
@@ -3258,7 +3293,7 @@
         const hasMap = m.mapRoute ? " 🗺️" : "";
         const hasAlt = m.supportsAltPark ? " 👥" : "";
         return `
-          <button class="run-tab ${idx === activeRunIdx ? "active" : ""} ${done ? "done-tab" : ""}" data-run-idx="${idx}">
+          <button type="button" class="run-tab ${idx === activeRunIdx ? "active" : ""} ${done ? "done-tab" : ""}" data-run-idx="${idx}">
             <span>#${idx + 1}</span>
             <span>${escapeHtml(m.title.split("(")[0].trim())}${hasMap}${hasAlt}</span>
             ${done ? '<span style="color:var(--success);">✓</span>' : ""}
@@ -3282,7 +3317,7 @@
         const activeNode = activeRun.mapRoute.nodes[selectedMapNodeIdx];
 
         const miniButtons = activeRun.mapRoute.nodes.map((n, nIdx) => `
-          <button class="node-btn-mini ${nIdx === selectedMapNodeIdx ? "active" : ""}" data-node-idx="${nIdx}">
+          <button type="button" class="node-btn-mini ${nIdx === selectedMapNodeIdx ? "active" : ""}" data-node-idx="${nIdx}">
             #${n.id} ${escapeHtml(n.label)}
           </button>
         `).join("");
@@ -3332,7 +3367,7 @@
               <strong style="font-size:0.88rem; color:var(--gold-light);">👥 Multi-Character Alt-Park Tracker (Resets 00:00 UTC)</strong>
               <div style="display:flex; gap:0.4rem;">
                 <input type="text" id="newAltInput" placeholder="Add alt character..." maxlength="36" style="padding:0.28rem 0.55rem; font-size:0.78rem;" />
-                <button class="btn" id="addAltBtn" style="padding:0.28rem 0.6rem; font-size:0.78rem;">+ Add Alt</button>
+                <button type="button" class="btn" id="addAltBtn" style="padding:0.28rem 0.6rem; font-size:0.78rem;">+ Add Alt</button>
               </div>
             </div>
             <div class="alt-grid">${altChips}</div>
@@ -3348,8 +3383,8 @@
               <span class="badge ${getBadgeClass(curr.category)}">${escapeHtml(curr.badgeText)}</span>
             </div>
             <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-              ${goalForCurrency ? `<button class="btn" data-goal-curr="${escapeHtml(curr.id)}" title="Open the Legendary Goal & Gap Calculator with a goal that uses this currency">🎯 Goals using this currency</button>` : ""}
-              <button class="btn btn-danger" data-reset-curr="${escapeHtml(curr.id)}" title="Clear all completed checkboxes for this currency">↺ Reset this currency</button>
+              ${goalForCurrency ? `<button type="button" class="btn" data-goal-curr="${escapeHtml(curr.id)}" title="Open the Legendary Goal & Gap Calculator with a goal that uses this currency">🎯 Goals using this currency</button>` : ""}
+              <button type="button" class="btn btn-danger" data-reset-curr="${escapeHtml(curr.id)}" title="Clear all completed checkboxes for this currency">↺ Reset this currency</button>
             </div>
           </div>
           <div class="meta-tags">
@@ -3370,8 +3405,8 @@
               <span class="yield-badge">Est. Yield: ${escapeHtml(activeRun.yield)}</span>
             </div>
             <div class="run-actions">
-              <button class="wp-chip" style="margin-top:0;" data-copy="${escapeHtml(activeRun.wp)}">📍 Copy Start WP: ${escapeHtml(activeRun.wp)}</button>
-              <button class="check-pill ${isRunChecked ? "checked" : ""}" data-toggle-curr="${escapeHtml(curr.id)}" data-toggle-idx="${activeRunIdx}" data-toggle-title="${escapeHtml(activeRun.title)}">
+              ${activeRun.wp ? `<button type="button" class="wp-chip" style="margin-top:0;" data-copy="${escapeHtml(activeRun.wp)}">📍 Copy Start WP: ${escapeHtml(activeRun.wp)}</button>` : ""}
+              <button type="button" class="check-pill ${isRunChecked ? "checked" : ""}" data-toggle-curr="${escapeHtml(curr.id)}" data-toggle-idx="${activeRunIdx}" data-toggle-title="${escapeHtml(activeRun.title)}">
                 <span>${isRunChecked ? "✓ Completed" : "Mark Run Complete"}</span>
                 <span style="font-size:0.72rem; color:var(--text-muted);">(${isWeekly ? "Weekly" : "Daily"})</span>
               </button>
@@ -3379,15 +3414,16 @@
           </div>
 
           <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1rem; line-height:1.48;">${escapeHtml(activeRun.summary)}</p>
+          ${activeRun.sourceNote ? `<p style="font-size:0.75rem; color:var(--text-muted); margin:-0.35rem 0 1rem; line-height:1.4; overflow-wrap:break-word;">${escapeHtml(activeRun.sourceNote)}</p>` : ""}
           <div class="guide-steps">${stepsHTML}</div>
           ${mapSectionHTML}
           ${altParkHTML}
         </div>
 
         <div class="nav-footer">
-          <button class="btn" data-nav-curr="-1" ${currentIndex <= 0 ? "disabled" : ""}>← Previous Currency</button>
+          <button type="button" class="btn" data-nav-curr="-1" ${currentIndex <= 0 ? "disabled" : ""}>← Previous Currency</button>
           <span style="font-size:0.8rem; color:var(--text-muted);">Viewing ${currentIndex + 1} of ${filtered.length}</span>
-          <button class="btn" data-nav-curr="1" ${currentIndex >= filtered.length - 1 ? "disabled" : ""}>Next Currency →</button>
+          <button type="button" class="btn" data-nav-curr="1" ${currentIndex >= filtered.length - 1 ? "disabled" : ""}>Next Currency →</button>
         </div>
       `;
 
@@ -3415,7 +3451,7 @@
       ];
 
       const filterBar = cats.map(c => `
-        <button class="run-tab ${expressCategoryFilter === c.id ? "active" : ""}" data-express-filter="${c.id}">
+        <button type="button" class="run-tab ${expressCategoryFilter === c.id ? "active" : ""}" data-express-filter="${c.id}">
           ${escapeHtml(c.label)}
         </button>
       `).join("");
@@ -3437,8 +3473,8 @@
             </div>
             <p style="font-size:0.83rem; color:var(--text-muted); line-height:1.42; margin-bottom:0.75rem;">${escapeHtml(task.desc)}</p>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-              <button class="wp-chip" style="margin-top:0;" data-copy="${escapeHtml(task.wp)}">📍 ${escapeHtml(task.wp)}</button>
-              <button class="check-pill ${done ? "checked" : ""}" data-express-id="${escapeHtml(task.id)}" style="padding:0.35rem 0.65rem; font-size:0.78rem;">
+              <button type="button" class="wp-chip" style="margin-top:0;" data-copy="${escapeHtml(task.wp)}">📍 ${escapeHtml(task.wp)}</button>
+              <button type="button" class="check-pill ${done ? "checked" : ""}" data-express-id="${escapeHtml(task.id)}" style="padding:0.35rem 0.65rem; font-size:0.78rem;">
                 ${done ? "✓ Done Today" : "Mark Done"}
               </button>
             </div>
@@ -3587,6 +3623,20 @@
       }
     }
 
+    function getGoalPaceHTML(req, deficit) {
+      if (deficit === 0) return "✅ Requirement met! Ready to craft.";
+      const parts = [];
+      if (Number.isFinite(req.dailyRate) && req.dailyRate > 0) {
+        const daysLeft = Math.ceil(deficit / req.dailyRate);
+        parts.push(`⏱️ Est. <strong>${daysLeft} day(s)</strong> remaining at ~${req.dailyRate} ${escapeHtml(req.unit || "units")}.`);
+      }
+      if (Number.isFinite(req.eventKarma) && req.eventKarma > 0) {
+        const events = Math.ceil(deficit / req.eventKarma);
+        parts.push(`At least <strong>${events.toLocaleString()} gold-tier rift event(s)</strong> at ${req.eventKarma.toLocaleString()} Karma each, before Karmic Retribution bonuses.`);
+      }
+      return parts.length ? parts.join("<br>") : "No daily estimate configured.";
+    }
+
     function renderGoalsView() {
       const goal = LEGENDARY_GOALS.find(g => g.id === selectedGoalId) || LEGENDARY_GOALS[0];
       const optionsHTML = LEGENDARY_GOALS.map(g => `<option value="${escapeHtml(g.id)}" ${g.id === goal.id ? "selected" : ""}>${escapeHtml(g.name)}</option>`).join("");
@@ -3596,7 +3646,6 @@
 
         const deficit = Math.max(0, req.needed - owned);
         const pct = Math.min(100, Math.round((owned / req.needed) * 100));
-        const daysLeft = deficit === 0 ? 0 : Math.ceil(deficit / req.dailyRate);
 
         return `
           <div class="goal-card clickable-goal ${deficit === 0 ? "done-border" : ""}" data-open-farm="${escapeHtml(req.currencyId || "")}" title="Click to open top farms &amp; interactive route map">
@@ -3611,11 +3660,10 @@
             <div class="progress-bar-bg" style="height:8px; margin-bottom:0.65rem;">
               <div class="progress-bar-fill" style="width:${pct}%; background:${deficit === 0 ? "var(--success)" : "var(--gold)"};"></div>
             </div>
-            <div style="font-size:0.8rem; color:var(--text-muted);">
-              ${deficit === 0
-                ? "✅ Requirement met! Ready to craft."
-                : `⏱️ Est. <strong>${daysLeft} day(s)</strong> remaining at ~${req.dailyRate} ${escapeHtml(req.unit)}.`}
+            <div style="font-size:0.8rem; color:var(--text-muted); line-height:1.45;">
+              ${getGoalPaceHTML(req, deficit)}
             </div>
+            ${req.sourceNote ? `<div style="font-size:0.74rem; color:var(--text-muted); margin-top:0.35rem; line-height:1.4; overflow-wrap:break-word;">${escapeHtml(req.sourceNote)}</div>` : ""}
             <div class="goal-action-hint">
               <span>🗺️ Click for Best Farm Routes &amp; Interactive Map</span>
               <span>Open →</span>
@@ -3670,7 +3718,7 @@
                     <div style="color:var(--accent-blue); font-weight:600; margin-bottom:0.2rem;">${g.owned.toLocaleString()} / ${g.needed.toLocaleString()} held (${g.pct}% ready)</div>
                     <span>${escapeHtml(g.goalName)} • ${g.gap.toLocaleString()} remaining</span>
                     <div style="margin-top:0.5rem;">
-                      <button class="btn" data-gap-curr="${escapeHtml(g.currId)}" style="padding:0.25rem 0.55rem; font-size:0.76rem;">Open farm →</button>
+                      <button type="button" class="btn" data-gap-curr="${escapeHtml(g.currId)}" style="padding:0.25rem 0.55rem; font-size:0.76rem;">Open farm →</button>
                     </div>
                   </div>
                 `).join("")}
@@ -3683,7 +3731,7 @@
       const apiBannerHTML = !apiSyncedOnce ? `
         <div style="background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:0.75rem 1rem; margin-top:0.75rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
           <span style="font-size:0.83rem; color:var(--text-main);">🔑 <strong>API Not Synced Yet:</strong> Connect your GW2 API key to automatically pull your live wallet, material storage, bank, and character bag counts.</span>
-          <button class="btn btn-gold" id="goalQuickSyncBtn">Sync GW2 API Now</button>
+          <button type="button" class="btn btn-gold" id="goalQuickSyncBtn">Sync GW2 API Now</button>
         </div>
       ` : "";
 
@@ -3720,8 +3768,8 @@
               <select id="goalPresetSelect">
                 ${optionsHTML}
               </select>
-              <button class="btn" id="copyGoalReqsBtn" title="Copy the remaining requirements for this goal as plain text">📋 Copy Remaining</button>
-              <button class="btn" id="scanRecipeApiBtn" ${recipeScanLoading ? "disabled" : ""}>🔍 Scan Live GW2 Recipes</button>
+              <button type="button" class="btn" id="copyGoalReqsBtn" title="Copy the remaining requirements for this goal as plain text">📋 Copy Remaining</button>
+              <button type="button" class="btn" id="scanRecipeApiBtn" ${recipeScanLoading ? "disabled" : ""}>🔍 Scan Live GW2 Recipes</button>
             </div>
           </div>
           <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0.5rem;">
@@ -3760,7 +3808,7 @@
       const run = curr.methods[popupRunIdx];
 
       const popupTabs = curr.methods.map((m, idx) => `
-        <button class="run-tab ${idx === popupRunIdx ? "active" : ""}" data-modal-run-idx="${idx}">
+        <button type="button" class="run-tab ${idx === popupRunIdx ? "active" : ""}" data-modal-run-idx="${idx}">
           #${idx + 1} ${escapeHtml(m.title.split("(")[0].trim())}${m.mapRoute ? " 🗺️" : ""}
         </button>
       `).join("");
@@ -3798,7 +3846,7 @@
         if (popupNodeIdx >= run.mapRoute.nodes.length) popupNodeIdx = 0;
         const activeNode = run.mapRoute.nodes[popupNodeIdx];
         const miniBtns = run.mapRoute.nodes.map((n, nIdx) => `
-          <button class="node-btn-mini ${nIdx === popupNodeIdx ? "active" : ""}" data-modal-node-idx="${nIdx}">
+          <button type="button" class="node-btn-mini ${nIdx === popupNodeIdx ? "active" : ""}" data-modal-node-idx="${nIdx}">
             #${n.id} ${escapeHtml(n.label)}
           </button>
         `).join("");
@@ -3837,8 +3885,8 @@
             <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.3rem;">Zones: ${escapeHtml(curr.map)}</div>
           </div>
           <div style="display:flex; gap:0.5rem;">
-            <button class="btn" data-jump-explorer="${escapeHtml(curr.id)}">Open in Full Explorer ↗</button>
-            <button class="btn btn-danger" id="closeFarmModalBtn">✕ Close</button>
+            <button type="button" class="btn" data-jump-explorer="${escapeHtml(curr.id)}">Open in Full Explorer ↗</button>
+            <button type="button" class="btn btn-danger" id="closeFarmModalBtn">✕ Close</button>
           </div>
         </div>
 
@@ -3850,11 +3898,12 @@
           <strong style="font-size:1.05rem; color:var(--text-main);">Method #${popupRunIdx + 1}: ${escapeHtml(run.title)}</strong>
           <div style="display:flex; gap:0.5rem; align-items:center;">
             <span class="yield-badge">${escapeHtml(run.yield)}</span>
-            <button class="wp-chip" style="margin-top:0;" data-copy="${escapeHtml(run.wp)}">📍 Start WP: ${escapeHtml(run.wp)}</button>
+            ${run.wp ? `<button type="button" class="wp-chip" style="margin-top:0;" data-copy="${escapeHtml(run.wp)}">📍 Start WP: ${escapeHtml(run.wp)}</button>` : ""}
           </div>
         </div>
 
         <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.9rem; line-height:1.45;">${escapeHtml(run.summary)}</p>
+        ${run.sourceNote ? `<p style="font-size:0.75rem; color:var(--text-muted); margin:-0.35rem 0 0.9rem; line-height:1.4; overflow-wrap:break-word;">${escapeHtml(run.sourceNote)}</p>` : ""}
         <div class="guide-steps">${popupSteps}</div>
         ${popupMapHTML}
       `;
