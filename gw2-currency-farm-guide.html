@@ -1448,7 +1448,7 @@
         name: "Unusual Coins & Ancient Coins",
         category: "JW",
         badgeText: "Janthir Wilds",
-        walletId: 76,
+        walletId: 62,
         walletNames: ["Unusual Coin", "Ancient Coin"],
         itemNames: [],
         matId: null,
@@ -2137,7 +2137,7 @@
           { label: "Fine Kryptis Rift Essences (3,000 for 12 Amalgamated Essences)", currencyId: "rift-essences", walletId: null, itemNames: ["Fine Rift Essence"], matId: 100078, needed: 3000, dailyRate: 400, unit: "fine/day" },
           { label: "Masterwork Kryptis Rift Essences (1,200 for 12 Amalgamated Essences)", currencyId: "rift-essences", walletId: null, itemNames: ["Masterwork Rift Essence"], matId: 100055, needed: 1200, dailyRate: 150, unit: "masterwork/day" },
           { label: "Rare Kryptis Rift Essences (600 for 12 Amalgamated Essences)", currencyId: "rift-essences", walletId: null, itemNames: ["Rare Rift Essence"], matId: 100414, needed: 600, dailyRate: 75, unit: "rare/day" },
-          { label: "Unusual Coins (1,500 Total: 250 per Piece)", currencyId: "unusual-coins", walletId: 76, matId: null, needed: 1500, dailyRate: 60, unit: "coins/day" },
+          { label: "Unusual Coins (1,500 Total: 250 per Piece)", currencyId: "unusual-coins", walletId: 62, matId: null, needed: 1500, dailyRate: 60, unit: "coins/day" },
           { label: "Static Charges / Pinches of Stardust / Calcified Gasps (1,500 Map Currency)", currencyId: "rift-essences", walletId: null, walletNames: ["Static Charge", "Pinch of Stardust", "Calcified Gasp"], needed: 1500, dailyRate: 120, unit: "map currency/day" },
           { label: "Spirit Shards (~360 for Clovers & Lesser Vision Crystals)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 360, dailyRate: 25, unit: "shards/day" }
         ]
@@ -2147,7 +2147,7 @@
         name: "Klobjarne Geirr (Janthir Wilds Legendary Spear • Complete Untradable)",
         recipeQuery: "Klobjarne Geirr",
         requirements: [
-          { label: "Unusual Coins (1,000 for Janthir Gifts)", currencyId: "unusual-coins", walletId: 76, matId: null, needed: 1000, dailyRate: 60, unit: "coins/day" },
+          { label: "Unusual Coins (1,000 for Janthir Gifts)", currencyId: "unusual-coins", walletId: 62, matId: null, needed: 1000, dailyRate: 60, unit: "coins/day" },
           { label: "Ancient Coins (500 for Janthir Syntri Gifts)", currencyId: "unusual-coins", walletId: null, walletNames: ["Ancient Coin"], matId: null, needed: 500, dailyRate: 40, unit: "ancient/day" },
           { label: "Provisioner Tokens (100 Tokens)", currencyId: "provisioner-tokens", walletId: 29, matId: null, needed: 100, dailyRate: 8, unit: "tokens/day" },
           { label: "Fine / Masterwork / Rare Rift Essences (1,500 Fine Equiv.)", currencyId: "rift-essences", walletId: null, itemNames: ["Fine Rift Essence"], matId: 100078, needed: 1500, dailyRate: 300, unit: "essences/day" },
@@ -2856,6 +2856,7 @@
         total += walletData[cfg.walletId];
         found = true;
       } else if (Array.isArray(cfg.walletNames)) {
+        const seenWalletIds = new Set();
         for (const wName of cfg.walletNames) {
           const norm = wName.toLowerCase().trim();
           let resolvedId = walletNameMap[norm];
@@ -2863,10 +2864,10 @@
             const fuzzyKey = Object.keys(walletNameMap).find(k => k.includes(norm) || norm.includes(k));
             if (fuzzyKey) resolvedId = walletNameMap[fuzzyKey];
           }
-          if (resolvedId !== undefined && walletData[resolvedId] !== undefined) {
+          if (resolvedId !== undefined && walletData[resolvedId] !== undefined && !seenWalletIds.has(resolvedId)) {
+            seenWalletIds.add(resolvedId);
             total += walletData[resolvedId];
             found = true;
-            break;
           }
         }
       }
