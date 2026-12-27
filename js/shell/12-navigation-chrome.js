@@ -122,11 +122,18 @@
         } else {
           desired = "#" + (VIEW_TO_HASH[state.viewMode] || "home");
         }
-        if (desired === __lastSyncedHash && window.location && window.location.hash === desired) return;
-        __lastSyncedHash = desired;
-        if (window.history && typeof window.history.replaceState === "function" && window.location) {
-          window.history.replaceState(null, "", window.location.pathname + window.location.search + desired);
+        var currentHash = (window.location && window.location.hash) ? window.location.hash : "";
+        if (desired === __lastSyncedHash && currentHash === desired) return;
+        if (currentHash === desired) { __lastSyncedHash = desired; return; }
+        if (!window.history || !window.location) return;
+        var nextUrl = window.location.pathname + window.location.search + desired;
+        var canPush = Boolean(__lastSyncedHash) && currentHash === __lastSyncedHash && currentHash !== desired && typeof window.history.pushState === "function";
+        if (canPush) {
+          window.history.pushState(null, "", nextUrl);
+        } else if (typeof window.history.replaceState === "function") {
+          window.history.replaceState(null, "", nextUrl);
         }
+        __lastSyncedHash = desired;
       } catch (e) {}
     }
 
