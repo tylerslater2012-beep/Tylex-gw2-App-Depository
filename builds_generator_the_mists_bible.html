@@ -2303,6 +2303,8 @@ function postToShellWindow(targetWindow, payload) {
         opCatalog: JSON.parse(JSON.stringify(OP_BUILDS)),
         opFilter: "all",
         synthBuilds: [],
+        synthBusy: false,
+        synthSeq: 0,
         saved: [],
         pinned: [],
         prefs: { up: 0, down: 0, tags: {} },
@@ -2994,6 +2996,10 @@ function postToShellWindow(targetWindow, payload) {
 
       // Tab 1: Synthesize Personalized Options from Mood/Vibe + Constraints + Learned Weights
       function synthesizeThreeOptions(customVibeText) {
+        if (state.synthBusy) {
+          toast("A build synthesis is already running. Wait for it to finish.");
+          return;
+        }
         var vibeRaw = String(customVibeText || ($("aiPromptInput") && $("aiPromptInput").value) || "").trim();
         var vibe = vibeRaw.toLowerCase();
         var prof = $("synthProfSelect").value;
@@ -3079,39 +3085,230 @@ function postToShellWindow(targetWindow, payload) {
           }
         ];
 
-        state.synthBuilds = variants.map(function (v, idx) {
-          var b = {
-            id: "syn-" + Date.now() + "-" + idx,
-            tier: v.label,
-            source: "AI Mood Synthesizer",
-            mode: state.mode,
-            profession: prof,
-            spec: spec,
-            title: spec + " (" + role.replace(/_/g, " ") + ") — " + v.label.replace(/^AI Pick #\d+:\s*/, ""),
-            armorSlots: { head: v.p1, shoulders: v.p1, chest: v.p2, hands: v.p1, legs: v.p2, feet: v.p1 },
-            trinketSlots: { back: v.p2, amulet: v.p1, ring1: v.p2, ring2: v.p1, acc1: v.p2, acc2: v.p1 },
-            pvpAmulet: v.p1 + " Amulet",
-            weaponSet1: { weapons: w1, sigil1: v.sig1A, sigil2: v.sig1B },
-            weaponSet2: { weapons: w2, sigil1: v.sig2A, sigil2: v.sig2B },
-            rune: v.rune,
-            relic: v.relic,
-            food: "Cilantro Lime Sous-Vide Steak",
-            enhancement: "Superior Sharpening Stone",
-            traitLines: [
-              { line: pCat.coreLines[0], choices: "2 - 2 - 2" },
-              { line: pCat.coreLines[2], choices: "2 - 3 - 2" },
-              { line: spec, choices: "2 - 2 - 3" }
-            ],
-            skillBar: { heal: "Class Sustain Heal", util1: "Primary Stun-Break", util2: "AoE Boon Strip / Corrupt", util3: "Mobility / Gap-Closer", elite: "High-Impact Elite" },
-            chatLink: "[&DQMGOyYvRh4qDwAAWgEAAIYBAADHAQAAmAEAAAAAAAAAAAAAAAAAAAAAAAA=]",
-            summary: v.why
-          };
-          ensureDetailedBuild(b);
-          return b;
-        });
+        state.synthBusy = true;
+        state.synthSeq = (state.synthSeq || 0) + 1;
+        var seq = state.synthSeq;
+        state.synthBuilds = [];
+        var grid = $("synthResultsGrid");
+        if (grid) {
+          clearEl(grid);
+          grid.appendChild(el("div", { className: "info-box", text: "Generating validated traits and skills for " + prof + " (" + spec + ") from Module 1 AI..." }));
+        }
 
-        renderSynthResults();
-        toast("Boom! Synthesized 3 personalized builds for " + prof + " (" + spec + ").");
+        var modeLabel = aiModeLabel();
+        var roleLabel = String(role || "").replace(/_/g, " ");
+        var specLabel = String(spec).indexOf("Core ") === 0 ? "core (no elite specialization)" : (String(spec).replace(/\(VoE\)/gi, "").trim() + " elite specialization");
+        var brief = vibeRaw ? vibeRaw.slice(0, 90) : "balanced competitive all-rounder";
+        var prompt = "GW2 " + modeLabel + " " + prof + " build, role: " + roleLabel + ", " + specLabel + ". Weapon set 1: " + w1 + ". Weapon set 2: " + w2 + ". Brief: " + brief + ". Return one heal, three utility skills and one elite skill, plus three specializations with three major traits each.";
+
+        aiProxyCall("generate_build", { prompt: prompt, profession: prof, mode: modeLabel }).then(function (res) {
+          if (seq !== state.synthSeq) return;
+          var parsed = synthCoreFromAi(res, prof, spec);
+          if (!parsed.ok) throw new Error(parsed.error);
+          state.synthBuilds = variants.map(function (v, idx) {
+            return synthBuildFromAiCore(v, idx, prof, parsed.core, role, w1, w2);
+          });
+          state.synthBusy = false;
+          renderSynthResults();
+          var dropped = parsed.core.droppedInvalidIds;
+          toast("Synthesized 3 gear approaches on one validated " + prof + " trait and skill core." + (dropped > 0 ? " " + dropped + " invalid ID(s) were dropped by validation." : ""));
+        }).catch(function (err) {
+          if (seq !== state.synthSeq) return;
+          state.synthBusy = false;
+          state.synthBuilds = [];
+          var msg = String((err && err.message) || "Unknown error").slice(0, 300);
+          if (grid) {
+            clearEl(grid);
+            grid.appendChild(el("div", { className: "info-box", text: "Build synthesis failed. " + msg + " No build was generated." }));
+          }
+          toast("Build synthesis failed. No build was generated.");
+        });
+      }
+
+      function synthNameKey(v) {
+        return String(v || "").replace(/\(VoE\)/gi, "").replace(/\s+/g, " ").trim().toLowerCase();
+      }
+
+      function synthSpecFromAi(prof, specializations, preferredSpec) {
+        var pCat = PROF_CATALOG[prof] || PROF_CATALOG.Engineer;
+        var aiSpecs = Array.isArray(specializations) ? specializations : [];
+        var eliteMatches = [];
+        var coreMatch = false;
+        var unknownNames = [];
+        for (var i = 0; i !== aiSpecs.length; i++) {
+          var aiName = String((aiSpecs[i] && aiSpecs[i].name) || "").trim();
+          if (!aiName) continue;
+          var aiKey = synthNameKey(aiName);
+          var known = false;
+          for (var s = 0; s !== pCat.specs.length; s++) {
+            var catSpec = pCat.specs[s];
+            if (catSpec.indexOf("Core ") === 0) continue;
+            if (synthNameKey(catSpec) === aiKey) {
+              eliteMatches.push(catSpec);
+              known = true;
+            }
+          }
+          for (var c = 0; c !== pCat.coreLines.length; c++) {
+            if (synthNameKey(pCat.coreLines[c]) === aiKey) {
+              coreMatch = true;
+              known = true;
+            }
+          }
+          if (!known) unknownNames.push(aiName);
+        }
+        var preferredKey = synthNameKey(preferredSpec);
+        for (var m = 0; m !== eliteMatches.length; m++) {
+          if (synthNameKey(eliteMatches[m]) === preferredKey) return eliteMatches[m];
+        }
+        if (eliteMatches.length) return eliteMatches[0];
+        if (unknownNames.length) return unknownNames[0];
+        if (coreMatch) {
+          var coreName = "Core " + prof;
+          for (var c2 = 0; c2 !== pCat.specs.length; c2++) {
+            if (pCat.specs[c2] === coreName) return coreName;
+          }
+          return coreName;
+        }
+        return String(preferredSpec || "");
+      }
+
+      function synthTraitLinesFromAi(specializations) {
+        var specs = Array.isArray(specializations) ? specializations : [];
+        var lines = [];
+        var traitIds = [];
+        var specializationIds = [];
+        for (var i = 0; i !== specs.length && lines.length < 3; i++) {
+          var sp = specs[i] || {};
+          var spName = String(sp.name || "").trim();
+          var spId = Number(sp.id);
+          var lineTraitIds = [];
+          var traitNames = [];
+          var traits = Array.isArray(sp.traits) ? sp.traits : [];
+          for (var t = 0; t !== traits.length && traitNames.length < 3; t++) {
+            var tr = traits[t] || {};
+            var trName = String(tr.name || "").trim();
+            if (!trName) continue;
+            var trId = Number(tr.id);
+            var validTrId = isFinite(trId) && trId > 0 && trId === Math.floor(trId);
+            if (validTrId && lineTraitIds.indexOf(trId) !== -1) continue;
+            traitNames.push(trName);
+            if (validTrId) {
+              lineTraitIds.push(trId);
+              if (traitIds.indexOf(trId) === -1) traitIds.push(trId);
+            }
+          }
+          if (!spName && !traitNames.length) continue;
+          lines.push({
+            line: spName,
+            choices: traitNames.join(" / "),
+            traitIds: lineTraitIds,
+            specId: (isFinite(spId) && spId > 0 ? spId : null)
+          });
+          if (isFinite(spId) && spId > 0 && specializationIds.indexOf(spId) === -1) specializationIds.push(spId);
+        }
+        while (lines.length < 3) lines.push({ line: "", choices: "", traitIds: [], specId: null });
+        return { lines: lines, traitIds: traitIds, specializationIds: specializationIds };
+      }
+
+      function synthSkillBarFromAi(skills) {
+        var bar = { heal: "", util1: "", util2: "", util3: "", elite: "" };
+        var placed = [];
+        var list = Array.isArray(skills) ? skills : [];
+        var items = [];
+        for (var i = 0; i !== list.length; i++) {
+          var s = list[i] || {};
+          var name = String(s.name || "").trim();
+          if (!name) continue;
+          var id = Number(s.id);
+          items.push({
+            name: name,
+            slot: String(s.slot || "").trim().toLowerCase(),
+            id: (isFinite(id) && id > 0 && id === Math.floor(id)) ? id : null
+          });
+        }
+        if (!items.length) return { bar: bar, skillIds: [] };
+        var hasSlots = false;
+        for (var h = 0; h !== items.length; h++) {
+          if (items[h].slot) { hasSlots = true; break; }
+        }
+        if (hasSlots) {
+          var utils = [];
+          for (var j = 0; j !== items.length; j++) {
+            var it = items[j];
+            if (it.slot === "heal" && !bar.heal) { bar.heal = it.name; placed.push(it); }
+            else if (it.slot === "elite" && !bar.elite) { bar.elite = it.name; placed.push(it); }
+            else if (it.slot === "utility" && utils.length < 3) { utils.push(it); }
+          }
+          for (var u = 0; u !== utils.length; u++) {
+            if (u === 0) bar.util1 = utils[u].name;
+            else if (u === 1) bar.util2 = utils[u].name;
+            else bar.util3 = utils[u].name;
+            placed.push(utils[u]);
+          }
+        } else {
+          var order = ["heal", "util1", "util2", "util3", "elite"];
+          for (var p = 0; p !== items.length && p < order.length; p++) {
+            bar[order[p]] = items[p].name;
+            placed.push(items[p]);
+          }
+        }
+        var skillIds = [];
+        for (var k = 0; k !== placed.length; k++) {
+          if (placed[k].id && skillIds.indexOf(placed[k].id) === -1) skillIds.push(placed[k].id);
+        }
+        return { bar: bar, skillIds: skillIds };
+      }
+
+      function synthCoreFromAi(res, prof, preferredSpec) {
+        var b = res && res.build;
+        if (!b || typeof b !== "object") return { ok: false, error: "The AI response did not include a build." };
+        var traits = synthTraitLinesFromAi(b.specializations);
+        if (!traits.traitIds.length) return { ok: false, error: "The AI response contained no validated trait IDs." };
+        var barData = synthSkillBarFromAi(b.skills);
+        if (!barData.skillIds.length) return { ok: false, error: "The AI response contained no validated heal, utility or elite skill IDs." };
+        return {
+          ok: true,
+          core: {
+            spec: synthSpecFromAi(prof, b.specializations, preferredSpec),
+            traitLines: traits.lines,
+            traitIds: traits.traitIds,
+            specializationIds: traits.specializationIds,
+            skillBar: barData.bar,
+            skillIds: barData.skillIds,
+            verified: res.verified === true,
+            droppedInvalidIds: Math.max(0, Number(res.droppedInvalidIds) || 0)
+          }
+        };
+      }
+
+      function synthBuildFromAiCore(v, idx, prof, core, role, w1, w2) {
+        var b = {
+          id: "syn-" + Date.now() + "-" + idx,
+          tier: v.label,
+          source: "AI Mood Synthesizer",
+          mode: state.mode,
+          profession: prof,
+          spec: core.spec,
+          title: core.spec + " (" + String(role || "").replace(/_/g, " ") + ") — " + String(v.label || "").replace(/^AI Pick #\d+:\s*/, ""),
+          armorSlots: { head: v.p1, shoulders: v.p1, chest: v.p2, hands: v.p1, legs: v.p2, feet: v.p1 },
+          trinketSlots: { back: v.p2, amulet: v.p1, ring1: v.p2, ring2: v.p1, acc1: v.p2, acc2: v.p1 },
+          pvpAmulet: v.p1 + " Amulet",
+          weaponSet1: { weapons: w1, sigil1: v.sig1A, sigil2: v.sig1B },
+          weaponSet2: { weapons: w2, sigil1: v.sig2A, sigil2: v.sig2B },
+          rune: v.rune,
+          relic: v.relic,
+          food: "Cilantro Lime Sous-Vide Steak",
+          enhancement: "Superior Sharpening Stone",
+          traitLines: JSON.parse(JSON.stringify(core.traitLines)),
+          skillBar: { heal: core.skillBar.heal, util1: core.skillBar.util1, util2: core.skillBar.util2, util3: core.skillBar.util3, elite: core.skillBar.elite },
+          skillIds: core.skillIds.slice(),
+          traitIds: core.traitIds.slice(),
+          specializationIds: core.specializationIds.slice(),
+          chatLink: "",
+          summary: v.why
+        };
+        ensureDetailedBuild(b);
+        return b;
       }
 
       function renderSynthResults() {
@@ -4340,9 +4537,6 @@ function postToShellWindow(targetWindow, payload) {
         } else if (act === "boom-synth-ai") {
           var userVibe = ($("aiPromptInput") && $("aiPromptInput").value.trim()) || "";
           synthesizeThreeOptions(userVibe);
-          if (userVibe) {
-            callAiOracle("build_gen", "Create one super-synergistic GW2 build tailored to this player mood and request: " + userVibe, "aiOracleOutput");
-          }
         } else if (act === "ai-ask-oracle") {
           var q = ($("aiPromptInput") && $("aiPromptInput").value.trim()) || "Optimize this setup for competitive performance.";
           callAiOracle("qa", q, "aiOracleOutput");
