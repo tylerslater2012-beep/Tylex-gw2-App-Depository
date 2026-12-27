@@ -51,6 +51,8 @@
       var MAX_UNDATED_AGE_MS = 21 * 86400000;
       var liveFeedItems = [];
       var seenKeys = Object.create(null);
+      var historicalItems = [];
+      var seenHistoryKeys = Object.create(null);
 
       function pushUniqueEntry(entry) {
         if (!entry || !entry.name) return;
@@ -58,6 +60,16 @@
         if (seenKeys[k]) return;
         seenKeys[k] = true;
         liveFeedItems.push(entry);
+      }
+
+      function pushHistoryEntry(entry) {
+        if (!entry || !entry.name) return;
+        /* The same product is discounted in several past sales, so the start date is
+           part of the key or a later year would hide an earlier one. */
+        var hk = (String(entry.name) + "|" + String(entry.startIso)).toLowerCase().replace(/\s+/g, " ").trim();
+        if (seenHistoryKeys[hk]) return;
+        seenHistoryKeys[hk] = true;
+        historicalItems.push(entry);
       }
 
       function classifySaleType(titleStr, notesStr, catStr) {
@@ -399,7 +411,7 @@
                   if (Number.isFinite(bumpedEnd) && bumpedEnd > dStart) dEnd = bumpedEnd;
                 }
                 var dEndFull = dEnd + 86399000;
-                if (!isSaleWindowCurrentOrUpcoming(dStart, dEndFull, NaN)) continue;
+                var isLiveWindow = isSaleWindowCurrentOrUpcoming(dStart, dEndFull, NaN);
 
                 var expPlatform = eCells[3] ? eCells[3].text : "";
                 var expLabel = eCells[2] ? eCells[2].text : "";
@@ -407,7 +419,8 @@
                 var isUpcomingExp = dStart > nowMs;
 
                 /* One entry per discounted edition, so the page lists what is actually
-                   on sale instead of one card with the details tucked into small text. */
+                   on sale instead of one card with the details tucked into small text.
+                   Expired rows are kept for the Past Sales tab rather than discarded. */
                 for (var pci = 4; eCells.length > pci; pci += 1) {
                   var expGroup = expGroups[pci];
                   if (!expGroup || !expGroup.text) continue;
@@ -423,7 +436,7 @@
                   if (expLabel) expNoteParts.push(expLabel);
                   if (expPlatform) expNoteParts.push("Platform: " + expPlatform);
                   if (expNote) expNoteParts.push(expNote);
-                  pushUniqueEntry({
+                  var expEntry = {
                     id: "bl-exp-" + eti + "-" + eri + "-" + pci,
                     name: expName,
                     saleType: "site",
@@ -432,13 +445,15 @@
                     category: "Site & Expansion Sale",
                     startIso: new Date(dStart).toISOString(),
                     endIso: new Date(dEndFull).toISOString(),
-                    statusHint: isUpcomingExp ? "upcoming" : "active",
-                    isAnnouncedUpcoming: isUpcomingExp,
+                    statusHint: isLiveWindow ? (isUpcomingExp ? "upcoming" : "active") : "past",
+                    isAnnouncedUpcoming: isLiveWindow && isUpcomingExp,
                     notes: expNoteParts.join(" \u2022 ") || "Official ArenaNet / Steam expansion sale tracked on GW2 Wiki.",
                     source: "GW2 Wiki (Expansion Sales)",
                     storeUrl: "https://buy.guildwars2.com/",
                     wikiUrl: "https://wiki.guildwars2.com/wiki/User:Dak393/Expansion_Sales"
-                  });
+                  };
+                  if (isLiveWindow) pushUniqueEntry(expEntry);
+                  else pushHistoryEntry(expEntry);
                 }
               }
             }
@@ -526,6 +541,7 @@
 
         return pPrices.then(function () {
           bs.items = liveFeedItems;
+          bs.history = historicalItems;
           bs.wikiRevisionTs = revTs;
           bs.lastFetched = new Date().toLocaleTimeString();
           bs.lastFetchedAt = Date.now();

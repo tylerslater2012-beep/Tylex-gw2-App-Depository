@@ -15,7 +15,7 @@
       var g100 = state.resourceAudit && state.resourceAudit.gw2Api ? Number(state.resourceAudit.gw2Api.gemToGold100 || 0) : null;
 
       var indOnly = bs.individualItemsOnly !== false;
-      var allEnriched = (bs.items || []).map(function (it) {
+      function enrichBlRow(it) {
         var st = computeBlSaleStatus(it, nowMs);
         var tp = it.itemId ? state.tpPrices[it.itemId] : null;
         var tpSell = tp && tp.sells ? Number(tp.sells.unit_price || 0) : 0;
@@ -33,14 +33,22 @@
           savingsPct: prInfo.savingsPct,
           isIndividualItem: isInd
         });
+      }
+      var allEnriched = (bs.items || []).map(enrichBlRow);
+
+      /* Expired sales live in their own pool so the current-sales counts, filters and
+         default views stay exactly as they are unless the Past Sales tab is chosen. */
+      var histEnriched = (bs.history || []).map(enrichBlRow).sort(function (a, b) {
+        return Date.parse(b.endIso || "") - Date.parse(a.endIso || "");
       });
+      var histMode = bs.statusFilter === "historical";
 
       var indPool = allEnriched.filter(function (x) { return x.isIndividualItem; });
       var activePool = indOnly ? indPool : allEnriched;
 
-      var enriched = activePool.filter(function (row) {
-        if (state.blActiveOnly && row.computedStatus !== "active") return false;
-        if (sFilt !== "all" && row.computedStatus !== sFilt) return false;
+      var enriched = (histMode ? histEnriched : activePool).filter(function (row) {
+        if (!histMode && state.blActiveOnly && row.computedStatus !== "active") return false;
+        if (!histMode && sFilt !== "all" && row.computedStatus !== sFilt) return false;
         if (tFilt !== "all" && row.saleType !== tFilt) return false;
         if (q) {
           var subHay = Array.isArray(row.subItems) ? row.subItems.map(function (s) { return s && s.name ? s.name : ""; }).join(" ") : "";
@@ -54,6 +62,7 @@
       var upcomingCount = allEnriched.filter(function (x) { return x.computedStatus === "upcoming"; }).length;
       var gemstoreCount = allEnriched.filter(function (x) { return x.saleType === "gemstore"; }).length;
       var siteCount = allEnriched.filter(function (x) { return x.saleType === "site"; }).length;
+      var histCount = histEnriched.length;
 
       var header = "\x3csection class='fest-shell'>" +
         "\x3cdiv class='app-page-bar'>" +
@@ -83,6 +92,7 @@
         "\x3cbutton type='button' class='" + (sFilt === "all" ? "btn btn-sky" : "btn") + "' data-action='bl-sales-filter' data-bl-filter='all'>All Status\x3c/button>" +
         "\x3cbutton type='button' class='" + (sFilt === "active" ? "btn btn-sky" : "btn") + "' data-action='bl-sales-filter' data-bl-filter='active'>Active Now (" + activeCount + ")\x3c/button>" +
         "\x3cbutton type='button' class='" + (sFilt === "upcoming" ? "btn btn-sky" : "btn") + "' data-action='bl-sales-filter' data-bl-filter='upcoming'>Announced / Upcoming (" + upcomingCount + ")\x3c/button>" +
+        "\x3cbutton type='button' class='" + (sFilt === "historical" ? "btn btn-sky" : "btn") + "' data-action='bl-sales-filter' data-bl-filter='historical'>Past Sales (" + histCount + ")\x3c/button>" +
         "\x3cbutton type='button' class='btn " + (state.blActiveOnly ? "btn-emerald" : "") + "' data-action='bl-toggle-active-only'>Live Discounts Only\x3c/button>" +
         "\x3c/div>" +
         "\x3cdiv class='et-controls-group'>" +
@@ -102,9 +112,9 @@
 
       if (enriched.length === 0) {
         return header + toolbar + "\x3cdiv class='attach-banner'>" +
-          "\x3cspan class='badge'>" + (bs.error ? "SYNC NOTICE" : "NO ACTIVE / UPCOMING SALES MATCH") + "\x3c/span>" +
-          "\x3ch3 style='margin:0;color:var(--gold-bright)'>" + (bs.error ? "Unable to Load Live Sales Feed" : "No Current or Announced Sales Match This Filter") + "\x3c/h3>" +
-          "\x3cdiv class='sub' style='max-width:540px'>" + escapeHtml(bs.error || "Expired or undated legacy sales are filtered out so only current in-game Gem Store discounts and active/upcoming site or expansion sales are shown.") + "\x3c/div>" +
+          "\x3cspan class='badge'>" + (bs.error ? "SYNC NOTICE" : (histMode ? "NO PAST SALES MATCH" : "NO ACTIVE / UPCOMING SALES MATCH")) + "\x3c/span>" +
+          "\x3ch3 style='margin:0;color:var(--gold-bright)'>" + (bs.error ? "Unable to Load Live Sales Feed" : (histMode ? "No Past Sales Match This Filter" : "No Current or Announced Sales Match This Filter")) + "\x3c/h3>" +
+          "\x3cdiv class='sub' style='max-width:540px'>" + escapeHtml(bs.error || (histMode ? "Past site and expansion sales are read from the GW2 Wiki sales table. Adjust the search or type filter to see more." : "Expired or undated legacy sales are filtered out so only current in-game Gem Store discounts and active/upcoming site or expansion sales are shown.")) + "\x3c/div>" +
           "\x3cbutton type='button' class='btn btn-gold' data-action='sync-bl-sales'>Refresh Sales Feed\x3c/button>" +
           "\x3c/div>\x3c/section>";
       }
@@ -138,7 +148,7 @@
           (iconUrl !== FALLBACK_ICON ? ("\x3cimg class='item-icon' style='width:28px;height:28px;flex-shrink:0' src='" + escapeHtml(iconUrl) + "' alt=''/>") : "") +
           "\x3cdiv>\x3cdiv class='tele-label'>" + (isSite ? "SITE / EXPANSION SALE" : "GEM STORE SALE") + " • " + escapeHtml(row.category || "") + "\x3c/div>" +
           "\x3cstrong style='font-size:1rem;color:var(--gold-bright)'>" + escapeHtml(row.name) + "\x3c/strong>\x3c/div>\x3c/div>" +
-          "\x3cspan class='" + (isLive ? "badge badge-ok" : "badge badge-pin") + "'>" + (isLive ? "ACTIVE NOW" : "UPCOMING") + "\x3c/span>\x3c/div>" +
+          "\x3cspan class='" + (isLive ? "badge badge-ok" : (row.computedStatus === "past" ? "badge" : "badge badge-pin")) + "'>" + (isLive ? "ACTIVE NOW" : (row.computedStatus === "past" ? "PAST" : "UPCOMING")) + "\x3c/span>\x3c/div>" +
           "\x3cdiv style='display:flex;flex-wrap:wrap;gap:6px;align-items:center'>" +
           "\x3cspan class='badge badge-mod-lock'>" + escapeHtml(row.discount || "Sale") + "\x3c/span>" +
           (row.tpSell > 0 ? ("\x3cspan class='badge badge-ok'>TP List: " + formatGold(row.tpSell) + "\x3c/span>") : "") +
@@ -168,7 +178,7 @@
         var endStr = row.endIso ? formatFestDateOnlyDisplay(Date.parse(row.endIso), bs.useUtc) : "Active Window";
         var subItems = Array.isArray(row.subItems) ? row.subItems : [];
         return "\x3ctr class='clickable-row' data-action='bl-sale-detail' data-sale-id='" + escapeHtml(row.id) + "'>" +
-          "\x3ctd>\x3cspan class='badge " + (isLive ? "badge-ok" : "badge-pin") + "'>" + (isLive ? "ACTIVE NOW" : "UPCOMING") + "\x3c/span>\x3c/td>" +
+          "\x3ctd>\x3cspan class='badge " + (isLive ? "badge-ok" : (row.computedStatus === "past" ? "" : "badge-pin")) + "'>" + (isLive ? "ACTIVE NOW" : (row.computedStatus === "past" ? "PAST" : "UPCOMING")) + "\x3c/span>\x3c/td>" +
           "\x3ctd style='white-space:normal;min-width:220px'>\x3cdiv style='display:flex;align-items:center;gap:8px'>" +
           (iconUrl !== FALLBACK_ICON ? ("\x3cimg class='item-icon' style='width:22px;height:22px;flex-shrink:0' src='" + escapeHtml(iconUrl) + "' alt=''/>") : "") +
           "\x3cdiv>\x3cstrong style='color:var(--gold-bright)'>" + escapeHtml(row.name) + "\x3c/strong>" +
@@ -208,7 +218,7 @@
             var sSell = sTp && sTp.sells ? Number(sTp.sells.unit_price || 0) : 0;
             flatItemRows.push(
               "\x3ctr class='clickable-row' data-action='bl-subitem-click' data-sale-id='" + escapeHtml(row.id) + "' data-sub-idx='" + sIdx + "'>" +
-              "\x3ctd>\x3cspan class='badge " + (isLive ? "badge-ok" : "badge-pin") + "'>" + (isLive ? "ACTIVE NOW" : "UPCOMING") + "\x3c/span>\x3c/td>" +
+              "\x3ctd>\x3cspan class='badge " + (isLive ? "badge-ok" : (row.computedStatus === "past" ? "" : "badge-pin")) + "'>" + (isLive ? "ACTIVE NOW" : (row.computedStatus === "past" ? "PAST" : "UPCOMING")) + "\x3c/span>\x3c/td>" +
               "\x3ctd style='white-space:normal;min-width:220px'>\x3cdiv style='display:flex;align-items:center;gap:8px'>" +
               (sIcon !== FALLBACK_ICON ? ("\x3cimg class='item-icon' style='width:22px;height:22px;flex-shrink:0' src='" + escapeHtml(sIcon) + "' alt=''/>") : "") +
               "\x3cstrong style='color:var(--gold-bright)'>" + escapeHtml(si.name) + "\x3c/strong>\x3c/div>\x3c/td>" +
@@ -233,7 +243,7 @@
             : (row.discountedGemCost > 0 ? ("\x3cspan class='gold-amt'>" + row.discountedGemCost + " Gems\x3c/span>") : "\x3cspan class='sub'>--\x3c/span>");
           flatItemRows.push(
             "\x3ctr class='clickable-row' data-action='bl-sale-detail' data-sale-id='" + escapeHtml(row.id) + "'>" +
-            "\x3ctd>\x3cspan class='badge " + (isLive ? "badge-ok" : "badge-pin") + "'>" + (isLive ? "ACTIVE NOW" : "UPCOMING") + "\x3c/span>\x3c/td>" +
+            "\x3ctd>\x3cspan class='badge " + (isLive ? "badge-ok" : (row.computedStatus === "past" ? "" : "badge-pin")) + "'>" + (isLive ? "ACTIVE NOW" : (row.computedStatus === "past" ? "PAST" : "UPCOMING")) + "\x3c/span>\x3c/td>" +
             "\x3ctd style='white-space:normal;min-width:220px'>\x3cdiv style='display:flex;align-items:center;gap:8px'>" +
             (iconUrl !== FALLBACK_ICON ? ("\x3cimg class='item-icon' style='width:22px;height:22px;flex-shrink:0' src='" + escapeHtml(iconUrl) + "' alt=''/>") : "") +
             "\x3cstrong style='color:var(--gold-bright)'>" + escapeHtml(row.name) + "\x3c/strong>\x3c/div>\x3c/td>" +
