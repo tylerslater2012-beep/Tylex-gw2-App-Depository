@@ -148,12 +148,19 @@
     .subtab-btn:hover { background: var(--hover); color: var(--text); }
     .subtab-btn.active { background: var(--sky-soft); border-color: var(--sky); color: var(--sky); }
     .tier-legend {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px;
-      margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-bottom: 9px;
     }
     .tier-legend-item {
+      flex: 1 1 210px;
       background: var(--input); border: 1px solid var(--border);
-      border-radius: 7px; padding: 7px 10px; font-size: 0.76rem; color: var(--muted);
+      border-radius: 7px; padding: 6px 8px; font-size: 0.71rem; line-height: 1.35; color: var(--muted);
+    }
+    @media (max-width: 1020px) {
+      .tier-legend-item { flex: 1 1 calc(50% - 3px); }
+    }
+    @media (max-width: 760px) {
+      .tier-legend-item { flex: 1 1 100%; }
     }
     label { display: block; font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
     select, input, textarea {
@@ -219,29 +226,105 @@
     .vibe-chip:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
     body.overlay-mode .topbar, body.overlay-mode .tabs, body.overlay-mode .footer, body.overlay-mode main { display: none; }
     body.overlay-mode #pinnedBar { border-color: var(--gold); }
-    .meta-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
+    .meta-menu {
+      background: var(--input); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px; margin-bottom: 9px;
+    }
+    .meta-class-tabs {
+      display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+    }
+    .meta-class-tabs::-webkit-scrollbar { height: 6px; }
+    .meta-class-tabs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    .meta-class-tab {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+      min-height: 38px; padding: 5px 9px 5px 6px;
+      border: 1px solid var(--border); border-bottom: 2px solid var(--pc, var(--border));
+      border-radius: 6px; background: var(--card); color: var(--muted);
+      font-size: 0.71rem; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase;
+      cursor: pointer; white-space: nowrap;
+    }
+    .meta-class-tab:hover { background: var(--hover); border-color: var(--pc, var(--gold-dim)); color: var(--text); }
+    .meta-class-tab.active { background: var(--pc, var(--gold)); border-color: var(--pc, var(--gold)); color: #081018; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28); }
+    .meta-class-ico {
+      width: 26px; height: 26px; border-radius: 5px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.25); border: 1px solid var(--pc, var(--border));
+      color: var(--pc, var(--gold)); font-size: 0.75rem; font-weight: 900; overflow: hidden; flex-shrink: 0;
+    }
+    .meta-class-tab.active .meta-class-ico { background: rgba(255, 255, 255, 0.2); border-color: rgba(0, 0, 0, 0.25); color: #081018; }
+    .meta-class-ico img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .meta-filter-strip {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--border);
+    }
+    .meta-select-wrap {
+      display: flex; align-items: center; gap: 5px; margin: 0;
+      font-size: 0.67rem; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .meta-select-lbl { white-space: nowrap; }
+    .meta-filter-select {
+      width: auto; min-width: 148px; height: 32px;
+      padding: 4px 28px 4px 9px; background: var(--card); font-size: 0.74rem; font-weight: 700;
+    }
+    .meta-filter-search {
+      flex: 1 1 230px; width: auto; max-width: 360px; height: 32px;
+      margin-left: auto; font-size: 0.74rem;
+    }
+    .meta-view-toggle {
+      display: inline-flex; align-items: stretch;
+      border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--card);
+    }
+    .meta-view-btn {
+      border: 0; border-radius: 0; background: transparent; color: var(--muted);
+      padding: 5px 8px; font-size: 0.71rem; font-weight: 700; cursor: pointer;
+    }
+    .meta-view-btn + .meta-view-btn { border-left: 1px solid var(--border); }
+    .meta-view-btn:hover { background: var(--hover); color: var(--text); }
+    .meta-view-btn.active { background: var(--gold-soft); color: var(--gold); }
+    .meta-adv { font-size: 0.69rem; }
     .meta-group-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--border); font-size: 0.76rem; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
     .meta-list { display: flex; flex-direction: column; gap: 6px; }
     .meta-row {
-      display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 10px; align-items: center;
-      background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--rowc, var(--border));
-      border-radius: 8px; padding: 7px 10px; cursor: pointer;
+      display: grid; grid-template-columns: 46px minmax(0, 1fr) auto auto; gap: 8px 10px; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--rowc, var(--border));
+      border-radius: 8px; padding: 7px 9px; cursor: pointer;
     }
     .meta-row:hover, .meta-row:focus { background: var(--hover); border-color: #3b4c70; border-left-color: var(--rowc, #3b4c70); outline: none; }
     .meta-row.outdated { opacity: 0.62; }
     .meta-ico {
-      width: 40px; height: 40px; border-radius: 7px; background: var(--gold-soft); border: 1px solid var(--gold-dim);
+      width: 42px; height: 42px; border-radius: 7px; background: var(--gold-soft); border: 1px solid var(--gold-dim);
       display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem; overflow: hidden; flex-shrink: 0;
     }
     .meta-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .meta-main { min-width: 0; }
     .meta-title { font-weight: 700; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .meta-sub { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .meta-badges { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
-    .meta-actions { display: flex; gap: 4px; }
+    .meta-badges { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-start; margin-top: 4px; }
+    .meta-specs {
+      display: flex; align-items: center; gap: 3px; padding: 3px 5px;
+      background: var(--input); border: 1px solid var(--border); border-radius: 7px;
+    }
+    .meta-spec-ico {
+      width: 27px; height: 27px; border-radius: 5px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-size: 0.67rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
+    }
+    .meta-spec-ico img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .meta-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+    @media (max-width: 1050px) {
+      .meta-filter-search { flex-basis: 100%; max-width: none; margin-left: 0; }
+    }
+    @media (max-width: 860px) {
+      .meta-row { grid-template-columns: 46px minmax(0, 1fr); }
+      .meta-specs, .meta-actions { grid-column: 1 / -1; justify-content: flex-start; }
+    }
     @media (max-width: 760px) {
-      .meta-row { grid-template-columns: 44px minmax(0, 1fr); }
-      .meta-badges, .meta-actions { grid-column: 1 / -1; justify-content: flex-start; }
+      .meta-class-tab { min-height: 36px; padding: 4px 8px 4px 5px; }
+      .meta-filter-select { flex: 1 1 130px; min-width: 0; }
+      .meta-filter-strip { gap: 5px; }
+      .meta-title, .meta-sub { white-space: normal; }
     }
   </style>
 </head>
@@ -401,6 +484,9 @@
             </div>
           </div>
 
+          <div id="metaDedupOutput" class="info-box" style="margin-bottom:10px;display:none;white-space:pre-wrap;"></div>
+          <div id="metaFilterHost"></div>
+
           <div class="tier-legend">
             <div class="tier-legend-item" style="border-left:3px solid var(--gold);">
               <strong style="color:var(--gold);">Meta</strong> &mdash; Top performing builds in competitive play.
@@ -416,10 +502,8 @@
             </div>
           </div>
 
-          <div id="metaDedupOutput" class="info-box" style="margin-bottom:10px;display:none;white-space:pre-wrap;"></div>
-          <div id="metaFilterHost"></div>
+          <div id="metaBuildsGrid" class="cards-grid"></div>
         </div>
-        <div id="metaBuildsGrid" class="cards-grid"></div>
       </section>
 
       <!-- TAB 3: WEAPON ANALYZER -->
@@ -3552,7 +3636,6 @@ function postToShellWindow(targetWindow, payload) {
         ["pve_open", "Open World PvE"]
       ];
       var META_MODE_LABEL = { wvw_zerg: "WvW Zerg", wvw_small: "WvW Small Scale", wvw_roam: "WvW Roaming", spvp: "sPvP Conquest", fractals: "Fractals & Strikes", pve_open: "Open World PvE" };
-      var META_TIER_COLOR = { Meta: "var(--gold)", Great: "var(--sky)", Good: "var(--ok)", Experimental: "var(--violet)" };
       var META_TIER_ORDER = { Meta: 1, Great: 2, Good: 3, Experimental: 4 };
       var META_OUTDATED_DAYS = 365;
       var metaIconMap = null;
@@ -3679,6 +3762,68 @@ function postToShellWindow(targetWindow, payload) {
         return box;
       }
 
+      function metaProfessionIconUrl(prof) {
+        if (!metaIconMap) return "";
+        return metaIconMap["prof:" + prof] || "";
+      }
+
+      function metaSpecIconUrl(name) {
+        if (!metaIconMap) return "";
+        var key = String(name || "").replace(/\s*\(VoE\)\s*$/, "").trim();
+        return key ? (metaIconMap["spec:" + key] || "") : "";
+      }
+
+      function makeMetaClassIcon(prof) {
+        var color = prof === "ALL" ? "var(--gold)" : ((PROF_CATALOG[prof] && PROF_CATALOG[prof].color) || "var(--gold)");
+        var fallback = prof === "ALL" ? "9" : String(prof || "?").charAt(0).toUpperCase();
+        var box = el("span", { className: "meta-class-ico", "aria-hidden": "true" });
+        box.style.setProperty("--pc", color);
+        var url = prof === "ALL" ? "" : metaProfessionIconUrl(prof);
+        if (url && isAllowedMetaIcon(url)) {
+          var img = document.createElement("img");
+          img.alt = "";
+          img.loading = "lazy";
+          img.referrerPolicy = "no-referrer";
+          img.addEventListener("error", function () { clearEl(box); box.textContent = fallback; });
+          img.src = url;
+          box.appendChild(img);
+        } else {
+          box.textContent = fallback;
+        }
+        return box;
+      }
+
+      function makeMetaSpecIcon(name) {
+        var clean = String(name || "").replace(/\s*\(VoE\)\s*$/, "").trim();
+        if (!clean) return null;
+        var fallback = clean.charAt(0).toUpperCase();
+        var box = el("span", { className: "meta-spec-ico", role: "img", title: clean, "aria-label": clean });
+        var url = metaSpecIconUrl(clean);
+        if (url && isAllowedMetaIcon(url)) {
+          var img = document.createElement("img");
+          img.alt = "";
+          img.loading = "lazy";
+          img.referrerPolicy = "no-referrer";
+          img.addEventListener("error", function () { clearEl(box); box.textContent = fallback; });
+          img.src = url;
+          box.appendChild(img);
+        } else {
+          box.textContent = fallback;
+        }
+        return box;
+      }
+
+      function makeMetaSpecIcons(b) {
+        var lines = Array.isArray(b.traitLines) ? b.traitLines : [];
+        var wrap = el("div", { className: "meta-specs", role: "group", "aria-label": "Specialization lines" });
+        var added = 0;
+        for (var i = 0; i !== lines.length && added < 3; i++) {
+          var icon = makeMetaSpecIcon(lines[i] && lines[i].line);
+          if (icon) { wrap.appendChild(icon); added++; }
+        }
+        return added ? wrap : null;
+      }
+
       function metaBadges(b, reason) {
         var tierClass = b.tier === "Meta" ? "b-gold" : (b.tier === "Great" ? "b-sky" : (b.tier === "Good" ? "b-ok" : "b-violet"));
         var out = [
@@ -3715,12 +3860,13 @@ function postToShellWindow(targetWindow, payload) {
           makeMetaIcon(b, pColor),
           el("div", { className: "meta-main" }, [
             el("div", { className: "meta-title", text: b.title }),
-            el("div", { className: "meta-sub", text: sub })
+            el("div", { className: "meta-sub", text: sub }),
+            el("div", { className: "meta-badges" }, metaBadges(b, reason))
           ]),
-          el("div", { className: "meta-badges" }, metaBadges(b, reason)),
+          makeMetaSpecIcons(b),
           el("div", { className: "meta-actions" }, metaActionButtons(b, "Details"))
         ]);
-        row.style.setProperty("--rowc", META_TIER_COLOR[b.tier] || "var(--border)");
+        row.style.setProperty("--rowc", pColor);
         return row;
       }
 
@@ -3747,78 +3893,106 @@ function postToShellWindow(targetWindow, payload) {
         ]);
       }
 
+      function makeMetaSelect(id, labelText, options, selected) {
+        var sel = document.createElement("select");
+        sel.id = id;
+        sel.className = "meta-filter-select";
+        for (var i = 0; i !== options.length; i++) {
+          var opt = document.createElement("option");
+          opt.value = options[i][0];
+          opt.textContent = options[i][1];
+          sel.appendChild(opt);
+        }
+        sel.value = selected;
+        return el("label", { className: "meta-select-wrap" }, [
+          el("span", { className: "meta-select-lbl", text: labelText }),
+          sel
+        ]);
+      }
+
       function renderMetaFilters() {
         var host = $("metaFilterHost");
         if (!host) return;
         clearEl(host);
 
         var visible = state.metaCatalog.filter(function (x) {
-          return state.metaShowOutdated || !metaOutdatedReason(x);
+          var classOk = state.metaClass === "ALL" || x.profession === state.metaClass;
+          return classOk && (state.metaShowOutdated || !metaOutdatedReason(x));
         });
 
-        var modeSubTabs = el("div", { className: "subtabs", role: "tablist" });
-        for (var m = 0; m !== META_MODES.length; m++) {
-          var mKey = META_MODES[m][0];
-          var mCount = visible.filter(function (x) { return metaModeMatch(x, mKey); }).length;
-          modeSubTabs.appendChild(el("button", {
-            type: "button",
-            className: "subtab-btn" + (state.metaMode === mKey ? " active" : ""),
-            dataset: { action: "meta-mode", val: mKey },
-            text: META_MODES[m][1] + " (" + mCount + ")"
-          }));
-        }
-
-        var profRow = el("div", { className: "row", style: { marginBottom: "7px" } }, [
-          el("strong", { style: { fontSize: "0.73rem", color: "var(--gold)", minWidth: "56px" }, text: "Class:" })
-        ]);
+        var menu = el("div", { className: "meta-menu" });
+        var classTabs = el("div", { className: "meta-class-tabs", role: "group", "aria-label": "Filter by profession" });
         var classes = ["ALL"].concat(Object.keys(PROF_CATALOG));
         for (var i = 0; i !== classes.length; i++) {
           var c = classes[i];
-          profRow.appendChild(el("button", {
+          var activeClass = state.metaClass === c;
+          var tab = el("button", {
             type: "button",
-            className: "pill-filter" + (state.metaClass === c ? " active" : ""),
+            className: "meta-class-tab" + (activeClass ? " active" : ""),
             dataset: { action: "meta-class", val: c },
-            text: c === "ALL" ? "All 9 Classes" : c
-          }));
+            "aria-pressed": activeClass ? "true" : "false"
+          });
+          tab.style.setProperty("--pc", c === "ALL" ? "var(--gold)" : ((PROF_CATALOG[c] && PROF_CATALOG[c].color) || "var(--gold)"));
+          tab.appendChild(makeMetaClassIcon(c));
+          tab.appendChild(el("span", { text: c === "ALL" ? "All 9 Classes" : c }));
+          classTabs.appendChild(tab);
         }
+        menu.appendChild(classTabs);
+
+        var strip = el("div", { className: "meta-filter-strip" });
+        var modeOptions = [];
+        for (var m = 0; m !== META_MODES.length; m++) {
+          var mKey = META_MODES[m][0];
+          var mCount = visible.filter(function (x) { return metaModeMatch(x, mKey); }).length;
+          modeOptions.push([mKey, META_MODES[m][1] + " (" + mCount + ")"]);
+        }
+        strip.appendChild(makeMetaSelect("metaModeSelect", "Mode", modeOptions, state.metaMode));
 
         var tiers = ["ALL", "Meta", "Great", "Good", "Experimental"];
-        var tierKids = [el("strong", { style: { fontSize: "0.73rem", color: "var(--gold)", minWidth: "56px" }, text: "Rating:" })];
+        var tierPool = visible.filter(function (x) { return metaModeMatch(x, state.metaMode); });
+        var tierOptions = [];
         for (var k = 0; k !== tiers.length; k++) {
-          tierKids.push(el("button", {
-            type: "button",
-            className: "pill-filter" + (state.metaTier === tiers[k] ? " active" : ""),
-            dataset: { action: "meta-tier", val: tiers[k] },
-            text: tiers[k] === "ALL" ? "All Tiers" : tiers[k]
-          }));
+          var tKey = tiers[k];
+          var tCount = tKey === "ALL" ? tierPool.length : tierPool.filter(function (x) { return x.tier === tKey; }).length;
+          tierOptions.push([tKey, (tKey === "ALL" ? "All Tiers" : tKey) + " (" + tCount + ")"]);
         }
-        tierKids.push(el("input", {
+        strip.appendChild(makeMetaSelect("metaTierSelect", "Tier", tierOptions, state.metaTier));
+
+        var viewToggle = el("div", { className: "meta-view-toggle", role: "group", "aria-label": "Build view" }, [
+          el("button", { type: "button", className: "meta-view-btn" + (state.metaView === "list" ? " active" : ""), dataset: { action: "meta-view", val: "list" }, "aria-pressed": state.metaView === "list" ? "true" : "false", text: "Icon List" }),
+          el("button", { type: "button", className: "meta-view-btn" + (state.metaView === "tile" ? " active" : ""), dataset: { action: "meta-view", val: "tile" }, "aria-pressed": state.metaView === "tile" ? "true" : "false", text: "Tiles" })
+        ]);
+        strip.appendChild(viewToggle);
+
+        strip.appendChild(el("button", {
+          type: "button",
+          className: "pill-filter meta-adv" + (state.metaShowOutdated ? " active" : ""),
+          dataset: { action: "meta-outdated" },
+          "aria-pressed": state.metaShowOutdated ? "true" : "false",
+          text: "Show outdated builds: " + (state.metaShowOutdated ? "On" : "Off")
+        }));
+        strip.appendChild(el("span", { id: "metaOutdatedNote", className: "badge", text: "" }));
+        strip.appendChild(el("input", {
           type: "text",
           id: "metaSearchInput",
+          className: "meta-filter-search",
           value: state.metaSearch,
           placeholder: "Search spec, weapon, sigil, relic, site...",
-          style: { maxWidth: "250px", marginLeft: "auto" }
+          "aria-label": "Search builds",
+          autocomplete: "off"
         }));
-        var tierRow = el("div", { className: "row" }, tierKids);
-
-        var toolbar = el("div", { className: "meta-toolbar" }, [
-          el("strong", { style: { fontSize: "0.73rem", color: "var(--gold)", minWidth: "56px" }, text: "View:" }),
-          el("button", { type: "button", className: "pill-filter" + (state.metaView === "list" ? " active" : ""), dataset: { action: "meta-view", val: "list" }, text: "Icon List" }),
-          el("button", { type: "button", className: "pill-filter" + (state.metaView === "tile" ? " active" : ""), dataset: { action: "meta-view", val: "tile" }, text: "Tiles" }),
-          el("button", { type: "button", className: "pill-filter" + (state.metaShowOutdated ? " active" : ""), dataset: { action: "meta-outdated" }, text: "Show outdated builds: " + (state.metaShowOutdated ? "On" : "Off") }),
-          el("span", { id: "metaOutdatedNote", className: "badge", text: "" })
-        ]);
-
-        host.appendChild(modeSubTabs);
-        host.appendChild(profRow);
-        host.appendChild(tierRow);
-        host.appendChild(toolbar);
+        menu.appendChild(strip);
+        host.appendChild(menu);
       }
 
       function renderMeta() {
         ensureMetaState();
         loadMetaIcons();
         renderMetaFilters();
+        renderMetaList();
+      }
+
+      function renderMetaList() {
         var grid = $("metaBuildsGrid");
         if (!grid) return;
         clearEl(grid);
@@ -4464,7 +4638,13 @@ function postToShellWindow(targetWindow, payload) {
       document.addEventListener("change", function (e) {
         var t = e.target;
         if (!t) return;
-        if (t.id === "globalMode") {
+        if (t.id === "metaModeSelect") {
+          state.metaMode = t.value;
+          renderMeta();
+        } else if (t.id === "metaTierSelect") {
+          state.metaTier = t.value;
+          renderMeta();
+        } else if (t.id === "globalMode") {
           state.mode = t.value;
           updateModeBanner();
           renderEditor();
@@ -4514,7 +4694,7 @@ function postToShellWindow(targetWindow, payload) {
         if (!t) return;
         if (t.id === "metaSearchInput") {
           state.metaSearch = t.value;
-          renderMeta();
+          renderMetaList();
         } else if (t.id === "trackBoosterInput") {
           renderTrackYield();
         } else if (t.id === "spvpShardsInput" || t.id === "spvpTargetInput") {
