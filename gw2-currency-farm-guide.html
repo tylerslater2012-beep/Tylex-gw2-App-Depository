@@ -1,0 +1,3957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.guildwars2.com; img-src data:;" />
+  <title>Tylex' Moist GW2 Currency & Grind Command Center</title>
+  <style>
+    :root {
+      --bg-dark: #0b0d12;
+      --bg-panel: #131720;
+      --bg-card: #1a202c;
+      --bg-hover: #232b3b;
+      --gold: #d4af37;
+      --gold-light: #f5d77f;
+      --crimson: #b91c1c;
+      --text-main: #edf0f7;
+      --text-muted: #94a3b8;
+      --border: #2a3346;
+      --accent-blue: #38bdf8;
+      --accent-purple: #c084fc;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Depository Cross-App Bar */
+    .depository-bar {
+      background: #080a0e;
+      border-bottom: 1px solid var(--border);
+      padding: 0.45rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+    }
+
+    .depository-links {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .dep-tag {
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .dep-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 0.22rem 0.65rem;
+      border-radius: 4px;
+      transition: 0.15s;
+      cursor: pointer;
+    }
+
+    .dep-link:hover, .dep-link.current {
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .reset-timers {
+      display: flex;
+      gap: 1rem;
+      color: var(--text-muted);
+      font-family: monospace;
+      font-size: 0.78rem;
+    }
+
+    .reset-timers span strong {
+      color: var(--accent-blue);
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(180deg, #1b141a 0%, var(--bg-panel) 100%);
+      border-bottom: 2px solid var(--gold);
+      padding: 0.95rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand h1 {
+      font-size: 1.3rem;
+      color: var(--gold-light);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="text"], input[type="password"], select {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.46rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold);
+    }
+
+    .btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.46rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: 0.16s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #b8860b, #d4af37);
+      color: #0b0d12;
+      border: none;
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.1);
+      color: #0b0d12;
+    }
+
+    .btn-danger {
+      border-color: var(--crimson);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: var(--crimson);
+      color: #fff;
+    }
+
+    /* Live Meta Countdown Ticker */
+    .meta-ticker {
+      background: #10141e;
+      border-bottom: 1px solid var(--border);
+      padding: 0.55rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      overflow-x: auto;
+    }
+
+    .ticker-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      white-space: nowrap;
+      padding-right: 0.4rem;
+      border-right: 1px solid var(--border);
+    }
+
+    .meta-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.32rem 0.65rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .meta-chip:hover {
+      border-color: var(--gold);
+    }
+
+    .meta-chip.imminent {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.12);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.15);
+    }
+
+    .meta-time {
+      font-family: monospace;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .meta-chip.imminent .meta-time {
+      color: #86efac;
+    }
+
+    /* Mode Switcher Bar */
+    .mode-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .mode-tab {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .mode-tab:hover {
+      color: var(--text-main);
+      border-color: #4b556b;
+    }
+
+    .mode-tab.active {
+      background: #232938;
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    /* API Drawer */
+    .api-drawer {
+      background: #0e121b;
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .api-drawer.open {
+      display: flex;
+    }
+
+    .api-status {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .session-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Main 2-Column Layout */
+    .app-container {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      flex: 1;
+      max-width: 1750px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .app-container.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 960px) {
+      .app-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 0.9rem;
+      overflow-y: auto;
+      max-height: calc(100vh - 165px);
+    }
+
+    .currency-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.82rem 0.92rem;
+      margin-bottom: 0.65rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .currency-card:hover {
+      background: var(--bg-hover);
+      border-color: #4b556b;
+    }
+
+    .currency-card.active {
+      border-color: var(--gold);
+      background: #212736;
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.16);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .currency-name {
+      font-weight: 600;
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    .wallet-pill {
+      font-size: 0.74rem;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent-blue);
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      display: inline-block;
+    }
+
+    .badge {
+      font-size: 0.66rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-voe { background: #4c1d95; color: #e9d5ff; border: 1px solid #a855f7; }
+    .badge-jw { background: #7f1d1d; color: #fca5a5; }
+    .badge-soto { background: #581c87; color: #e9d5ff; }
+    .badge-eod { background: #134e4a; color: #5eead4; }
+    .badge-lws { background: #1e3a8a; color: #93c5fd; }
+    .badge-pof { background: #78350f; color: #fcd34d; }
+    .badge-hot { background: #14532d; color: #86efac; }
+    .badge-instanced { background: #312e81; color: #c7d2fe; }
+
+    .card-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      line-height: 1.35;
+    }
+
+    .progress-bar-bg {
+      height: 5px;
+      background: var(--bg-dark);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--gold);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Main Detail Pane */
+    .detail-pane {
+      padding: 1.5rem 1.85rem;
+      overflow-y: auto;
+      max-height: calc(100vh - 165px);
+    }
+
+    .detail-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .detail-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .detail-title-row h2 {
+      font-size: 1.55rem;
+      color: var(--gold-light);
+    }
+
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.7rem;
+    }
+
+    .meta-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.75rem;
+      border-radius: 6px;
+    }
+
+    .meta-box strong {
+      color: var(--text-main);
+    }
+
+    /* Refinement & Upgrade Ladder Box */
+    .upgrade-box {
+      background: linear-gradient(135deg, rgba(76, 29, 149, 0.16), rgba(19, 23, 32, 0.95));
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-top: 0.85rem;
+    }
+
+    .upgrade-box-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #e9d5ff;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 0.45rem;
+    }
+
+    .upgrade-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .upgrade-tier {
+      background: rgba(11, 13, 18, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    .upgrade-tier strong {
+      color: var(--gold-light);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .upgrade-tier span {
+      color: var(--text-muted);
+      line-height: 1.38;
+      display: block;
+    }
+
+    /* Run Selector Tabs */
+    .run-tabs {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+    }
+
+    .run-tab {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.5rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .run-tab:hover {
+      border-color: #4b556b;
+      color: var(--text-main);
+    }
+
+    .run-tab.active {
+      background: #232938;
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .run-tab.done-tab {
+      border-left: 3px solid var(--success);
+    }
+
+    /* Focused Run Workspace */
+    .run-workspace {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.35rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .run-workspace-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .run-title-group h3 {
+      font-size: 1.2rem;
+      color: var(--text-main);
+      margin-bottom: 0.3rem;
+    }
+
+    .yield-badge {
+      font-size: 0.78rem;
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-light);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      display: inline-block;
+    }
+
+    .run-actions {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .check-pill.checked {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+    }
+
+    /* Step-by-Step Guide List */
+    .guide-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .guide-step-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      gap: 0.85rem;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      background: var(--gold);
+      color: #0b0d12;
+      font-weight: 800;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    .step-body h4 {
+      font-size: 0.94rem;
+      color: var(--text-main);
+      margin-bottom: 0.2rem;
+    }
+
+    .step-body p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .wp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--accent-blue);
+      font-family: monospace;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 0.4rem;
+    }
+
+    .wp-chip:hover {
+      border-color: var(--accent-blue);
+    }
+
+    /* Interactive Tactical Map */
+    .map-container {
+      background: #0c1017;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+
+    .map-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .map-toolbar h4 {
+      font-size: 0.94rem;
+      color: var(--gold-light);
+    }
+
+    .map-canvas-wrap {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 1rem;
+    }
+
+    @media (max-width: 820px) {
+      .map-canvas-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    canvas.route-canvas {
+      width: 100%;
+      height: 330px;
+      background: radial-gradient(circle at center, #16202e 0%, #0a0e14 100%);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: crosshair;
+      display: block;
+    }
+
+    .node-inspector {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .node-inspector h5 {
+      color: var(--gold-light);
+      font-size: 0.92rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .node-inspector p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.42;
+    }
+
+    .node-list-mini {
+      margin-top: 0.7rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .node-btn-mini {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.74rem;
+      padding: 0.22rem 0.48rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .node-btn-mini.active {
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    /* Multi-Character Alt-Park Panel */
+    .alt-park-box {
+      background: #101520;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+
+    .alt-park-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .alt-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .alt-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 0.38rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .alt-chip.done {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+    }
+
+    /* Goal Calculator & Express Views */
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .goal-card, .express-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .goal-card.clickable-goal, .express-card.clickable-express {
+      cursor: pointer;
+    }
+
+    .goal-card.clickable-goal:hover, .express-card.clickable-express:hover {
+      border-color: var(--gold);
+      background: #181e2b;
+      transform: translateY(-2px);
+    }
+
+    .goal-card.done-border, .express-card.done-border {
+      border-color: var(--success);
+    }
+
+    .goal-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .goal-stat-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.55rem;
+    }
+
+    .goal-action-hint {
+      margin-top: 0.65rem;
+      padding-top: 0.55rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.77rem;
+      color: var(--gold-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Footer Navigation */
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.35rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    /* Custom Confirm & Farm Popup Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 1.35rem;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-box.farm-modal-box {
+      max-width: 960px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+
+    .modal-box h4 {
+      color: var(--gold-light);
+      margin-bottom: 0.5rem;
+      font-size: 1.15rem;
+    }
+
+    .modal-box p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 1.1rem;
+      line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--gold);
+      color: #0b0d12;
+      font-weight: 700;
+      padding: 0.65rem 1.1rem;
+      border-radius: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s;
+      z-index: 1100;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Cross-App Depository Navigation & Live Reset Timers -->
+<div class="depository-bar">
+  <div class="depository-links">
+    <span class="dep-tag">Tylex' Moist GW2 App Depository:</span>
+    <button class="dep-link" data-toast="Navigating to Depository Home">🏠 Home</button>
+    <button class="dep-link current" data-toast="Viewing Apps Directory">🧭 Apps</button>
+  </div>
+  <div class="reset-timers">
+    <span>Daily Reset (00:00 UTC): <strong id="dailyResetTimer">--:--:--</strong></span>
+    <span>Weekly Reset (Mon 07:30 UTC): <strong id="weeklyResetTimer">--d --h</strong></span>
+  </div>
+</div>
+
+<!-- Main Header -->
+<header>
+  <div class="brand">
+    <h1>GW2 Currency &amp; Grind Command Center</h1>
+    <p>Visions of Eternity (All 4 Maps) to Core Tyria • Tactical Route Maps • Live API Goal Gap Calculator</p>
+  </div>
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Search currency, map, or legendary..." maxlength="80" />
+    <select id="categoryFilter">
+      <option value="ALL">All Expansions &amp; Modes</option>
+      <option value="VOE">Visions of Eternity (VoE • 4 Maps)</option>
+      <option value="JW">Janthir Wilds (JW)</option>
+      <option value="SOTO">Secrets of the Obscure (SotO)</option>
+      <option value="EOD">End of Dragons (EoD)</option>
+      <option value="LWS">Living World (S3, S4, IBS)</option>
+      <option value="POF">Path of Fire (PoF)</option>
+      <option value="HOT">Heart of Thorns (HoT)</option>
+      <option value="INSTANCED">Fractals / WvW / Dungeons</option>
+    </select>
+    <button class="btn btn-gold" id="toggleApiBtn">🔑 Sync GW2 API</button>
+    <button class="btn" id="copyHtmlCodeBtn" title="Copy full HTML source code for Google Sites">📋 Copy HTML Code</button>
+    <button class="btn btn-danger" id="openResetModalBtn">Reset Checklists</button>
+  </div>
+</header>
+
+<!-- Live Meta Event Countdown Ticker (UTC + Adelaide Time) -->
+<div class="meta-ticker" id="metaTicker"></div>
+
+<!-- View Mode Switcher -->
+<div class="mode-bar">
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tab-explorer" data-view="explorer">🧭 Currency &amp; Map Explorer</button>
+    <button class="mode-tab" id="tab-express" data-view="express">⚡ Daily Express Routine (All Currencies)</button>
+    <button class="mode-tab" id="tab-goals" data-view="goals">🎯 Legendary Goal &amp; Gap Calculator</button>
+  </div>
+  <div style="display:flex; align-items:center; gap:0.9rem; font-size:0.78rem; color:var(--text-muted);">
+    <span id="autoSyncBadge" style="color:var(--accent-blue);">Auto-Sync: Idle</span>
+    <span id="localClockDisplay">Adelaide Time: --:--</span>
+  </div>
+</div>
+
+<!-- API Key Vault Drawer -->
+<div class="api-drawer" id="apiDrawer">
+  <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+    <input type="password" id="apiKeyInput" placeholder="Paste GW2 API Key (account, wallet, inventories, characters)..." style="width:330px;" maxlength="80" autocomplete="off" />
+    <label class="session-toggle" title="Keep API key in RAM only; wipes automatically when tab closes">
+      <input type="checkbox" id="sessionOnlyChk" />
+      <span>Session-Only (Don't Save Key)</span>
+    </label>
+    <button class="btn btn-gold" id="syncApiBtn">Sync Wallet, Materials &amp; Alts</button>
+    <button class="btn" id="clearApiBtn">Clear Key</button>
+  </div>
+  <div class="api-status" id="apiStatus">Status: Ready (Auto-syncs every 60 mins once connected • Scopes: account, wallet, inventories, characters)</div>
+</div>
+
+<!-- Main Workspace -->
+<div class="app-container" id="appContainer">
+  <aside class="sidebar" id="currencyList"></aside>
+  <main class="detail-pane" id="detailPane"></main>
+</div>
+
+<!-- Reset Confirmation Modal -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box">
+    <h4>Reset Progress Checklists?</h4>
+    <p>This will clear all completed daily, weekly, and alt-park checkboxes for the current cycle.</p>
+    <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+      <button class="btn" id="cancelResetBtn">Cancel</button>
+      <button class="btn btn-danger" id="confirmResetBtn">Reset All</button>
+    </div>
+  </div>
+</div>
+
+<!-- Interactive Farm & Tactical Route Map Popup Modal -->
+<div class="modal-backdrop" id="farmPopupModal">
+  <div class="modal-box farm-modal-box" id="farmPopupContent"></div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script>
+  (function () {
+    "use strict";
+
+    // Strict GW2 API Key format validator (72-char uppercase hex + hyphens)
+    const GW2_API_KEY_REGEX = /^[A-F0-9]{8}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{20}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{12}$/i;
+
+    function isValidGw2ApiKey(key) {
+      return typeof key === "string" && GW2_API_KEY_REGEX.test(key.trim());
+    }
+
+    // HTML Sanitizer to prevent DOM XSS
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Safe Storage Wrapper for Google Sites Sandboxed Iframes
+    const memoryStorage = {};
+    function safeGetStorage(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch {
+        return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch {
+        memoryStorage[key] = String(value);
+      }
+    }
+
+    function safeRemoveStorage(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch {
+        delete memoryStorage[key];
+      }
+    }
+
+    const CURRENCIES = [
+      {
+        id: "voe-shipwreck-strand",
+        name: "Aether-Rich Sap → Chromatic Sap → Concentrated Chromatic Sap",
+        category: "VOE",
+        badgeText: "VoE • Map 1",
+        walletId: null,
+        walletNames: ["Aether-Rich Sap"],
+        itemNames: ["Chromatic Sap", "Concentrated Chromatic Sap"],
+        matId: null,
+        craftLink: "Tyria Craft Ledger → Aetheric Anchor & Endless Summer",
+        map: "Shipwreck Strand (Visions of Eternity — Map 1)",
+        usedFor: "Aetheric Anchor (Legendary Spear/Staff), Endless Summer (Legendary Ring), Wages of Stars (Ring)",
+        upgradePath: [
+          {
+            tier: "Base → Refined (5:1 Conversion)",
+            cost: "5 Aether-Rich Sap (Wallet) → 1 Chromatic Sap (Item)",
+            detail: "Purchased unlimited at any Shipwreck Strand Renown Heart Vendor (e.g., Chief Provisioner Rietta)."
+          },
+          {
+            tier: "Refined → Upgraded (Legendary Tier)",
+            cost: "500 Chromatic Sap (2,500 Aether-Rich Sap) + 250 Ectos + 300,000 Karma",
+            detail: "Produces 1 Concentrated Chromatic Sap at Tyrian Alliance Rep. Sharpwhisker (Glimmering Arches). Requires Shipwreck Strand Mastery."
+          },
+          {
+            tier: "Cross-Map Conversion (Map 3)",
+            cost: "10 Chromatic Sap → 1 Shadowstone Fragment",
+            detail: "Traded at Historian Meliza in Eternity's Garden ([&BPwPAAA=]) after completing her Renown Heart."
+          }
+        ],
+        methods: [
+          {
+            title: "Hammerhart Rumble! Meta Event (Shipwreck Strand)",
+            yield: "45–75 Aether-Rich Sap + Chromatic Sap / Meta",
+            wp: "[&BHUPAAA=]",
+            summary: "The premier 2-hour cycle meta event in Shipwreck Strand (even UTC hours at :00). Escort the Tyrian Alliance siege crews and defeat Hammerhart.",
+            steps: [
+              { title: "Join Map 10 Mins Early for Alliance Pre-Events", desc: "Complete beachhead defense and salvage events around Glimmering Arches to build full map participation." },
+              { title: "Defeat Hammerhart & Open Hero's Choice Chest", desc: "Select the Aether-Rich Sap / Chromatic Sap cache from your Hero's Choice Chest and loot the coastal salvage chests." },
+              { title: "Convert 5 Aether-Rich Sap → 1 Chromatic Sap", desc: "Visit any Shipwreck Strand Heart Vendor to convert wallet Aether-Rich Sap into Chromatic Sap (5:1 ratio, unlimited)." }
+            ],
+            mapRoute: {
+              zoneName: "Shipwreck Strand Meta & Mirror Loop",
+              nodes: [
+                { id: 1, x: 0.20, y: 0.72, label: "Glimmering Arches WP", wp: "[&BHUPAAA=]", note: "Main hub, meta start & Concentrated Chromatic Sap vendor." },
+                { id: 2, x: 0.36, y: 0.38, label: "Shattered Hull Shoals", wp: "[&BHYPAAA=]", note: "2 Enchanted Mirrors + 4 driftwood sap nodes." },
+                { id: 3, x: 0.65, y: 0.26, label: "Aether-Scarred Reef", wp: "[&BHcPAAA=]", note: "High-density Aether-Rich Sap crystal clusters." },
+                { id: 4, x: 0.80, y: 0.64, label: "Hammerhart Arena", wp: "[&BHgPAAA=]", note: "World boss encounter & Hero's Choice Chest." },
+                { id: 5, x: 0.48, y: 0.56, label: "Heart Vendor Rietta", wp: "[&BHUPAAA=]", note: "Convert 5 Aether-Rich Sap -> 1 Chromatic Sap." }
+              ]
+            }
+          },
+          {
+            title: "Shipwreck Strand Enchanted Mirrors & Sap Node Circuit",
+            yield: "40–65 Chromatic Sap Equiv. / Daily Run",
+            wp: "[&BHUPAAA=]",
+            supportsAltPark: true,
+            summary: "Unlock Enchanted Mirrors across Shipwreck Strand using Mirror Charges and harvest Aether-Rich Sap roots along the coastline.",
+            steps: [
+              { title: "Grab Mirror Charges from Overgrown Events", desc: "Complete quick coastal dynamic events to stack Mirror Charges." },
+              { title: "Open All Enchanted Mirrors Along the Reef", desc: "Each Enchanted Mirror spawns a chest containing Chromatic Sap and Aether-Rich Sap." }
+            ]
+          },
+          {
+            title: "Shipwreck Strand Repeatable Renown Hearts",
+            yield: "25–35 Aether-Rich Sap / Day",
+            wp: "[&BHUPAAA=]",
+            summary: "Complete the repeatable Renown Hearts across Shipwreck Strand for direct sap rewards and daily vendor bundles.",
+            steps: [
+              { title: "Complete Hearts via Event Overlap", desc: "Time your hearts with coastal salvage events for instant completion." }
+            ]
+          },
+          {
+            title: "WvW & PvP Shipwreck Strand Reward Track",
+            yield: "50 Aether-Rich Sap + 10 Chromatic Sap / Track",
+            wp: "[&BHoDAAA=]",
+            summary: "Activate the Shipwreck Strand Reward Track in WvW or PvP to earn map currency passively.",
+            steps: [
+              { title: "Select Shipwreck Strand Reward Track", desc: "Pop Celebration + Guild Reward Track boosters while maintaining Tier 6 WvW participation." }
+            ]
+          },
+          {
+            title: "Upgrade to Concentrated Chromatic Sap (Legendary Step)",
+            yield: "500 Chromatic Sap + 250 Ectos + 300k Karma",
+            wp: "[&BHUPAAA=]",
+            summary: "Required for Aetheric Anchor, Endless Summer, and Wages of Stars legendary crafting at Tyrian Alliance Rep. Sharpwhisker.",
+            steps: [
+              { title: "Train Shipwreck Strand Mastery", desc: "Unlock the final vendor tier at Glimmering Arches." },
+              { title: "Purchase Concentrated Chromatic Sap", desc: "Exchange 500 Chromatic Sap, 250 Globs of Ectoplasm, and 300,000 Karma." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "voe-starlit-weald",
+        name: "Antiquated Ducats → Raw Enchanting Stones → Patron's Plaque",
+        category: "VOE",
+        badgeText: "VoE • Map 2",
+        walletId: null,
+        walletNames: ["Antiquated Ducat", "Antiquated Ducats"],
+        itemNames: ["Raw Enchanting Stone", "Patron of the Magical Arts Plaque"],
+        matId: null,
+        craftLink: "Tyria Craft Ledger → Aetheric Anchor & Wages of Stars",
+        map: "Starlit Weald (Visions of Eternity — Map 2)",
+        usedFor: "Aetheric Anchor (Legendary Spear/Staff), Wages of Stars & Endless Summer (Rings), Emergent Metamorphosis",
+        upgradePath: [
+          {
+            tier: "Base → Refined (5:1 Conversion)",
+            cost: "5 Antiquated Ducats (Wallet) → 1 Raw Enchanting Stone (Item)",
+            detail: "Purchased unlimited at any Starlit Weald Renown Heart Vendor (e.g., Huntmaster Arnorr at [&BIoPAAA=])."
+          },
+          {
+            tier: "Refined → Upgraded (Legendary Tier)",
+            cost: "500 Raw Enchanting Stones (2,500 Ducats) + 250 Ectos + 300,000 Karma",
+            detail: "Produces 1 Patron of the Magical Arts Plaque at Huntmaster Arnorr (Untamed Crags [&BIoPAAA=]). Requires Starlit Weald Mastery."
+          },
+          {
+            tier: "Cross-Map Conversion (Map 4)",
+            cost: "20 Raw Enchanting Stones → 1 Shadowstone Research Data",
+            detail: "Traded at Acolyte of Balance Dexx in Leyspring Hollows ([&BDYQAAA=]) after completing his Renown Heart."
+          }
+        ],
+        methods: [
+          {
+            title: "Secrets of the Weald & The Basilica Vaults Metas",
+            yield: "50–80 Antiquated Ducats + Enchanting Stones / Meta",
+            wp: "[&BJ4PAAA=]",
+            summary: "Run the dual meta cycle in Starlit Weald (odd UTC hours at :00) to clear the ancient Basilica Vaults and earn Hero's Choice chests.",
+            steps: [
+              { title: "Escort Arcanists Into the Starlit Canopy", desc: "Complete the 3 lane escorts to unseal the Basilica Vault doors." },
+              { title: "Defeat the Vault Construct & Loot Coffers", desc: "Select Antiquated Ducats / Raw Enchanting Stones from your Hero's Choice Chest." },
+              { title: "Convert 5 Antiquated Ducats → 1 Raw Enchanting Stone", desc: "Trade wallet Ducats at any Starlit Weald Heart Vendor (5:1 ratio)." }
+            ],
+            mapRoute: {
+              zoneName: "Starlit Weald Basilica & Mirror Loop",
+              nodes: [
+                { id: 1, x: 0.22, y: 0.32, label: "Untamed Crags WP", wp: "[&BIoPAAA=]", note: "Huntmaster Arnorr vendor (5:1 Stone swap & Plaque upgrade)." },
+                { id: 2, x: 0.45, y: 0.25, label: "Starlit Canopy Mirrors", wp: "[&BIsPAAA=]", note: "3 Enchanted Mirrors high in the glowing boughs." },
+                { id: 3, x: 0.72, y: 0.42, label: "Basilica Vaults", wp: "[&BJ4PAAA=]", note: "Main meta finale & 8 vault treasure chests." },
+                { id: 4, x: 0.62, y: 0.76, label: "Sunken Astral Grove", wp: "[&BIwPAAA=]", note: "High density of Raw Enchanting Stone outcrops." },
+                { id: 5, x: 0.28, y: 0.68, label: "Southern Weald Heart", wp: "[&BI0PAAA=]", note: "Repeatable heart + daily Ducat vendor bundle." }
+              ]
+            }
+          },
+          {
+            title: "Starlit Weald Enchanted Mirrors & Stone Outcrop Route",
+            yield: "45–60 Raw Enchanting Stones Equiv. / Run",
+            wp: "[&BIoPAAA=]",
+            supportsAltPark: true,
+            summary: "Sweep the upper canopy and root caverns of Starlit Weald for Enchanted Mirrors and Raw Enchanting Stone nodes.",
+            steps: [
+              { title: "Use Skyscale / Griffon Across Upper Boughs", desc: "Collect Mirror Charges from canopy events and unlock every Enchanted Mirror." }
+            ]
+          },
+          {
+            title: "Starlit Weald Repeatable Renown Hearts",
+            yield: "25–35 Antiquated Ducats / Day",
+            wp: "[&BIoPAAA=]",
+            summary: "Complete the Starlit Weald repeatable hearts for daily Ducat pouches and vendor access.",
+            steps: [
+              { title: "Complete Canopy & Ruin Hearts", desc: "Purchase daily discounted Ducat bundles from each vendor." }
+            ]
+          },
+          {
+            title: "WvW & PvP Starlit Weald Reward Track",
+            yield: "50 Antiquated Ducats + 10 Raw Enchanting Stones / Track",
+            wp: "[&BHoDAAA=]",
+            summary: "Farm Starlit Weald currencies passively in WvW or PvP via the Starlit Weald Reward Track.",
+            steps: [
+              { title: "Activate Starlit Weald Reward Track", desc: "Run WvW with Reward Track boosters to earn Ducats and Stones." }
+            ]
+          },
+          {
+            title: "Upgrade to Patron of the Magical Arts Plaque",
+            yield: "500 Raw Enchanting Stones + 250 Ectos + 300k Karma",
+            wp: "[&BIoPAAA=]",
+            summary: "Craft the upgraded legendary material at Huntmaster Arnorr in Untamed Crags.",
+            steps: [
+              { title: "Unlock Starlit Weald Mastery", desc: "Speak to Huntmaster Arnorr ([&BIoPAAA=]) with 500 Raw Enchanting Stones, 250 Ectos, and 300k Karma." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "voe-eternitys-garden",
+        name: "Shadowstone Fragments → Shadowstone Orb",
+        category: "VOE",
+        badgeText: "VoE • Map 3",
+        walletId: null,
+        walletNames: ["Shadowstone Fragment", "Shadowstone Fragments"],
+        itemNames: ["Shadowstone Fragment", "Shadowstone Orb"],
+        matId: null,
+        craftLink: "Tyria Craft Ledger → Stella Radians & Endless Summer",
+        map: "Eternity's Garden (Visions of Eternity — Map 3: The Only Way)",
+        usedFor: "Stella Radians (Legendary Accessory), Endless Summer (Ring), Gift of Shadowstones",
+        upgradePath: [
+          {
+            tier: "Base → Refined (Cross-Map Swap)",
+            cost: "10 Chromatic Sap → 1 Shadowstone Fragment",
+            detail: "Purchased unlimited at Historian Meliza (Pilgrim's Rest [&BPwPAAA=]) after completing her Renown Heart."
+          },
+          {
+            tier: "Refined → Upgraded (Legendary Tier)",
+            cost: "500 Shadowstone Fragments → 1 Shadowstone Orb",
+            detail: "Purchased at Historian Meliza ([&BPwPAAA=]) after completing her Renown Heart. Used directly for Gift of Shadowstones / Stella Radians."
+          }
+        ],
+        methods: [
+          {
+            title: "Shackles of the Ancients Meta Event (Eternity's Garden)",
+            yield: "35–55 Shadowstone Fragments + Renown Tokens / Meta",
+            wp: "[&BPwPAAA=]",
+            summary: "Complete the Shackles of the Ancients meta in Eternity's Garden (even UTC hours at :30) to break the ancient ward seals.",
+            steps: [
+              { title: "Clear the Three Garden Sanctums", desc: "Destroy the Shadowstone tethers across the terraced gardens before the timer expires." },
+              { title: "Defeat the Unbound Custodian & Open Hero's Choice", desc: "Select Shadowstone Fragments from your Hero's Choice Chest and loot the sanctum coffers." }
+            ],
+            mapRoute: {
+              zoneName: "Eternity's Garden Meta & Node Circuit",
+              nodes: [
+                { id: 1, x: 0.24, y: 0.65, label: "Pilgrim's Rest WP", wp: "[&BPwPAAA=]", note: "Historian Meliza (500 Fragments -> Shadowstone Orb & 10:1 Sap swap)." },
+                { id: 2, x: 0.42, y: 0.30, label: "Upper Terrace Nodes", wp: "[&BP0PAAA=]", note: "Cluster of 6 Shadowstone Fragment crystal nodes." },
+                { id: 3, x: 0.72, y: 0.34, label: "Shattered Conservatory", wp: "[&BP4PAAA=]", note: "2 Enchanted Mirrors + Renown Heart event chain." },
+                { id: 4, x: 0.66, y: 0.74, label: "Custodian Sanctum", wp: "[&BP8PAAA=]", note: "Shackles of the Ancients boss arena & bonus chests." }
+              ]
+            }
+          },
+          {
+            title: "Eternity's Garden Renown Tokens & Heart Turn-Ins",
+            yield: "20–30 Shadowstone Fragments / Day",
+            wp: "[&BPwPAAA=]",
+            summary: "Turn in Eternity's Garden Renown Tokens and complete repeatable hearts around Pilgrim's Rest.",
+            steps: [
+              { title: "Redeem Renown Tokens at Heart Vendors", desc: "Exchange earned Renown Tokens for Shadowstone Fragment bundles." }
+            ]
+          },
+          {
+            title: "Chromatic Sap → Shadowstone Fragment Conversion (10:1)",
+            yield: "Unlimited Conversion (10 Chromatic Sap = 1 Fragment)",
+            wp: "[&BPwPAAA=]",
+            summary: "Convert excess Chromatic Sap from Shipwreck Strand directly into Shadowstone Fragments at Historian Meliza.",
+            steps: [
+              { title: "Complete Historian Meliza's Heart at Pilgrim's Rest", desc: "Waypoint to [&BPwPAAA=] and trade 10 Chromatic Sap per Shadowstone Fragment." }
+            ]
+          },
+          {
+            title: "Terraced Shadowstone Node & Enchanted Mirror Sweep",
+            yield: "25–40 Shadowstone Fragments / Daily Loop",
+            wp: "[&BPwPAAA=]",
+            supportsAltPark: true,
+            summary: "Mine Shadowstone outcrops and unlock Enchanted Mirrors across Eternity's Garden.",
+            steps: [
+              { title: "Sweep Upper & Lower Terraces", desc: "Equip a Bounty gathering tool for bonus Shadowstone Fragment strikes." }
+            ]
+          },
+          {
+            title: "Upgrade 500 Shadowstone Fragments → Shadowstone Orb",
+            yield: "500 Shadowstone Fragments → 1 Shadowstone Orb",
+            wp: "[&BPwPAAA=]",
+            summary: "Combine 500 Shadowstone Fragments at Historian Meliza to craft a Shadowstone Orb for Stella Radians.",
+            steps: [
+              { title: "Visit Historian Meliza ([&BPwPAAA=])", desc: "Purchase Shadowstone Orb for 500 Shadowstone Fragments once her heart is active." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "voe-leyspring-hollows",
+        name: "Shadowstone Research Data → Advanced Research Data Crystal",
+        category: "VOE",
+        badgeText: "VoE • Map 4",
+        walletId: null,
+        walletNames: ["Shadowstone Research Data"],
+        itemNames: ["Shadowstone Research Data", "Advanced Research Data Crystal"],
+        matId: null,
+        craftLink: "Tyria Craft Ledger → Code of Creation & Wages of Stars",
+        map: "Leyspring Hollows (Visions of Eternity — Map 4: Code of Creation)",
+        usedFor: "Wages of Stars (Legendary Ring), Gift of the Tenebral Ward & Nexus of Eternity Rewards",
+        upgradePath: [
+          {
+            tier: "Base → Refined (Cross-Map Swap)",
+            cost: "20 Raw Enchanting Stones → 1 Shadowstone Research Data",
+            detail: "Purchased unlimited at Acolyte of Balance Dexx (Hall of Assemblage [&BDYQAAA=]) after completing his Renown Heart."
+          },
+          {
+            tier: "Refined → Upgraded (Legendary Tier)",
+            cost: "500 Shadowstone Research Data → 1 Advanced Research Data Crystal",
+            detail: "Purchased at Acolyte of Balance Dexx ([&BDYQAAA=]) after completing his Renown Heart. Used for Gift of the Tenebral Ward / Wages of Stars."
+          }
+        ],
+        methods: [
+          {
+            title: "Depths of Cruelty Meta Event (Leyspring Hollows)",
+            yield: "35–55 Shadowstone Research Data / Meta",
+            wp: "[&BDYQAAA=]",
+            summary: "Complete the Depths of Cruelty meta in Leyspring Hollows (odd UTC hours at :30) to stabilize the subterranean ley-conduits.",
+            steps: [
+              { title: "Defend the Leyspring Research Pylons", desc: "Escort Inquest/Alliance researchers through the lower caverns." },
+              { title: "Defeat the Abyssal Warden & Loot Hero's Choice", desc: "Choose Shadowstone Research Data from your Hero's Choice Chest." }
+            ],
+            mapRoute: {
+              zoneName: "Leyspring Hollows Cavern & Adventure Route",
+              nodes: [
+                { id: 1, x: 0.25, y: 0.30, label: "Hall of Assemblage WP", wp: "[&BDYQAAA=]", note: "Acolyte Dexx (500 Research Data -> Advanced Crystal & 20:1 Stone swap)." },
+                { id: 2, x: 0.55, y: 0.25, label: "Aetherlocation Detective", wp: "[&BDcQAAA=]", note: "Daily adventure awarding Shadowstone Research Data." },
+                { id: 3, x: 0.78, y: 0.52, label: "Ley-Conduit Cavern", wp: "[&BDgQAAA=]", note: "7 rich Shadowstone Research Data crystal nodes." },
+                { id: 4, x: 0.45, y: 0.76, label: "Depths of Cruelty Core", wp: "[&BDkQAAA=]", note: "Meta boss arena & Hero's Choice Chest." }
+              ]
+            }
+          },
+          {
+            title: "Aetherlocation Detective Adventure & Cavern Nodes",
+            yield: "25–40 Shadowstone Research Data / Day",
+            wp: "[&BDYQAAA=]",
+            supportsAltPark: true,
+            summary: "Complete the daily Aetherlocation Detective adventure and mine Research Data nodes throughout Leyspring Hollows.",
+            steps: [
+              { title: "Gold/Silver the Aetherlocation Detective Adventure", desc: "Takes ~2 minutes daily for guaranteed Research Data boxes." }
+            ]
+          },
+          {
+            title: "Raw Enchanting Stones → Research Data Conversion (20:1)",
+            yield: "Unlimited Conversion (20 Stones = 1 Research Data)",
+            wp: "[&BDYQAAA=]",
+            summary: "Convert excess Raw Enchanting Stones from Starlit Weald into Shadowstone Research Data at Acolyte Dexx.",
+            steps: [
+              { title: "Complete Acolyte of Balance Dexx's Heart", desc: "Waypoint to [&BDYQAAA=] and trade 20 Raw Enchanting Stones per Shadowstone Research Data." }
+            ]
+          },
+          {
+            title: "Nexus of Eternity Raid & Convergence Clears",
+            yield: "50+ Research Data + Legendary Insights / Week",
+            wp: "[&BDYQAAA=]",
+            summary: "Clear the Nexus of Eternity encounter and weekly VoE Convergences for large Research Data coffers.",
+            steps: [
+              { title: "Join Nexus of Eternity Squad in LFG", desc: "Open weekly bonus coffers for Research Data and Magnetite/Insights." }
+            ]
+          },
+          {
+            title: "Upgrade 500 Research Data → Advanced Research Data Crystal",
+            yield: "500 Research Data → 1 Advanced Research Data Crystal",
+            wp: "[&BDYQAAA=]",
+            summary: "Exchange 500 Shadowstone Research Data at Acolyte Dexx for an Advanced Research Data Crystal (Gift of the Tenebral Ward).",
+            steps: [
+              { title: "Visit Acolyte Dexx ([&BDYQAAA=])", desc: "Ensure Dexx's heart is completed, then purchase the Advanced Research Data Crystal." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "unusual-coins",
+        name: "Unusual Coins & Ancient Coins",
+        category: "JW",
+        badgeText: "Janthir Wilds",
+        walletId: 62,
+        walletNames: ["Unusual Coin", "Ancient Coin"],
+        itemNames: [],
+        matId: null,
+        craftLink: "Tyria Craft Ledger → Klobjarne Geirr",
+        map: "Lowland Shore & Janthir Syntri",
+        usedFor: "Klobjarne Geirr (Legendary Spear), Homestead Recipes, Titan Plate Armor",
+        methods: [
+          {
+            title: "Lowland Shore & Janthir Syntri Arcane Cache Route",
+            yield: "45–75 Coins / Run",
+            wp: "[&BCoPAAA=]",
+            summary: "Use your Warclaw's sniffing skill to uncover buried caches, Mursaat mirrors, and hidden chests across both Janthir maps.",
+            steps: [
+              { title: "Start at Autumn's Vale & Trigger Warclaw Sniff", desc: "Press your Warclaw Sniff skill (Skill 4) on cooldown to highlight buried chests within 4,000 units." },
+              { title: "Clear Lowland Shore Riverbanks", desc: "Follow the river south through Moon Camp, grabbing every buried treasure and lowland chest." },
+              { title: "Waypoint to Janthir Syntri Mursaat Ruins", desc: "Complete the Mursaat mirror puzzles and sulfur bog caches for high Ancient Coin payouts." }
+            ],
+            mapRoute: {
+              zoneName: "Janthir Warclaw Sniff & Cache Route",
+              nodes: [
+                { id: 1, x: 0.20, y: 0.30, label: "Autumn's Vale WP", wp: "[&BCoPAAA=]", note: "Trigger Warclaw Sniff immediately north of the camp." },
+                { id: 2, x: 0.42, y: 0.48, label: "Moon Camp Riverbend", wp: "[&BCgPAAA=]", note: "3 buried caches along the shallow islands." },
+                { id: 3, x: 0.30, y: 0.78, label: "Southern Timberline", wp: "[&BCkPAAA=]", note: "Check hollow logs and waterfall ledges." },
+                { id: 4, x: 0.72, y: 0.35, label: "Syntri Mursaat Ruins", wp: "[&BCwPAAA=]", note: "Solve 2 Mursaat Mirrors for bonus Ancient Coins." },
+                { id: 5, x: 0.82, y: 0.72, label: "Sulfur Fissure Caches", wp: "[&BC0PAAA=]", note: "High-density Ancient Coin chests near boss arena." }
+              ]
+            }
+          },
+          {
+            title: "Of Mists and Monsters Meta Event (Janthir Syntri)",
+            yield: "25–40 Coins / Meta",
+            wp: "[&BCwPAAA=]",
+            summary: "Defeat Greer and Decima in the Janthir Syntri world boss meta for Hero's Choice chests.",
+            steps: [
+              { title: "Join Map 10 Mins Before Meta", desc: "Complete pre-events to build map contribution." },
+              { title: "Pick Ancient/Unusual Coin Bundle", desc: "Select the currency cache from your Hero's Choice Chest upon defeating both Titans." }
+            ]
+          },
+          {
+            title: "Janthir Daily Repeatable Renown Hearts",
+            yield: "15–25 Coins / Day",
+            wp: "[&BCgPAAA=]",
+            summary: "Complete repeatable hearts in Lowland Shore & Janthir Syntri and buy the daily vendor coin packs.",
+            steps: [
+              { title: "Complete Heart Events", desc: "Focus on Kodan training and gathering events near heart NPCs." },
+              { title: "Buy Daily Vendor Bundles", desc: "Purchase the discounted daily Unusual/Ancient Coin pouches." }
+            ]
+          },
+          {
+            title: "Mount Balrior Convergence Clears",
+            yield: "30+ Coins / Clear",
+            wp: "[&BC4PAAA=]",
+            summary: "Run weekly Mount Balrior Convergences for large Hero's Choice coin coffers.",
+            steps: [
+              { title: "Enter Public/Private Convergence", desc: "Join via LFG or the Convergence portal in Janthir." },
+              { title: "Loot Final Extraction Chests", desc: "Choose Janthir currency boxes from the completion reward." }
+            ]
+          },
+          {
+            title: "Tier 3 Rift Hunting in Janthir",
+            yield: "10–20 Coins / Hour",
+            wp: "[&BCwPAAA=]",
+            summary: "Farm T3 Rifts in Janthir Syntri to double-dip on Rift Essences and Janthir map coins.",
+            steps: [
+              { title: "Join a Janthir Rift Squad", desc: "Follow the commander's motivation calls across Janthir Syntri." },
+              { title: "Open Kryptis Boss Chests", desc: "Each closed rift drops bonus map currency alongside essences." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "provisioner-tokens",
+        name: "Provisioner Tokens",
+        category: "HOT",
+        badgeText: "HoT / Legendary",
+        walletId: 29,
+        walletNames: ["Provisioner Token"],
+        itemNames: [],
+        matId: null,
+        craftLink: "Tyria Craft Ledger → Raid & Obsidian Armor",
+        map: "Verdant Brink, Auric Basin, Tangled Depths, Lion's Arch, Wizard's Tower",
+        usedFor: "Legendary Armor (Raid & Obsidian), Legendary Runes & Sigils",
+        methods: [
+          {
+            title: "Daily Instant Material Swaps (LA, Black Citadel, HoT, SotO)",
+            yield: "6–9 Tokens / Day (Zero Crafting)",
+            wp: "[&BKgDAAA=]",
+            summary: "Trade cheap excess account materials directly to Faction Provisioners in 3 minutes per day.",
+            steps: [
+              { title: "Black Citadel (1 Obsidian Shard)", desc: "Waypoint to [&BKgDAAA=] and trade 1 Obsidian Shard to the Quartermaster." },
+              { title: "Lion's Arch (1 Mystic Forge Stone)", desc: "Waypoint to [&BAwEAAA=] and trade 1 Mystic Forge Stone." },
+              { title: "Verdant Brink & Auric Basin", desc: "Trade 1 Reclaimed Metal Plate at [&BN4HAAA=] and 1 Auric Ingot at [&BN0HAAA=]." },
+              { title: "Wizard's Tower Provisioner", desc: "Waypoint to [&BB8OAAA=] and trade excess Rift Essences or Pinch of Stardust." }
+            ],
+            mapRoute: {
+              zoneName: "3-Minute Daily Provisioner Swap Circuit",
+              nodes: [
+                { id: 1, x: 0.16, y: 0.30, label: "Black Citadel", wp: "[&BKgDAAA=]", note: "Trade 1 Obsidian Shard -> 1 Token." },
+                { id: 2, x: 0.36, y: 0.60, label: "Lion's Arch", wp: "[&BAwEAAA=]", note: "Trade 1 Mystic Forge Stone -> 1 Token." },
+                { id: 3, x: 0.56, y: 0.32, label: "Verdant Brink", wp: "[&BN4HAAA=]", note: "Trade 1 Reclaimed Metal Plate -> 1 Token." },
+                { id: 4, x: 0.74, y: 0.65, label: "Auric Basin", wp: "[&BN0HAAA=]", note: "Trade 1 Auric Ingot -> 1 Token." },
+                { id: 5, x: 0.88, y: 0.28, label: "Wizard's Tower", wp: "[&BB8OAAA=]", note: "Trade Rift Essences / Stardust -> 2–3 Tokens." }
+              ]
+            }
+          },
+          {
+            title: "Daily Cheap Crafted Krait Weapons (HoT Quartermasters)",
+            yield: "5–10 Tokens / Day",
+            wp: "[&BN4HAAA=]",
+            summary: "Craft cheap Assassin's/Carrion/Valkyrie Rare Krait weapons (~35–50s each) and turn them in across HoT maps.",
+            steps: [
+              { title: "Batch-Craft Level 80 Rare Krait Weapons", desc: "Craft Krait Machetes, Shortbows, or Hammers using Mithril & Elder Wood." },
+              { title: "Turn In at VB, AB & TD Quartermasters", desc: "Visit the Faction Provisioner icons in Verdant Brink, Auric Basin, and Tangled Depths." }
+            ]
+          },
+          {
+            title: "Weekly Raid Challenge Mode (CM) Clears",
+            yield: "Up to 15+ Tokens / Week",
+            wp: "[&BKcIAAA=]",
+            summary: "Every Raid Challenge Mode boss defeated awards 1 Provisioner Token directly.",
+            steps: [
+              { title: "Clear Weekly Raid CMs (W1–W7)", desc: "Each CM kill automatically drops 1 Provisioner Token in your reward chest." }
+            ]
+          },
+          {
+            title: "Tangled Depths Chak Egg Daily Swap",
+            yield: "1 Token / Day",
+            wp: "[&BPUHAAA=]",
+            summary: "Trade 1 Chak Egg from Chak Gerent runs at the SCAR Camp Provisioner.",
+            steps: [
+              { title: "Visit SCAR Camp Provisioner", desc: "Waypoint to [&BPUHAAA=] and exchange 1 Chak Egg for 1 Token." }
+            ]
+          },
+          {
+            title: "Dry Top Charged Quartz Swap",
+            yield: "1 Token / Day",
+            wp: "[&BIAHAAA=]",
+            summary: "Trade 1 Charged Quartz Crystal at the Dry Top Faction Provisioner if you have excess.",
+            steps: [
+              { title: "Visit Prosperity / Repair Station", desc: "Swap 1 Charged Quartz Crystal for 1 Token." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "imperial-favor",
+        name: "Imperial Favor",
+        category: "EOD",
+        badgeText: "End of Dragons",
+        walletId: 68,
+        walletNames: ["Imperial Favor"],
+        itemNames: [],
+        matId: null,
+        craftLink: "Tyria Craft Ledger → Aurene Gen 3 Weapons",
+        map: "Seitung Province, New Kaineng City, Echovald Wilds, Dragon's End",
+        usedFor: "Aurene Legendary Weapons (Gen 3), Antique Summoning Stones, Jade Bot Cores",
+        methods: [
+          {
+            title: "Cantha Meta Train (Aetherblade -> Kaineng -> Gang War -> DE)",
+            yield: "250–350 Favor / Hour",
+            wp: "[&BGUNAAA=]",
+            summary: "Ride an organized LFG Cantha Meta Train across all four EoD zones, consuming every Writ drop.",
+            steps: [
+              { title: "Start at Seitung Aetherblade Assault (:30)", desc: "Defeat Mai Trin's Aetherblades and loot all chests on the platform." },
+              { title: "Move to Kaineng Blackout (:00)", desc: "Complete the power grid events and defeat the Li boss encounter." },
+              { title: "Finish with Echovald Gang War & Dragon's End", desc: "Double-click every Writ of Seitung/Kaineng/Echovald/Dragon's End for +5 Imperial Favor each." }
+            ]
+          },
+          {
+            title: "Dragon's End Meta (The Battle for the Jade Sea)",
+            yield: "150–250 Favor / Meta",
+            wp: "[&BKIMAAA=]",
+            summary: "The single highest burst of Imperial Favor in Cantha when paired with 10x Contributor stacks.",
+            steps: [
+              { title: "Stack 10x Contributor Buff Early", desc: "Join a Dragon's End squad 20 minutes early and complete escort/shrine events." },
+              { title: "Defeat Soo-Won & Consume Writs", desc: "Open the Jade Sea chests and consume all Dragon's End Writs." }
+            ]
+          },
+          {
+            title: "Daily EoD Strike Missions (AH, XJJ, KO, HT)",
+            yield: "60–100 Favor / Day",
+            wp: "[&BHoNAAA=]",
+            summary: "Run the 4 End of Dragons Strike Missions daily from Arborstone for quick Writs and Prophet Shards.",
+            steps: [
+              { title: "Enter via Arborstone Portal", desc: "Complete Aetherblade Hideout, Xunlai Jade Junkyard, Kaineng Overlook, and Harvest Temple." }
+            ]
+          },
+          {
+            title: "Leviathan Farm Hopping (Seitung & Kaineng)",
+            yield: "80–120 Favor / Hour",
+            wp: "[&BGUNAAA=]",
+            summary: "Join a Leviathan squad hopping map instances to farm Ambergris and Writs simultaneously.",
+            steps: [
+              { title: "Join Leviathan Squad in LFG", desc: "Hop instances to slay the Leviathan repeatedly for Writ pouches." }
+            ]
+          },
+          {
+            title: "Writ Consumption & Arborstone Vendor Routine",
+            yield: "5 Favor per Writ",
+            wp: "[&BHoNAAA=]",
+            summary: "Never vendor EoD Writs—always consume them for 5 Imperial Favor each.",
+            steps: [
+              { title: "Search 'Writ' in Inventory", desc: "Right-click -> Consume All on every EoD map Writ." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "rift-essences",
+        name: "Kryptis Rift Essences (Fine, Masterwork, Rare)",
+        category: "SOTO",
+        badgeText: "Secrets of the Obscure",
+        walletId: null,
+        walletNames: [],
+        itemNames: ["Fine Rift Essence", "Masterwork Rift Essence", "Rare Rift Essence"],
+        matId: 100078,
+        craftLink: "Tyria Forge Ledger → Obsidian Armor Essences",
+        map: "Skywatch Archipelago, Amnytas, Inner Nayos",
+        usedFor: "Obsidian Legendary Armor (Open World), Suffused Obsidian Armor",
+        methods: [
+          {
+            title: "3x Weekly Convergences (Wizard's Tower / Outer Nayos)",
+            yield: "400+ Fine, 150+ Masterwork, 75+ Rare / Run",
+            wp: "[&BB8OAAA=]",
+            summary: "The highest efficiency source of all three Essence tiers. Always complete your 3 weekly bonus chests.",
+            steps: [
+              { title: "Join Public Convergence at :00/:30 or LFG CM", desc: "Enter via the Wizard's Tower portal at [&BB8OAAA=]." },
+              { title: "Deposit Essence & Defeat Legendary General", desc: "Open all 3 weekly Convergence Extraction Chests at the end." }
+            ]
+          },
+          {
+            title: "Weekly Rift Hunting Achievements (6 Featured Maps)",
+            yield: "250+ Assorted Essences / Week",
+            wp: "[&BB8OAAA=]",
+            summary: "Close 5 rifts in each of the 6 weekly rotating maps for massive bonus essence coffers.",
+            steps: [
+              { title: "Check Side Stories -> Rift Hunting", desc: "Identify the 6 featured maps for the current week." },
+              { title: "Close 5 Rifts per Map", desc: "Each map completion grants an immediate Kryptis Rift Extraction Coffer." }
+            ]
+          },
+          {
+            title: "Tier 3 Rift Squads with Kryptis Motivations",
+            yield: "150–250 Rare Essences / Hour",
+            wp: "[&BCIOAAA=]",
+            summary: "Join a T3 Rift train in LFG to farm Rare Essences rapidly.",
+            steps: [
+              { title: "Join T3 Squad in LFG", desc: "Follow the commander's scan and burn down T3 Kryptis bosses." }
+            ]
+          },
+          {
+            title: "Inner Nayos Full Meta Chain",
+            yield: "100+ Essences + Calcified Gasps / Run",
+            wp: "[&BCIOAAA=]",
+            summary: "Run Road to Heitor -> Fang -> Citadel for Essences and Inner Nayos currency.",
+            steps: [
+              { title: "Complete All 3 Meta Stages", desc: "Loot final Citadel chests and pick Essence boxes from Hero's Choice." }
+            ]
+          },
+          {
+            title: "Wizard's Vault Essence Coffers",
+            yield: "Instant Burst",
+            wp: "[&BB8OAAA=]",
+            summary: "Spend spare Astral Acclaim on Kryptis Essence Coffers in the Wizard's Vault.",
+            steps: [
+              { title: "Open Wizard's Vault (Shift+H)", desc: "Redeem Astral Acclaim for Essence bags when finishing an armor piece." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "volatile-magic",
+        name: "Volatile Magic & LWS4 Currencies (Eternal Ice Conversion)",
+        category: "LWS",
+        badgeText: "Living World S4 / IBS",
+        walletId: 45,
+        walletNames: ["Volatile Magic"],
+        itemNames: ["Eternal Ice Shard"],
+        matId: 92272,
+        craftLink: "Tyria Craft Ledger → Vision & Skyscale",
+        map: "Bjora Marches -> Istan, Sandswept, Kourna, Jahai, Thunderhead, Dragonfall",
+        usedFor: "Skyscale (LWS4), Vision (Legendary Trinket), Trophy Shipments",
+        methods: [
+          {
+            title: "Bjora Marches Eternal Ice Chest & Alt-Park Conversion",
+            yield: "250+ of ANY LWS4 Currency / Day",
+            wp: "[&BCcMAAA=]",
+            supportsAltPark: true,
+            summary: "Farm Eternal Ice Shards in Bjora Marches and exchange them at Humble Stone in Jora's Keep for any LWS4 currency.",
+            steps: [
+              { title: "Loot Large Essence Chests in Bjora Marches", desc: "Run the western & eastern forest chests (or park 2 alts at the large Asuran chests)." },
+              { title: "Convert at Humble Stone (Jora's Keep)", desc: "Waypoint to [&BCcMAAA=] and trade Eternal Ice Shards + Karma for Kralkatite, Difluorite, Inscribed Shards, Lump of Mistonium, Branded Mass, or Mistborn Motes." }
+            ],
+            mapRoute: {
+              zoneName: "Bjora Marches Eternal Ice Chest Loop",
+              nodes: [
+                { id: 1, x: 0.22, y: 0.55, label: "Jora's Keep (Vendor)", wp: "[&BCcMAAA=]", note: "Humble Stone vendor converts Eternal Ice -> LWS4 currencies." },
+                { id: 2, x: 0.35, y: 0.28, label: "Aberrant Forest Chest", wp: "[&BCgMAAA=]", note: "Large Essence Chest guarded by Aberrant veterans." },
+                { id: 3, x: 0.58, y: 0.25, label: "Asuran Ruins Park Spot", wp: "[&BCkMAAA=]", note: "Prime alt-park location with 2 large chests." },
+                { id: 4, x: 0.78, y: 0.50, label: "Drakkar Lair / East Forest", wp: "[&BCoMAAA=]", note: "3 medium/large chests along the eastern ridge." },
+                { id: 5, x: 0.65, y: 0.78, label: "Storms of Winter Shrine", wp: "[&BCsMAAA=]", note: "Meta event awards 150+ Eternal Ice Shards." }
+              ]
+            }
+          },
+          {
+            title: "IBS 'Fast 5' Strike Missions",
+            yield: "350–500 Eternal Ice / Day",
+            wp: "[&BCcMAAA=]",
+            summary: "Run the 5 quick Icebrood Saga Strike Missions daily in Eye of the North for massive Eternal Ice Shards.",
+            steps: [
+              { title: "Join 'IBS Fast 5' in LFG", desc: "Clear Shiverpeaks Pass, Voice & Claw, Fraenir, Boneskinner, and Whisper of Jormag in ~20 mins." }
+            ]
+          },
+          {
+            title: "Dragonfall Meta & Champion Key Train",
+            yield: "150+ Mistborn Motes & 1,500+ Volatile Magic / Run",
+            wp: "[&BN4LAAA=]",
+            summary: "Complete the Dragonfall meta and follow the commander's Mistborn Key chest train.",
+            steps: [
+              { title: "Defeat Kralkatorrik", desc: "Complete the 3 camp phases and burn the crystal weakpoints." },
+              { title: "Follow the Post-Meta Key Train", desc: "Use Mistborn Keys on every spawned chest for Mistborn Motes and Volatile Magic." }
+            ]
+          },
+          {
+            title: "Palawadan & Great Hall Meta (Domain of Istan)",
+            yield: "150+ Kralkatite Ore / Meta",
+            wp: "[&BAkLAAA=]",
+            summary: "Run Palawadan at even UTC hours followed immediately by the Mordant Crescent Great Hall.",
+            steps: [
+              { title: "Raid Palawadan at :00", desc: "Open all Sunspear caches in the city, then head south to Great Hall." }
+            ]
+          },
+          {
+            title: "Consume Excess LWS4 Currencies for Volatile Magic",
+            yield: "15–25 Volatile Magic per Currency",
+            wp: "[&BN4LAAA=]",
+            summary: "Once Vision/Skyscale are done, consume extra LWS4 currencies to buy Trophy Shipments for gold.",
+            steps: [
+              { title: "Buy Trophy Shipments", desc: "Trade 250 Volatile Magic + 1g for Trophy Shipments (high profit)." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "lws3-currencies",
+        name: "LWS3 Currencies (Winterberries, Blood Rubies, Druid Stones)",
+        category: "LWS",
+        badgeText: "Living World S3",
+        walletId: 32,
+        walletNames: ["Unbound Magic"],
+        itemNames: ["Fresh Winterberry"],
+        matId: 79899,
+        craftLink: "Tyria Craft Ledger → Aurora Trinket",
+        map: "Bitterfrost Frontier, Draconis Mons, Bloodstone Fen, Siren's Landing",
+        usedFor: "Aurora (Legendary Trinket), Stat-Selectable Ascended Trinkets",
+        methods: [
+          {
+            title: "Bitterfrost Frontier Multi-Character Winterberry Loop",
+            yield: "45–60 Fresh Winterberries / Character / Day",
+            wp: "[&BH0JAAA=]",
+            supportsAltPark: true,
+            summary: "Winterberry bushes are per-character rather than account-capped—run this 4-minute loop on every level 80 alt.",
+            steps: [
+              { title: "Start at Sorrow's Eclipse Sanctuary", desc: "Glide north into the forest and gather all Winterberry bushes along the river." },
+              { title: "Loop Around the Frozen Lake & Hot Springs", desc: "Continue clockwise around the outer edge of the map, avoiding icebrood patrols with stealth/mounts." },
+              { title: "Swap Characters & Repeat", desc: "Log onto your next character to gather another 50+ berries immediately." }
+            ],
+            mapRoute: {
+              zoneName: "Bitterfrost Frontier 4-Min Berry Loop",
+              nodes: [
+                { id: 1, x: 0.48, y: 0.82, label: "Sorrow's Eclipse WP", wp: "[&BH0JAAA=]", note: "Start here and head northwest into the trees." },
+                { id: 2, x: 0.24, y: 0.58, label: "West Forest Grove", wp: "[&BH4JAAA=]", note: "8–10 Winterberry bushes clustered near frozen stream." },
+                { id: 3, x: 0.32, y: 0.24, label: "North Griffon Ridge", wp: "[&BH8JAAA=]", note: "7 bushes along the upper snow shelf." },
+                { id: 4, x: 0.72, y: 0.28, label: "Northeast Ice Lake", wp: "[&BIAJAAA=]", note: "9 bushes around the frozen shoreline." },
+                { id: 5, x: 0.78, y: 0.65, label: "Hot Springs Canyon", wp: "[&BIEJAAA=]", note: "6 final bushes before swapping to next alt." }
+              ]
+            }
+          },
+          {
+            title: "Draconis Mons Druid Stone Daily Hearts (Aurora Gate)",
+            yield: "3–5 Runestone Fragments + Fire Orchids / Day",
+            wp: "[&BM0JAAA=]",
+            summary: "Complete the 4 Draconis Mons Renown Hearts daily to buy Druid Runestone Fragments for Aurora.",
+            steps: [
+              { title: "Complete All 4 Hearts Daily", desc: "Buy 1 Runestone Fragment from each of the 4 heart vendors + 1 from the Unbound Magic vendor." }
+            ]
+          },
+          {
+            title: "Siren's Landing Orrian Pearl & Shrine Route",
+            yield: "30–40 Orrian Pearls / Day",
+            wp: "[&BO8JAAA=]",
+            summary: "Gather Orrian Oyster nodes and complete shrine defense events across Siren's Landing.",
+            steps: [
+              { title: "Gather Oyster Nodes Along Coast", desc: "Sweep the coastline and clear the Melandru/Balthazar/Abaddon shrines." }
+            ]
+          },
+          {
+            title: "Bloodstone Fen Node & Hablion Loop",
+            yield: "20–35 Blood Rubies / Day",
+            wp: "[&BEsJAAA=]",
+            summary: "Mine Bloodstone Crystals across the floating islands and defeat Justiciar Hablion.",
+            steps: [
+              { title: "Mine All Crystal Nodes", desc: "Glide across upper/lower islands and complete daily Bloodstone Fen events." }
+            ]
+          },
+          {
+            title: "WvW / PvP LWS3 Reward Tracks",
+            yield: "50–250 Map Currency / Track",
+            wp: "[&BHoDAAA=]",
+            summary: "Bypass slow Blood Ruby or Fire Orchid caps using WvW/PvP reward tracks.",
+            steps: [
+              { title: "Select Specific Map Track", desc: "Activate Bloodstone Fen or Draconis Mons reward track in WvW/PvP." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "hot-currencies",
+        name: "HoT Currencies (Aurillium, Ley Line Crystals, Airship Parts, Crystalline Ore)",
+        category: "HOT",
+        badgeText: "Heart of Thorns",
+        walletId: 22,
+        walletNames: ["Lump of Aurillium", "Airship Part", "Ley Line Crystal"],
+        itemNames: ["Crystalline Ore"],
+        matId: 46682,
+        craftLink: "Tyria Craft Ledger → Gen 2 HoT Legendaries",
+        map: "Verdant Brink, Auric Basin, Tangled Depths, Dragon's Stand",
+        usedFor: "Gen 2 HoT Legendaries (Astralaria, HOPE, Nevermore, Chuka), Bladed Armor, Chak & Machined Weapons",
+        methods: [
+          {
+            title: "Auric Basin Octovine + 27 Exalted Chests",
+            yield: "300–500 Lumps of Aurillium / Run",
+            wp: "[&BN0HAAA=]",
+            summary: "Complete the Octovine meta at :00 every 2 hours and loot all 27 chests underneath Tarir.",
+            steps: [
+              { title: "Balance All 4 Octovine Gates", desc: "Coordinate North, East, South, and West kills within 2 minutes of each other." },
+              { title: "Drop Into the Vault & Open All 27 Chests", desc: "Run the inner and outer rings underneath Tarir using Exalted Keys." }
+            ]
+          },
+          {
+            title: "Tangled Depths Chak Gerent + Nuhoch Cache Run",
+            yield: "250–400 Ley Line Crystals / Run",
+            wp: "[&BPUHAAA=]",
+            summary: "Defeat the Chak Gerent at :30 every 2 hours and loot crystallized caches around the lanes.",
+            steps: [
+              { title: "Join Chak Gerent Squad at :20", desc: "Pick a lane (Ogre, Nuhoch, Rata Novus, or SCAR) and break the Gerent's defiance bar." },
+              { title: "Loot Nuhoch Wallows & Crystallized Caches", desc: "Open the post-meta chests with Chak Acid for 250+ Ley Line Crystals." }
+            ]
+          },
+          {
+            title: "Dragon's Stand Meta & Noxious Pod Crystalline Ore Run",
+            yield: "60–110 Crystalline Ore / Meta",
+            wp: "[&BBAIAAA=]",
+            summary: "Push all 3 lanes in Dragon's Stand to defeat the Mouth of Mordremoth and open every Noxious Pod across the map.",
+            steps: [
+              { title: "Stock Machetes from HoT Vendors / Converter", desc: "Bring 35–45 Machetes before joining a fresh Dragon's Stand meta map." },
+              { title: "Sweep All 3 Lanes + Center Pods After Boss", desc: "Follow a Pod Commander post-meta to open 35+ Noxious Pods for Crystalline Ore." }
+            ],
+            mapRoute: {
+              zoneName: "Dragon's Stand Noxious Pod Sweep",
+              nodes: [
+                { id: 1, x: 0.18, y: 0.50, label: "Pact Base Camp WP", wp: "[&BBAIAAA=]", note: "Stock up on Machetes at the vendor before pushing lanes." },
+                { id: 2, x: 0.45, y: 0.22, label: "North Lane Pods", wp: "[&BBMIAAA=]", note: "12 Noxious Pods along the northern blighting tower route." },
+                { id: 3, x: 0.50, y: 0.50, label: "Middle Lane Pods", wp: "[&BBQIAAA=]", note: "12 Noxious Pods along the central canyon." },
+                { id: 4, x: 0.46, y: 0.78, label: "South Lane Pods", wp: "[&BBUIAAA=]", note: "11 Noxious Pods near southern Mordrem structures." },
+                { id: 5, x: 0.82, y: 0.50, label: "Dragon's Domain Arena", wp: "[&BBYIAAA=]", note: "Final boss islands with 6 bonus Noxious Pods." }
+              ]
+            }
+          },
+          {
+            title: "Verdant Brink Night Bosses & Airship Cargo Sweep",
+            yield: "250–350 Airship Parts / Night Cycle",
+            wp: "[&BN4HAAA=]",
+            summary: "Defend rally points at dusk and slay the 5 Canopy Night Bosses for Airship Parts and Crowbars.",
+            steps: [
+              { title: "Reach Tier 4 Night Security", desc: "Kill canopy bosses (Matriarch, Patriarch, Axemaster, Frogs, Cotoni/Huetzin) and loot Airship Cargo." }
+            ]
+          },
+          {
+            title: "Daily Ley-Energy Matter Converter Gizmo",
+            yield: "Free Machetes, Keys & Currency Bags / Day",
+            wp: "[&BN0HAAA=]",
+            summary: "Double-click your Ley-Energy Matter Converter daily to buy discounted Machetes, Exalted Keys, and currency boxes.",
+            steps: [
+              { title: "Check All 3 Tabs Daily", desc: "Prioritize Machetes (for Crystalline Ore) and HoT currency bags." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "trade-contracts",
+        name: "Trade Contracts & Elegy Mosaics",
+        category: "POF",
+        badgeText: "Path of Fire",
+        walletId: 34,
+        walletNames: ["Trade Contract", "Elegy Mosaic"],
+        itemNames: ["Funerary Incense"],
+        matId: null,
+        craftLink: "Tyria Craft Ledger → Vision & Gen 2.5 Legendaries",
+        map: "Crystal Oasis, Desert Highlands, Elon Riverlands, The Desolation, Domain of Vabbi",
+        usedFor: "Funerary Incense (Vision & Gen 2.5 Legendaries), Griffon Mount, Bounty Hunter Armor",
+        methods: [
+          {
+            title: "PoF Legendary Bounty Trains (Elegy Mosaics + Contracts)",
+            yield: "150–250 Trade Contracts + 30–60 Elegy Mosaics / Hour",
+            wp: "[&BLsKAAA=]",
+            summary: "Join a Legendary Bounty Train across Crystal Oasis, Desert Highlands, and Vabbi for Elegy Mosaics and Contracts.",
+            steps: [
+              { title: "Join a PoF Bounty Train in LFG", desc: "Grab Legendary Bounty boards in Amnoon, Highjump, and Seborhin." },
+              { title: "Trade Elegy Mosaics for Funerary Incense", desc: "Visit the Primeval Steward in Tomb of the Primeval Kings ([&BGsKAAA=]) to convert Mosaics + Contracts into Funerary Incense." }
+            ]
+          },
+          {
+            title: "Casino Blitz (Choya Pinata) & Forged with Fire Metas",
+            yield: "150+ Trade Contracts + Amalgamated Gemstone / Cycle",
+            wp: "[&BLsKAAA=]",
+            summary: "Run Casino Blitz in Crystal Oasis at :05 every 2 hours (Pinata at :20) and Forged with Fire in Vabbi.",
+            steps: [
+              { title: "Collect Casino Coins at :05", desc: "Defeat the Choya Pinata at :20 for Hero's Choice Trade Contract pouches." }
+            ]
+          },
+          {
+            title: "Desert Highlands & Oasis Trade Cache Sweep",
+            yield: "100–150 Trade Contracts / 8-Min Run",
+            wp: "[&BGsKAAA=]",
+            supportsAltPark: true,
+            summary: "Loot unlocked Trade Caches across Tomb of the Primeval Kings and Highjump Ranch—no keys needed.",
+            steps: [
+              { title: "Sweep Tomb of the Primeval Kings", desc: "Open all 6 Trade Caches inside the tomb, then ride north through Highjump Ranch." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "instanced-currencies",
+        name: "Fractal Relics, WvW Tickets, Badges of Honor & Dungeon Tales",
+        category: "INSTANCED",
+        badgeText: "Fractals / WvW / Dungeons",
+        walletId: 7,
+        walletNames: ["Fractal Relic", "Pristine Fractal Relic", "WvW Skirmish Claim Ticket", "Badge of Honor", "Tales of Dungeon Delving", "Spirit Shard"],
+        itemNames: ["Obsidian Shard"],
+        matId: 19925,
+        craftLink: "Tyria Craft Ledger → Conflux, Ad Infinitum & Gen 1–3 Gifts",
+        map: "Mistlock Observatory, World vs. World, Lion's Arch Dungeon Vendor",
+        usedFor: "Conflux (WvW Ring), Ad Infinitum (Fractal Back), Gift of Battle, Gift of Mastery, Mystic Clovers",
+        methods: [
+          {
+            title: "Daily Tier 4 Fractals + Recommendeds (Fractal Relics)",
+            yield: "250–350 Fractal Relics + 15 Pristine Relics / Day",
+            wp: "[&BCAJAAA=]",
+            summary: "Complete your 3 Daily T4 Fractals and 3 Recommendeds, converting excess Pristine Relics into 15 Fractal Relics each.",
+            steps: [
+              { title: "Clear Daily T4s & Recs in Mistlock Observatory", desc: "Equip an Infinite Mist Omnipotion or Fractal Mobility/Offensive/Defensive potions." },
+              { title: "Convert Pristine Relics (1 → 15)", desc: "Visit BUY-4373 in Mistlock Observatory to convert spare Pristine Fractal Relics into 15 standard Fractal Relics." }
+            ]
+          },
+          {
+            title: "WvW Diamond Chest Cap & Gift of Battle Track",
+            yield: "365 Skirmish Claim Tickets / Week + 1 Gift of Battle / 4–6h",
+            wp: "[&BHoDAAA=]",
+            summary: "Maintain Tier 6 WvW participation to unlock Diamond Skirmish Chests (365 Tickets/week) and complete Gift of Battle tracks.",
+            steps: [
+              { title: "Activate Gift of Battle Reward Track", desc: "Stack Celebration Booster, Guild WvW Reward Track, and Enrichment for fastest track ticks." },
+              { title: "Complete Weekly Diamond Skirmish Chests", desc: "Cap your weekly pips before Monday 07:30 UTC reset for all 365 Skirmish Claim Tickets." }
+            ]
+          },
+          {
+            title: "Fast Dungeon Paths (AC p1/p3, CoF p1, TA Up/Fwd)",
+            yield: "200–300 Tales of Dungeon Delving / Hour",
+            wp: "[&BAwEAAA=]",
+            summary: "Run quick explorable dungeon paths (100 Tales per path + 150 bonus per 8 unique paths) for Gen 1 Dungeon Gifts.",
+            steps: [
+              { title: "Run 8 Unique Fast Paths", desc: "Complete Ascalonian Catacombs (p1, p3), Citadel of Flame (p1), Twilight Arbor (Up, Fwd), and Crucible of Eternity (p1–p3)." }
+            ]
+          },
+          {
+            title: "Obsidian Shard & Spirit Shard Farming (Silverwastes / Ley-Energy)",
+            yield: "50–100 Obsidian Shards + 20+ Spirit Shards / Hour",
+            wp: "[&BH8HAAA=]",
+            summary: "Open Bandit Chests in Silverwastes RIBA trains or buy Obsidian Shards with Karma in Orr / Unbound & Volatile Magic.",
+            steps: [
+              { title: "Farm RIBA Chest Train or Temple of Balthazar", desc: "Spend Karma at Tactician Deathstrider ([&BNIEAAA=]) or open Lost Bandit Chests for Obsidian Shards & Tomes of Knowledge." }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Legendary Goal & Gap Calculator Presets (Complete Untradable Currency Breakdowns + Live Recipe API Scanner)
+    const LEGENDARY_GOALS = [
+      {
+        id: "voe-wages-of-stars",
+        name: "VoE Legendary Ring: Wages of Stars (Complete Untradable Breakdown)",
+        recipeQuery: "Wages of Stars",
+        requirements: [
+          { label: "Aether-Rich Sap (Map 1 • 2,500 Sap = 500 Chromatic Sap)", currencyId: "voe-shipwreck-strand", walletId: null, walletNames: ["Aether-Rich Sap"], itemNames: ["Chromatic Sap"], ratioToWallet: 5, matId: null, needed: 2500, dailyRate: 300, unit: "sap/day" },
+          { label: "Antiquated Ducats (Map 2 • 2,500 Ducats = 500 Raw Enchanting Stones)", currencyId: "voe-starlit-weald", walletId: null, walletNames: ["Antiquated Ducat", "Antiquated Ducats"], itemNames: ["Raw Enchanting Stone"], ratioToWallet: 5, matId: null, needed: 2500, dailyRate: 275, unit: "ducats/day" },
+          { label: "Shadowstone Research Data (Map 4 • 500 for Adv. Crystal)", currencyId: "voe-leyspring-hollows", walletId: null, walletNames: ["Shadowstone Research Data"], itemNames: ["Shadowstone Research Data"], matId: null, needed: 500, dailyRate: 40, unit: "data/day" },
+          { label: "Gift of Battle / WvW Badges of Honor (500 Badges)", currencyId: "instanced-currencies", walletId: 15, matId: null, needed: 500, dailyRate: 150, unit: "badges/day" },
+          { label: "Spirit Shards (Bloodstone Shard + Mystic Clovers)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
+          { label: "Obsidian Shards (Gift of Mastery / Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 481, dailyRate: 50, unit: "shards/day" }
+        ]
+      },
+      {
+        id: "voe-endless-summer",
+        name: "VoE Legendary Ring: Endless Summer (Complete Untradable Breakdown)",
+        recipeQuery: "Endless Summer",
+        requirements: [
+          { label: "Aether-Rich Sap (Map 1 • 2,500 Sap = 500 Chromatic Sap)", currencyId: "voe-shipwreck-strand", walletId: null, walletNames: ["Aether-Rich Sap"], itemNames: ["Chromatic Sap"], ratioToWallet: 5, matId: null, needed: 2500, dailyRate: 300, unit: "sap/day" },
+          { label: "Antiquated Ducats (Map 2 • 2,500 Ducats = 500 Raw Enchanting Stones)", currencyId: "voe-starlit-weald", walletId: null, walletNames: ["Antiquated Ducat", "Antiquated Ducats"], itemNames: ["Raw Enchanting Stone"], ratioToWallet: 5, matId: null, needed: 2500, dailyRate: 275, unit: "ducats/day" },
+          { label: "Shadowstone Fragments (Map 3 • 500 for Shadowstone Orb)", currencyId: "voe-eternitys-garden", walletId: null, walletNames: ["Shadowstone Fragment"], itemNames: ["Shadowstone Fragment"], matId: null, needed: 500, dailyRate: 45, unit: "fragments/day" },
+          { label: "Gift of Battle / WvW Badges of Honor (500 Badges)", currencyId: "instanced-currencies", walletId: 15, matId: null, needed: 500, dailyRate: 150, unit: "badges/day" },
+          { label: "Spirit Shards (Bloodstone Shard + Mystic Clovers)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
+          { label: "Obsidian Shards (Gift of Mastery / Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 481, dailyRate: 50, unit: "shards/day" }
+        ]
+      },
+      {
+        id: "voe-aetheric-anchor",
+        name: "VoE Legendary Spear/Staff: Aetheric Anchor & Stella Radians",
+        recipeQuery: "Aetheric Anchor",
+        requirements: [
+          { label: "Aether-Rich Sap (Map 1 • 2,500 Sap = 500 Chromatic Sap)", currencyId: "voe-shipwreck-strand", walletId: null, walletNames: ["Aether-Rich Sap"], itemNames: ["Chromatic Sap"], ratioToWallet: 5, matId: null, needed: 2500, dailyRate: 300, unit: "sap/day" },
+          { label: "Antiquated Ducats (Map 2 • 2,500 Ducats = 500 Raw Enchanting Stones)", currencyId: "voe-starlit-weald", walletId: null, walletNames: ["Antiquated Ducat", "Antiquated Ducats"], itemNames: ["Raw Enchanting Stone"], ratioToWallet: 5, matId: null, needed: 2500, dailyRate: 275, unit: "ducats/day" },
+          { label: "Shadowstone Fragments (Map 3 • 500 for Shadowstone Orb)", currencyId: "voe-eternitys-garden", walletId: null, walletNames: ["Shadowstone Fragment"], itemNames: ["Shadowstone Fragment"], matId: null, needed: 500, dailyRate: 45, unit: "fragments/day" },
+          { label: "Shadowstone Research Data (Map 4 • 500 for Adv. Crystal)", currencyId: "voe-leyspring-hollows", walletId: null, walletNames: ["Shadowstone Research Data"], itemNames: ["Shadowstone Research Data"], matId: null, needed: 500, dailyRate: 40, unit: "data/day" },
+          { label: "Spirit Shards (Bloodstone Shard + Mystic Clovers)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
+          { label: "Obsidian Shards (Gift of Mastery / Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 481, dailyRate: 50, unit: "shards/day" }
+        ]
+      },
+      {
+        id: "gen1-legendary",
+        name: "Gen 1 Legendary Weapon (Core Tyria • Bolt, Twilight, Bifrost, etc.)",
+        recipeQuery: "Gift of Mastery",
+        requirements: [
+          { label: "Spirit Shards (200 Bloodstone Shard + ~140 Clover/T6 Upgrades)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
+          { label: "Obsidian Shards (250 Gift of Mastery + ~231 Mystic Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 481, dailyRate: 50, unit: "shards/day" },
+          { label: "Tales of Dungeon Delving (500 for Dungeon Gift)", currencyId: "instanced-currencies", walletId: 69, matId: null, needed: 500, dailyRate: 200, unit: "tales/day" },
+          { label: "Badges of Honor (500 for Gift of Battle Vendor / WvW)", currencyId: "instanced-currencies", walletId: 15, matId: null, needed: 500, dailyRate: 150, unit: "badges/day" },
+          { label: "Karma (~1,050,000 for 250 Obsidian Shards if buying in Orr)", currencyId: "instanced-currencies", walletId: 2, matId: null, needed: 1050000, dailyRate: 75000, unit: "karma/day" }
+        ]
+      },
+      {
+        id: "gen2-hot-legendary",
+        name: "Gen 2 HoT Legendary (Astralaria, HOPE, Nevermore, Chuka & Champawat)",
+        recipeQuery: "Gift of Maguuma Mastery",
+        requirements: [
+          { label: "Airship Parts (Verdant Brink • 500 for Gift of the Itzel/Jungle)", currencyId: "hot-currencies", walletId: 19, matId: null, needed: 500, dailyRate: 250, unit: "parts/day" },
+          { label: "Lumps of Aurillium (Auric Basin • 500 for Gift of the Exalted)", currencyId: "hot-currencies", walletId: 22, matId: null, needed: 500, dailyRate: 350, unit: "aurillium/day" },
+          { label: "Ley Line Crystals (Tangled Depths • 500 for Gift of the Nuhoch)", currencyId: "hot-currencies", walletId: 20, matId: null, needed: 500, dailyRate: 300, unit: "crystals/day" },
+          { label: "Crystalline Ore (Dragon's Stand • 250 for Crystalline Ingots)", currencyId: "hot-currencies", walletId: null, matId: 46682, needed: 250, dailyRate: 120, unit: "ore/day" },
+          { label: "Spirit Shards (Bloodstone Shard + Mystic Clovers)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
+          { label: "Obsidian Shards (~231 Mystic Clovers + 250 Gift of Maguuma)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 481, dailyRate: 50, unit: "shards/day" },
+          { label: "Badges of Honor (500 for Gift of Battle / WvW)", currencyId: "instanced-currencies", walletId: 15, matId: null, needed: 500, dailyRate: 150, unit: "badges/day" }
+        ]
+      },
+      {
+        id: "gen2-5-legendary",
+        name: "Gen 2.5 Legendary Weapon (Sharur, Xiuquatl, Pharus, Exordium, etc.)",
+        recipeQuery: "Gift of Desert Mastery",
+        requirements: [
+          { label: "Crystalline Ore (Dragon's Stand • 250 for Crystalline Ingots)", currencyId: "hot-currencies", walletId: null, matId: 46682, needed: 250, dailyRate: 120, unit: "ore/day" },
+          { label: "Trade Contracts (PoF Path • 1,000+ for Funerary Incense / Desert Gift)", currencyId: "trade-contracts", walletId: 34, matId: null, needed: 1000, dailyRate: 200, unit: "contracts/day" },
+          { label: "Elegy Mosaics (PoF Path • 100–250 for Funerary Incense)", currencyId: "trade-contracts", walletId: null, walletNames: ["Elegy Mosaic"], matId: null, needed: 150, dailyRate: 30, unit: "mosaics/day" },
+          { label: "Airship Parts / Aurillium / Ley Line Crystals (HoT Path Option)", currencyId: "hot-currencies", walletId: 22, matId: null, needed: 500, dailyRate: 350, unit: "currency/day" },
+          { label: "Spirit Shards (Bloodstone Shard + Mystic Clovers)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
+          { label: "Obsidian Shards (~231 Mystic Clovers + 250 Mastery Gift)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 481, dailyRate: 50, unit: "shards/day" }
+        ]
+      },
+      {
+        id: "gen3-aurene",
+        name: "Gen 3 Aurene Legendary Weapon (Complete Untradable Breakdown)",
+        recipeQuery: "Aurene's",
+        requirements: [
+          { label: "Imperial Favor (2,500 Total: 1,500 Gift of Aurene + 1,000 Sub-Gifts)", currencyId: "imperial-favor", walletId: 68, matId: null, needed: 2500, dailyRate: 250, unit: "favor/day" },
+          { label: "Spirit Shards (200 Bloodstone Shard + ~140 Clovers/T6)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
+          { label: "Obsidian Shards (250 Gift of Jade Mastery + ~115 Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 365, dailyRate: 50, unit: "shards/day" },
+          { label: "Badges of Honor (500 for Gift of Battle / WvW)", currencyId: "instanced-currencies", walletId: 15, matId: null, needed: 500, dailyRate: 150, unit: "badges/day" },
+          { label: "Karma (~525,000 for Jade Runestones / Vendors)", currencyId: "instanced-currencies", walletId: 2, matId: null, needed: 525000, dailyRate: 75000, unit: "karma/day" }
+        ]
+      },
+      {
+        id: "obsidian-armor",
+        name: "Obsidian Legendary Armor (Full 6-Piece Set • Complete Untradable)",
+        recipeQuery: "Obsidian",
+        requirements: [
+          { label: "Provisioner Tokens (300 Total: 50 per Armor Piece)", currencyId: "provisioner-tokens", walletId: 29, matId: null, needed: 300, dailyRate: 8, unit: "tokens/day" },
+          { label: "Fine Kryptis Rift Essences (3,000 for 12 Amalgamated Essences)", currencyId: "rift-essences", walletId: null, itemNames: ["Fine Rift Essence"], matId: 100078, needed: 3000, dailyRate: 400, unit: "fine/day" },
+          { label: "Masterwork Kryptis Rift Essences (1,200 for 12 Amalgamated Essences)", currencyId: "rift-essences", walletId: null, itemNames: ["Masterwork Rift Essence"], matId: 100055, needed: 1200, dailyRate: 150, unit: "masterwork/day" },
+          { label: "Rare Kryptis Rift Essences (600 for 12 Amalgamated Essences)", currencyId: "rift-essences", walletId: null, itemNames: ["Rare Rift Essence"], matId: 100414, needed: 600, dailyRate: 75, unit: "rare/day" },
+          { label: "Unusual Coins (1,500 Total: 250 per Piece)", currencyId: "unusual-coins", walletId: 62, matId: null, needed: 1500, dailyRate: 60, unit: "coins/day" },
+          { label: "Static Charges / Pinches of Stardust / Calcified Gasps (1,500 Map Currency)", currencyId: "rift-essences", walletId: null, walletNames: ["Static Charge", "Pinch of Stardust", "Calcified Gasp"], needed: 1500, dailyRate: 120, unit: "map currency/day" },
+          { label: "Spirit Shards (~360 for Clovers & Lesser Vision Crystals)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 360, dailyRate: 25, unit: "shards/day" }
+        ]
+      },
+      {
+        id: "klobjarne",
+        name: "Klobjarne Geirr (Janthir Wilds Legendary Spear • Complete Untradable)",
+        recipeQuery: "Klobjarne Geirr",
+        requirements: [
+          { label: "Unusual Coins (1,000 for Janthir Gifts)", currencyId: "unusual-coins", walletId: 62, matId: null, needed: 1000, dailyRate: 60, unit: "coins/day" },
+          { label: "Ancient Coins (500 for Janthir Syntri Gifts)", currencyId: "unusual-coins", walletId: null, walletNames: ["Ancient Coin"], matId: null, needed: 500, dailyRate: 40, unit: "ancient/day" },
+          { label: "Provisioner Tokens (100 Tokens)", currencyId: "provisioner-tokens", walletId: 29, matId: null, needed: 100, dailyRate: 8, unit: "tokens/day" },
+          { label: "Fine / Masterwork / Rare Rift Essences (1,500 Fine Equiv.)", currencyId: "rift-essences", walletId: null, itemNames: ["Fine Rift Essence"], matId: 100078, needed: 1500, dailyRate: 300, unit: "essences/day" },
+          { label: "Spirit Shards (340 for Bloodstone Shard & Clovers)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" }
+        ]
+      },
+      {
+        id: "vision",
+        name: "Vision (LWS4 Legendary Accessory • Complete Untradable)",
+        recipeQuery: "Vision",
+        requirements: [
+          { label: "Volatile Magic (10,000+ for Gift of Dragon Magic & Shipments)", currencyId: "volatile-magic", walletId: 45, matId: null, needed: 10000, dailyRate: 1500, unit: "VM/day" },
+          { label: "Eternal Ice Shards (3,750 Ice → 250 of all 6 LWS4 Map Currencies)", currencyId: "volatile-magic", walletId: null, matId: 92272, needed: 3750, dailyRate: 350, unit: "ice/day" },
+          { label: "Trade Contracts (1,000 for Funerary Incense / Desert Gift)", currencyId: "trade-contracts", walletId: 34, matId: null, needed: 1000, dailyRate: 200, unit: "contracts/day" },
+          { label: "Spirit Shards (340 for Bloodstone Shard & Clovers)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
+          { label: "Obsidian Shards (~231 Mystic Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 231, dailyRate: 50, unit: "shards/day" }
+        ]
+      },
+      {
+        id: "aurora",
+        name: "Aurora (LWS3 Legendary Accessory • Complete Untradable)",
+        recipeQuery: "Aurora",
+        requirements: [
+          { label: "Unbound Magic (10,000+ for Gift of Valor & LWS3 Bundles)", currencyId: "lws3-currencies", walletId: 32, matId: null, needed: 10000, dailyRate: 1200, unit: "UM/day" },
+          { label: "Fresh Winterberries (250 for Bitterfrost Gift)", currencyId: "lws3-currencies", walletId: null, matId: 79899, needed: 250, dailyRate: 55, unit: "berries/day" },
+          { label: "Blood Rubies / Petrified Wood / Jade Shards / Fire Orchids / Orrian Pearls (250 Each)", currencyId: "lws3-currencies", walletId: null, itemNames: ["Blood Ruby", "Petrified Wood", "Jade Shard", "Fire Orchid Blossom", "Orrian Pearl"], matId: null, needed: 1250, dailyRate: 100, unit: "LWS3 mats/day" },
+          { label: "Spirit Shards (340 for Bloodstone Shard & Clovers)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" },
+          { label: "Obsidian Shards (~231 Mystic Clovers)", currencyId: "instanced-currencies", walletId: null, matId: 19925, needed: 231, dailyRate: 50, unit: "shards/day" }
+        ]
+      },
+      {
+        id: "conflux-adinf",
+        name: "Conflux (WvW Ring) & Ad Infinitum (Fractal Back • Complete Untradable)",
+        recipeQuery: "Conflux",
+        requirements: [
+          { label: "WvW Skirmish Claim Tickets (1,850 for Conflux)", currencyId: "instanced-currencies", walletId: 26, matId: null, needed: 1850, dailyRate: 52, unit: "tickets/day (365/wk)" },
+          { label: "Badges of Honor (1,000+ for Conflux Gifts)", currencyId: "instanced-currencies", walletId: 15, matId: null, needed: 1000, dailyRate: 150, unit: "badges/day" },
+          { label: "Fractal Relics (4,000+ for Ad Infinitum Gifts)", currencyId: "instanced-currencies", walletId: 7, matId: null, needed: 4000, dailyRate: 300, unit: "relics/day" },
+          { label: "Pristine Fractal Relics (100+ for Ad Infinitum)", currencyId: "instanced-currencies", walletId: null, walletNames: ["Pristine Fractal Relic"], matId: null, needed: 100, dailyRate: 15, unit: "pristine/day" },
+          { label: "Spirit Shards (~340 for Clovers & Vision Crystals)", currencyId: "instanced-currencies", walletId: 23, matId: null, needed: 340, dailyRate: 25, unit: "shards/day" }
+        ]
+      }
+    ];
+
+    // Express Daily Routine Items Across ALL Untradable Map Currencies (Reset daily at 00:00 UTC)
+    const EXPRESS_TASKS = [
+      {
+        id: "exp-prov",
+        category: "HOT",
+        badge: "HoT / Legendary",
+        currencyId: "provisioner-tokens",
+        runIdx: 0,
+        title: "3-Min Instant Provisioner Token Circuit",
+        time: "~3 mins",
+        reward: "6–9 Provisioner Tokens",
+        wp: "[&BKgDAAA=]",
+        desc: "Swap 1 Obsidian Shard (Black Citadel), 1 Mystic Forge Stone (Lion's Arch), 1 Reclaimed Plate (VB), 1 Auric Ingot (AB), and Essences (Wizard's Tower)."
+      },
+      {
+        id: "exp-voe-m1",
+        category: "VOE",
+        badge: "VoE • Map 1",
+        currencyId: "voe-shipwreck-strand",
+        runIdx: 0,
+        title: "Shipwreck Strand Mirror & Chromatic Sap Loop",
+        time: "~10 mins",
+        reward: "45–65 Chromatic Sap (225–325 Aether-Rich Sap)",
+        wp: "[&BHUPAAA=]",
+        desc: "Sweep Enchanted Mirrors & sap roots across Shipwreck Strand, then convert 5 Aether-Rich Sap → 1 Chromatic Sap at Heart Vendors."
+      },
+      {
+        id: "exp-voe-m2",
+        category: "VOE",
+        badge: "VoE • Map 2",
+        currencyId: "voe-starlit-weald",
+        runIdx: 0,
+        title: "Starlit Weald Mirror & Raw Enchanting Stone Route",
+        time: "~10 mins",
+        reward: "45–60 Raw Enchanting Stones (225–300 Ducats)",
+        wp: "[&BJ4PAAA=]",
+        desc: "Clear canopy Enchanted Mirrors & crystal outcrops in Starlit Weald and swap 5 Antiquated Ducats → 1 Raw Enchanting Stone."
+      },
+      {
+        id: "exp-voe-m3",
+        category: "VOE",
+        badge: "VoE • Map 3",
+        currencyId: "voe-eternitys-garden",
+        runIdx: 2,
+        title: "Eternity's Garden Terrace Nodes & 10:1 Sap Swap",
+        time: "~6 mins",
+        reward: "25–40 Shadowstone Fragments",
+        wp: "[&BPwPAAA=]",
+        desc: "Harvest terraced Shadowstone Fragment nodes, turn in Renown Tokens, and convert excess Chromatic Sap (10:1) at Historian Meliza."
+      },
+      {
+        id: "exp-voe-m4",
+        category: "VOE",
+        badge: "VoE • Map 4",
+        currencyId: "voe-leyspring-hollows",
+        runIdx: 2,
+        title: "Leyspring Hollows Cavern Nodes & 20:1 Stone Swap",
+        time: "~6 mins",
+        reward: "25–40 Shadowstone Research Data",
+        wp: "[&BDYQAAA=]",
+        desc: "Gather subterranean Research Data outcrops, complete Aetherlocation Detective adventure, and convert excess Stones (20:1) at Dexx."
+      },
+      {
+        id: "exp-janthir",
+        category: "JW",
+        badge: "Janthir Wilds",
+        currencyId: "unusual-coins",
+        runIdx: 0,
+        title: "Janthir Warclaw Sniff & Daily Vendor Coin Bundles",
+        time: "~8 mins",
+        reward: "45–75 Unusual & Ancient Coins",
+        wp: "[&BCoPAAA=]",
+        desc: "Trigger Warclaw Sniff along Lowland Shore riverbanks & Mursaat ruins, plus grab discounted daily coin pouches from heart vendors."
+      },
+      {
+        id: "exp-soto",
+        category: "SOTO",
+        badge: "Secrets of the Obscure",
+        currencyId: "rift-essences",
+        runIdx: 0,
+        title: "SotO Convergence / Weekly Rift Hunting Check-In",
+        time: "~15 mins",
+        reward: "400+ Fine, 150+ Masterwork, 75+ Rare Essences",
+        wp: "[&BB8OAAA=]",
+        desc: "Jump into a public Wizard's Tower Convergence (:00/:30) or close rifts in weekly featured maps for massive Essence coffers."
+      },
+      {
+        id: "exp-eod",
+        category: "EOD",
+        badge: "End of Dragons",
+        currencyId: "imperial-favor",
+        runIdx: 2,
+        title: "Cantha Daily Strikes & Writ Consumption",
+        time: "~15 mins",
+        reward: "60–100 Imperial Favor",
+        wp: "[&BHoNAAA=]",
+        desc: "Run fast daily EoD Strike Missions from Arborstone and consume all Map Writs (+5 Imperial Favor each)."
+      },
+      {
+        id: "exp-bjora",
+        category: "LWS",
+        badge: "LWS4 / IBS",
+        currencyId: "volatile-magic",
+        runIdx: 0,
+        title: "Bjora Marches Alt-Park Essence Chests (→ LWS4)",
+        time: "~2 mins",
+        reward: "150+ Eternal Ice Shards (→ 250+ LWS4 Currency)",
+        wp: "[&BCcMAAA=]",
+        desc: "Log parked alts at the large Asuran/Aberrant chests in Bjora Marches, then convert Eternal Ice Shards into any LWS4 currency at Jora's Keep."
+      },
+      {
+        id: "exp-berries",
+        category: "LWS",
+        badge: "Living World S3",
+        currencyId: "lws3-currencies",
+        runIdx: 0,
+        title: "Bitterfrost Frontier 4-Min Winterberry Loop",
+        time: "~4 mins",
+        reward: "45–60 Fresh Winterberries / Character",
+        wp: "[&BH0JAAA=]",
+        desc: "Sweep the forest and frozen lake edge on your parked berry farmer(s) for Unbound Magic & Ascended/Aurora progress."
+      },
+      {
+        id: "exp-hot",
+        category: "HOT",
+        badge: "Heart of Thorns",
+        currencyId: "hot-currencies",
+        runIdx: 4,
+        title: "Ley-Energy Matter Converter & Octovine Chests",
+        time: "~2–12 mins",
+        reward: "300–500 Aurillium + Free Machetes/Keys",
+        wp: "[&BN0HAAA=]",
+        desc: "Use your Ley-Energy Matter Converter gizmo daily for free keys/bags and drop into Tarir at :00 even UTC hours for 27 chests."
+      },
+      {
+        id: "exp-pof",
+        category: "POF",
+        badge: "Path of Fire",
+        currencyId: "trade-contracts",
+        runIdx: 2,
+        title: "Desert Highlands & Oasis Trade Cache Sweep",
+        time: "~8 mins",
+        reward: "100–150 Trade Contracts + Casino Pinata",
+        wp: "[&BGsKAAA=]",
+        desc: "Loot unlocked Trade Caches across Highjump Ranch & Tombs (no keys required) or catch the Amnoon Choya Pinata at :20."
+      },
+      {
+        id: "exp-instanced",
+        category: "INSTANCED",
+        badge: "Fractals / WvW",
+        currencyId: "instanced-currencies",
+        runIdx: 0,
+        title: "Daily Fractals / WvW Tier 6 Pip Maintenance",
+        time: "~15 mins",
+        reward: "250+ Fractal Relics / WvW Skirmish Pips",
+        wp: "[&BCAJAAA=]",
+        desc: "Clear Recommended/T4 Fractals (converting Pristine Relics 1:15) or flip a WvW camp/tower to keep Tier 6 participation ticking."
+      }
+    ];
+
+    // UTC Meta Schedule (Includes all 4 VoE Maps + HoT/EoD/LWS4/JW)
+    const META_SCHEDULE = [
+      { name: "Hammerhart Rumble! (VoE Map 1)", parity: "even", minute: 0, wp: "[&BHUPAAA=]" },
+      { name: "Auric Basin Octovine", parity: "even", minute: 0, wp: "[&BN0HAAA=]" },
+      { name: "Palawadan (Domain of Istan)", parity: "even", minute: 0, wp: "[&BAkLAAA=]" },
+      { name: "Shackles of the Ancients (VoE Map 3)", parity: "even", minute: 30, wp: "[&BPwPAAA=]" },
+      { name: "Chak Gerent (Tangled Depths)", parity: "even", minute: 30, wp: "[&BPUHAAA=]" },
+      { name: "Secrets of the Weald (VoE Map 2)", parity: "odd", minute: 0, wp: "[&BJ4PAAA=]" },
+      { name: "Of Mists and Monsters (JW)", parity: "odd", minute: 0, wp: "[&BCwPAAA=]" },
+      { name: "Dragon's End (Jade Sea)", parity: "odd", minute: 0, wp: "[&BKIMAAA=]" },
+      { name: "Depths of Cruelty (VoE Map 4)", parity: "odd", minute: 30, wp: "[&BDYQAAA=]" }
+    ];
+
+    // State & Reset Key Management
+    let currentView = "explorer";
+    let selectedId = CURRENCIES[0].id;
+    let activeRunIdx = 0;
+    let selectedMapNodeIdx = 0;
+    let selectedGoalId = LEGENDARY_GOALS[0].id;
+    let expressCategoryFilter = "ALL";
+
+    let popupCurrencyId = null;
+    let popupRunIdx = 0;
+    let popupNodeIdx = 0;
+
+    let walletData = {};
+    let walletNameMap = {};
+    let materialData = {};
+    let itemNameMap = {};
+    let apiSyncedOnce = false;
+    let apiInFlight = false;
+    let lastApiSyncTime = 0;
+    let hourlySyncIntervalId = null;
+    let nextAutoSyncTimestamp = 0;
+
+    let scannedRecipeResults = null;
+    let recipeScanLoading = false;
+
+    let characterRoster = [];
+    try {
+      const parsedAlts = JSON.parse(safeGetStorage("gw2_custom_alts") || "null");
+      if (Array.isArray(parsedAlts) && parsedAlts.length > 0) {
+        characterRoster = parsedAlts.map(n => String(n).slice(0, 40));
+      } else {
+        characterRoster = ["Scrapper Main", "Winterberry Alt 1", "Bjora Chest Alt 2"];
+      }
+    } catch {
+      characterRoster = ["Scrapper Main", "Winterberry Alt 1", "Bjora Chest Alt 2"];
+    }
+
+    const listEl = document.getElementById("currencyList");
+    const detailEl = document.getElementById("detailPane");
+    const appContainer = document.getElementById("appContainer");
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const sessionOnlyChk = document.getElementById("sessionOnlyChk");
+
+    function getUtcDailyKey() {
+      const now = new Date();
+      return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-${String(now.getUTCDate()).padStart(2, "0")}`;
+    }
+
+    function getUtcWeeklyKey() {
+      const now = new Date();
+      const shifted = new Date(now.getTime() - (7 * 60 + 30) * 60000);
+      const day = shifted.getUTCDay();
+      const diffToMon = (day === 0 ? -6 : 1 - day);
+      shifted.setUTCDate(shifted.getUTCDate() + diffToMon);
+      return `W-${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, "0")}-${String(shifted.getUTCDate()).padStart(2, "0")}`;
+    }
+
+    function loadScopedStorage(storageKey, currentCycleKey) {
+      try {
+        const raw = JSON.parse(safeGetStorage(storageKey) || "{}");
+        if (raw.cycle !== currentCycleKey || typeof raw.items !== "object" || raw.items === null) {
+          return { cycle: currentCycleKey, items: {} };
+        }
+        return raw;
+      } catch {
+        return { cycle: currentCycleKey, items: {} };
+      }
+    }
+
+    let dailyState = loadScopedStorage("gw2_daily_progress_v3", getUtcDailyKey());
+    let weeklyState = loadScopedStorage("gw2_weekly_progress_v3", getUtcWeeklyKey());
+    let altParkState = loadScopedStorage("gw2_altpark_progress_v3", getUtcDailyKey());
+
+    function saveAllProgress() {
+      safeSetStorage("gw2_daily_progress_v3", JSON.stringify(dailyState));
+      safeSetStorage("gw2_weekly_progress_v3", JSON.stringify(weeklyState));
+      safeSetStorage("gw2_altpark_progress_v3", JSON.stringify(altParkState));
+    }
+
+    function isMethodWeekly(title) {
+      return /weekly|3x|raid|skirmish|nexus/i.test(title);
+    }
+
+    function isMethodDone(currId, idx, title) {
+      const key = `${currId}_${idx}`;
+      return isMethodWeekly(title) ? !!weeklyState.items[key] : !!dailyState.items[key];
+    }
+
+    // Load saved API key if present and valid
+    const savedApiKey = safeGetStorage("tylex_gw2_api_key") || safeGetStorage("gw2_api_key") || "";
+    if (savedApiKey && isValidGw2ApiKey(savedApiKey)) {
+      apiKeyInput.value = savedApiKey;
+    }
+
+    function toggleApiDrawer() {
+      const drawer = document.getElementById("apiDrawer");
+      if (drawer) {
+        drawer.classList.toggle("open");
+      }
+    }
+
+    function scheduleHourlyAutoSync() {
+      if (hourlySyncIntervalId) {
+        clearInterval(hourlySyncIntervalId);
+      }
+      const ONE_HOUR_MS = 60 * 60 * 1000;
+      nextAutoSyncTimestamp = Date.now() + ONE_HOUR_MS;
+      hourlySyncIntervalId = setInterval(() => {
+        if (document.hidden) return;
+        const currentKey = apiKeyInput.value.trim();
+        if (currentKey && isValidGw2ApiKey(currentKey)) {
+          nextAutoSyncTimestamp = Date.now() + ONE_HOUR_MS;
+          syncGw2Api(true);
+        }
+      }, ONE_HOUR_MS);
+    }
+
+    async function syncGw2Api(isAuto = false) {
+      const key = apiKeyInput.value.trim();
+      const statusEl = document.getElementById("apiStatus");
+      const syncBtn = document.getElementById("syncApiBtn");
+
+      if (!key) {
+        statusEl.textContent = "Status: Please enter a GW2 API key.";
+        return;
+      }
+
+      if (!isValidGw2ApiKey(key)) {
+        statusEl.textContent = "Status: Invalid API key format. Expected a 72-character key from account.arena.net.";
+        return;
+      }
+
+      if (apiInFlight) return;
+      const nowMs = Date.now();
+      if (!isAuto && nowMs - lastApiSyncTime < 4000) {
+        statusEl.textContent = "Status: Please wait a few seconds before syncing again.";
+        return;
+      }
+
+      if (sessionOnlyChk.checked) {
+        safeRemoveStorage("gw2_api_key");
+        safeRemoveStorage("tylex_gw2_api_key");
+      } else {
+        safeSetStorage("gw2_api_key", key);
+        safeSetStorage("tylex_gw2_api_key", key);
+      }
+
+      apiInFlight = true;
+      lastApiSyncTime = nowMs;
+      syncBtn.disabled = true;
+      statusEl.textContent = isAuto
+        ? "Status: Auto-refreshing Wallet, Storage, Bank & Character Bags..."
+        : "Status: Syncing Wallet, Storage, Bank & Character Bags...";
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+      try {
+        const encodedToken = encodeURIComponent(key);
+        const fetchOpts = {
+          method: "GET",
+          signal: controller.signal,
+          cache: "no-store",
+          referrerPolicy: "no-referrer"
+        };
+
+        const [tokenInfoRes, walletRes, matRes, charRes, bankRes, sharedInvRes, currMetaRes] = await Promise.all([
+          fetch(`https://api.guildwars2.com/v2/tokeninfo?access_token=${encodedToken}`, fetchOpts),
+          fetch(`https://api.guildwars2.com/v2/account/wallet?v=latest&access_token=${encodedToken}`, fetchOpts),
+          fetch(`https://api.guildwars2.com/v2/account/materials?v=latest&access_token=${encodedToken}`, fetchOpts),
+          fetch(`https://api.guildwars2.com/v2/characters?v=latest&ids=all&access_token=${encodedToken}`, fetchOpts),
+          fetch(`https://api.guildwars2.com/v2/account/bank?v=latest&access_token=${encodedToken}`, fetchOpts),
+          fetch(`https://api.guildwars2.com/v2/account/inventory?v=latest&access_token=${encodedToken}`, fetchOpts),
+          fetch(`https://api.guildwars2.com/v2/currencies?v=latest&ids=all`, fetchOpts)
+        ]);
+
+        if (walletRes.status === 429 || matRes.status === 429 || charRes.status === 429) {
+          throw new Error("GW2 API rate limit reached (429). Will retry automatically on next cycle.");
+        }
+
+        if (!walletRes.ok) {
+          throw new Error("Invalid API key or missing 'wallet' permission.");
+        }
+
+        let scopeWarning = "";
+        if (tokenInfoRes.ok) {
+          const tInfo = await tokenInfoRes.json();
+          if (tInfo && Array.isArray(tInfo.permissions)) {
+            const extraScopes = tInfo.permissions.filter(p => ["tradingpost", "guilds", "pvp"].includes(p));
+            if (extraScopes.length > 0) {
+              scopeWarning = ` • Note: Key also has [${extraScopes.join(", ")}] enabled`;
+            }
+          }
+        }
+
+        if (currMetaRes.ok) {
+          const cMeta = await currMetaRes.json();
+          walletNameMap = {};
+          if (Array.isArray(cMeta)) {
+            cMeta.forEach(c => {
+              if (c && typeof c.id === "number" && typeof c.name === "string") {
+                walletNameMap[c.name.toLowerCase().trim()] = c.id;
+              }
+            });
+          }
+        }
+
+        const wData = await walletRes.json();
+        walletData = {};
+        if (Array.isArray(wData)) {
+          wData.forEach(item => {
+            if (typeof item.id === "number" && typeof item.value === "number") {
+              walletData[item.id] = item.value;
+            }
+          });
+        }
+
+        materialData = {};
+        const addItemCount = (id, count) => {
+          if (typeof id === "number" && typeof count === "number") {
+            materialData[id] = (materialData[id] || 0) + count;
+          }
+        };
+
+        if (matRes.ok) {
+          const mData = await matRes.json();
+          if (Array.isArray(mData)) {
+            mData.forEach(item => addItemCount(item.id, item.count));
+          }
+        }
+
+        if (bankRes.ok) {
+          const bData = await bankRes.json();
+          if (Array.isArray(bData)) {
+            bData.forEach(slot => {
+              if (slot) addItemCount(slot.id, slot.count);
+            });
+          }
+        }
+
+        if (sharedInvRes.ok) {
+          const sData = await sharedInvRes.json();
+          if (Array.isArray(sData)) {
+            sData.forEach(slot => {
+              if (slot) addItemCount(slot.id, slot.count);
+            });
+          }
+        }
+
+        if (charRes.ok) {
+          const cData = await charRes.json();
+          if (Array.isArray(cData) && cData.length > 0) {
+            if (typeof cData[0] === "string") {
+              characterRoster = cData.map(name => String(name).slice(0, 40));
+            } else {
+              characterRoster = cData.map(ch => String(ch.name || "").slice(0, 40)).filter(Boolean);
+              cData.forEach(ch => {
+                if (Array.isArray(ch.bags)) {
+                  ch.bags.forEach(bag => {
+                    if (bag && Array.isArray(bag.inventory)) {
+                      bag.inventory.forEach(slot => {
+                        if (slot) addItemCount(slot.id, slot.count);
+                      });
+                    }
+                  });
+                }
+              });
+            }
+            safeSetStorage("gw2_custom_alts", JSON.stringify(characterRoster));
+          }
+        }
+
+        const ownedItemIds = Object.keys(materialData).map(Number).filter(id => materialData[id] > 0);
+        if (ownedItemIds.length > 0) {
+          const chunks = [];
+          for (let i = 0; i < ownedItemIds.length; i += 200) {
+            chunks.push(ownedItemIds.slice(i, i + 200));
+          }
+          const itemResponses = await Promise.all(
+            chunks.map(chunk =>
+              fetch(`https://api.guildwars2.com/v2/items?v=latest&ids=${chunk.join(",")}`, fetchOpts)
+            )
+          );
+          itemNameMap = {};
+          for (const r of itemResponses) {
+            if (r.ok) {
+              const items = await r.json();
+              if (Array.isArray(items)) {
+                items.forEach(it => {
+                  if (it && typeof it.id === "number" && typeof it.name === "string") {
+                    itemNameMap[it.name.toLowerCase().trim()] = it.id;
+                  }
+                });
+              }
+            }
+          }
+        }
+
+        apiSyncedOnce = true;
+        scheduleHourlyAutoSync();
+
+        const syncedTime = new Date().toLocaleTimeString("en-AU", {
+          timeZone: "Australia/Adelaide",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true
+        });
+        const modeLabel = sessionOnlyChk.checked ? "Session-Only" : "Saved";
+        statusEl.textContent = `Status: Synced ${Object.keys(walletData).length} wallet currencies, ${ownedItemIds.length} unique items & ${characterRoster.length} alts at ${syncedTime} [${modeLabel} • Next auto-sync in 60m${scopeWarning}]`;
+        renderAll();
+        if (popupCurrencyId) {
+          renderFarmPopupModal();
+        }
+        if (!isAuto) {
+          showToast("GW2 Account Synced & Hourly Auto-Refresh Active!");
+        }
+      } catch (err) {
+        if (err.name === "AbortError") {
+          statusEl.textContent = "Status: GW2 API request timed out. Please try again.";
+        } else {
+          statusEl.textContent = `Status: Error — ${err.message}`;
+        }
+      } finally {
+        clearTimeout(timeoutId);
+        apiInFlight = false;
+        syncBtn.disabled = false;
+      }
+    }
+
+    function clearApiKey() {
+      safeRemoveStorage("gw2_api_key");
+      safeRemoveStorage("tylex_gw2_api_key");
+      apiKeyInput.value = "";
+      walletData = {};
+      walletNameMap = {};
+      materialData = {};
+      itemNameMap = {};
+      apiSyncedOnce = false;
+      nextAutoSyncTimestamp = 0;
+      if (hourlySyncIntervalId) {
+        clearInterval(hourlySyncIntervalId);
+        hourlySyncIntervalId = null;
+      }
+      document.getElementById("autoSyncBadge").textContent = "Auto-Sync: Idle";
+      document.getElementById("apiStatus").textContent = "Status: API key cleared from browser.";
+      renderAll();
+      if (popupCurrencyId) {
+        renderFarmPopupModal();
+      }
+    }
+
+    // Live Clock, Reset Timers & Meta Countdown Ticker
+    function updateClocksAndMetas() {
+      const now = new Date();
+
+      try {
+        const adelaideStr = now.toLocaleTimeString("en-AU", {
+          timeZone: "Australia/Adelaide",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true
+        });
+        document.getElementById("localClockDisplay").textContent = `Adelaide Time: ${adelaideStr}`;
+      } catch {
+        document.getElementById("localClockDisplay").textContent = `UTC: ${now.toUTCString().slice(17, 25)}`;
+      }
+
+      const autoBadge = document.getElementById("autoSyncBadge");
+      if (autoBadge) {
+        if (nextAutoSyncTimestamp > Date.now()) {
+          const minsLeft = Math.max(1, Math.ceil((nextAutoSyncTimestamp - Date.now()) / 60000));
+          autoBadge.textContent = `Auto-Sync: Active (${minsLeft}m)`;
+        } else if (apiSyncedOnce) {
+          autoBadge.textContent = "Auto-Sync: Active";
+        } else {
+          autoBadge.textContent = "Auto-Sync: Idle";
+        }
+      }
+
+      const nextDaily = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0));
+      const dDiff = Math.max(0, nextDaily - now);
+      const dH = String(Math.floor(dDiff / 3600000)).padStart(2, "0");
+      const dM = String(Math.floor((dDiff % 3600000) / 60000)).padStart(2, "0");
+      const dS = String(Math.floor((dDiff % 60000) / 1000)).padStart(2, "0");
+      document.getElementById("dailyResetTimer").textContent = `${dH}:${dM}:${dS}`;
+
+      const nextWeekly = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 7, 30, 0));
+      const day = now.getUTCDay();
+      let daysUntilMon = (1 - day + 7) % 7;
+      if (daysUntilMon === 0 && now >= nextWeekly) daysUntilMon = 7;
+      nextWeekly.setUTCDate(nextWeekly.getUTCDate() + daysUntilMon);
+      const wDiff = Math.max(0, nextWeekly - now);
+      const wDays = Math.floor(wDiff / 86400000);
+      const wHours = Math.floor((wDiff % 86400000) / 3600000);
+      document.getElementById("weeklyResetTimer").textContent = `${wDays}d ${wHours}h`;
+
+      if (dailyState.cycle !== getUtcDailyKey()) {
+        dailyState = { cycle: getUtcDailyKey(), items: {} };
+        altParkState = { cycle: getUtcDailyKey(), items: {} };
+        saveAllProgress();
+        renderAll();
+      }
+
+      const tickerEl = document.getElementById("metaTicker");
+      const upcoming = META_SCHEDULE.map(m => {
+        let candidate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours(), m.minute, 0));
+        for (let i = 0; i < 4; i++) {
+          const isEven = candidate.getUTCHours() % 2 === 0;
+          const matchesParity = (m.parity === "even" && isEven) || (m.parity === "odd" && !isEven);
+          if (matchesParity && candidate > now) break;
+          candidate = new Date(candidate.getTime() + 3600000);
+        }
+        const minsLeft = Math.round((candidate - now) / 60000);
+        let adelaideTime = "";
+        try {
+          adelaideTime = candidate.toLocaleTimeString("en-AU", {
+            timeZone: "Australia/Adelaide",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true
+          });
+        } catch {
+          adelaideTime = `${String(candidate.getUTCHours()).padStart(2, "0")}:${String(candidate.getUTCMinutes()).padStart(2, "0")} UTC`;
+        }
+        return { ...m, minsLeft, adelaideTime };
+      }).sort((a, b) => a.minsLeft - b.minsLeft);
+
+      tickerEl.innerHTML = `<span class="ticker-label">⏱️ Live Metas (Adelaide):</span>` + upcoming.map(u => `
+        <div class="meta-chip ${u.minsLeft <= 15 ? "imminent" : ""}" data-copy="${escapeHtml(u.wp)}" title="Click to copy Waypoint ${escapeHtml(u.wp)}">
+          <span>${escapeHtml(u.name)}</span>
+          <span class="meta-time">in ${u.minsLeft}m (${escapeHtml(u.adelaideTime)})</span>
+        </div>
+      `).join("");
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll(".mode-tab").forEach(t => t.classList.remove("active"));
+      const activeTab = document.getElementById(`tab-${view}`);
+      if (activeTab) activeTab.classList.add("active");
+
+      if (view === "explorer") {
+        listEl.style.display = "block";
+        appContainer.classList.remove("single-col");
+      } else {
+        listEl.style.display = "none";
+        appContainer.classList.add("single-col");
+      }
+      renderAll();
+    }
+
+    function getBadgeClass(cat) {
+      const map = {
+        VOE: "badge-voe",
+        JW: "badge-jw",
+        SOTO: "badge-soto",
+        EOD: "badge-eod",
+        LWS: "badge-lws",
+        POF: "badge-pof",
+        HOT: "badge-hot",
+        INSTANCED: "badge-instanced"
+      };
+      return map[cat] || "badge-voe";
+    }
+
+    function getFilteredCurrencies() {
+      const q = searchInput.value.toLowerCase().trim();
+      const cat = categoryFilter.value;
+      return CURRENCIES.filter(c => {
+        const matchesCat = cat === "ALL" || c.category === cat;
+        const matchesQ =
+          c.name.toLowerCase().includes(q) ||
+          c.usedFor.toLowerCase().includes(q) ||
+          c.map.toLowerCase().includes(q) ||
+          c.methods.some(m => m.title.toLowerCase().includes(q));
+        return matchesCat && matchesQ;
+      });
+    }
+
+    function resolveCurrencyBalance(cfg) {
+      let total = 0;
+      let found = apiSyncedOnce;
+      const ratio = typeof cfg.ratioToWallet === "number" ? cfg.ratioToWallet : 1;
+
+      if (cfg.walletId && walletData[cfg.walletId] !== undefined) {
+        total += walletData[cfg.walletId];
+        found = true;
+      } else if (Array.isArray(cfg.walletNames)) {
+        const seenWalletIds = new Set();
+        for (const wName of cfg.walletNames) {
+          const norm = wName.toLowerCase().trim();
+          let resolvedId = walletNameMap[norm];
+          if (resolvedId === undefined) {
+            const fuzzyKey = Object.keys(walletNameMap).find(k => k.includes(norm) || norm.includes(k));
+            if (fuzzyKey) resolvedId = walletNameMap[fuzzyKey];
+          }
+          if (resolvedId !== undefined && walletData[resolvedId] !== undefined && !seenWalletIds.has(resolvedId)) {
+            seenWalletIds.add(resolvedId);
+            total += walletData[resolvedId];
+            found = true;
+          }
+        }
+      }
+
+      if (cfg.matId && materialData[cfg.matId] !== undefined) {
+        total += materialData[cfg.matId] * ratio;
+        found = true;
+      } else if (Array.isArray(cfg.itemNames)) {
+        for (const iName of cfg.itemNames) {
+          const norm = iName.toLowerCase().trim();
+          let resolvedItemId = itemNameMap[norm];
+          if (resolvedItemId === undefined) {
+            const fuzzyItemKey = Object.keys(itemNameMap).find(k => k === norm || k.startsWith(norm));
+            if (fuzzyItemKey) resolvedItemId = itemNameMap[fuzzyItemKey];
+          }
+          if (resolvedItemId !== undefined && materialData[resolvedItemId] !== undefined) {
+            total += materialData[resolvedItemId] * ratio;
+            found = true;
+          }
+        }
+      }
+
+      return { owned: total, synced: found };
+    }
+
+    function renderSidebar() {
+      if (currentView !== "explorer") return;
+      const filtered = getFilteredCurrencies();
+      listEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p style="color:var(--text-muted); padding:1rem;">No currencies match your filter.</p>`;
+        return;
+      }
+
+      if (!filtered.some(c => c.id === selectedId)) {
+        selectedId = filtered[0].id;
+        activeRunIdx = 0;
+        selectedMapNodeIdx = 0;
+      }
+
+      filtered.forEach(curr => {
+        const doneCount = curr.methods.filter((m, idx) => isMethodDone(curr.id, idx, m.title)).length;
+        const pct = Math.round((doneCount / curr.methods.length) * 100);
+
+        const bal = resolveCurrencyBalance({
+          walletId: curr.walletId,
+          matId: curr.matId,
+          walletNames: curr.walletNames || [],
+          itemNames: curr.itemNames || []
+        });
+
+        const walletPill = bal.synced ? `<div class="wallet-pill">Held: ${bal.owned.toLocaleString()}</div>` : "";
+
+        const card = document.createElement("div");
+        card.className = `currency-card ${curr.id === selectedId ? "active" : ""}`;
+        card.dataset.currId = curr.id;
+
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="currency-name">${escapeHtml(curr.name)}</span>
+            <span class="badge ${getBadgeClass(curr.category)}">${escapeHtml(curr.badgeText)}</span>
+          </div>
+          ${walletPill}
+          <div class="card-sub">${escapeHtml(curr.usedFor)}</div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width:${pct}%"></div>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function renderExplorerDetail() {
+      const filtered = getFilteredCurrencies();
+      const currentIndex = filtered.findIndex(c => c.id === selectedId);
+      const curr = filtered[currentIndex];
+      if (!curr) {
+        detailEl.innerHTML = "";
+        return;
+      }
+
+      if (activeRunIdx >= curr.methods.length) activeRunIdx = 0;
+      const activeRun = curr.methods[activeRunIdx];
+      const isWeekly = isMethodWeekly(activeRun.title);
+      const isRunChecked = isMethodDone(curr.id, activeRunIdx, activeRun.title);
+      const doneCount = curr.methods.filter((m, idx) => isMethodDone(curr.id, idx, m.title)).length;
+
+      const detailBal = resolveCurrencyBalance({
+        walletId: curr.walletId,
+        matId: curr.matId,
+        walletNames: curr.walletNames || [],
+        itemNames: curr.itemNames || []
+      });
+
+      let balanceBox = "";
+      if (detailBal.synced) {
+        balanceBox = `<div class="meta-box"><strong>Synced Held Balance:</strong> <span style="color:var(--accent-blue); font-weight:700;">${detailBal.owned.toLocaleString()}</span></div>`;
+      }
+
+      let upgradeLadderHTML = "";
+      if (Array.isArray(curr.upgradePath) && curr.upgradePath.length > 0) {
+        upgradeLadderHTML = `
+          <div class="upgrade-box">
+            <div class="upgrade-box-title">⚗️ Currency Refinement &amp; Legendary Upgrade Costs</div>
+            <div class="upgrade-grid">
+              ${curr.upgradePath.map(u => `
+                <div class="upgrade-tier">
+                  <strong>${escapeHtml(u.tier)}</strong>
+                  <div style="color:var(--accent-blue); font-weight:600; margin-bottom:0.2rem;">${escapeHtml(u.cost)}</div>
+                  <span>${escapeHtml(u.detail)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      const tabsHTML = curr.methods.map((m, idx) => {
+        const done = isMethodDone(curr.id, idx, m.title);
+        const hasMap = m.mapRoute ? " 🗺️" : "";
+        const hasAlt = m.supportsAltPark ? " 👥" : "";
+        return `
+          <button class="run-tab ${idx === activeRunIdx ? "active" : ""} ${done ? "done-tab" : ""}" data-run-idx="${idx}">
+            <span>#${idx + 1}</span>
+            <span>${escapeHtml(m.title.split("(")[0].trim())}${hasMap}${hasAlt}</span>
+            ${done ? '<span style="color:var(--success);">✓</span>' : ""}
+          </button>
+        `;
+      }).join("");
+
+      const stepsHTML = activeRun.steps.map((s, sIdx) => `
+        <div class="guide-step-row">
+          <div class="step-num">${sIdx + 1}</div>
+          <div class="step-body">
+            <h4>${escapeHtml(s.title)}</h4>
+            <p>${escapeHtml(s.desc)}</p>
+          </div>
+        </div>
+      `).join("");
+
+      let mapSectionHTML = "";
+      if (activeRun.mapRoute && activeRun.mapRoute.nodes.length > 0) {
+        if (selectedMapNodeIdx >= activeRun.mapRoute.nodes.length) selectedMapNodeIdx = 0;
+        const activeNode = activeRun.mapRoute.nodes[selectedMapNodeIdx];
+
+        const miniButtons = activeRun.mapRoute.nodes.map((n, nIdx) => `
+          <button class="node-btn-mini ${nIdx === selectedMapNodeIdx ? "active" : ""}" data-node-idx="${nIdx}">
+            #${n.id} ${escapeHtml(n.label)}
+          </button>
+        `).join("");
+
+        mapSectionHTML = `
+          <div class="map-container">
+            <div class="map-toolbar">
+              <h4>🗺️ Interactive Tactical Route Map — ${escapeHtml(activeRun.mapRoute.zoneName)}</h4>
+              <span style="font-size:0.76rem; color:var(--text-muted);">Click any numbered waypoint pin on the map to inspect &amp; copy chat code</span>
+            </div>
+            <div class="map-canvas-wrap">
+              <canvas id="routeCanvas" class="route-canvas"></canvas>
+              <div class="node-inspector">
+                <div>
+                  <h5>Stop #${activeNode.id}: ${escapeHtml(activeNode.label)}</h5>
+                  <p>${escapeHtml(activeNode.note)}</p>
+                  <div class="wp-chip" data-copy="${escapeHtml(activeNode.wp)}" title="Click to copy in-game waypoint">
+                    📍 ${escapeHtml(activeNode.wp)} (Copy)
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size:0.74rem; color:var(--text-muted); margin-top:0.75rem;">Route Waypoints:</div>
+                  <div class="node-list-mini">${miniButtons}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      let altParkHTML = "";
+      if (activeRun.supportsAltPark) {
+        const altChips = characterRoster.map(charName => {
+          const altKey = `${curr.id}_${charName}`;
+          const done = !!altParkState.items[altKey];
+          return `
+            <div class="alt-chip ${done ? "done" : ""}" data-alt-curr="${escapeHtml(curr.id)}" data-alt-char="${escapeHtml(charName)}">
+              <input type="checkbox" ${done ? "checked" : ""} style="pointer-events:none; accent-color:var(--gold);" />
+              <span>${escapeHtml(charName)}</span>
+            </div>
+          `;
+        }).join("");
+
+        altParkHTML = `
+          <div class="alt-park-box">
+            <div class="alt-park-header">
+              <strong style="font-size:0.88rem; color:var(--gold-light);">👥 Multi-Character Alt-Park Tracker (Resets 00:00 UTC)</strong>
+              <div style="display:flex; gap:0.4rem;">
+                <input type="text" id="newAltInput" placeholder="Add alt character..." maxlength="36" style="padding:0.28rem 0.55rem; font-size:0.78rem;" />
+                <button class="btn" id="addAltBtn" style="padding:0.28rem 0.6rem; font-size:0.78rem;">+ Add Alt</button>
+              </div>
+            </div>
+            <div class="alt-grid">${altChips}</div>
+          </div>
+        `;
+      }
+
+      detailEl.innerHTML = `
+        <div class="detail-header">
+          <div class="detail-title-row">
+            <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+              <h2>${escapeHtml(curr.name)}</h2>
+              <span class="badge ${getBadgeClass(curr.category)}">${escapeHtml(curr.badgeText)}</span>
+            </div>
+            <button class="btn" data-toast="Opening ${escapeHtml(curr.craftLink)}">🔗 ${escapeHtml(curr.craftLink)}</button>
+          </div>
+          <div class="meta-tags">
+            ${balanceBox}
+            <div class="meta-box"><strong>Zones:</strong> ${escapeHtml(curr.map)}</div>
+            <div class="meta-box"><strong>Unlocks:</strong> ${escapeHtml(curr.usedFor)}</div>
+            <div class="meta-box"><strong>Checklist:</strong> ${doneCount} / ${curr.methods.length} Runs Done</div>
+          </div>
+          ${upgradeLadderHTML}
+        </div>
+
+        <div class="run-tabs">${tabsHTML}</div>
+
+        <div class="run-workspace">
+          <div class="run-workspace-header">
+            <div class="run-title-group">
+              <h3>Run #${activeRunIdx + 1}: ${escapeHtml(activeRun.title)}</h3>
+              <span class="yield-badge">Est. Yield: ${escapeHtml(activeRun.yield)}</span>
+            </div>
+            <div class="run-actions">
+              <button class="wp-chip" style="margin-top:0;" data-copy="${escapeHtml(activeRun.wp)}">📍 Copy Start WP: ${escapeHtml(activeRun.wp)}</button>
+              <button class="check-pill ${isRunChecked ? "checked" : ""}" data-toggle-curr="${escapeHtml(curr.id)}" data-toggle-idx="${activeRunIdx}" data-toggle-title="${escapeHtml(activeRun.title)}">
+                <span>${isRunChecked ? "✓ Completed" : "Mark Run Complete"}</span>
+                <span style="font-size:0.72rem; color:var(--text-muted);">(${isWeekly ? "Weekly" : "Daily"})</span>
+              </button>
+            </div>
+          </div>
+
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1rem; line-height:1.48;">${escapeHtml(activeRun.summary)}</p>
+          <div class="guide-steps">${stepsHTML}</div>
+          ${mapSectionHTML}
+          ${altParkHTML}
+        </div>
+
+        <div class="nav-footer">
+          <button class="btn" data-nav-curr="-1" ${currentIndex <= 0 ? "disabled" : ""}>← Previous Currency</button>
+          <span style="font-size:0.8rem; color:var(--text-muted);">Viewing ${currentIndex + 1} of ${filtered.length}</span>
+          <button class="btn" data-nav-curr="1" ${currentIndex >= filtered.length - 1 ? "disabled" : ""}>Next Currency →</button>
+        </div>
+      `;
+
+      if (activeRun.mapRoute) {
+        requestAnimationFrame(() => {
+          drawRouteCanvas(document.getElementById("routeCanvas"), activeRun.mapRoute, selectedMapNodeIdx, (clickedIdx) => {
+            selectedMapNodeIdx = clickedIdx;
+            renderExplorerDetail();
+          });
+        });
+      }
+    }
+
+    function renderExpressView() {
+      const cats = [
+        { id: "ALL", label: "All Currencies" },
+        { id: "VOE", label: "Visions of Eternity" },
+        { id: "JW", label: "Janthir Wilds" },
+        { id: "SOTO", label: "SotO" },
+        { id: "EOD", label: "End of Dragons" },
+        { id: "LWS", label: "Living World S3/S4" },
+        { id: "HOT", label: "Heart of Thorns" },
+        { id: "POF", label: "Path of Fire" },
+        { id: "INSTANCED", label: "Fractals / WvW" }
+      ];
+
+      const filterBar = cats.map(c => `
+        <button class="run-tab ${expressCategoryFilter === c.id ? "active" : ""}" data-express-filter="${c.id}">
+          ${escapeHtml(c.label)}
+        </button>
+      `).join("");
+
+      const visibleTasks = EXPRESS_TASKS.filter(t => expressCategoryFilter === "ALL" || t.category === expressCategoryFilter);
+      const completedCount = EXPRESS_TASKS.filter(t => !!dailyState.items[t.id]).length;
+
+      const cardsHTML = visibleTasks.map(task => {
+        const done = !!dailyState.items[task.id];
+        return `
+          <div class="express-card clickable-express ${done ? "done-border" : ""}" data-open-farm="${escapeHtml(task.currencyId)}" data-open-run="${task.runIdx}" title="Click for step-by-step guide &amp; interactive route map">
+            <div class="goal-row-top">
+              <strong style="font-size:0.98rem; color:var(--text-main);">${escapeHtml(task.title)}</strong>
+              <span class="badge ${getBadgeClass(task.category)}">${escapeHtml(task.badge)}</span>
+            </div>
+            <div class="goal-stat-line">
+              <span>⏱️ ${escapeHtml(task.time)}</span>
+              <span style="color:var(--gold-light); font-weight:600;">${escapeHtml(task.reward)}</span>
+            </div>
+            <p style="font-size:0.83rem; color:var(--text-muted); line-height:1.42; margin-bottom:0.75rem;">${escapeHtml(task.desc)}</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <button class="wp-chip" style="margin-top:0;" data-copy="${escapeHtml(task.wp)}">📍 ${escapeHtml(task.wp)}</button>
+              <button class="check-pill ${done ? "checked" : ""}" data-express-id="${escapeHtml(task.id)}" style="padding:0.35rem 0.65rem; font-size:0.78rem;">
+                ${done ? "✓ Done Today" : "Mark Done"}
+              </button>
+            </div>
+            <div class="goal-action-hint">
+              <span>🗺️ Click Tile for Step-by-Step Guide &amp; Interactive Map</span>
+              <span>Open →</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      detailEl.innerHTML = `
+        <div class="detail-header">
+          <div class="detail-title-row">
+            <h2>⚡ Daily Express Routine — All Untradable Map Currencies</h2>
+            <span class="meta-box"><strong>Daily Progress:</strong> ${completedCount} / ${EXPRESS_TASKS.length} Routines Completed</span>
+          </div>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0.5rem;">
+            High-yield 2-to-15 minute daily loops across every expansion and game mode. Click any tile to open its full step-by-step walkthrough and interactive tactical route map.
+          </p>
+        </div>
+        <div class="run-tabs">${filterBar}</div>
+        <div class="panel-grid">${cardsHTML}</div>
+      `;
+    }
+
+    async function scanLegendaryRecipeApi(goal) {
+      if (!goal || !goal.recipeQuery || recipeScanLoading) return;
+      recipeScanLoading = true;
+      scannedRecipeResults = { status: "loading", query: goal.recipeQuery, recipes: [] };
+      renderGoalsView();
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+      try {
+        const fetchOpts = {
+          method: "GET",
+          signal: controller.signal,
+          referrerPolicy: "no-referrer"
+        };
+
+        const presetOutputIds = {
+          "voe-wages-of-stars": [],
+          "voe-endless-summer": [],
+          "voe-aetheric-anchor": [],
+          "gen1-legendary": [19675, 19676, 19677, 19678],
+          "gen2-hot-legendary": [71820, 76427, 73096, 72546],
+          "gen2-5-legendary": [85016, 76427, 72546],
+          "gen3-aurene": [96088, 96722, 95612],
+          "obsidian-armor": [100852, 100450, 100078],
+          "klobjarne": [103351, 103582],
+          "vision": [91048, 90954],
+          "aurora": [81908, 81839],
+          "conflux-adinf": [93105, 77474]
+        };
+
+        const targetOutIds = presetOutputIds[goal.id] || [];
+        const foundRecipes = [];
+
+        for (const outId of targetOutIds) {
+          const searchRes = await fetch(`https://api.guildwars2.com/v2/recipes/search?v=latest&output=${outId}`, fetchOpts);
+          if (searchRes.status === 429) {
+            throw new Error("GW2 API rate limit (429). Try again in a moment.");
+          }
+          if (searchRes.ok) {
+            const rIds = await searchRes.json();
+            if (Array.isArray(rIds) && rIds.length > 0) {
+              const detRes = await fetch(`https://api.guildwars2.com/v2/recipes?v=latest&ids=${rIds.slice(0, 5).join(",")}`, fetchOpts);
+              if (detRes.ok) {
+                const detList = await detRes.json();
+                foundRecipes.push(...detList);
+              }
+            }
+          }
+        }
+
+        const ingIds = new Set();
+        foundRecipes.forEach(r => {
+          if (r.output_item_id) ingIds.add(r.output_item_id);
+          if (Array.isArray(r.ingredients)) {
+            r.ingredients.forEach(ing => {
+              if (ing.item_id) ingIds.add(ing.item_id);
+            });
+          }
+        });
+
+        const resolvedNames = {};
+        const idArr = Array.from(ingIds);
+        if (idArr.length > 0) {
+          const nameRes = await fetch(`https://api.guildwars2.com/v2/items?v=latest&ids=${idArr.slice(0, 200).join(",")}`, fetchOpts);
+          if (nameRes.ok) {
+            const items = await nameRes.json();
+            items.forEach(it => { resolvedNames[it.id] = it.name; });
+          }
+        }
+
+        scannedRecipeResults = {
+          status: "done",
+          query: goal.name,
+          recipes: foundRecipes.map(r => ({
+            outputName: resolvedNames[r.output_item_id] || `Recipe #${r.id}`,
+            disciplines: Array.isArray(r.disciplines) ? r.disciplines.join(", ") : "Mystic Forge / Vendor",
+            ingredients: (r.ingredients || []).map(ing => ({
+              name: resolvedNames[ing.item_id] || `Item #${ing.item_id}`,
+              count: ing.count
+            }))
+          }))
+        };
+      } catch (err) {
+        scannedRecipeResults = {
+          status: "error",
+          message: err.name === "AbortError" ? "Recipe scan timed out." : err.message
+        };
+      } finally {
+        clearTimeout(timeoutId);
+        recipeScanLoading = false;
+        renderGoalsView();
+      }
+    }
+
+    function renderGoalsView() {
+      const goal = LEGENDARY_GOALS.find(g => g.id === selectedGoalId) || LEGENDARY_GOALS[0];
+      const optionsHTML = LEGENDARY_GOALS.map(g => `<option value="${escapeHtml(g.id)}" ${g.id === goal.id ? "selected" : ""}>${escapeHtml(g.name)}</option>`).join("");
+
+      const reqCards = goal.requirements.map(req => {
+        const { owned, synced } = resolveCurrencyBalance(req);
+
+        const deficit = Math.max(0, req.needed - owned);
+        const pct = Math.min(100, Math.round((owned / req.needed) * 100));
+        const daysLeft = deficit === 0 ? 0 : Math.ceil(deficit / req.dailyRate);
+
+        return `
+          <div class="goal-card clickable-goal ${deficit === 0 ? "done-border" : ""}" data-open-farm="${escapeHtml(req.currencyId || "")}" title="Click to open top farms &amp; interactive route map">
+            <div class="goal-row-top">
+              <strong style="font-size:1rem; color:var(--text-main);">${escapeHtml(req.label)}</strong>
+              <span class="badge ${deficit === 0 ? "badge-hot" : "badge-voe"}">${pct}% Ready</span>
+            </div>
+            <div class="goal-stat-line">
+              <span>Owned: <strong style="color:var(--accent-blue);">${synced ? owned.toLocaleString() : "Click Sync GW2 API (0)"}</strong> / ${req.needed.toLocaleString()}</span>
+              <span>Deficit: <strong style="color:${deficit === 0 ? "var(--success)" : "#fca5a5"};">${deficit.toLocaleString()}</strong></span>
+            </div>
+            <div class="progress-bar-bg" style="height:8px; margin-bottom:0.65rem;">
+              <div class="progress-bar-fill" style="width:${pct}%; background:${deficit === 0 ? "var(--success)" : "var(--gold)"};"></div>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted);">
+              ${deficit === 0
+                ? "✅ Requirement met! Ready to craft."
+                : `⏱️ Est. <strong>${daysLeft} day(s)</strong> remaining at ~${req.dailyRate} ${escapeHtml(req.unit)}.`}
+            </div>
+            <div class="goal-action-hint">
+              <span>🗺️ Click for Best Farm Routes &amp; Interactive Map</span>
+              <span>Open →</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const apiBannerHTML = !apiSyncedOnce ? `
+        <div style="background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:0.75rem 1rem; margin-top:0.75rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
+          <span style="font-size:0.83rem; color:var(--text-main);">🔑 <strong>API Not Synced Yet:</strong> Connect your GW2 API key to automatically pull your live wallet, material storage, bank, and character bag counts.</span>
+          <button class="btn btn-gold" id="goalQuickSyncBtn">Sync GW2 API Now</button>
+        </div>
+      ` : "";
+
+      let recipeScanBoxHTML = "";
+      if (scannedRecipeResults) {
+        if (scannedRecipeResults.status === "loading") {
+          recipeScanBoxHTML = `<div class="upgrade-box" style="margin-top:0.85rem;"><div class="upgrade-box-title">🔍 Scanning Live GW2 Recipe API for ${escapeHtml(scannedRecipeResults.query)}...</div></div>`;
+        } else if (scannedRecipeResults.status === "error") {
+          recipeScanBoxHTML = `<div class="upgrade-box" style="margin-top:0.85rem;"><div class="upgrade-box-title">⚠️ Recipe Scan Notice: ${escapeHtml(scannedRecipeResults.message)}</div></div>`;
+        } else if (scannedRecipeResults.status === "done") {
+          const rItems = scannedRecipeResults.recipes.length > 0
+            ? scannedRecipeResults.recipes.map(r => `
+                <div class="upgrade-tier">
+                  <strong>${escapeHtml(r.outputName)} (${escapeHtml(r.disciplines)})</strong>
+                  <span>${r.ingredients.map(i => `${i.count}x ${escapeHtml(i.name)}`).join(" • ")}</span>
+                </div>
+              `).join("")
+            : `<div class="upgrade-tier"><strong>Mystic Forge / Vendor-Only Legendary</strong><span>This legendary uses Mystic Forge / Vendor gift exchanges rather than a standard crafting discipline recipe; all required untradable currencies are tracked in the cards below.</span></div>`;
+
+          recipeScanBoxHTML = `
+            <div class="upgrade-box" style="margin-top:0.85rem;">
+              <div class="upgrade-box-title">📜 Live GW2 API Sub-Recipe Scan — ${escapeHtml(scannedRecipeResults.query)}</div>
+              <div class="upgrade-grid">${rItems}</div>
+            </div>
+          `;
+        }
+      }
+
+      detailEl.innerHTML = `
+        <div class="detail-header">
+          <div class="detail-title-row">
+            <h2>🎯 Legendary Goal &amp; Gap Calculator</h2>
+            <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+              <select id="goalPresetSelect" style="min-width:290px;">
+                ${optionsHTML}
+              </select>
+              <button class="btn" id="scanRecipeApiBtn" ${recipeScanLoading ? "disabled" : ""}>🔍 Scan Live GW2 Recipes</button>
+            </div>
+          </div>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0.5rem;">
+            Tracks every untradable currency, 5:1 refined currency conversion (such as 2,500 Aether-Rich Sap &amp; 2,500 Antiquated Ducats for Wages of Stars), and Mystic Forge gift requirement across all generations.
+          </p>
+          ${apiBannerHTML}
+          ${recipeScanBoxHTML}
+        </div>
+        <div class="panel-grid">${reqCards}</div>
+      `;
+    }
+
+    // Interactive Farm & Route Map Popup Modal
+    function openFarmPopup(currencyId, initialRunIdx = 0) {
+      const curr = CURRENCIES.find(c => c.id === currencyId);
+      if (!curr) return;
+      popupCurrencyId = currencyId;
+      popupRunIdx = initialRunIdx < curr.methods.length ? initialRunIdx : 0;
+      popupNodeIdx = 0;
+      document.getElementById("farmPopupModal").classList.add("open");
+      renderFarmPopupModal();
+    }
+
+    function closeFarmPopup() {
+      popupCurrencyId = null;
+      document.getElementById("farmPopupModal").classList.remove("open");
+    }
+
+    function renderFarmPopupModal() {
+      const modalContent = document.getElementById("farmPopupContent");
+      const curr = CURRENCIES.find(c => c.id === popupCurrencyId);
+      if (!curr || !modalContent) return;
+
+      if (popupRunIdx >= curr.methods.length) popupRunIdx = 0;
+      const run = curr.methods[popupRunIdx];
+
+      const popupTabs = curr.methods.map((m, idx) => `
+        <button class="run-tab ${idx === popupRunIdx ? "active" : ""}" data-modal-run-idx="${idx}">
+          #${idx + 1} ${escapeHtml(m.title.split("(")[0].trim())}${m.mapRoute ? " 🗺️" : ""}
+        </button>
+      `).join("");
+
+      const popupSteps = run.steps.map((s, sIdx) => `
+        <div class="guide-step-row">
+          <div class="step-num">${sIdx + 1}</div>
+          <div class="step-body">
+            <h4>${escapeHtml(s.title)}</h4>
+            <p>${escapeHtml(s.desc)}</p>
+          </div>
+        </div>
+      `).join("");
+
+      let popupUpgradeHTML = "";
+      if (Array.isArray(curr.upgradePath) && curr.upgradePath.length > 0) {
+        popupUpgradeHTML = `
+          <div class="upgrade-box" style="margin-bottom:1rem;">
+            <div class="upgrade-box-title">⚗️ Refinement &amp; Legendary Upgrade Costs</div>
+            <div class="upgrade-grid">
+              ${curr.upgradePath.map(u => `
+                <div class="upgrade-tier">
+                  <strong>${escapeHtml(u.tier)}</strong>
+                  <div style="color:var(--accent-blue); font-weight:600; margin-bottom:0.2rem;">${escapeHtml(u.cost)}</div>
+                  <span>${escapeHtml(u.detail)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      let popupMapHTML = "";
+      if (run.mapRoute && run.mapRoute.nodes.length > 0) {
+        if (popupNodeIdx >= run.mapRoute.nodes.length) popupNodeIdx = 0;
+        const activeNode = run.mapRoute.nodes[popupNodeIdx];
+        const miniBtns = run.mapRoute.nodes.map((n, nIdx) => `
+          <button class="node-btn-mini ${nIdx === popupNodeIdx ? "active" : ""}" data-modal-node-idx="${nIdx}">
+            #${n.id} ${escapeHtml(n.label)}
+          </button>
+        `).join("");
+
+        popupMapHTML = `
+          <div class="map-container">
+            <div class="map-toolbar">
+              <h4>🗺️ Interactive Tactical Route Map — ${escapeHtml(run.mapRoute.zoneName)}</h4>
+              <span style="font-size:0.75rem; color:var(--text-muted);">Click pins directly on map or select below</span>
+            </div>
+            <div class="map-canvas-wrap">
+              <canvas id="popupRouteCanvas" class="route-canvas"></canvas>
+              <div class="node-inspector">
+                <div>
+                  <h5>Stop #${activeNode.id}: ${escapeHtml(activeNode.label)}</h5>
+                  <p>${escapeHtml(activeNode.note)}</p>
+                  <div class="wp-chip" data-copy="${escapeHtml(activeNode.wp)}">📍 ${escapeHtml(activeNode.wp)} (Copy)</div>
+                </div>
+                <div>
+                  <div style="font-size:0.74rem; color:var(--text-muted); margin-top:0.75rem;">Route Stops:</div>
+                  <div class="node-list-mini">${miniBtns}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      modalContent.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; border-bottom:1px solid var(--border); padding-bottom:0.85rem; margin-bottom:1rem;">
+          <div>
+            <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+              <h4 style="margin:0; font-size:1.25rem;">${escapeHtml(curr.name)}</h4>
+              <span class="badge ${getBadgeClass(curr.category)}">${escapeHtml(curr.badgeText)}</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.3rem;">Zones: ${escapeHtml(curr.map)}</div>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn" data-jump-explorer="${escapeHtml(curr.id)}">Open in Full Explorer ↗</button>
+            <button class="btn btn-danger" id="closeFarmModalBtn">✕ Close</button>
+          </div>
+        </div>
+
+        ${popupUpgradeHTML}
+
+        <div class="run-tabs" style="margin-bottom:1rem;">${popupTabs}</div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.75rem;">
+          <strong style="font-size:1.05rem; color:var(--text-main);">Method #${popupRunIdx + 1}: ${escapeHtml(run.title)}</strong>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <span class="yield-badge">${escapeHtml(run.yield)}</span>
+            <button class="wp-chip" style="margin-top:0;" data-copy="${escapeHtml(run.wp)}">📍 Start WP: ${escapeHtml(run.wp)}</button>
+          </div>
+        </div>
+
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.9rem; line-height:1.45;">${escapeHtml(run.summary)}</p>
+        <div class="guide-steps">${popupSteps}</div>
+        ${popupMapHTML}
+      `;
+
+      if (run.mapRoute) {
+        requestAnimationFrame(() => {
+          drawRouteCanvas(document.getElementById("popupRouteCanvas"), run.mapRoute, popupNodeIdx, (clickedIdx) => {
+            popupNodeIdx = clickedIdx;
+            renderFarmPopupModal();
+          });
+        });
+      }
+    }
+
+    function renderAll() {
+      if (currentView === "explorer") {
+        renderSidebar();
+        renderExplorerDetail();
+      } else if (currentView === "express") {
+        renderExpressView();
+      } else if (currentView === "goals") {
+        renderGoalsView();
+      }
+    }
+
+    function drawRouteCanvas(canvas, route, selectedIdx, onSelectNode) {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 32) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 32) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "rgba(212, 175, 55, 0.16)";
+      ctx.font = "bold 11px monospace";
+      ctx.fillText("N ▲", w - 34, 20);
+
+      const pts = route.nodes.map(n => ({
+        ...n,
+        px: n.x * w,
+        py: n.y * h
+      }));
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.72)";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(p.px, p.py);
+        else ctx.lineTo(p.px, p.py);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const mx = (a.px + b.px) / 2;
+        const my = (a.py + b.py) / 2;
+        const angle = Math.atan2(b.py - a.py, b.px - a.px);
+
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(angle);
+        ctx.fillStyle = "#f5d77f";
+        ctx.beginPath();
+        ctx.moveTo(6, 0);
+        ctx.lineTo(-5, -4);
+        ctx.lineTo(-5, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      pts.forEach((p, idx) => {
+        const isSelected = idx === selectedIdx;
+        const radius = isSelected ? 15 : 12;
+
+        if (isSelected) {
+          ctx.beginPath();
+          ctx.arc(p.px, p.py, 21, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(212, 175, 55, 0.25)";
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.px, p.py, radius, 0, Math.PI * 2);
+        ctx.fillStyle = isSelected ? "#f5d77f" : "#1e293b";
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = isSelected ? "#ffffff" : "#d4af37";
+        ctx.stroke();
+
+        ctx.fillStyle = isSelected ? "#0b0d12" : "#f5d77f";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(p.id), p.px, p.py);
+
+        ctx.font = "600 11px sans-serif";
+        const labelWidth = ctx.measureText(p.label).width + 10;
+        const lx = Math.min(Math.max(p.px - labelWidth / 2, 6), w - labelWidth - 6);
+        const ly = p.py + radius + 6;
+
+        ctx.fillStyle = "rgba(11, 13, 18, 0.88)";
+        ctx.fillRect(lx, ly, labelWidth, 18);
+        ctx.strokeStyle = isSelected ? "#d4af37" : "#334155";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(lx, ly, labelWidth, 18);
+
+        ctx.fillStyle = isSelected ? "#f5d77f" : "#e2e8f0";
+        ctx.textAlign = "left";
+        ctx.fillText(p.label, lx + 5, ly + 9);
+      });
+
+      canvas.onclick = (e) => {
+        const bounds = canvas.getBoundingClientRect();
+        const clickX = e.clientX - bounds.left;
+        const clickY = e.clientY - bounds.top;
+
+        let closestIdx = -1;
+        let minDist = 26;
+        pts.forEach((p, idx) => {
+          const dist = Math.hypot(clickX - p.px, clickY - p.py);
+          if (dist < minDist) {
+            minDist = dist;
+            closestIdx = idx;
+          }
+        });
+
+        if (closestIdx !== -1 && typeof onSelectNode === "function") {
+          onSelectNode(closestIdx);
+        }
+      };
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(`Copied ${text}`)).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(`Copied ${text}`);
+      } catch {
+        showToast("Copy manually: " + text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyFullSourceCode() {
+      const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(fullHtml)
+          .then(() => showToast("Full HTML code copied to clipboard!"))
+          .catch(() => fallbackCopyFullSource(fullHtml));
+      } else {
+        fallbackCopyFullSource(fullHtml);
+      }
+    }
+
+    function fallbackCopyFullSource(fullHtml) {
+      const ta = document.createElement("textarea");
+      ta.value = fullHtml;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Full HTML code copied to clipboard!");
+      } catch {
+        showToast("Press Ctrl+A then Ctrl+C in Code view to copy.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    // Delegated Global Event Listeners
+    document.addEventListener("click", (e) => {
+      const copyEl = e.target.closest("[data-copy]");
+      if (copyEl) {
+        e.stopPropagation();
+        copyText(copyEl.dataset.copy);
+        return;
+      }
+
+      const toastEl = e.target.closest("[data-toast]");
+      if (toastEl) {
+        showToast(toastEl.dataset.toast);
+        return;
+      }
+
+      const viewTab = e.target.closest("[data-view]");
+      if (viewTab) {
+        switchView(viewTab.dataset.view);
+        return;
+      }
+
+      const cardEl = e.target.closest(".currency-card");
+      if (cardEl && cardEl.dataset.currId) {
+        selectedId = cardEl.dataset.currId;
+        activeRunIdx = 0;
+        selectedMapNodeIdx = 0;
+        renderSidebar();
+        renderExplorerDetail();
+        return;
+      }
+
+      const runTab = e.target.closest("[data-run-idx]");
+      if (runTab && !runTab.disabled) {
+        activeRunIdx = Number(runTab.dataset.runIdx);
+        selectedMapNodeIdx = 0;
+        renderExplorerDetail();
+        return;
+      }
+
+      const nodeBtn = e.target.closest("[data-node-idx]");
+      if (nodeBtn) {
+        selectedMapNodeIdx = Number(nodeBtn.dataset.nodeIdx);
+        renderExplorerDetail();
+        return;
+      }
+
+      const toggleBtn = e.target.closest("[data-toggle-curr]");
+      if (toggleBtn) {
+        const cId = toggleBtn.dataset.toggleCurr;
+        const idx = Number(toggleBtn.dataset.toggleIdx);
+        const title = toggleBtn.dataset.toggleTitle;
+        const key = `${cId}_${idx}`;
+        if (isMethodWeekly(title)) {
+          weeklyState.items[key] = !weeklyState.items[key];
+        } else {
+          dailyState.items[key] = !dailyState.items[key];
+        }
+        saveAllProgress();
+        renderAll();
+        return;
+      }
+
+      const altChip = e.target.closest("[data-alt-curr]");
+      if (altChip) {
+        const key = `${altChip.dataset.altCurr}_${altChip.dataset.altChar}`;
+        altParkState.items[key] = !altParkState.items[key];
+        saveAllProgress();
+        renderExplorerDetail();
+        return;
+      }
+
+      if (e.target.id === "addAltBtn") {
+        const input = document.getElementById("newAltInput");
+        const val = input ? input.value.trim().slice(0, 36) : "";
+        if (val && !characterRoster.includes(val)) {
+          characterRoster.push(val);
+          safeSetStorage("gw2_custom_alts", JSON.stringify(characterRoster));
+        }
+        if (input) input.value = "";
+        renderExplorerDetail();
+        return;
+      }
+
+      const navBtn = e.target.closest("[data-nav-curr]");
+      if (navBtn && !navBtn.disabled) {
+        const dir = Number(navBtn.dataset.navCurr);
+        const filtered = getFilteredCurrencies();
+        const idx = filtered.findIndex(c => c.id === selectedId);
+        if (filtered[idx + dir]) {
+          selectedId = filtered[idx + dir].id;
+          activeRunIdx = 0;
+          selectedMapNodeIdx = 0;
+          renderAll();
+          detailEl.scrollTop = 0;
+        }
+        return;
+      }
+
+      const expBtn = e.target.closest("[data-express-id]");
+      if (expBtn) {
+        e.stopPropagation();
+        const id = expBtn.dataset.expressId;
+        dailyState.items[id] = !dailyState.items[id];
+        saveAllProgress();
+        renderExpressView();
+        return;
+      }
+
+      const expFilterBtn = e.target.closest("[data-express-filter]");
+      if (expFilterBtn) {
+        expressCategoryFilter = expFilterBtn.dataset.expressFilter;
+        renderExpressView();
+        return;
+      }
+
+      if (e.target.closest("#goalQuickSyncBtn")) {
+        const drawer = document.getElementById("apiDrawer");
+        if (drawer) drawer.classList.add("open");
+        const keyVal = apiKeyInput.value.trim();
+        if (keyVal && isValidGw2ApiKey(keyVal)) {
+          syncGw2Api(false);
+        } else {
+          apiKeyInput.focus();
+        }
+        return;
+      }
+
+      if (e.target.closest("#scanRecipeApiBtn")) {
+        const goal = LEGENDARY_GOALS.find(g => g.id === selectedGoalId) || LEGENDARY_GOALS[0];
+        scanLegendaryRecipeApi(goal);
+        return;
+      }
+
+      const openFarmEl = e.target.closest("[data-open-farm]");
+      if (openFarmEl && openFarmEl.dataset.openFarm) {
+        const targetCurrId = openFarmEl.dataset.openFarm;
+        const targetRunIdx = Number(openFarmEl.dataset.openRun || 0);
+        openFarmPopup(targetCurrId, targetRunIdx);
+        return;
+      }
+
+      const modalRunTab = e.target.closest("[data-modal-run-idx]");
+      if (modalRunTab) {
+        popupRunIdx = Number(modalRunTab.dataset.modalRunIdx);
+        popupNodeIdx = 0;
+        renderFarmPopupModal();
+        return;
+      }
+
+      const modalNodeBtn = e.target.closest("[data-modal-node-idx]");
+      if (modalNodeBtn) {
+        popupNodeIdx = Number(modalNodeBtn.dataset.modalNodeIdx);
+        renderFarmPopupModal();
+        return;
+      }
+
+      const jumpExplorerBtn = e.target.closest("[data-jump-explorer]");
+      if (jumpExplorerBtn) {
+        const targetId = jumpExplorerBtn.dataset.jumpExplorer;
+        closeFarmPopup();
+        selectedId = targetId;
+        activeRunIdx = popupRunIdx;
+        selectedMapNodeIdx = popupNodeIdx;
+        switchView("explorer");
+        return;
+      }
+
+      if (e.target.closest("#closeFarmModalBtn") || e.target.id === "farmPopupModal") {
+        closeFarmPopup();
+        return;
+      }
+    });
+
+    document.addEventListener("change", (e) => {
+      if (e.target.id === "goalPresetSelect") {
+        selectedGoalId = e.target.value;
+        scannedRecipeResults = null;
+        renderGoalsView();
+      }
+    });
+
+    document.getElementById("toggleApiBtn").addEventListener("click", toggleApiDrawer);
+    document.getElementById("copyHtmlCodeBtn").addEventListener("click", copyFullSourceCode);
+    document.getElementById("syncApiBtn").addEventListener("click", () => syncGw2Api(false));
+    document.getElementById("clearApiBtn").addEventListener("click", clearApiKey);
+
+    document.getElementById("openResetModalBtn").addEventListener("click", () => {
+      document.getElementById("confirmModal").classList.add("open");
+    });
+
+    document.getElementById("cancelResetBtn").addEventListener("click", () => {
+      document.getElementById("confirmModal").classList.remove("open");
+    });
+
+    document.getElementById("confirmResetBtn").addEventListener("click", () => {
+      dailyState = { cycle: getUtcDailyKey(), items: {} };
+      weeklyState = { cycle: getUtcWeeklyKey(), items: {} };
+      altParkState = { cycle: getUtcDailyKey(), items: {} };
+      saveAllProgress();
+      document.getElementById("confirmModal").classList.remove("open");
+      renderAll();
+      showToast("All checklists reset!");
+    });
+
+    searchInput.addEventListener("input", renderAll);
+    categoryFilter.addEventListener("change", renderAll);
+
+    window.addEventListener("resize", () => {
+      if (currentView === "explorer") {
+        const filtered = getFilteredCurrencies();
+        const curr = filtered.find(c => c.id === selectedId);
+        if (curr && curr.methods[activeRunIdx] && curr.methods[activeRunIdx].mapRoute) {
+          drawRouteCanvas(document.getElementById("routeCanvas"), curr.methods[activeRunIdx].mapRoute, selectedMapNodeIdx, (clickedIdx) => {
+            selectedMapNodeIdx = clickedIdx;
+            renderExplorerDetail();
+          });
+        }
+      }
+      if (popupCurrencyId) {
+        const pCurr = CURRENCIES.find(c => c.id === popupCurrencyId);
+        if (pCurr && pCurr.methods[popupRunIdx] && pCurr.methods[popupRunIdx].mapRoute) {
+          drawRouteCanvas(document.getElementById("popupRouteCanvas"), pCurr.methods[popupRunIdx].mapRoute, popupNodeIdx, (clickedIdx) => {
+            popupNodeIdx = clickedIdx;
+            renderFarmPopupModal();
+          });
+        }
+      }
+    });
+
+    updateClocksAndMetas();
+    setInterval(updateClocksAndMetas, 1000);
+    if (savedApiKey && isValidGw2ApiKey(savedApiKey)) {
+      syncGw2Api(true);
+    }
+    renderAll();
+  })();
+</script>
+</body>
+</html>

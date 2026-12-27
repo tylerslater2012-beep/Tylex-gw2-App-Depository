@@ -133,7 +133,7 @@ test('loadApps migrates only the retired Atlas hint and preserves saved access f
   };
   const registryContext = {
     BUNDLED_CONFIG: {},
-    SafeStore: { get: (key) => storage[key] || null },
+    SafeStore: { get: (key) => storage[key] || null, set: () => {} },
     compareModuleSemver: () => 0
   };
   vm.runInNewContext(registry, registryContext, { filename: '04-app-registry.js' });
