@@ -1,16 +1,17 @@
 /**
  * Tylex Central AI Brain - Apps Script web app
- * Version 2026.12.27-build-validation
+ * Version 2026.12.27-quota-integration
  *
  * Script Properties used (set in Project Settings > Script Properties, never in code):
  *   TYLEX_ADMIN_SECRET      required. Admin secret sent by ai-admin.html / bridge as "secret".
+ *   TYLEX_UNLIMITED_TOKEN   optional. Separate token that skips AI quotas only; never grants admin actions.
  *   TYLEX_GEMINI_API_KEY    required for AI actions (Google AI Studio key).
  *   TYLEX_AI_MODEL          optional. Defaults to DEFAULT_AI_MODEL below.
  *   TYLEX_GITHUB_PAT        optional. Fine-grained token (this repo only, Contents: write).
  *   TYLEX_GITHUB_OWNER / TYLEX_GITHUB_REPO / TYLEX_GITHUB_BRANCH   optional overrides.
  *   TYLEX_DISCORD_BOT_TOKEN / TYLEX_DISCORD_USER_ID                 optional (DM alerts).
  */
-var TYLEX_PROXY_VERSION = "2026.12.27-build-validation";
+var TYLEX_PROXY_VERSION = "2026.12.27-quota-integration";
 var TYLEX_THREADS_PROP_KEY = "TYLEX_CONTACT_THREADS_V1";
 var TYLEX_REPORTS_PROP_KEY = "TYLEX_CLIENT_REPORTS_V1";
 var TYLEX_MAX_THREADS = 250;
@@ -52,7 +53,7 @@ var CONTACT_ACTIONS = { "": true, contact_request: true, contact_reply: true, co
 var QUOTAS = {
   help_search: { perClientHour: 20, globalDay: 400 },
   rank_flips: { perClientHour: 6, globalDay: 150 },
-  generate_build: { perClientHour: 6, globalDay: 150 },
+  generate_build: { perClientHour: 6, globalDay: 400 },
   audit_build: { perClientHour: 8, globalDay: 200 },
   rate_build: { perClientHour: 5, globalDay: 100 },
   explain_build: { perClientHour: 8, globalDay: 200 },
@@ -184,11 +185,18 @@ function doPost(e) {
     }
 
     if (PUBLIC_AI_ACTIONS[action]) {
-      if (!admin && QUOTAS[action]) {
-        var q = takeQuota_(action, clientId);
-        if (!q.ok) return jsonResponse_({ ok: false, status: "RATE_LIMITED", error: q.error });
+      var aiReservation = null;
+      var unlimited = isUnlimited_(payload);
+      if (!admin && !unlimited && QUOTAS[action]) {
+        aiReservation = takeQuota_(action, clientId);
+        if (!aiReservation.ok) return jsonResponse_({ ok: false, status: "RATE_LIMITED", error: aiReservation.error });
       }
-      return jsonResponse_(wrapAi_(function () { return runPublicAiAction_(action, inner); }));
+      resetAiCallState_();
+      var aiActionResult = wrapAi_(function () { return runPublicAiAction_(action, inner); });
+      if (aiReservation && aiActionResult && aiActionResult.ok === false && !aiCallWasBillable_()) {
+        refundQuota_(aiReservation);
+      }
+      return jsonResponse_(aiActionResult);
     }
 
     var eventType = String(payload.event || action || "contact_request").trim().toLowerCase();
@@ -302,6 +310,18 @@ function isAdmin_(obj) {
   return safeEquals_(String(given).replace(/\s+/g, ""), expected.replace(/\s+/g, ""));
 }
 
+function getUnlimitedToken_() {
+  return String(PropertiesService.getScriptProperties().getProperty("TYLEX_UNLIMITED_TOKEN") || "").trim();
+}
+
+function isUnlimited_(obj) {
+  var expected = getUnlimitedToken_();
+  if (!expected) return false;
+  var o = obj || {};
+  var given = o.unlimitedToken || (o.payload && o.payload.unlimitedToken) || "";
+  return safeEquals_(String(given).replace(/\s+/g, ""), expected.replace(/\s+/g, ""));
+}
+
 function hashShort_(text) {
   var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(text || ""));
   var hex = "";
@@ -334,7 +354,26 @@ function takeQuota_(bucket, clientId) {
     }
     cache.put(ck, String(used + 1), 3600);
     props.setProperty(pk, day + ":" + (count + 1));
-    return { ok: true };
+    return { ok: true, clientKey: ck, globalKey: pk, day: day };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function refundQuota_(reservation) {
+  if (!reservation || reservation.ok !== true || !reservation.clientKey || !reservation.globalKey || !reservation.day) return;
+  var cache = CacheService.getScriptCache();
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(4000)) return;
+  try {
+    var used = Number(cache.get(reservation.clientKey) || 0);
+    if (used > 0) cache.put(reservation.clientKey, String(used - 1), 3600);
+    var props = PropertiesService.getScriptProperties();
+    var parts = String(props.getProperty(reservation.globalKey) || "").split(":");
+    if (parts[0] === reservation.day) {
+      var count = Number(parts[1] || 0);
+      if (count > 0) props.setProperty(reservation.globalKey, reservation.day + ":" + (count - 1));
+    }
   } finally {
     lock.releaseLock();
   }
@@ -384,6 +423,26 @@ function stripFences_(text) {
   return String(text || "").replace(/^\s*```(?:json)?\s*/i, "").replace(/\s*```\s*$/i, "").trim();
 }
 
+var AI_CALL_STATE_ = null;
+
+function resetAiCallState_() {
+  AI_CALL_STATE_ = { attempted: false, billable: false };
+}
+
+function markAiCallAttempt_() {
+  if (!AI_CALL_STATE_) AI_CALL_STATE_ = { attempted: false, billable: false };
+  AI_CALL_STATE_.attempted = true;
+}
+
+function markAiCallBillable_() {
+  markAiCallAttempt_();
+  AI_CALL_STATE_.billable = true;
+}
+
+function aiCallWasBillable_() {
+  return Boolean(AI_CALL_STATE_ && AI_CALL_STATE_.billable);
+}
+
 function callModel_(systemText, userObj, maxTokens) {
   var props = PropertiesService.getScriptProperties();
   var key = String(props.getProperty("TYLEX_GEMINI_API_KEY") || "").trim();
@@ -401,6 +460,7 @@ function callModel_(systemText, userObj, maxTokens) {
   };
   var resp;
   try {
+    markAiCallAttempt_();
     resp = UrlFetchApp.fetch(url, {
       method: "post",
       contentType: "application/json",
@@ -414,6 +474,7 @@ function callModel_(systemText, userObj, maxTokens) {
   var code = resp.getResponseCode();
   if (code === 429) return { ok: false, error: "AI provider quota reached. Try again later." };
   if (code < 200 || code >= 300) return { ok: false, error: "AI provider error (HTTP " + code + ")." };
+  markAiCallBillable_();
   var data;
   try {
     data = JSON.parse(resp.getContentText() || "{}");

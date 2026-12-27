@@ -843,6 +843,10 @@
               <label for="adminGw2KeyInput">GW2 Account API Key (Auto-Injected from Depository Shell)</label>
               <input type="password" id="adminGw2KeyInput" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXXXXXXXXXX" />
             </div>
+            <div>
+              <label for="adminUnlimitedTokenInput">Owner quota bypass token (optional, this browser only)</label>
+              <input type="password" id="adminUnlimitedTokenInput" placeholder="Matches TYLEX_UNLIMITED_TOKEN in Apps Script properties" autocomplete="off" />
+            </div>
           </div>
           <button type="button" class="btn btn-primary btn-sm" data-action="save-admin-bridge">Save &amp; Connect Bridge</button>
           <div id="adminBridgeLog" class="info-box" style="margin-top:10px;">Awaiting Depository shell injection or manual /exec URL save...</div>
@@ -2465,6 +2469,7 @@ function postToShellWindow(targetWindow, payload) {
         adminOpen: false,
         proxyUrl: "",
         gw2Key: "",
+        unlimitedToken: "",
         apiBuildId: null,
         apiProfCache: {},
         tpPrices: {},
@@ -2687,7 +2692,7 @@ function postToShellWindow(targetWindow, payload) {
         ]);
       }
 
-      function persistCredentials(pUrl, gKey) {
+      function persistCredentials(pUrl, gKey, uToken) {
         if (pUrl && typeof pUrl === "string") {
           state.proxyUrl = pUrl.trim();
           SafeStore.set("tylex_proxy_url", state.proxyUrl);
@@ -2697,6 +2702,12 @@ function postToShellWindow(targetWindow, payload) {
           state.gw2Key = gKey.trim();
           SafeStore.set("tylex_gw2_key", state.gw2Key);
           if ($("adminGw2KeyInput")) $("adminGw2KeyInput").value = state.gw2Key;
+        }
+        if (typeof uToken === "string") {
+          state.unlimitedToken = uToken.trim();
+          if (state.unlimitedToken) SafeStore.set("tylex_unlimited_token", state.unlimitedToken);
+          else SafeStore.remove("tylex_unlimited_token");
+          if ($("adminUnlimitedTokenInput")) $("adminUnlimitedTokenInput").value = state.unlimitedToken;
         }
         updateBridgeUi();
       }
@@ -2727,7 +2738,7 @@ function postToShellWindow(targetWindow, payload) {
             window.history.replaceState({}, document.title, clean);
           }
         } catch (e) {}
-        persistCredentials(foundP, foundG);
+        persistCredentials(foundP, foundG, SafeStore.get("tylex_unlimited_token") || "");
       }
 
       function updateBridgeUi() {
@@ -2955,13 +2966,12 @@ function postToShellWindow(targetWindow, payload) {
           return Promise.reject(new Error("No Module 1 /exec URL is configured. Open 'AI Bridge & Mesh [ADMIN]' and save the Apps Script /exec URL."));
         }
         var outbound = payload && typeof payload === "object" ? payload : {};
-        if (action === "generate_build") {
-          var copy = {};
-          var pKeys = Object.keys(outbound);
-          for (var p = 0; p !== pKeys.length; p += 1) copy[pKeys[p]] = outbound[pKeys[p]];
-          copy.clientId = aiClientId();
-          outbound = copy;
-        }
+        var copy = {};
+        var pKeys = Object.keys(outbound);
+        for (var p = 0; p !== pKeys.length; p += 1) copy[pKeys[p]] = outbound[pKeys[p]];
+        copy.clientId = aiClientId();
+        if (state.unlimitedToken) copy.unlimitedToken = state.unlimitedToken;
+        outbound = copy;
         var body;
         try {
           body = JSON.stringify({ action: action, payload: outbound });
@@ -7095,7 +7105,7 @@ function postToShellWindow(targetWindow, payload) {
             ? "Bridge ping request sent on " + pingSent + " channel(s). No acknowledgement channel is available."
             : "Bridge ping was not sent: no parent window or mesh channel is available.");
         } else if (act === "save-admin-bridge") {
-          persistCredentials($("adminProxyInput").value, $("adminGw2KeyInput").value);
+          persistCredentials($("adminProxyInput").value, $("adminGw2KeyInput").value, $("adminUnlimitedTokenInput") ? $("adminUnlimitedTokenInput").value : "");
           var saveSent = requestParentHandshake();
           toast(saveSent > 0
             ? "Saved Bridge credentials. Bridge ping request sent on " + saveSent + " channel(s); no acknowledgement channel is available."
@@ -7103,11 +7113,14 @@ function postToShellWindow(targetWindow, payload) {
         } else if (act === "purge-all-data") {
           state.proxyUrl = "";
           state.gw2Key = "";
+          state.unlimitedToken = "";
           state.saved = [];
           state.pinned = [];
           state.prefs = { up: 0, down: 0, tags: {} };
           SafeStore.remove("tylex_proxy_url");
           SafeStore.remove("tylex_gw2_key");
+          SafeStore.remove("tylex_unlimited_token");
+          if ($("adminUnlimitedTokenInput")) $("adminUnlimitedTokenInput").value = "";
           SafeStore.remove("tylex_mists_saved_v327");
           SafeStore.remove("tylex_mists_pinned_v327");
           SafeStore.remove("tylex_mists_prefs_v327");
