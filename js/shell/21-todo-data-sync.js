@@ -384,6 +384,7 @@
 
     function loadTodoFromApiAccountCache() {
       var td = state.todo;
+      var editSeqAtStart = Number(td.localEditSeq) || 0;
       var acct = state.account;
       if (!acct || (!acct.id && !acct.name)) return Promise.resolve(false);
       var cacheKey = getTodoApiConfirmedCacheKey();
@@ -419,6 +420,9 @@
         td.apiConfirmedAccountId = acctIdStr;
         td.apiConfirmedAccountName = acctNameStr;
         td.apiLastConfirmedAt = new Date().toLocaleTimeString();
+        /* A toggle or edit saved while this read was in flight is newer than the
+           snapshot that came back, so keep the local state instead of replacing it. */
+        if ((Number(td.localEditSeq) || 0) !== editSeqAtStart) return false;
         if (bestRec && Array.isArray(bestRec.items) && bestRec.items.length > 0) {
           td.items = bestRec.items.slice();
           var acctKey = getTodoAccountKey();
@@ -438,6 +442,9 @@
 
     function persistTodoItems() {
       var td = state.todo;
+      /* Bumped on every local change so a cache or cloud read that started earlier
+         cannot overwrite it when it lands. */
+      td.localEditSeq = (Number(td.localEditSeq) || 0) + 1;
       var arr = Array.isArray(td.items) ? td.items : [];
       var acctKey = getTodoAccountKey();
       if (!td.byAccount || typeof td.byAccount !== "object") td.byAccount = Object.create(null);
@@ -532,6 +539,7 @@
 
     function pullTodoFromCloud(manualTrigger) {
       var td = state.todo;
+      var pullEditSeq = Number(td.localEditSeq) || 0;
       var acctKey = currentAccountLower();
       var url = (td.cloudSyncUrl || "").trim();
       if (!url || !isAllowedTodoSyncUrl(url) || !acctKey) return Promise.resolve();
@@ -541,7 +549,8 @@
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (res) {
           td.cloudBusy = false;
-          if (res && Array.isArray(res.items)) {
+          /* Skip the overwrite when a local change was saved during the pull. */
+          if (res && Array.isArray(res.items) && (Number(td.localEditSeq) || 0) === pullEditSeq) {
             td.items = res.items;
             td.byAccount[acctKey] = res.items.slice();
             td.boundAccountLower = acctKey;

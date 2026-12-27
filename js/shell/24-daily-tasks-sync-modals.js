@@ -238,12 +238,14 @@
       if (!tk) {
         var cApp = findCraftGuideApp();
         closeModal();
-        if (cApp) {
+        if (cApp && isAppPayloadReady(cApp) && isAppUnlocked(cApp)) {
           state.activeAppId = cApp.id;
           state.viewMode = "app-page";
           state.pinErrorMsg = "";
           renderAll();
           showToast("Opened " + cApp.name + ".");
+        } else if (cApp) {
+          showToast("Craft module (" + cApp.name + ") is locked or awaiting HTML attachment — attach and publish it in Admin Mode to open it.");
         } else {
           state.viewMode = "apps-home";
           renderAll();
