@@ -420,12 +420,12 @@
     .map-pill-btn { padding: 0.38rem 0.78rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-muted); cursor: pointer; }
     .map-pill-btn.active { background: var(--gold-bg); border-color: var(--gold); color: var(--gold-bright); }
     .tactical-workspace { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(290px, 1fr); gap: 1rem; align-items: stretch; }
-    .map-canvas-shell { position: relative; background: #070a0f; border: 1px solid var(--border-highlight); border-radius: var(--radius-md); overflow: hidden; min-height: 410px; height: 410px; user-select: none; cursor: grab; touch-action: none; }
+    .map-canvas-shell { position: relative; background: #070a0f; border: 1px solid var(--border-highlight); border-radius: var(--radius-md); overflow: hidden; aspect-ratio: 800 / 440; user-select: none; cursor: grab; touch-action: none; }
     .map-canvas-shell.dragging { cursor: grabbing; }
     .map-tile-stage { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; }
-    .map-tile-plane { position: absolute; left: 0; top: 0; width: 800px; height: 440px; transform-origin: 0 0; will-change: transform; }
-    .map-snippet-canvas { display: block; width: 800px; height: 440px; opacity: 0.92; }
-    .map-svg-overlay { position: relative; z-index: 2; display: block; width: 100%; height: 410px; }
+    .map-tile-plane { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; will-change: transform; }
+    .map-snippet-canvas { display: block; width: 100%; height: 100%; opacity: 0.92; }
+    .map-svg-overlay { position: relative; z-index: 2; display: block; width: 100%; height: 100%; }
     .map-hud-top { position: absolute; top: 0.65rem; left: 0.75rem; right: 0.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; pointer-events: none; z-index: 5; }
     .map-hud-badge { background: rgba(11, 14, 20, 0.88); border: 1px solid var(--border-highlight); border-radius: var(--radius-sm); padding: 0.28rem 0.62rem; font-size: 0.74rem; font-weight: 700; color: var(--text-main); }
     .map-zoom-controls { position: absolute; bottom: 0.7rem; right: 0.75rem; display: flex; gap: 0.35rem; z-index: 6; }
@@ -955,14 +955,14 @@
       <div class="tactical-map-panel" id="tacticalMapPanel">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;margin-bottom:0.75rem;">
           <div>
-            <div class="panel-title" style="font-size:1rem;">Interactive Skiff Route &amp; Fishing Hole Map (Drag to Pan &bull; Click Nodes)</div>
-            <div style="font-size:0.77rem;color:var(--text-muted);">Select any of the 9 routes below and click numbered Fishing Holes, Waypoints, or Fishmonger NPCs.</div>
+            <div class="panel-title" style="font-size:1rem;">Fishing Route Map &mdash; Live Atlas &amp; Tactical Chart (Drag to Pan)</div>
+            <div style="font-size:0.77rem;color:var(--text-muted);">Select any of the 9 routes below. Live Atlas shows the official map snippet; Tactical Chart enables numbered fishing hole nodes.</div>
           </div>
           <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
             <button type="button" id="btnCopySelectedRouteWp" class="wp-btn">[&amp;BE8KAAA=]</button>
             <button type="button" id="btnCopyAllRouteWps" class="btn btn-ghost btn-sm">Copy Route WPs</button>
             <button type="button" id="btnFocusSelectedRouteQueue" class="btn btn-emerald btn-sm">Filter Queue to This Region</button>
-            <button type="button" id="btnToggleLiveTyriaMap" class="btn btn-ghost btn-sm">Live Map: Chart</button>
+            <button type="button" id="btnToggleLiveTyriaMap" class="btn btn-ghost btn-sm">Live Map: ON</button>
             <button type="button" id="btnForceSyncRoute" class="btn btn-ghost btn-sm">Sync Route</button>
             <button type="button" id="btnOpenFutureInteractableMap" class="btn btn-sky btn-sm">Open in Interactable Map</button>
           </div>
@@ -1401,127 +1401,322 @@
     const EXPANSION_SHORT_LABELS = { core: 'Core', hot: 'HoT', pof: 'PoF', eod: 'EoD', soto: 'SotO', jw: 'JW', voe: 'VoE' };
 
     /* 100+ Fish Lookup Catalog across Core, HoT, PoF, EoD, SotO, JW & VoE */
-    const FISH_DB = {
-      'Cutlassfish': { map: 'Seitung Province', hole: 'Coastal Fish', bait: 'Shrimpling', time: 'Any Time' },
-      'Crimson Snapper': { map: 'Seitung Province', hole: 'Coastal Fish', bait: 'Shrimpling', time: 'Any Time' },
-      'Tarpon': { map: 'Seitung Province', hole: 'Coastal Fish', bait: 'Shrimpling', time: 'Day' },
-      'Dragonet': { map: 'Seitung Province', hole: 'Coastal Fish', bait: 'Shrimpling', time: 'Dawn / Dusk' },
-      'Fugu Fish': { map: 'Seitung Province', hole: 'Offshore Fish', bait: 'Sardines', time: 'Any Time' },
-      'Giant Octopus': { map: 'Seitung Province', hole: 'Offshore Fish', bait: 'Sardines', time: 'Night' },
-      'Saddled Bichir': { map: 'Seitung Province', hole: 'Coastal Fish', bait: 'Shrimpling', time: 'Night' },
-      'Humphead Wrasse': { map: 'Seitung Province', hole: 'Offshore Fish', bait: 'Shrimpling', time: 'Day' },
-      'Mega Prawn': { map: 'Seitung Province', hole: 'Coastal Fish', bait: 'Sardines', time: 'Any Time' },
-      'Cherry Salmon': { map: 'Seitung Province', hole: 'Coastal Fish', bait: 'Shrimpling', time: 'Day' },
-      'Stargazer': { map: 'Seitung Province', hole: 'Offshore Fish', bait: 'Sardines', time: 'Night' },
-      'Black Lionfish': { map: 'New Kaineng City', hole: 'Channel Fish', bait: 'Mackerel', time: 'Night' },
-      'Goblin Shark': { map: 'New Kaineng City', hole: 'Deep Water Fish', bait: 'Mackerel', time: 'Night' },
-      'Vampire Squid': { map: 'New Kaineng City', hole: 'Deep Water Fish', bait: 'Glow Worm', time: 'Night' },
-      'Spiny Lobster': { map: 'New Kaineng City', hole: 'Channel Fish', bait: 'Shrimpling', time: 'Any Time' },
-      'Oarfish': { map: 'New Kaineng City', hole: 'Deep Water Fish', bait: 'Mackerel', time: 'Day' },
-      'Hagfish': { map: 'New Kaineng City', hole: 'Channel Fish', bait: 'Mackerel', time: 'Any Time' },
-      'Emperor Dani': { map: 'New Kaineng City', hole: 'Channel Fish', bait: 'Glow Worm', time: 'Day' },
-      'Stoplight Loosejaw': { map: 'New Kaineng City', hole: 'Deep Water Fish', bait: 'Glow Worm', time: 'Night' },
-      'Chambered Nautilus': { map: 'New Kaineng City', hole: 'Deep Water Fish', bait: 'Mackerel', time: 'Dawn / Dusk' },
-      'Boxfish': { map: 'New Kaineng City', hole: 'Channel Fish', bait: 'Shrimpling', time: 'Day' },
-      'Goliath Tigerfish': { map: 'The Echovald Wilds', hole: 'Grotto Fish', bait: 'Mackerel', time: 'Day' },
-      'Albino Gourami': { map: 'The Echovald Wilds', hole: 'Lake Fish', bait: 'Freshwater Minnows', time: 'Night' },
-      'Snakehead': { map: 'The Echovald Wilds', hole: 'Lake Fish', bait: 'Freshwater Minnows', time: 'Day' },
-      'Piranha': { map: 'The Echovald Wilds', hole: 'Grotto Fish', bait: 'Leech', time: 'Any Time' },
-      'Mekong Giant Catfish': { map: 'The Echovald Wilds', hole: 'Grotto Fish', bait: 'Freshwater Minnows', time: 'Dawn / Dusk' },
-      'Emerald Koi': { map: 'The Echovald Wilds', hole: 'Lake Fish', bait: 'Freshwater Minnows', time: 'Day' },
-      'Silver Arowana': { map: 'The Echovald Wilds', hole: 'Lake Fish', bait: 'Freshwater Minnows', time: 'Any Time' },
-      'Vampire Payara': { map: 'The Echovald Wilds', hole: 'Grotto Fish', bait: 'Leech', time: 'Night' },
-      'Jade Sea Sturgeon': { map: "Dragon's End", hole: 'Cavern Fish', bait: 'Glow Worm', time: 'Any Time' },
-      'Mantis Shrimp': { map: "Dragon's End", hole: 'Quarry Fish', bait: 'Shrimpling', time: 'Day' },
-      'Blind Cavefish': { map: "Dragon's End", hole: 'Cavern Fish', bait: 'Glow Worm', time: 'Night' },
-      'Glacial Longear Sunfish': { map: "Dragon's End", hole: 'Quarry Fish', bait: 'Freshwater Minnows', time: 'Day' },
-      'Voidfin': { map: "Dragon's End", hole: 'Cavern Fish', bait: 'Glow Worm', time: 'Night' },
-      'Dunkleosteus': { map: "Dragon's End", hole: 'Quarry Fish', bait: 'Sardines', time: 'Dawn / Dusk' },
-      'Jade Lamprey': { map: "Dragon's End", hole: 'Cavern Fish', bait: 'Leech', time: 'Any Time' },
-      'Bone-Plated Sturgeon': { map: 'Crystal Desert', hole: 'Desert Fish', bait: 'Scorpion', time: 'Day' },
-      'Vundu': { map: 'Crystal Desert', hole: 'Desert Fish', bait: 'Scorpion', time: 'Day' },
-      'Camel Spider Crab': { map: 'Crystal Desert', hole: 'Desert Fish', bait: 'Scorpion', time: 'Night' },
-      'Duskfin Grouper': { map: 'Crystal Desert', hole: 'Desert Fish', bait: 'Scorpion', time: 'Dawn / Dusk' },
-      'Desert Perch': { map: 'Crystal Desert', hole: 'Desert Fish', bait: 'Scorpion', time: 'Any Time' },
-      'Scorpionfish': { map: 'Crystal Desert', hole: 'Desert Fish', bait: 'Scorpion', time: 'Day' },
-      'Kaluga': { map: 'Crystal Desert', hole: 'Desert Fish', bait: 'Scorpion', time: 'Night' },
-      'Tiger Shark': { map: 'Desert Isles', hole: 'Offshore Fish', bait: 'Sardines', time: 'Day' },
-      'Giant Trevally': { map: 'Desert Isles', hole: 'Coastal Fish', bait: 'Shrimpling', time: 'Any Time' },
-      'Swordfish': { map: 'Desert Isles', hole: 'Offshore Fish', bait: 'Sardines', time: 'Day' },
-      'Blue Marlin': { map: 'Desert Isles', hole: 'Offshore Fish', bait: 'Mackerel', time: 'Dawn / Dusk' },
-      'Mahi-Mahi': { map: 'Desert Isles', hole: 'Coastal Fish', bait: 'Shrimpling', time: 'Day' },
-      'Stingray': { map: 'Desert Isles', hole: 'Coastal Fish', bait: 'Sardines', time: 'Night' },
-      'Krytan Puffer': { map: 'Kryta', hole: 'Coastal Fish', bait: 'Shrimpling', time: 'Any Time' },
-      'Rockfish': { map: 'Kryta', hole: 'Coastal Fish', bait: 'Shrimpling', time: 'Day' },
-      'DIVA': { map: 'Kryta', hole: 'River Fish', bait: 'Nightcrawlers', time: 'Night' },
-      'Sunscale Striker': { map: 'Kryta', hole: 'Lake Fish', bait: 'Freshwater Minnows', time: 'Dawn / Dusk' },
-      'Quagmire Eel': { map: 'Kryta', hole: 'River Fish', bait: 'Nightcrawlers', time: 'Night' },
-      'Royal Starfish': { map: 'Kryta', hole: 'Coastal Fish', bait: 'Shrimpling', time: 'Day' },
-      'Striped Bass': { map: 'Kryta', hole: 'Lake Fish', bait: 'Freshwater Minnows', time: 'Any Time' },
-      'Ascalonian Pike': { map: 'Ascalon', hole: 'Lake Fish', bait: 'Freshwater Minnows', time: 'Day' },
-      'Flamefin': { map: 'Ascalon', hole: 'Polluted Lake Fish', bait: 'Ramshorn Snail', time: 'Night' },
-      'Sludge Carp': { map: 'Ascalon', hole: 'Polluted Lake Fish', bait: 'Ramshorn Snail', time: 'Any Time' },
-      'Ghostfish': { map: 'Ascalon', hole: 'Lake Fish', bait: 'Glow Worm', time: 'Night' },
-      'Brandfish': { map: 'Ascalon', hole: 'Polluted Lake Fish', bait: 'Sparkfly Larva', time: 'Dawn / Dusk' },
-      'Arctic Char': { map: 'Shiverpeak Mountains', hole: 'Boreal Fish', bait: 'Ramshorn Snail', time: 'Day' },
-      'Icefish': { map: 'Shiverpeak Mountains', hole: 'Boreal Fish', bait: 'Ramshorn Snail', time: 'Night' },
-      'Alabaster Oscar': { map: 'Shiverpeak Mountains', hole: 'Lake Fish', bait: 'Freshwater Minnows', time: 'Any Time' },
-      'Svanir Trout': { map: 'Shiverpeak Mountains', hole: 'Boreal Fish', bait: 'Sparkfly Larva', time: 'Dawn / Dusk' },
-      'Snowflake Eel': { map: 'Shiverpeak Mountains', hole: 'Boreal Fish', bait: 'Nightcrawlers', time: 'Night' },
-      'Maguuma Trout': { map: 'Maguuma Jungle', hole: 'Freshwater Fish', bait: 'Freshwater Minnows', time: 'Any Time' },
-      'Golden Dorado': { map: 'Maguuma Jungle', hole: 'Freshwater Fish', bait: 'Sparkfly Larva', time: 'Day' },
-      'Payara': { map: 'Maguuma Jungle', hole: 'Freshwater Fish', bait: 'Leech', time: 'Night' },
-      'Arapaima': { map: 'Maguuma Jungle', hole: 'Freshwater Fish', bait: 'Freshwater Minnows', time: 'Dawn / Dusk' },
-      'Chak-Eater Catfish': { map: 'Maguuma Jungle', hole: 'Cavern Fish', bait: 'Glow Worm', time: 'Night' },
-      'Risen Sea Bass': { map: 'Orr', hole: 'Orrian Fish', bait: 'Sardines', time: 'Any Time' },
-      'Spectral Jellyfish': { map: 'Orr', hole: 'Orrian Fish', bait: 'Glow Worm', time: 'Night' },
-      'Drowned Angler': { map: 'Orr', hole: 'Offshore Fish', bait: 'Sardines', time: 'Night' },
-      "Siren's Koi": { map: 'Orr', hole: 'Orrian Fish', bait: 'Shrimpling', time: 'Day' },
-      'Orrian Coelacanth': { map: 'Orr', hole: 'Offshore Fish', bait: 'Mackerel', time: 'Dawn / Dusk' },
-      'Magma Ray': { map: 'Ring of Fire', hole: 'Volcanic Fish', bait: 'Lava Beetle', time: 'Any Time' },
-      'Cinder Eel': { map: 'Ring of Fire', hole: 'Volcanic Fish', bait: 'Lava Beetle', time: 'Night' },
-      'Obsidian Grouper': { map: 'Ring of Fire', hole: 'Volcanic Fish', bait: 'Sardines', time: 'Day' },
-      'Igneous Puffer': { map: 'Ring of Fire', hole: 'Volcanic Fish', bait: 'Lava Beetle', time: 'Dawn / Dusk' },
-      'Rift-Touched Salmon': { map: 'Horn of Maguuma', hole: 'Skywatch Fish', bait: 'Lightning Bug', time: 'Any Time' },
-      'Astral Jellyfish': { map: 'Horn of Maguuma', hole: 'Amnytas Fish', bait: 'Glow Worm', time: 'Night' },
-      'Kryptis Eel': { map: 'Horn of Maguuma', hole: 'Nayos Fish', bait: 'Leech', time: 'Any Time' },
-      'Cloudskipper': { map: 'Horn of Maguuma', hole: 'Skywatch Fish', bait: 'Lightning Bug', time: 'Day' },
-      'Bastion Koi': { map: 'Horn of Maguuma', hole: 'Amnytas Fish', bait: 'Freshwater Minnows', time: 'Dawn / Dusk' },
-      /* Janthir Fisher collection - verified vs GW2 Wiki (Janthir_Fisher); 'Higher Chance' notes are wiki hints, not stored fields */
-      'Lowland Grunt': { map: 'Lowland Shore', hole: 'Freshwater / Brackish Water', bait: 'Any Bait', time: 'Any Time' }, /* Day higher */
-      'Shaderock Salamander': { map: 'Lowland Shore', hole: 'Saltwater / Brackish Water', bait: 'Any Bait', time: 'Any Time' },
-      'Mohawk Bream': { map: 'Lowland Shore', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Day higher */
-      'Spectacled Lumper': { map: 'Lowland Shore', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Night higher */
-      'Violet Screamer': { map: 'Lowland Shore', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Night higher */
-      'Viperfish': { map: 'Lowland Shore', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Night higher */
-      'Juvenile Frogfish': { map: 'Janthir Syntri', hole: 'Freshwater / Brackish Water', bait: 'Any Bait', time: 'Any Time' }, /* Night higher */
-      'Flowerhead': { map: 'Janthir Syntri', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Day higher */
-      'Queen Parrotfish': { map: 'Janthir Syntri', hole: 'Saltwater', bait: 'Any Bait', time: 'Any Time' },
-      'Indigo Drakefish': { map: 'Janthir Syntri', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' },
-      'Longhorn Boxfish': { map: 'Janthir Syntri', hole: 'Saltwater / Brackish Water', bait: 'Any Bait', time: 'Any Time' },
-      'Mouse-Eared Octopus': { map: 'Janthir Syntri', hole: 'Saltwater', bait: 'Any Bait', time: 'Any Time' }, /* Night higher */
-      'Mist-Touched Carp': { map: 'Mistburned Barrens', hole: 'Freshwater Fish', bait: 'Freshwater Minnows', time: 'Any Time' },
-      'Ashen Pike': { map: 'Mistburned Barrens', hole: 'Lake Fish', bait: 'Nightcrawlers', time: 'Night' },
-      /* Castora Fisher collection - verified vs GW2 Wiki (Castora_Fisher). SS = Shipwreck Strand, SW = Starlit Weald. */
-      'Castoran Milkfish': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Castora-wide */
-      'Castoran Sea Bass': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Castora-wide */
-      'Great Bearded Goatfish': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
-      'Bluefin Barratuna': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
-      'Seaweed-Cutting Scythetail': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Castora-wide */
-      'Bearded Sunfish': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Any Time' }, /* Castora-wide */
-      'Ruby-Scaled Goatfish': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
-      'Sapphire-Scaled Moonfish': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
-      'Emerald-Scaled Grouper': { map: 'Castora', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }, /* SS */
-      'Castoran Bicorn': { map: 'Castora', hole: 'Any / Open Water', bait: 'Any Bait', time: 'Day' }, /* Castora-wide */
-      'Illustrious Opah': { map: 'Castora', hole: 'Any / Open Water', bait: 'Shrimpling', time: 'Night' }, /* Castora-wide */
-      'Elusive Boxcrab': { map: 'Castora', hole: 'Any / Open Water', bait: 'Sparkfly Larva', time: 'Any Time' }, /* Castora-wide */
-      'Secret Squid': { map: 'Castora', hole: 'Any / Open Water', bait: 'Nightcrawlers', time: 'Any Time' }, /* SS */
-      'Illusive Jellycrab': { map: 'Castora', hole: 'Any / Open Water', bait: 'Nightcrawlers', time: 'Any Time' }, /* SW (Starlit Weald) */
-      'Red Herring': { map: 'World Class', hole: 'Open Water', bait: 'Any Bait', time: 'Any Time' },
-      'Silver Bichir': { map: 'World Class', hole: 'Open Water', bait: 'Any Bait', time: 'Any Time' },
-      'Bluefin Tuna': { map: 'Saltwater', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' },
-      'Giant Squid': { map: 'Saltwater', hole: 'Saltwater Fish', bait: 'Any Bait', time: 'Any Time' }
-    };
+    /* Fishing metadata rebuilt from GW2 wiki item hints and cross-checked against GuildJen's Fish Atlas.
+       305 standard/avid fish keyed by item ID; 21 aquatic junk/treasure items intentionally excluded (no fishing hints). */
+    const FISH_META_ROWS = [
+      [97770,"Abyssal Squid","Orr","Offshore Fish","Any Bait","Any Time"],
+      [95723,"Alabaster Oscar","Shiverpeak Mountains","Boreal Fish","Ramshorn Snail","Day"],
+      [95765,"Albino Axolotl","The Echovald Wilds","Grotto Fish","Glow Worm","Night"],
+      [97035,"Albino Blindfish","Orr","Any / Open Water","Any Bait","Any Time"],
+      [97329,"Albino Gourami","The Echovald Wilds","Grotto Fish","Any Bait","Any Time"],
+      [97799,"Alewife","Shiverpeak Mountains","Open Water","Any Bait","Any Time"],
+      [97364,"Alpine Char","Shiverpeak Mountains","Any / Open Water","Any Bait","Any Time"],
+      [95861,"Amber Trout","The Echovald Wilds","Lake Fish","Any Bait","Day"],
+      [96053,"Amberjack","New Kaineng City","Coastal Fish","Any Bait","Day"],
+      [104303,"Angler Eel","Mistburned Barrens","Barrens Freshwater Fish","Sparkfly Larva","Any Time"],
+      [97163,"Aquatic Frog","Ascalon","Noxious Water Fish","Lightning Bug","Any Time"],
+      [97078,"Arapaima","Maguuma Jungle","Freshwater Fish","Sparkfly Larva","Day"],
+      [96635,"Armored Scalefish","World Class","Any / Open Water","Any Bait","Any Time"],
+      [97057,"Arowana","Maguuma Jungle","Freshwater Fish","Any Bait","Day"],
+      [95968,"Aurelian Herring","Saltwater","Any / Open Water","Any Bait","Any Time"],
+      [95699,"Axolotl","Dragon's End","Cavern Fish","Nightcrawlers","Night"],
+      [100354,"Balance Fish","Horn of Maguuma","Any / Open Water","Any Bait","Any Time"],
+      [97744,"Barramundi","Crystal Desert","Desert Fish","Any Bait","Any Time"],
+      [100046,"Bastion Fish","Horn of Maguuma","Any / Open Water","Any Bait","Any Time"],
+      [96619,"Beacon's Perch","Shiverpeak Mountains","Boreal Fish","Any Bait","Day"],
+      [105862,"Bearded Sunfish","Castora","Any","Any Bait","Any Time"],
+      [96225,"Beluga","Desert Isles","Shore Fish","Fish Eggs","Day"],
+      [96332,"Benthic Behemoth","Orr","Offshore Fish","Leech","Any Time"],
+      [96325,"Bicuda","Maguuma Jungle","Freshwater Fish","Any Bait","Any Time"],
+      [96297,"Bitterling","Ascalon","Open Water","Any Bait","Any Time"],
+      [97509,"Black Bass","Kryta","Lake Fish","Any Bait","Any Time"],
+      [96195,"Black Carp","The Echovald Wilds","Any / Open Water","Any Bait","Any Time"],
+      [96931,"Black Crappie","Ascalon","Noxious Water Fish","Any Bait","Any Time"],
+      [97527,"Black Lionfish","Kryta","Coastal Fish","Shrimpling","Any Time"],
+      [101240,"Blightbob","Horn of Maguuma","Any / Open Water","Any Bait","Any Time"],
+      [96813,"Blobfish","Orr","Offshore Fish","Leech","Any Time"],
+      [95992,"Bloodfish","World Class","Any / Open Water","Any Bait","Any Time"],
+      [96933,"Blowfish","New Kaineng City","Any / Open Water","Any Bait","Night"],
+      [95951,"Blue Dorado","New Kaineng City","Coastal Fish","Any Bait","Night"],
+      [95849,"Blue Marlin","Desert Isles","Offshore Fish","Mackerel","Day"],
+      [105511,"Bluefin Barratuna","Castora","Saltwater Fish","Any Bait","Any Time"],
+      [96350,"Bluefin Trevally","Seitung Province","Any / Open Water","Any Bait","Any Time"],
+      [96401,"Bluefin Tuna","New Kaineng City","Coastal Fish","Mackerel","Any Time"],
+      [97885,"Bluegill","Ascalon","Any / Open Water","Any Bait","Day"],
+      [96804,"Bonefish","World Class","Any / Open Water","Any Bait","Any Time"],
+      [97456,"Boreal Cod","Shiverpeak Mountains","Boreal Fish","Any Bait","Any Time"],
+      [97240,"Boxfish","Dragon's End","Open Water","Any Bait","Day"],
+      [96020,"Brackish Goby","Maguuma Jungle","Open Water","Any Bait","Night"],
+      [96081,"Branded Eel","Ascalon","Noxious Water Fish","Lightning Bug","Night"],
+      [97584,"Bream","Ascalon","Open Water","Any Bait","Any Time"],
+      [96176,"Brook Trout","Ascalon","Any / Open Water","Fish Eggs","Dawn / Dusk"],
+      [96017,"Bullhead Catfish","The Echovald Wilds","Lake Fish","Any Bait","Night"],
+      [101622,"Buried Angst","Horn of Maguuma","Any / Open Water","Any Bait","Any Time"],
+      [97814,"Canthan Carp","Dragon's End","Any / Open Water","Any Bait","Any Time"],
+      [105627,"Castoran Bicorn","Castora","Any","Any Bait","Day"],
+      [105980,"Castoran Milkfish","Castora","Any","Any Bait","Any Time"],
+      [106654,"Castoran Sea Bass","Castora","Any","Any Bait","Any Time"],
+      [96942,"Catfish","Ascalon","Lake Fish","Any Bait","Night"],
+      [100180,"Celestial Fish","Horn of Maguuma","Spire Fish","Fish Eggs","Night"],
+      [96218,"Cerulean Salamander","Shiverpeak Mountains","Lake Fish","Ramshorn Snail","Night"],
+      [95896,"Chain Pickerel","Shiverpeak Mountains","Lake Fish","Any Bait","Any Time"],
+      [95632,"Chambered Nautilus","Dragon's End","Cavern Fish","Shrimpling","Any Time"],
+      [96834,"Cherry Barb","The Echovald Wilds","Lake Fish","Any Bait","Any Time"],
+      [97278,"Cherry Salmon","Seitung Province","Shore Fish","Any Bait","Any Time"],
+      [96071,"Chestnut Sea Bream","Seitung Province","Any / Open Water","Any Bait","Any Time"],
+      [96108,"Clawfish","World Class","Any / Open Water","Any Bait","Any Time"],
+      [96085,"Cobia","Desert Isles","Any / Open Water","Any Bait","Any Time"],
+      [100887,"Codmander","Horn of Maguuma","Fractured Freshwater Fish","Any Bait","Day"],
+      [96719,"Corvina","Seitung Province","Any / Open Water","Any Bait","Any Time"],
+      [95936,"Crimson Snapper","Seitung Province","Offshore Fish","Any Bait","Any Time"],
+      [97787,"Croaker","Kryta","River Fish","Any Bait","Any Time"],
+      [96425,"Cutlass Fish","Seitung Province","Shore Fish","Any Bait","Any Time"],
+      [96532,"Cutthroat Trout","Ascalon","Open Water","Fish Eggs","Any Time"],
+      [96817,"Cuttlefish","Dragon's End","Quarry Fish","Shrimpling","Night"],
+      [97489,"Dandan","Desert Isles","Offshore Fish","Fish Eggs","Night"],
+      [97559,"Dark Sleeper","The Echovald Wilds","Grotto Fish","Glow Worm","Day"],
+      [101241,"Daydream","Horn of Maguuma","Any / Open Water","Any Bait","Any Time"],
+      [96055,"Dead Alewife","Orr","Any / Open Water","Any Bait","Any Time"],
+      [96032,"Delavan Guppy","Kryta","Any / Open Water","Any Bait","Any Time"],
+      [96701,"Dhuum Fish","Orr","Shore Fish","Leech","Night"],
+      [95794,"Diamond Trevally","Desert Isles","Shore Fish","Any Bait","Any Time"],
+      [95819,"Divinity Angelfin","Kryta","River Fish","Any Bait","Day"],
+      [97714,"Dragonet","Seitung Province","Offshore Fish","Any Bait","Any Time"],
+      [97792,"Dragonfish","New Kaineng City","Channel Fish","Any Bait","Any Time"],
+      [96361,"Dunkleosteus","Ring of Fire","Coastal Fish","Lava Beetle","Any Time"],
+      [96132,"Dusky Grouper","Orr","Open Water","Any Bait","Dawn / Dusk"],
+      [96304,"Dustfish","World Class","Any / Open Water","Any Bait","Any Time"],
+      [97247,"Electric Eel","Saltwater","Any / Open Water","Any Bait","Any Time"],
+      [96367,"Elon Tetra","Crystal Desert","Desert Fish","Any Bait","Any Time"],
+      [96445,"Elonian Bass","Crystal Desert","Open Water","Any Bait","Any Time"],
+      [106669,"Elusive Boxcrab","Castora","Freshwater Tropical Fish","Sparkfly Larva","Any Time"],
+      [97772,"Emerald Snapper","New Kaineng City","Coastal Fish","Any Bait","Any Time"],
+      [105908,"Emerald-Scaled Grouper","Castora","Saltwater Fish","Any Bait","Any Time"],
+      [95797,"Emperor Fish","New Kaineng City","Any / Open Water","Any Bait","Any Time"],
+      [100517,"Empress Fish","Horn of Maguuma","Fractured Channel Fish","Mackerel","Day"],
+      [95624,"Fangfish","World Class","Any / Open Water","Any Bait","Any Time"],
+      [104298,"Feathered Snail","Mistburned Barrens","Any","Any Bait","Day"],
+      [96283,"Fire Eel","Ring of Fire","Volcanic Fish","Any Bait","Any Time"],
+      [96491,"Firemouth","Ring of Fire","Open Water","Any Bait","Any Time"],
+      [104280,"Fishtailed Frog","Mistburned Barrens","Any","Any Bait","Any Time"],
+      [97100,"Flamefin Betta","Ring of Fire","Coastal Fish","Any Bait","Day"],
+      [95793,"Flapjack Octopus","Saltwater","Any / Open Water","Any Bait","Any Time"],
+      [96720,"Flayfin","Ring of Fire","Volcanic Fish","Any Bait","Any Time"],
+      [102930,"Flowerhead","Janthir Syntri","Any","Any Bait","Any Time"],
+      [97612,"Flying Fish","New Kaineng City","Open Water","Any Bait","Any Time"],
+      [100682,"Fractured Fish","Horn of Maguuma","Any / Open Water","Any Bait","Any Time"],
+      [101523,"Frenzied Cephalopod","Horn of Maguuma","Any / Open Water","Any Bait","Any Time"],
+      [96807,"Freshwater Eel","The Echovald Wilds","Open Water","Any Bait","Night"],
+      [96551,"Frilled Shark","Orr","Shore Fish","Any Bait","Any Time"],
+      [97753,"Fugu Fish","Seitung Province","Shore Fish","Shrimpling","Night"],
+      [96105,"Gar","Ascalon","Lake Fish","Freshwater Minnows","Day"],
+      [96589,"Garnet Ram","Ring of Fire","Volcanic Fish","Any Bait","Day"],
+      [96555,"Geyser Batfin","Ring of Fire","Coastal Fish","Any Bait","Any Time"],
+      [95924,"Ghostfish","Orr","Open Water","Any Bait","Night"],
+      [97848,"Giant Barb","Crystal Desert","Desert Fish","Any Bait","Any Time"],
+      [95843,"Giant Catfish","Ascalon","Lake Fish","Freshwater Minnows","Night"],
+      [96443,"Giant Gourami","Dragon's End","Quarry Fish","Any Bait","Any Time"],
+      [96874,"Giant Octopus","Orr","Offshore Fish","Sardines","Dawn / Dusk"],
+      [97466,"Giant Paddlefish","Crystal Desert","Desert Fish","Any Bait","Day"],
+      [97463,"Giant Trevally","New Kaineng City","Coastal Fish","Sardines","Any Time"],
+      [96769,"Gilded Loach","Crystal Desert","Desert Fish","Any Bait","Day"],
+      [96882,"Glacial Snakehead","Shiverpeak Mountains","Lake Fish","Shrimpling","Day"],
+      [95894,"Globefish","Seitung Province","Open Water","Any Bait","Any Time"],
+      [97471,"Glowing Coalfish","Ring of Fire","Volcanic Fish","Any Bait","Any Time"],
+      [101209,"Glutfish","Horn of Maguuma","Any / Open Water","Any Bait","Any Time"],
+      [96692,"Golden Dorado","Maguuma Jungle","Freshwater Fish","Sparkfly Larva","Day"],
+      [96428,"Golden Mahseer","Crystal Desert","Desert Fish","Any Bait","Day"],
+      [96985,"Golden Trout","Ascalon","Lake Fish","Fish Eggs","Dawn / Dusk"],
+      [96852,"Goldfish","World Class","Any / Open Water","Any Bait","Any Time"],
+      [95908,"Goliath Grouper","Maguuma Jungle","Saltwater Fish","Sardines","Any Time"],
+      [96265,"Googly-Eyed Squid","Saltwater","Any / Open Water","Any Bait","Any Time"],
+      [95729,"Gourami","Dragon's End","Any / Open Water","Any Bait","Any Time"],
+      [97713,"Grayling","Shiverpeak Mountains","Any / Open Water","Any Bait","Day"],
+      [106052,"Great Bearded Goatfish","Castora","Saltwater Fish","Any Bait","Any Time"],
+      [96944,"Green Sawfish","Seitung Province","Offshore Fish","Any Bait","Any Time"],
+      [97556,"Hagfish","Orr","Offshore Fish","Any Bait","Any Time"],
+      [97225,"Halibut","Shiverpeak Mountains","Boreal Fish","Shrimpling","Any Time"],
+      [104459,"Hermit Titancrab","Mistburned Barrens","Bloodstone-Infused Pond Fish","Lava Beetle","Any Time"],
+      [97409,"Holy Mackerel","Kryta","Coastal Fish","Shrimpling","Day"],
+      [97692,"Honeycomb Grouper","Seitung Province","Offshore Fish","Any Bait","Any Time"],
+      [97596,"Horseshoe Crab","Saltwater","Any / Open Water","Any Bait","Any Time"],
+      [97722,"Humphead Wrasse","Seitung Province","Offshore Fish","Any Bait","Day"],
+      [95766,"Icefish","Shiverpeak Mountains","Open Water","Any Bait","Any Time"],
+      [97496,"Icy Lumpfish","Shiverpeak Mountains","Boreal Fish","Any Bait","Any Time"],
+      [96597,"Igneous Rockfish","Ring of Fire","Coastal Fish","Any Bait","Any Time"],
+      [105724,"Illusive Jellycrab","Castora","Any","Nightcrawlers","Any Time"],
+      [105678,"Illustrious Opah","Castora","Any","Shrimpling","Night"],
+      [102667,"Indigo Drakefish","Janthir Syntri","Any","Any Bait","Any Time"],
+      [97853,"Jade Lamprey","Dragon's End","Quarry Fish","Any Bait","Any Time"],
+      [96181,"Jade Sea Turtle","Dragon's End","Quarry Fish","Nightcrawlers","Day"],
+      [100399,"Jokopu","Horn of Maguuma","Fractured Desert Fish","Any Bait","Day"],
+      [97465,"Jundia","Maguuma Jungle","Freshwater Fish","Sparkfly Larva","Any Time"],
+      [102966,"Juvenile Frogfish","Janthir Syntri","Freshwater / Brackish Water","Any Bait","Any Time"],
+      [97507,"Kahawai","New Kaineng City","Coastal Fish","Any Bait","Any Time"],
+      [97763,"Kaluga","Crystal Desert","Desert Fish","Mackerel","Any Time"],
+      [96513,"King Crab","Desert Isles","Shore Fish","Mackerel","Night"],
+      [95822,"King Salmon","Shiverpeak Mountains","Lake Fish","Any Bait","Day"],
+      [95596,"Knifefish","The Echovald Wilds","Any / Open Water","Any Bait","Any Time"],
+      [100526,"Knowledge Fish","Horn of Maguuma","Astral Fish","Any Bait","Day"],
+      [95961,"Krytan Crawfish","Kryta","Open Water","Any Bait","Any Time"],
+      [96667,"Krytan Puffer","Kryta","Coastal Fish","Any Bait","Night"],
+      [95875,"Largemouth Bass","Ascalon","Lake Fish","Any Bait","Any Time"],
+      [96632,"Leafy Sea Dragon","Saltwater","Any / Open Water","Any Bait","Any Time"],
+      [104237,"Longbeak Parrotfish","Mistburned Barrens","Any","Any Bait","Day"],
+      [102600,"Longhorn Boxfish","Janthir Syntri","Saltwater / Brackish Water","Any Bait","Any Time"],
+      [97301,"Lornar's Bass","Shiverpeak Mountains","Lake Fish","Ramshorn Snail","Day"],
+      [102451,"Lowland Grunt","Lowland Shore","Freshwater / Brackish Water","Any Bait","Any Time"],
+      [96308,"Lungfish","Crystal Desert","Desert Fish","Any Bait","Any Time"],
+      [101446,"Maddened Mackerel","Horn of Maguuma","Any / Open Water","Any Bait","Night"],
+      [96530,"Magma Ray","Ring of Fire","Volcanic Fish","Lava Beetle","Day"],
+      [97122,"Maguuma Jack","Maguuma Jungle","Saltwater Fish","Any Bait","Any Time"],
+      [97546,"Maguuma Trout","Maguuma Jungle","Saltwater Fish","Any Bait","Day"],
+      [96349,"Mahseer","Crystal Desert","Open Water","Any Bait","Any Time"],
+      [97302,"Man-of-War","Orr","Shore Fish","Any Bait","Any Time"],
+      [96082,"Mantis Shrimp","Saltwater","Any / Open Water","Any Bait","Any Time"],
+      [96724,"Marbled Lungfish","Crystal Desert","Desert Fish","Scorpion","Any Time"],
+      [96318,"Mega Prawn","Seitung Province","Offshore Fish","Sardines","Night"],
+      [97716,"Melandru's Lurker","The Echovald Wilds","Lake Fish","Freshwater Minnows","Day"],
+      [102523,"Mohawk Bream","Lowland Shore","Any","Any Bait","Any Time"],
+      [96666,"Monkfish","Orr","Any / Open Water","Any Bait","Any Time"],
+      [95870,"Moonfin Striker","World Class","Any","Any Bait","Night"],
+      [102437,"Mouse-Eared Octopus","Janthir Syntri","Saltwater Fish","Any Bait","Any Time"],
+      [96543,"Mud Skate","Kryta","River Fish","Freshwater Minnows","Night"],
+      [97109,"Mudskipper","Crystal Desert","Desert Fish","Any Bait","Any Time"],
+      [97865,"Mullet","Seitung Province","Open Water","Any Bait","Any Time"],
+      [95873,"Murkwater Darter","Orr","Open Water","Any Bait","Any Time"],
+      [95609,"Muskellunge","Ascalon","Lake Fish","Freshwater Minnows","Dawn / Dusk"],
+      [96373,"Mystic Remora","Shiverpeak Mountains","Boreal Fish","Any Bait","Dawn / Dusk"],
+      [100845,"Natural Fish","Horn of Maguuma","Astral Fish","Any Bait","Any Time"],
+      [97866,"Northern Pike","Shiverpeak Mountains","Lake Fish","Any Bait","Day"],
+      [96196,"Oarfish","New Kaineng City","Channel Fish","Shrimpling","Any Time"],
+      [100904,"Obscure Fish","Horn of Maguuma","Astral Fish","Lightning Bug","Day"],
+      [97004,"Old Whiskers","Ascalon","Lake Fish","Freshwater Minnows","Night"],
+      [97001,"Opah","Desert Isles","Offshore Fish","Any Bait","Any Time"],
+      [96135,"Orrian Anglerfish","Orr","Offshore Fish","Any Bait","Any Time"],
+      [97568,"Oscar","Maguuma Jungle","Any / Open Water","Any Bait","Any Time"],
+      [96320,"Pacu","Maguuma Jungle","Freshwater Fish","Any Bait","Any Time"],
+      [95608,"Paddlefish","Crystal Desert","Desert Fish","Any Bait","Any Time"],
+      [96397,"Parrotfish","Desert Isles","Any / Open Water","Any Bait","Any Time"],
+      [96191,"Payara","Maguuma Jungle","Freshwater Fish","Any Bait","Any Time"],
+      [97841,"Peacock Bass","Maguuma Jungle","Freshwater Fish","Any Bait","Any Time"],
+      [96792,"Petrifish","The Echovald Wilds","Grotto Fish","Any Bait","Any Time"],
+      [101127,"Phantom Pollock","Horn of Maguuma","Any / Open Water","Any Bait","Any Time"],
+      [96201,"Piranha","Maguuma Jungle","Open Water","Any Bait","Day"],
+      [96876,"Pollock","New Kaineng City","Open Water","Any Bait","Any Time"],
+      [97746,"Pompano","Desert Isles","Shore Fish","Any Bait","Any Time"],
+      [96757,"Porgy","Seitung Province","Open Water","Any Bait","Any Time"],
+      [100298,"Primal Maguuma Trout","Horn of Maguuma","Fractured Freshwater Fish","Any Bait","Night"],
+      [97830,"Pufferfish","New Kaineng City","Coastal Fish","Any Bait","Night"],
+      [97103,"Quagmire Eel","Kryta","Lake Fish","Any Bait","Night"],
+      [103511,"Queen Parrotfish","Janthir Syntri","Saltwater Fish","Any Bait","Any Time"],
+      [99986,"Queen's Flipper","Horn of Maguuma","Fractured Lake Fish","Any Bait","Any Time"],
+      [95731,"Queenfish","Kryta","River Fish","Freshwater Minnows","Any Time"],
+      [97543,"Rainbow Glowfish","Maguuma Jungle","Saltwater Fish","Sardines","Night"],
+      [96226,"Rainbow Trout","Ascalon","Lake Fish","Fish Eggs","Day"],
+      [97534,"Red Gurnard","Saltwater","Any / Open Water","Any Bait","Any Time"],
+      [96116,"Red Herring","World Class","Any / Open Water","Any Bait","Any Time"],
+      [96676,"Red-Eyed Piranha","Crystal Desert","Desert Fish","Any Bait","Day"],
+      [96097,"Redfin Barb","Saltwater","Any / Open Water","Any Bait","Any Time"],
+      [96889,"Redtail Catfish","Ring of Fire","Coastal Fish","Any Bait","Night"],
+      [96672,"Ripsaw Catfish","Ascalon","Lake Fish","Any Bait","Night"],
+      [97186,"Risen Sea Bass","Orr","Shore Fish","Leech","Any Time"],
+      [97074,"Rock Bass","Ascalon","Lake Fish","Any Bait","Any Time"],
+      [97241,"Rockfish","Saltwater","Any / Open Water","Any Bait","Any Time"],
+      [96913,"Rohu","Dragon's End","Open Water","Any Bait","Any Time"],
+      [97844,"Roosterfish","Desert Isles","Offshore Fish","Any Bait","Any Time"],
+      [96740,"Round Goby","Kryta","Any / Open Water","Any Bait","Night"],
+      [95584,"Royal Featherback","The Echovald Wilds","Lake Fish","Freshwater Minnows","Night"],
+      [96571,"Royal Pike","Kryta","Lake Fish","Freshwater Minnows","Day"],
+      [96439,"Royal Starfish","Maguuma Jungle","Saltwater Fish","Any Bait","Night"],
+      [105448,"Ruby-Scaled Goatfish","Castora","Saltwater Fish","Any Bait","Any Time"],
+      [95881,"Sailfin Molly","Kryta","Any / Open Water","Any Bait","Any Time"],
+      [95926,"Sailfish","Seitung Province","Offshore Fish","Sardines","Any Time"],
+      [95859,"Sand Carp","Crystal Desert","Desert Fish","Any Bait","Any Time"],
+      [105695,"Sapphire-Scaled Moonfish","Castora","Saltwater Fish","Any Bait","Any Time"],
+      [97644,"Sardinata","Maguuma Jungle","Freshwater Fish","Any Bait","Any Time"],
+      [97498,"Scorpion Fish","Ring of Fire","Coastal Fish","Lava Beetle","Night"],
+      [95633,"Sea Perch","New Kaineng City","Open Water","Any Bait","Any Time"],
+      [95600,"Sea Robin","Saltwater","Any / Open Water","Any Bait","Any Time"],
+      [97369,"Sea Trout","Desert Isles","Open Water","Any Bait","Any Time"],
+      [95654,"Seahorse","Saltwater","Any / Open Water","Any Bait","Any Time"],
+      [105726,"Seaweed-Cutting Scythetail","Castora","Any","Any Bait","Any Time"],
+      [105730,"Secret Squid","Castora","Any","Nightcrawlers","Any Time"],
+      [103280,"Shaderock Salamander","Lowland Shore","Saltwater / Brackish Water","Any Bait","Any Time"],
+      [96076,"Sheatfish","Dragon's End","Cavern Fish","Any Bait","Any Time"],
+      [95890,"Sheepshead","Desert Isles","Open Water","Any Bait","Any Time"],
+      [96110,"Shimmering Squid","Saltwater","Any / Open Water","Any Bait","Any Time"],
+      [96936,"Shipwreck Moray","Orr","Offshore Fish","Sardines","Night"],
+      [97187,"Silver Bichir","Crystal Desert","Desert Fish","Any Bait","Night"],
+      [95751,"Silver Drum","Maguuma Jungle","Any / Open Water","Any Bait","Any Time"],
+      [97005,"Silver Moony","Kryta","Coastal Fish","Any Bait","Night"],
+      [97388,"Silverfish","World Class","Any / Open Water","Any Bait","Any Time"],
+      [96523,"Skipjack Tuna","Seitung Province","Offshore Fish","Sardines","Any Time"],
+      [97485,"Slaughterfish","Kryta","Lake Fish","Freshwater Minnows","Night"],
+      [97121,"Smallmouth Bass","Ascalon","Any / Open Water","Any Bait","Any Time"],
+      [96310,"Snakehead","The Echovald Wilds","Grotto Fish","Any Bait","Day"],
+      [96983,"Snook","Maguuma Jungle","Open Water","Any Bait","Any Time"],
+      [96276,"Snow Crab","Shiverpeak Mountains","Open Water","Any Bait","Night"],
+      [96954,"Snowflake Eel","Shiverpeak Mountains","Boreal Fish","Ramshorn Snail","Night"],
+      [95668,"Sockeye","Shiverpeak Mountains","Lake Fish","Any Bait","Any Time"],
+      [97462,"Speckled Perch","Kryta","Open Water","Any Bait","Any Time"],
+      [102796,"Spectacled Lumper","Lowland Shore","Any","Any Bait","Any Time"],
+      [96631,"Spectral Jellyfish","Orr","Offshore Fish","Any Bait","Night"],
+      [104275,"Spineback Crab","Mistburned Barrens","Any","Any Bait","Night"],
+      [96001,"Spotted Flounder","Kryta","Open Water","Any Bait","Any Time"],
+      [97183,"Spotted Pufferfish","Dragon's End","Quarry Fish","Any Bait","Night"],
+      [95603,"Spotted Stingray","Seitung Province","Shore Fish","Shrimpling","Day"],
+      [97470,"Stargazer","Orr","Offshore Fish","Any Bait","Night"],
+      [96863,"Starry Flounder","New Kaineng City","Channel Fish","Sardines","Night"],
+      [96192,"Steelhead Trout","Kryta","River Fish","Fish Eggs","Any Time"],
+      [97604,"Stingray","Seitung Province","Shore Fish","Any Bait","Night"],
+      [96595,"Stone Guiyu","Ring of Fire","Volcanic Fish","Lava Beetle","Any Time"],
+      [96096,"Stone Loach","The Echovald Wilds","Open Water","Any Bait","Any Time"],
+      [100751,"Strength Fish","Horn of Maguuma","Astral Fish","Any Bait","Night"],
+      [96145,"Striped Barracuda","New Kaineng City","Channel Fish","Any Bait","Day"],
+      [97341,"Striped Bass","Kryta","Lake Fish","Any Bait","Any Time"],
+      [96094,"Striped Catfish","Crystal Desert","Desert Fish","Scorpion","Night"],
+      [96344,"Sturgeon","New Kaineng City","Channel Fish","Any Bait","Any Time"],
+      [97181,"Sunfish","Seitung Province","Offshore Fish","Shrimpling","Day"],
+      [97097,"Sunscale Striker","World Class","Any","Any Bait","Day"],
+      [96653,"Surubim","Maguuma Jungle","Any / Open Water","Any Bait","Any Time"],
+      [97785,"Swampblight Lamprey","Kryta","Coastal Fish","Any Bait","Any Time"],
+      [97654,"Swordfish","New Kaineng City","Coastal Fish","Mackerel","Day"],
+      [96238,"Taimen","New Kaineng City","Channel Fish","Any Bait","Dawn / Dusk"],
+      [97857,"Tarpon","New Kaineng City","Coastal Fish","Shrimpling","Any Time"],
+      [100032,"Three-Eyed Carp","Horn of Maguuma","Fractured Channel Fish","Glow Worm","Night"],
+      [97145,"Tigerfish","Crystal Desert","Desert Fish","Mackerel","Any Time"],
+      [96854,"Tilapia","Crystal Desert","Open Water","Any Bait","Any Time"],
+      [95670,"Toadfish","Dragon's End","Cavern Fish","Any Bait","Any Time"],
+      [95682,"Totemfish","World Class","Any / Open Water","Any Bait","Any Time"],
+      [97061,"Tripletail","Seitung Province","Offshore Fish","Any Bait","Any Time"],
+      [97497,"Twilight Striker","World Class","Any","Any Bait","Dawn / Dusk"],
+      [97017,"Unholy Mackerel","Orr","Shore Fish","Leech","Night"],
+      [97794,"Unicorn Fish","Dragon's End","Cavern Fish","Any Bait","Day"],
+      [97340,"Vampire Squid","Saltwater","Any / Open Water","Any Bait","Any Time"],
+      [96141,"Venomfish","World Class","Any / Open Water","Any Bait","Any Time"],
+      [103274,"Violet Screamer","Lowland Shore","Any","Any Bait","Any Time"],
+      [96723,"Viperfish","Orr","Offshore Fish","Any Bait","Any Time"],
+      [103060,"Viperfish","Lowland Shore","Any","Any Bait","Any Time"],
+      [96547,"Volcanic Blackfish","Ring of Fire","Open Water","Any Bait","Any Time"],
+      [95929,"Vundu","Crystal Desert","Desert Fish","Scorpion","Any Time"],
+      [97443,"Wahoo","Desert Isles","Offshore Fish","Any Bait","Dawn / Dusk"],
+      [96643,"Walleye","Shiverpeak Mountains","Any / Open Water","Any Bait","Night"],
+      [97479,"Warmouth","Ascalon","Noxious Water Fish","Lightning Bug","Any Time"],
+      [96839,"Weever","New Kaineng City","Any / Open Water","Any Bait","Any Time"],
+      [97356,"White Bass","Shiverpeak Mountains","Lake Fish","Any Bait","Any Time"],
+      [96645,"Wolffish","Maguuma Jungle","Saltwater Fish","Any Bait","Any Time"],
+      [97887,"Yellow Perch","Ascalon","Noxious Water Fish","Any Bait","Day"],
+      [97756,"Yellowtail Snapper","Desert Isles","Shore Fish","Any Bait","Day"],
+      [97755,"Zander","Crystal Desert","Desert Fish","Any Bait","Any Time"]
+    ];
+    const FISH_META_BY_ITEM = Object.create(null);
+    const FISH_DB = Object.create(null);
+    for (const row of FISH_META_ROWS) {
+      const meta = { name: row[1], map: row[2], hole: row[3], bait: row[4], time: row[5] };
+      FISH_META_BY_ITEM[row[0]] = meta;
+      FISH_DB[row[1]] = meta;
+    }
 
     /* Verified GW2 v2 Item IDs:
        96347 = Chunk of Ancient Ambergris
@@ -1713,7 +1908,7 @@
       editingDailyVendorId: '',
       avidIncludeGlobal: false,
       tpPrices: {}, tpLiveSynced: false, tpHealthWarn: '',
-      selectedRouteId: 'kourna', selectedNodeId: 'k_h1', routesSort: 'GPH_DESC', liveMapOverlay: false, aiBridgeConnected: false, lastAiInsight: null,
+      selectedRouteId: 'kourna', selectedNodeId: 'k_h1', routesSort: 'GPH_DESC', liveMapOverlay: true, aiBridgeConnected: false, lastAiInsight: null,
       routeCostPreset: SafeStore.getItem('gw2_fishing_cost_preset_v1') || 'FULL_GEAR',
       sessionCatches: 0,
       sessionAmbergris: Number(SafeStore.getItem('gw2_fishing_session_ambergris_v1') || 0),
@@ -2466,6 +2661,7 @@
       if (l.includes('ring of fire')) return 'Ring of Fire';
       if (l.includes('crystal desert')) return 'Crystal Desert';
       if (l.includes('desert isles')) return 'Desert Isles';
+      if (l.includes('desert')) return 'Crystal Desert';
       if (l.includes('horn of maguuma')) return 'Horn of Maguuma';
       if (l.includes('lowland')) return 'Lowland Shore';
       if (l.includes('syntri')) return 'Janthir Syntri';
@@ -2477,6 +2673,8 @@
     }
 
     function lookupFishMeta(fishName, achName, itemObj) {
+      const itemId = Number(itemObj && itemObj.id);
+      if (Number.isFinite(itemId) && FISH_META_BY_ITEM[itemId]) return FISH_META_BY_ITEM[itemId];
       if (FISH_DB[fishName]) return FISH_DB[fishName];
       const lower = String(fishName || '').trim().toLowerCase();
       for (const k of Object.keys(FISH_DB)) if (k.toLowerCase() === lower) return FISH_DB[k];
@@ -2859,7 +3057,7 @@
           .catch(() => null);
       }
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
       const opts = { method: 'POST', cache: 'no-store' };
       if (ctrl) opts.signal = ctrl.signal;
       return fetch('https://wiki.guildwars2.com/api.php?action=purge&titles=Daily_Catch&format=json&origin=*&_t=' + Date.now(), opts)
@@ -3226,22 +3424,23 @@
       return { isPeakNow: peak, netCopperPerHr: net, hasLive, hasRates, ambRate: rate, measured, synergy: getRouteSynergy(r.mapName) };
     }
 
-    /* Dynamic GW2 In-Game Map Snippet Cropper (/v2/continents/{1|2}/floors/1 -> continent_rect -> cropped 800x440 canvas snippet) */
+    /* Dynamic GW2 In-Game Map Snippet Cropper (/v2/maps/{id} -> continent_rect -> cropped 800x440 canvas snippet) */
     const ROUTE_CONTINENT_MAP_IDS = {
-      kourna: { continentId: 1, floorId: 1, mapId: 1288, mapName: 'Domain of Kourna', z: 4 },
-      desert_isles: { continentId: 1, floorId: 1, mapId: 1210, mapName: 'Crystal Oasis', z: 4 },
-      orr_sirens: { continentId: 1, floorId: 1, mapId: 1203, mapName: "Siren's Landing", z: 4 },
-      kaineng: { continentId: 2, floorId: 1, mapId: 1438, mapName: 'New Kaineng City', z: 4 },
-      seitung: { continentId: 2, floorId: 1, mapId: 1442, mapName: 'Seitung Province', z: 4 },
-      echovald: { continentId: 2, floorId: 1, mapId: 1452, mapName: 'The Echovald Wilds', z: 4 },
-      dragonsend: { continentId: 2, floorId: 1, mapId: 1422, mapName: "Dragon's End", z: 4 },
-      soto_amnytas: { continentId: 1, floorId: 1, mapId: 1510, mapName: 'Skywatch Archipelago', z: 4 },
-      janthir: { continentId: 1, floorId: 1, mapId: 1551, mapName: 'Lowland Shore', z: 4 }
+      kourna: { continentId: 1, floorId: 1, mapId: 1288, mapName: 'Domain of Kourna', z: 5 },
+      desert_isles: { continentId: 1, floorId: 1, mapId: 1210, mapName: 'Crystal Oasis', z: 5 },
+      orr_sirens: { continentId: 1, floorId: 1, mapId: 1203, mapName: "Siren's Landing", z: 5 },
+      kaineng: { continentId: 1, floorId: 1, mapId: 1438, mapName: 'New Kaineng City', z: 5 },
+      seitung: { continentId: 1, floorId: 1, mapId: 1442, mapName: 'Seitung Province', z: 5 },
+      echovald: { continentId: 1, floorId: 1, mapId: 1452, mapName: 'The Echovald Wilds', z: 5 },
+      dragonsend: { continentId: 1, floorId: 1, mapId: 1422, mapName: "Dragon's End", z: 5 },
+      soto_amnytas: { continentId: 1, floorId: 1, mapId: 1510, mapName: 'Skywatch Archipelago', z: 5 },
+      janthir: { continentId: 1, floorId: 1, mapId: 1550, mapName: 'Lowland Shore', z: 5 }
     };
 
     const continentFloorsCache = {};
     const continentFloorsInFlight = {};
     const resolvedRouteTileSpecs = {};
+    const routeTileSpecRequests = Object.create(null);
     const loadedTileImgCache = {};
 
     function pickOptimalTileZoom(continentRect, preferredZ) {
@@ -3276,40 +3475,20 @@
 
     function ensureRouteTileSpec(routeId) {
       if (resolvedRouteTileSpecs[routeId]) return Promise.resolve(resolvedRouteTileSpecs[routeId]);
+      if (routeTileSpecRequests[routeId]) return routeTileSpecRequests[routeId];
       const hint = ROUTE_CONTINENT_MAP_IDS[routeId];
       if (!hint) return Promise.resolve(null);
-
-      const queryFloor = (cId, fId) => {
-        const cacheKey = cId + ':' + fId;
-        if (continentFloorsCache[cacheKey]) {
-          const spec = extractSpecFromFloor(continentFloorsCache[cacheKey], Object.assign({}, hint, { continentId: cId, floorId: fId }));
-          if (spec) resolvedRouteTileSpecs[routeId] = spec;
-          return Promise.resolve(spec);
-        }
-        if (!continentFloorsInFlight[cacheKey]) {
-          continentFloorsInFlight[cacheKey] = apiGetJson(
-            'https://api.guildwars2.com/v2/continents/' + cId + '/floors/' + fId + '?lang=en',
-            10000
-          ).then(data => {
-            continentFloorsCache[cacheKey] = data || {};
-            return continentFloorsCache[cacheKey];
-          }).catch(() => null).finally(() => {
-            delete continentFloorsInFlight[cacheKey];
-          });
-        }
-        return continentFloorsInFlight[cacheKey].then(floorData => {
-          if (!floorData) return null;
-          const spec = extractSpecFromFloor(floorData, Object.assign({}, hint, { continentId: cId, floorId: fId }));
-          if (spec) resolvedRouteTileSpecs[routeId] = spec;
-          return spec;
-        });
-      };
-
-      return queryFloor(hint.continentId, hint.floorId).then(spec => {
-        if (spec) return spec;
-        const altC = hint.continentId === 1 ? 2 : 1;
-        return queryFloor(altC, hint.floorId);
+      routeTileSpecRequests[routeId] = apiGetJson('https://api.guildwars2.com/v2/maps/' + hint.mapId + '?lang=en', 10000).then(mapData => {
+        if (!mapData || !Array.isArray(mapData.continent_rect)) return null;
+        const continentId = Number(mapData.continent_id) || hint.continentId;
+        const floorId = Number(mapData.default_floor) || hint.floorId;
+        const spec = computeTileSpecFromRect(continentId, floorId, hint.z, mapData.continent_rect);
+        if (spec) resolvedRouteTileSpecs[routeId] = spec;
+        return spec;
+      }).catch(() => null).finally(() => {
+        delete routeTileSpecRequests[routeId];
       });
+      return routeTileSpecRequests[routeId];
     }
 
     function extractSpecFromFloor(floorData, hint) {
@@ -3334,12 +3513,29 @@
     }
 
     function loadTileImageOnce(url) {
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== 'https:' || !/^(tiles|tiles[1-4])\.guildwars2\.com$/.test(parsed.hostname)) {
+          return Promise.resolve({ ok: false, img: null });
+        }
+      } catch (_) {
+        return Promise.resolve({ ok: false, img: null });
+      }
       if (loadedTileImgCache[url]) return loadedTileImgCache[url];
       loadedTileImgCache[url] = new Promise(resolve => {
+        let settled = false;
+        let timer = 0;
+        const finish = result => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(result);
+        };
+        timer = setTimeout(() => finish({ ok: false, img: null }), 8000);
         const img = new Image();
         img.decoding = 'async';
-        img.onload = () => resolve({ ok: true, img });
-        img.onerror = () => resolve({ ok: false, img: null });
+        img.onload = () => finish({ ok: true, img });
+        img.onerror = () => finish({ ok: false, img: null });
         img.src = url;
       });
       return loadedTileImgCache[url];
@@ -3409,19 +3605,30 @@
       ctx.restore();
     }
 
+    function paintLiveMapBackdrop(ctx, cw, ch, waterColor) {
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.fillStyle = waterColor || '#0e2933';
+      ctx.fillRect(0, 0, cw, ch);
+    }
+
     function drawCroppedMapSnippetToCanvas(routeId, waterColor, tileSpec) {
       const canvas = document.getElementById('mapSnippetCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
-      const route = PROFITABLE_ROUTES_DATA.find(r => r.id === routeId) || PROFITABLE_ROUTES_DATA[0];
       const seq = ++activeSnippetRenderSeq;
       const cw = 800, ch = 440;
-      paintDetailedRegionBasemap(ctx, cw, ch, route);
+      paintLiveMapBackdrop(ctx, cw, ch, waterColor);
       if (!tileSpec) return;
 
       const srcW = Math.max(1, tileSpec.maxX - tileSpec.minX);
       const srcH = Math.max(1, tileSpec.maxY - tileSpec.minY);
+      /* Preserve atlas aspect ratio: cover the canvas and centre-crop instead of stretching the map */
+      const coverScale = Math.max(cw / srcW, ch / srcH);
+      const drawW = srcW * coverScale;
+      const drawH = srcH * coverScale;
+      const offsetX = (cw - drawW) / 2;
+      const offsetY = (ch - drawH) / 2;
       const tileSize = 256;
       const tileJobs = [];
 
@@ -3444,10 +3651,10 @@
               sy: Math.max(0, Math.round(ovMinY - tMinY)),
               sw: Math.max(1, Math.round(ovMaxX - ovMinX)),
               sh: Math.max(1, Math.round(ovMaxY - ovMinY)),
-              dx: ((ovMinX - tileSpec.minX) / srcW) * cw,
-              dy: ((ovMinY - tileSpec.minY) / srcH) * ch,
-              dw: ((ovMaxX - ovMinX) / srcW) * cw,
-              dh: ((ovMaxY - ovMinY) / srcH) * ch
+              dx: offsetX + ((ovMinX - tileSpec.minX) / srcW) * drawW,
+              dy: offsetY + ((ovMinY - tileSpec.minY) / srcH) * drawH,
+              dw: ((ovMaxX - ovMinX) / srcW) * drawW,
+              dh: ((ovMaxY - ovMinY) / srcH) * drawH
             });
           }
         }
@@ -3455,7 +3662,7 @@
 
       Promise.all(tileJobs.map(j => loadTileImageOnce(j.url).then(res => ({ job: j, res })))).then(results => {
         if (seq !== activeSnippetRenderSeq || state.selectedRouteId !== routeId) return;
-        paintDetailedRegionBasemap(ctx, cw, ch, route);
+        paintLiveMapBackdrop(ctx, cw, ch, waterColor);
         results.forEach(({ job, res }) => {
           if (!res || !res.ok || !res.img) return;
           try {
@@ -3648,7 +3855,7 @@
         });
       }
       if (hs) {
-        hs.textContent = route.bait + ' • ' + route.timeWindow + ' Peak' + (state.liveMapOverlay && tileSpec ? (' • Live GW2 Map z=' + tileSpec.z) : ' • Tactical Chart');
+        hs.textContent = route.bait + ' • ' + route.timeWindow + ' Peak' + (state.liveMapOverlay && tileSpec ? ' • Live GW2 Atlas' : ' • Tactical Chart');
       }
 
       if (tilePlane) {
@@ -3671,6 +3878,7 @@
       if (svg) {
         const viewportChildren = [];
         viewportChildren.push(svgEl('rect', { x: 0, y: 0, width: 800, height: 440, fill: 'rgba(7, 10, 15, 0.14)' }));
+        if (!state.liveMapOverlay) {
         for (let gx = 100; isLt(gx, 800); gx += 100) {
           viewportChildren.push(svgEl('line', { x1: gx, y1: 0, x2: gx, y2: 440, stroke: 'rgba(148,163,184,0.14)', 'stroke-width': '1', 'stroke-dasharray': '3 5' }));
         }
@@ -3709,6 +3917,7 @@
           gKids.push(svgEl('text', { x: nd.x, y: nd.y + 4, fill: '#041318', 'font-size': '10.5', 'font-weight': '900', 'text-anchor': 'middle', text: lb }));
           viewportChildren.push(svgEl('g', { class: 'map-node-group', dataset: { nodeId: nd.id } }, gKids));
         });
+        }
 
         const vpG = svgEl('g', {
           id: 'tacticalMapViewportG',
@@ -4521,7 +4730,7 @@
           const itemId = (bit.type === 'Item' && bit.id) ? Number(bit.id) : 0;
           const ci = itemId ? state.itemCache[itemId] : null;
           const fn = (ci && ci.name) || (bit.text && bit.text.trim()) || ('Fish #' + (bi + 1));
-          const meta = lookupFishMeta(fn, ach.name, ci);
+          const meta = lookupFishMeta(fn, ach.name, ci || (itemId ? { id: itemId } : null));
           const uid = ach.id + ':' + bi;
           const ac = doneAll || Boolean(bd[bi]);
           if (ac && state.localCaughtIds[uid]) {
@@ -5550,7 +5759,7 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
           this.textContent = state.liveMapOverlay ? 'Live Map: ON' : 'Live Map: Chart';
           renderedTileGridKey = '';
           renderInteractiveTacticalMap();
-          showToast(state.liveMapOverlay ? 'Attempting live GW2 map tile blend (with tactical chart fallback)...' : 'Switched back to Tactical Chart basemap.');
+          showToast(state.liveMapOverlay ? 'Live GW2 atlas map ON.' : 'Tactical Chart ON.');
         });
 
         document.getElementById('btnForceSyncRoute')?.addEventListener('click', () => {
@@ -5588,7 +5797,7 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
         fetchLiveTradingPostPrices();
         checkGw2BuildVersion(true);
 
-        /* Staggered polling: 60s TP prices, 5m account progression, 60m build & wiki */
+        /* Staggered polling: 60s TP prices and account progression, 60m build & wiki */
         let liveSyncTicks = 0;
         setInterval(() => {
           updateClocksUI();
@@ -5608,7 +5817,7 @@ document.getElementById('searchInput')?.addEventListener('input', e => { state.f
             fetchLiveTradingPostPrices();
             if (state.karmaSession.active && state.apiKey && !state.isDemo) fetchWalletKarmaNow(false);
           }
-          if (liveSyncTicks % 300 === 0 && state.apiKey && !state.isDemo) loadLiveGW2Data(true);
+          if (liveSyncTicks % 60 === 0 && state.apiKey && !state.isDemo) loadLiveGW2Data(true);
           if (liveSyncTicks % 3600 === 0) {
             checkGw2BuildVersion(false);
             fetchLiveDailyCatchFromWiki(true);
