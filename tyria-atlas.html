@@ -764,6 +764,8 @@ html.tylex-embedded, body.tylex-embedded {
             <button type="button" class="btn btn-xs btn-accent" data-action="toggle-layer-btn" data-target-layer="fishing">Toggle Layer</button>
           </div>
           <div id="fishing-routes-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div id="fishing-filter-status" class="small-note" style="margin-top:8px;" aria-live="polite">Showing all mapped fishing circuits.</div>
+          <button type="button" class="btn btn-xs" id="btn-reset-fishing-filter" data-action="reset-fishing-filter" style="display:none;margin-top:6px;">Show All Routes</button>
         </div>
 
         <div class="section-card">
@@ -1346,6 +1348,7 @@ html.tylex-embedded, body.tylex-embedded {
     omniCat: "all",
     omniResults: [],
     selectedEntity: null,
+    linkedFishingRoute: null,
     guide: {
       active: false,
       id: null,
@@ -1585,7 +1588,10 @@ html.tylex-embedded, body.tylex-embedded {
       if (state.layers.psna) renderPsnaLayer(w, h);
       if (state.layers.bosses) renderBossLayer(w, h);
       if (state.layers.resources) renderResourcesLayer(w, h);
-      if (state.layers.fishing) renderFishingLayer(w, h);
+      if (state.layers.fishing) {
+        if (state.linkedFishingRoute) renderLinkedFishingRoute(w, h);
+        else renderFishingLayer(w, h);
+      }
       if (state.layers.vault) renderVaultLayer(w, h);
     } else if (state.continentId === 2) {
       renderWvwTacticalLayer(w, h);
@@ -1775,6 +1781,25 @@ html.tylex-embedded, body.tylex-embedded {
           notes: route.notes
         });
       }
+    }
+  }
+
+  function renderLinkedFishingRoute(w, h) {
+    var route = state.linkedFishingRoute;
+    if (!route) return;
+    for (var i = 0; i !== route.nodes.length; i += 1) {
+      var node = route.nodes[i];
+      var pt = worldToScreen(node.coord[0], node.coord[1]);
+      if (!isInViewport(pt.x, pt.y, w, h, 50)) continue;
+      drawPin(pt.x, pt.y, "#4cc9f0", "#0b101b", 8, "", String(i + 1), {
+        kind: "fishing",
+        title: route.zoneLabel + " — " + route.routeName,
+        subtitle: route.holeType + " | Time: " + route.timeWindow + " | Bait: " + route.bait,
+        chatLink: route.waypoint,
+        coord: node.coord,
+        badges: ["Fishing Route", "Fishing Tracker"],
+        notes: "Documented fishing hole " + (i + 1) + " of " + route.nodes.length + " in this filtered route."
+      });
     }
   }
 
@@ -3358,6 +3383,122 @@ html.tylex-embedded, body.tylex-embedded {
     return typeof value === "string" && value.length <= 128 && /^\[&[A-Za-z0-9+/=]+\]$/.test(value);
   }
 
+  function safeAtlasFishingText(value, minLength, maxLength) {
+    if (typeof value !== "string") return null;
+    var text = value.trim();
+    if (text.length < minLength || text.length > maxLength) return null;
+    if (/[\u0000-\u001f\u007f]/.test(text)) return null;
+    return text;
+  }
+
+  function safeAtlasFishingCoord(value) {
+    if (!Array.isArray(value) || value.length !== 2) return null;
+    if (typeof value[0] !== "number" || !isFinite(value[0]) ||
+        typeof value[1] !== "number" || !isFinite(value[1])) return null;
+    if (value[0] < 0 || value[0] > CONTINENTS[1].dims[0] ||
+        value[1] < 0 || value[1] > CONTINENTS[1].dims[1]) return null;
+    return [value[0], value[1]];
+  }
+
+  function safeAtlasFishingBounds(value) {
+    if (!Array.isArray(value) || value.length !== 4) return null;
+    for (var i = 0; i < 4; i += 1) {
+      if (typeof value[i] !== "number" || !isFinite(value[i])) return null;
+    }
+    var minX = Math.min(value[0], value[2]);
+    var minY = Math.min(value[1], value[3]);
+    var maxX = Math.max(value[0], value[2]);
+    var maxY = Math.max(value[1], value[3]);
+    if (minX < 0 || minY < 0 || maxX > CONTINENTS[1].dims[0] ||
+        maxY > CONTINENTS[1].dims[1] || maxX <= minX || maxY <= minY) return null;
+    return [minX, minY, maxX, maxY];
+  }
+
+  function normalizeAtlasFishingRoute(payload, requireAreaBounds) {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+    if (typeof payload.routeId !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(payload.routeId)) return null;
+    var routeName = safeAtlasFishingText(payload.routeName, 1, 120);
+    var zoneLabel = safeAtlasFishingText(payload.zoneLabel, 1, 80);
+    var mapName = safeAtlasFishingText(payload.region || payload.mapName, 1, 80);
+    var bait = safeAtlasFishingText(payload.bait, 1, 60);
+    var timeWindow = safeAtlasFishingText(payload.timeWindow, 1, 40);
+    var holeType = safeAtlasFishingText(payload.holeType, 1, 80);
+    if (!holeType && payload.selectedNode) {
+      holeType = safeAtlasFishingText(payload.selectedNode.hole, 1, 80);
+    }
+    if (!routeName || !zoneLabel || !mapName || !bait || !timeWindow || !holeType) return null;
+
+    var waypoint = payload.waypoint === undefined || payload.waypoint === null ? "" : payload.waypoint;
+    if (typeof waypoint !== "string" || waypoint.length > 128 ||
+        (waypoint && !isAtlasWaypointCode(waypoint))) return null;
+
+    var rawNodes = Array.isArray(payload.nodes) ? payload.nodes
+      : (Array.isArray(payload.waypoints) ? payload.waypoints : null);
+    if (!rawNodes || rawNodes.length < 1 || rawNodes.length > 200) return null;
+    var nodes = [];
+    for (var n = 0; n < rawNodes.length; n += 1) {
+      var rawNode = rawNodes[n];
+      if (!rawNode || typeof rawNode !== "object" || Array.isArray(rawNode)) return null;
+      var title = safeAtlasFishingText(rawNode.title, 1, 120);
+      var rawCoord = Array.isArray(rawNode.coord) ? rawNode.coord : [rawNode.cx, rawNode.cy];
+      var coord = safeAtlasFishingCoord(rawCoord);
+      if (!title || !coord) return null;
+      nodes.push({ title: title, coord: coord });
+    }
+
+    var areaBounds = safeAtlasFishingBounds(payload.areaBounds);
+    if (!areaBounds && !requireAreaBounds) {
+      var minX = nodes[0].coord[0];
+      var minY = nodes[0].coord[1];
+      var maxX = minX;
+      var maxY = minY;
+      for (var b = 1; b < nodes.length; b += 1) {
+        minX = Math.min(minX, nodes[b].coord[0]);
+        minY = Math.min(minY, nodes[b].coord[1]);
+        maxX = Math.max(maxX, nodes[b].coord[0]);
+        maxY = Math.max(maxY, nodes[b].coord[1]);
+      }
+      areaBounds = safeAtlasFishingBounds([minX, minY, maxX, maxY]);
+    }
+    if (!areaBounds) return null;
+
+    return {
+      routeId: payload.routeId,
+      routeName: routeName,
+      zoneLabel: zoneLabel,
+      mapName: mapName,
+      holeType: holeType,
+      bait: bait,
+      timeWindow: timeWindow,
+      waypoint: waypoint,
+      areaBounds: areaBounds,
+      nodes: nodes
+    };
+  }
+
+  function isExactAtlasFishingRouteObject(route) {
+    if (!route || typeof route !== "object" || Array.isArray(route)) return false;
+    var keys = Object.keys(route).sort();
+    if (keys.join(",") !== "areaBounds,bait,holeType,mapName,nodes,routeId,routeName,timeWindow,waypoint,zoneLabel") return false;
+    if (!Array.isArray(route.nodes) || route.nodes.length < 1) return false;
+    for (var i = 0; i < route.nodes.length; i += 1) {
+      var node = route.nodes[i];
+      if (!node || typeof node !== "object" || Array.isArray(node)) return false;
+      if (Object.keys(node).sort().join(",") !== "coord,title") return false;
+    }
+    return true;
+  }
+
+  function isAtlasFishingRouteFocusMessage(data) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+    var keys = Object.keys(data).sort();
+    return keys.length === 3 && keys[0] === "route" && keys[1] === "sourceModule" && keys[2] === "type" &&
+      data.type === "TYLEX_ATLAS_FISHING_ROUTE_FOCUS" &&
+      data.sourceModule === "Fishing Tracker" &&
+      isExactAtlasFishingRouteObject(data.route) &&
+      Boolean(normalizeAtlasFishingRoute(data.route, true));
+  }
+
   function isAtlasWaypointFocusMessage(data) {
     if (!data || typeof data !== "object" || Array.isArray(data)) return false;
     var keys = Object.keys(data).sort();
@@ -3568,6 +3709,11 @@ html.tylex-embedded, body.tylex-embedded {
     if (event.source !== window.parent && event.source !== window.opener) return;
     if (!isTrustedOrigin(event.origin)) return;
     stateParentOrigin = event.origin;
+    if (isAtlasFishingRouteFocusMessage(event.data)) {
+      var fishingRoute = normalizeAtlasFishingRoute(event.data.route, true);
+      if (fishingRoute) focusAtlasFishingRoute(fishingRoute, true);
+      return;
+    }
     if (isAtlasWaypointFocusMessage(event.data)) {
       focusAtlasWaypointMessage(event.data);
       return;
@@ -3575,7 +3721,78 @@ html.tylex-embedded, body.tylex-embedded {
     handleIncomingBusMessage(event.data, "postMessage");
   });
 
+  function renderFishingFilterStatus() {
+    var status = document.getElementById("fishing-filter-status");
+    var resetButton = document.getElementById("btn-reset-fishing-filter");
+    var route = state.linkedFishingRoute;
+    if (status) {
+      status.textContent = route
+        ? "Filtered: " + route.zoneLabel + " — " + route.routeName + " (" + route.holeType + ", " +
+          route.nodes.length + " documented holes, " + route.timeWindow + " | " + route.bait + ")"
+        : "Showing all mapped fishing circuits.";
+    }
+    if (resetButton) resetButton.style.display = route ? "" : "none";
+  }
+
+  function resetAtlasFishingFilter(announce) {
+    state.linkedFishingRoute = null;
+    renderFishingFilterStatus();
+    requestRender();
+    if (announce) showToast("Showing all mapped fishing circuits.");
+    return true;
+  }
+
+  function atlasFishingBoundsZoom(bounds) {
+    var w = typeof canvas !== "undefined" && canvas ? (canvas.clientWidth || 1200) : 1200;
+    var h = typeof canvas !== "undefined" && canvas ? (canvas.clientHeight || 800) : 800;
+    var pad = 140;
+    var scaleX = Math.max(1, w - pad) / Math.max(1, bounds[2] - bounds[0]);
+    var scaleY = Math.max(1, h - pad) / Math.max(1, bounds[3] - bounds[1]);
+    var scale = Math.min(scaleX, scaleY);
+    var zoom = CONTINENTS[1].maxZoom + Math.log(scale) / Math.LN2;
+    return Math.max(3.2, Math.min(CONTINENTS[1].maxZoom - 0.15, zoom));
+  }
+
+  function focusAtlasFishingRoute(route, announce) {
+    if (!route || !Array.isArray(route.nodes) || route.nodes.length < 1 ||
+        !Array.isArray(route.areaBounds) || route.areaBounds.length !== 4) return false;
+    state.linkedFishingRoute = route;
+    state.layers.fishing = true;
+    var fishingCheckbox = document.querySelector('input[data-layer="fishing"]');
+    if (fishingCheckbox) fishingCheckbox.checked = true;
+    state.floorId = 1;
+    var floorSelect = document.getElementById("floor-select");
+    if (floorSelect) floorSelect.value = "1";
+    var cx = (route.areaBounds[0] + route.areaBounds[2]) / 2;
+    var cy = (route.areaBounds[1] + route.areaBounds[3]) / 2;
+    flyTo([cx, cy], atlasFishingBoundsZoom(route.areaBounds), 1);
+    switchLeftTab("fishing");
+    renderFishingFilterStatus();
+    if (announce !== false) {
+      showToast("Filtered to " + route.zoneLabel + " — " + route.routeName + " (" + route.nodes.length + " documented holes).");
+    }
+    return true;
+  }
+
+  function applyFishingRouteFromStorage(routeId) {
+    if (typeof routeId !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(routeId)) return false;
+    var raw = null;
+    try { raw = SafeStore.get("tylex_gw2_active_map_sync"); } catch (e) {}
+    if (typeof raw !== "string" || raw.length < 1 || raw.length > 500000) return false;
+    var payload = null;
+    try { payload = JSON.parse(raw); } catch (e) {}
+    if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
+        payload.sourceModule !== "fishing-tracker" || payload.routeId !== routeId) return false;
+    var route = normalizeAtlasFishingRoute(payload, false);
+    if (!route) return false;
+    return focusAtlasFishingRoute(route, false);
+  }
+
   function focusFishingRoute(routeId) {
+    if (state.linkedFishingRoute) {
+      state.linkedFishingRoute = null;
+      renderFishingFilterStatus();
+    }
     state.layers.fishing = true;
     var chk = document.querySelector('input[data-layer="fishing"]');
     if (chk) chk.checked = true;
@@ -3783,6 +4000,10 @@ html.tylex-embedded, body.tylex-embedded {
 
       restoreViewFromParams(params);
 
+      if (params.get("source") === "fishing-tracker" && params.get("routeId")) {
+        applyFishingRouteFromStorage(params.get("routeId"));
+      }
+
       var mode = params.get("mode") || params.get("focus") || "";
       if (mode === "fishing" && params.get("route")) {
         focusFishingRoute(params.get("route"));
@@ -3893,6 +4114,8 @@ html.tylex-embedded, body.tylex-embedded {
       for (var c = 0; c !== chks.length; c += 1) chks[c].checked = false;
       state.dynamicFilters = [];
       state.guide.active = false;
+      state.linkedFishingRoute = null;
+      renderFishingFilterStatus();
       renderActiveChips();
       document.getElementById("entity-popup").classList.remove("open");
       document.getElementById("search-results").classList.remove("open");
@@ -3972,6 +4195,8 @@ html.tylex-embedded, body.tylex-embedded {
       }
     } else if (action === "focus-fishing-route") {
       focusFishingRoute(target.getAttribute("data-route-id"));
+    } else if (action === "reset-fishing-filter") {
+      resetAtlasFishingFilter(true);
     } else if (action === "send-fishing-snippet") {
       broadcastFishingSnippet(target.getAttribute("data-route-id"));
     } else if (action === "copy-fishing-json") {

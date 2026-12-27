@@ -103,12 +103,115 @@
     }
 
     var pendingAtlasWaypointFocus = null;
+    var pendingAtlasFishingRoutePayload = null;
 
     function isSafeAtlasWaypoint(value) {
       return typeof value === "string" && value.length <= 128 && /^\[&[A-Za-z0-9+/=]+\]$/.test(value);
     }
 
-    function navigateToAtlas(waypoint, label, sourceModule) {
+    function safeAtlasFishingText(value, minLength, maxLength) {
+      if (typeof value !== "string") return null;
+      var text = value.trim();
+      if (text.length < minLength || text.length > maxLength) return null;
+      if (/[\u0000-\u001f\u007f]/.test(text)) return null;
+      return text;
+    }
+
+    function safeAtlasFishingCoord(value) {
+      if (!Array.isArray(value) || value.length !== 2) return null;
+      if (typeof value[0] !== "number" || !isFinite(value[0]) ||
+          typeof value[1] !== "number" || !isFinite(value[1])) return null;
+      if (value[0] < 0 || value[0] > 81920 || value[1] < 0 || value[1] > 114688) return null;
+      return [value[0], value[1]];
+    }
+
+    function safeAtlasFishingBounds(value) {
+      if (!Array.isArray(value) || value.length !== 4) return null;
+      for (var i = 0; i < 4; i += 1) {
+        if (typeof value[i] !== "number" || !isFinite(value[i])) return null;
+      }
+      var minX = Math.min(value[0], value[2]);
+      var minY = Math.min(value[1], value[3]);
+      var maxX = Math.max(value[0], value[2]);
+      var maxY = Math.max(value[1], value[3]);
+      if (minX < 0 || minY < 0 || maxX > 81920 || maxY > 114688 || maxX <= minX || maxY <= minY) return null;
+      return [minX, minY, maxX, maxY];
+    }
+
+    function buildAtlasFishingRouteFromSync(payload) {
+      if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+      if (typeof payload.routeId !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(payload.routeId)) return null;
+      var routeName = safeAtlasFishingText(payload.routeName, 1, 120);
+      var zoneLabel = safeAtlasFishingText(payload.zoneLabel, 1, 80);
+      var mapName = safeAtlasFishingText(payload.region || payload.mapName, 1, 80);
+      var bait = safeAtlasFishingText(payload.bait, 1, 60);
+      var timeWindow = safeAtlasFishingText(payload.timeWindow, 1, 40);
+      var holeType = safeAtlasFishingText(payload.holeType, 1, 80);
+      if (!holeType && payload.selectedNode) {
+        holeType = safeAtlasFishingText(payload.selectedNode.hole, 1, 80);
+      }
+      if (!routeName || !zoneLabel || !mapName || !bait || !timeWindow || !holeType) return null;
+
+      var waypoint = payload.waypoint === undefined || payload.waypoint === null ? "" : payload.waypoint;
+      if (typeof waypoint !== "string" || waypoint.length > 128 ||
+          (waypoint && !isSafeAtlasWaypoint(waypoint))) return null;
+
+      var rawNodes = Array.isArray(payload.waypoints) ? payload.waypoints : null;
+      if (!rawNodes || rawNodes.length < 1 || rawNodes.length > 200) return null;
+      var nodes = [];
+      for (var n = 0; n < rawNodes.length; n += 1) {
+        var rawNode = rawNodes[n];
+        if (!rawNode || typeof rawNode !== "object" || Array.isArray(rawNode)) return null;
+        var title = safeAtlasFishingText(rawNode.title, 1, 120);
+        var rawCoord = Array.isArray(rawNode.coord) ? rawNode.coord : [rawNode.cx, rawNode.cy];
+        var coord = safeAtlasFishingCoord(rawCoord);
+        if (!title || !coord) return null;
+        nodes.push({ title: title, coord: coord });
+      }
+
+      var areaBounds = safeAtlasFishingBounds(payload.areaBounds);
+      if (!areaBounds) {
+        var minX = nodes[0].coord[0];
+        var minY = nodes[0].coord[1];
+        var maxX = minX;
+        var maxY = minY;
+        for (var b = 1; b < nodes.length; b += 1) {
+          minX = Math.min(minX, nodes[b].coord[0]);
+          minY = Math.min(minY, nodes[b].coord[1]);
+          maxX = Math.max(maxX, nodes[b].coord[0]);
+          maxY = Math.max(maxY, nodes[b].coord[1]);
+        }
+        areaBounds = safeAtlasFishingBounds([minX, minY, maxX, maxY]);
+        if (!areaBounds) return null;
+      }
+
+      return {
+        routeId: payload.routeId,
+        routeName: routeName,
+        zoneLabel: zoneLabel,
+        mapName: mapName,
+        holeType: holeType,
+        bait: bait,
+        timeWindow: timeWindow,
+        waypoint: waypoint,
+        areaBounds: areaBounds,
+        nodes: nodes
+      };
+    }
+
+    function setPendingAtlasFishingRoutePayload(payload) {
+      pendingAtlasFishingRoutePayload = payload && typeof payload === "object" && !Array.isArray(payload)
+        ? payload
+        : null;
+    }
+
+    function takePendingAtlasFishingRoutePayload() {
+      var payload = pendingAtlasFishingRoutePayload;
+      pendingAtlasFishingRoutePayload = null;
+      return payload;
+    }
+
+    function navigateToAtlas(waypoint, label, sourceModule, fishingRoutePayload) {
       var mapApp = state.apps.find(function (app) { return app && app.id === "tyria-interactive-map"; });
       if (!mapApp || !isAppPayloadReady(mapApp) || !isAppUnlocked(mapApp)) {
         openModal("Map Module Standby",
@@ -118,16 +221,30 @@
         return false;
       }
 
-      pendingAtlasWaypointFocus = isSafeAtlasWaypoint(waypoint) &&
-        (sourceModule === "Fishing Tracker" || sourceModule === "Universal Search")
-        ? {
-            targetAppId: mapApp.id,
-            waypoint: waypoint,
-            label: String(label || "Waypoint").trim().slice(0, 80) || "Waypoint",
-            sourceModule: sourceModule,
-            queuedAt: Date.now()
-          }
+      var fishingRoute = sourceModule === "Fishing Tracker" && fishingRoutePayload
+        ? buildAtlasFishingRouteFromSync(fishingRoutePayload)
         : null;
+      if (fishingRoute) {
+        pendingAtlasWaypointFocus = {
+          targetAppId: mapApp.id,
+          waypoint: isSafeAtlasWaypoint(waypoint) ? waypoint : "",
+          label: String(label || "Fishing route").trim().slice(0, 80) || "Fishing route",
+          sourceModule: sourceModule,
+          fishingRoute: fishingRoute,
+          queuedAt: Date.now()
+        };
+      } else {
+        pendingAtlasWaypointFocus = isSafeAtlasWaypoint(waypoint) &&
+          (sourceModule === "Fishing Tracker" || sourceModule === "Universal Search")
+          ? {
+              targetAppId: mapApp.id,
+              waypoint: waypoint,
+              label: String(label || "Waypoint").trim().slice(0, 80) || "Waypoint",
+              sourceModule: sourceModule,
+              queuedAt: Date.now()
+            }
+          : null;
+      }
 
       if (state.viewMode !== "app-page" || state.activeAppId !== mapApp.id) {
         try {
@@ -159,12 +276,19 @@
       }
       var ctx = getActiveFrameSecurityContext();
       if (!ctx || !ctx.isUnlocked || !ctx.isTrusted || ctx.appId !== pending.targetAppId) return false;
-      var sent = postToChildSecurely(ctx, {
-        type: "TYLEX_ATLAS_WAYPOINT_FOCUS",
-        waypoint: pending.waypoint,
-        label: pending.label,
-        sourceModule: pending.sourceModule
-      }, false);
+      var message = pending.fishingRoute
+        ? {
+            type: "TYLEX_ATLAS_FISHING_ROUTE_FOCUS",
+            sourceModule: "Fishing Tracker",
+            route: pending.fishingRoute
+          }
+        : {
+            type: "TYLEX_ATLAS_WAYPOINT_FOCUS",
+            waypoint: pending.waypoint,
+            label: pending.label,
+            sourceModule: pending.sourceModule
+          };
+      var sent = postToChildSecurely(ctx, message, false);
       if (sent) pendingAtlasWaypointFocus = null;
       return sent;
     }
