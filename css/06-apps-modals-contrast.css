@@ -147,13 +147,13 @@
     .btn:hover { background: #2c3b55; border-color: #fde047; color: #ffffff; }
     .nav-btn {
       background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(8, 12, 20, 0.35) 100%),
-        linear-gradient(135deg, rgba(34, 46, 68, 0.92) 0%, rgba(22, 32, 51, 0.96) 100%);
-      color: #f0fdf4;
-      border-color: rgba(134, 239, 172, 0.55);
-      border-top-color: rgba(255, 255, 255, 0.28);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36), 0 0 14px rgba(74, 222, 128, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 46%, rgba(0, 40, 20, 0.18) 100%),
+        linear-gradient(135deg, #22c55e 0%, #16a34a 55%, #149447 100%);
+      color: #04180c;
+      border-color: #86efac;
+      border-top-color: rgba(255, 255, 255, 0.5);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.22);
       position: relative;
       overflow: hidden;
       transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
@@ -168,11 +168,10 @@
       pointer-events: none;
     }
     .nav-btn:hover {
-      border-color: #86efac;
-      color: #f0fdf4;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 16px rgba(74, 222, 128, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      border-color: #f0fdf4;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
       transform: translateY(-1px);
-      filter: brightness(1.05);
+      filter: brightness(1.06);
     }
     .nav-btn:hover::after { transform: translateX(120%); }
     .nav-btn:active {
@@ -186,7 +185,7 @@
       border-color: #fde047;
       color: #1a1206;
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.55), 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65);
     }
     .nav-btn.active::before {
       content: "";
