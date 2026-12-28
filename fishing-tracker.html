@@ -2059,6 +2059,20 @@
       return fallback;
     }
 
+    function sanitizeDailyCatchTargets(targets) {
+      const clean = {};
+      if (!targets || typeof targets !== 'object' || Array.isArray(targets)) return clean;
+      const validVendorIds = new Set(DAILY_CATCH_VENDORS.map(v => v.id));
+      Object.keys(targets).forEach(vid => {
+        const fish = targets[vid];
+        if (!validVendorIds.has(vid) || typeof fish !== 'string') return;
+        const trimmed = fish.trim();
+        const knownFish = Object.keys(FISH_DB).find(name => name.toLowerCase() === trimmed.toLowerCase());
+        if (knownFish) clean[vid] = knownFish;
+      });
+      return clean;
+    }
+
     const OWNER_ADMIN_ACCOUNT = 'tylex.3457';
     const ROUTE_READY_PREF = loadJsonPref('gw2_fishing_route_ready_v1', {});
     const ROUTE_READY_MASTERY_PREF = Number.isInteger(ROUTE_READY_PREF?.masteryTier) && ROUTE_READY_PREF.masteryTier >= 0 && isLte(ROUTE_READY_PREF.masteryTier, 5)
@@ -2073,7 +2087,7 @@
       localCaughtIds: loadJsonPref('gw2_fishing_local_caught_v1', {}),
       collapsedPanels: loadJsonPref('gw2_fishing_collapsed_panels_v1', {}),
       collapsedSpots: {},
-      dailyCatchTargets: loadJsonPref('gw2_fishing_daily_overrides_v1', {}),
+      dailyCatchTargets: sanitizeDailyCatchTargets(loadJsonPref('gw2_fishing_daily_overrides_v1', {})),
       editingDailyVendorId: '',
       avidIncludeGlobal: false,
       tpPrices: {}, tpLiveSynced: false, tpHealthWarn: '',
@@ -3369,6 +3383,68 @@
       }
     }
 
+    function parseDailyCatchTable(table) {
+      const datePattern = /^(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}$/i;
+      for (const row of table.querySelectorAll('tr')) {
+        const cells = row.querySelectorAll('td');
+        if (cells.length < 3) continue;
+        const dateText = (cells[0].textContent || '').trim().replace(/\s+/g, ' ');
+        if (!datePattern.test(dateText)) continue;
+        const fishCell = cells[1];
+        const fishLink = fishCell.querySelector('a[title]');
+        const fish = (fishLink?.getAttribute('title') || fishCell.textContent || '')
+          .replace(/\s*\(after update\)\s*$/i, '')
+          .trim();
+        const rarity = (cells[2].textContent || '').trim();
+        if (!fish || !Object.prototype.hasOwnProperty.call(FISH_DB, fish)) return null;
+        return { fish: fish, rarity: rarity };
+      }
+      return null;
+    }
+
+    function getDailyCatchVendorIdForHeading(heading, rarity) {
+      const h = String(heading || '').toLowerCase();
+      const r = String(rarity || '').toLowerCase();
+      if (h.includes('taro everclaw')) return 'arborstone';
+      if (h.includes('bending reed') || h.includes('lowland shore')) return 'lowland';
+      if (h.includes('lupine in the wind')) {
+        if (r.includes('exotic')) return 'syntri';
+        if (r.includes('rare')) return 'syntri_rare';
+        return '';
+      }
+      if (h.includes('mistburned barrens')) return 'mistburned';
+      return '';
+    }
+
+    function parseDailyCatchWikiDocument(doc) {
+      const found = {};
+      let inExchanges = false;
+      let vendorHeading = '';
+      doc.querySelectorAll('h2,h3,h4,table').forEach(node => {
+        if (node.tagName === 'H2') {
+          inExchanges = (node.textContent || '').trim().toLowerCase() === 'exchanges';
+          vendorHeading = '';
+          return;
+        }
+        if (node.tagName === 'H3') {
+          vendorHeading = '';
+          return;
+        }
+        if (node.tagName === 'H4') {
+          vendorHeading = inExchanges ? (node.textContent || '').trim() : '';
+          return;
+        }
+        if (node.tagName !== 'TABLE' || !vendorHeading) return;
+        const entry = parseDailyCatchTable(node);
+        if (entry) {
+          const vendorId = getDailyCatchVendorIdForHeading(vendorHeading, entry.rarity);
+          if (vendorId) found[vendorId] = entry.fish;
+        }
+        vendorHeading = '';
+      });
+      return found;
+    }
+
     function fetchLiveDailyCatchFromWiki(silent) {
       if (state.inFlightDailyCatch) return Promise.resolve();
       state.inFlightDailyCatch = true;
@@ -3382,46 +3458,9 @@
       ).then(p => {
         const h = p?.parse?.text?.['*'] || '';
         const doc = new DOMParser().parseFromString(h, 'text/html');
-        const rows = doc.querySelectorAll('table tr');
-        const found = {};
-        const isMetaLink = (tl) => (
-          !tl || tl.includes('ambergris') || tl.includes('fillet') || tl.includes('waypoint') ||
-          tl.includes('fishmonger') || tl.includes('arborstone') || tl.includes('lowland') ||
-          tl.includes('janthir') || tl.includes('mistburned') || tl.includes('taro') ||
-          tl.includes('bending reed') || tl.includes('lupine') || tl.includes('humbled den') ||
-          tl.includes('action=edit') || tl.includes('file:')
-        );
-        rows.forEach(row => {
-          const rl = (row.textContent || '').toLowerCase();
-          /* Ignore rows that only describe Masterwork Flawless Fish Fillet turn-ins when Ambergris isn't mentioned */
-          if (rl.includes('flawless fish fillet') && !rl.includes('ambergris')) return;
-          const isAmbergrisRow = rl.includes('ambergris');
-          const links = row.querySelectorAll('a[title]');
-          let fish = '';
-          for (const lk of links) {
-            const tt = (lk.getAttribute('title') || '').trim();
-            const tl = tt.toLowerCase();
-            if (isMetaLink(tl)) continue;
-            if (FISH_DB[tt]) { fish = tt; break; }
-            if (!fish) fish = tt;
-          }
-          if (!fish) return;
-          const isTwoAmbergris = rl.includes('2 chunk') || rl.includes('2 ancient') || rl.includes('(2)') || rl.includes('exotic');
-          const assignIfBetter = (vid) => {
-            if (!found[vid] || (isAmbergrisRow && !found[vid].isAmb)) {
-              found[vid] = { fish, isAmb: isAmbergrisRow };
-            }
-          };
-          if (rl.includes('taro') || rl.includes('arborstone')) assignIfBetter('arborstone');
-          else if (rl.includes('bending reed') || rl.includes('lowland')) assignIfBetter('lowland');
-          else if (rl.includes('lupine') || rl.includes('syntri')) {
-            if (isTwoAmbergris) assignIfBetter('syntri');
-            else assignIfBetter('syntri_rare');
-          }
-          else if (rl.includes('mistburned')) assignIfBetter('mistburned');
-        });
+        const found = parseDailyCatchWikiDocument(doc);
         const keys = Object.keys(found);
-        keys.forEach(vid => { state.dailyCatchTargets[vid] = found[vid].fish; });
+        keys.forEach(vid => { state.dailyCatchTargets[vid] = found[vid]; });
         SafeStore.setItem('gw2_fishing_daily_overrides_v1', JSON.stringify(state.dailyCatchTargets));
         syncTylexFreshCacheForDailyCatch(state.dailyCatchTargets, !silent);
         if (stEl) {
@@ -3486,7 +3525,7 @@
         const lookedUp = cf ? lookupFishMeta(cf, v.zone, null) : null;
         const poolMap = (lookedUp && lookedUp.map) || v.defaultPoolMap;
         const poolHole = (lookedUp && lookedUp.hole && lookedUp.hole !== 'General Fishing Holes') ? lookedUp.hole : v.defaultHole;
-        const poolBait = (lookedUp && lookedUp.bait && lookedUp.bait !== 'Any Bait') ? lookedUp.bait : v.defaultBait;
+        const poolBait = (lookedUp && lookedUp.bait) ? lookedUp.bait : v.defaultBait;
         const poolTime = (lookedUp && lookedUp.time) || v.defaultTime;
         const pWp = MAP_WAYPOINTS[poolMap] || v.handInWp;
         const isEditing = state.editingDailyVendorId === v.id;
