@@ -368,6 +368,21 @@
     .spot-sub-title { font-size: 0.82rem; font-weight: 800; color: var(--sky); display: inline-flex; align-items: center; gap: 0.45rem; }
     .spot-sub-group.spot-collapsed .spot-chev { transform: rotate(-90deg); }
     .spot-sub-group.spot-collapsed .spot-table-wrap { display: none; }
+    .group-by-control { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.77rem; color: var(--text-muted); }
+    .group-by-control select { max-width: 300px; }
+    .fish-queue-table { table-layout: fixed; min-width: 880px; }
+    .fish-queue-table col.fq-col-fish { width: 28%; }
+    .fish-queue-table col.fq-col-collection { width: 24%; }
+    .fish-queue-table col.fq-col-bait { width: 18%; }
+    .fish-queue-table col.fq-col-time { width: 14%; }
+    .fish-queue-table col.fq-col-actions { width: 16%; }
+    .fish-queue-table th { padding: 0.42rem 1rem; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border-subtle); background: rgba(14, 19, 29, 0.45); }
+    .fish-queue-table th.fq-actions-head { text-align: right; }
+    .fish-queue-table td { overflow-wrap: break-word; }
+    .fish-queue-table td.fq-actions-cell { text-align: right; white-space: nowrap; }
+    .fq-collection-name { display: inline-block; font-size: 0.78rem; line-height: 1.35; color: var(--text-muted); }
+    .fq-actions { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 0.45rem; }
+    .fish-queue-table .bait-pill { white-space: nowrap; }
 
     .table-responsive { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.84rem; }
@@ -899,7 +914,14 @@
             <button type="button" id="btnCopyVisibleWps" class="btn btn-sky btn-sm">Copy Visible WPs</button>
             <button type="button" id="btnExpandAllSpots" class="btn btn-ghost btn-sm">Expand All Spots</button>
             <button type="button" id="btnCollapseAllSpots" class="btn btn-ghost btn-sm">Collapse All Spots</button>
-            <span style="font-size:0.77rem;color:var(--text-muted);">Grouped by Map / Region &rarr; Fishing Spot Type</span>
+            <label class="group-by-control">
+              <span>Group by</span>
+              <select id="groupBySelect" class="styled-select" aria-label="Group missing fish by">
+                <option value="map_spot" selected>Map / Region &rarr; Fishing Spot</option>
+                <option value="spot_map">Fishing Spot &rarr; Map / Region</option>
+                <option value="collection_spot">Collection &rarr; Fishing Spot</option>
+              </select>
+            </label>
           </div>
         </div>
         <div id="queueContent">
@@ -1393,6 +1415,20 @@
     ];
     const CANTHA_EXPANSION_MAPS = { 'Seitung Province': true, 'New Kaineng City': true, 'The Echovald Wilds': true, "Dragon's End": true, 'Horn of Maguuma': true, 'Lowland Shore': true, 'Janthir Syntri': true, 'Mistburned Barrens': true, 'Castora': true };
     const MAP_EXPANSION_KEY = { 'Seitung Province': 'eod', 'New Kaineng City': 'eod', 'The Echovald Wilds': 'eod', "Dragon's End": 'eod', 'Crystal Desert': 'pof', 'Desert Isles': 'pof', 'Maguuma Jungle': 'hot', 'Horn of Maguuma': 'soto', 'Lowland Shore': 'jw', 'Janthir Syntri': 'jw', 'Mistburned Barrens': 'voe', 'Castora': 'voe', 'Kryta': 'core', 'Ascalon': 'core', 'Shiverpeak Mountains': 'core', 'Orr': 'core', 'Ring of Fire': 'core', 'World Class': 'core', 'Saltwater': 'core' };
+    const FISHING_REGION_VALUES = new Set(Object.keys(MAP_EXPANSION_KEY));
+    const NO_FISH_REGION_LABEL = 'No Map / Collection Item';
+    function getFishMapLabel(fish) {
+      const mp = String(fish && fish.map || '').trim();
+      return FISHING_REGION_VALUES.has(mp) ? mp : NO_FISH_REGION_LABEL;
+    }
+    const FISH_GROUP_MODES = {
+      map_spot: { primaryType: 'map', secondaryType: 'spot', primary: f => getFishMapLabel(f), secondary: f => f.hole || 'Unknown Fishing Spot' },
+      spot_map: { primaryType: 'spot', secondaryType: 'map', primary: f => f.hole || 'Unknown Fishing Spot', secondary: f => getFishMapLabel(f) },
+      collection_spot: { primaryType: 'collection', secondaryType: 'spot', primary: f => f.achName || 'Unknown Collection', secondary: f => f.hole || 'Unknown Fishing Spot' }
+    };
+    function normalizeFishGroupMode(mode) {
+      return Object.prototype.hasOwnProperty.call(FISH_GROUP_MODES, mode) ? mode : 'map_spot';
+    }
     const EXPANSION_ORDER = ['core', 'hot', 'pof', 'eod', 'soto', 'jw', 'voe'];
     const EXPANSION_SHORT_LABELS = { core: 'Core', hot: 'HoT', pof: 'PoF', eod: 'EoD', soto: 'SotO', jw: 'JW', voe: 'VoE' };
 
@@ -2017,7 +2053,7 @@
       inFlightTp: false,
       rateLimitUntil: 0,
       filters: Object.assign({
-        search: '', sortMaps: 'AVID_FEWEST', map: 'ALL', collection: 'ALL', spot: 'ALL', bait: 'ALL',
+        search: '', sortMaps: 'AVID_FEWEST', map: 'ALL', collection: 'ALL', spot: 'ALL', bait: 'ALL', groupBy: 'map_spot',
         catchableNow: false, hideDawnDusk: false, includeAvid: true,
         hideAvidsUntilStandardDone: true, hideGlobalPassive: true, showUnownedExpansions: false
       }, loadJsonPref('gw2_fishing_filter_prefs_v1', {})),
@@ -2562,6 +2598,7 @@
     function saveFilterPrefs() {
       SafeStore.setItem('gw2_fishing_filter_prefs_v1', JSON.stringify({
         sortMaps: state.filters.sortMaps,
+        groupBy: state.filters.groupBy,
         catchableNow: state.filters.catchableNow,
         hideDawnDusk: state.filters.hideDawnDusk,
         includeAvid: state.filters.includeAvid,
@@ -5083,7 +5120,7 @@ function loadLiveGW2Data(isBg, preloadedAccount) {
       const mO = {}, cO = {}, sO = {}, bO = {};
       state.allFishItems.forEach(it => {
         if (!shouldHideMapByExpansion(it.map)) {
-          mO[it.map] = true;
+          mO[getFishMapLabel(it)] = true;
           cO[it.achName] = true;
           sO[it.hole] = true;
           bO[it.bait] = true;
@@ -5327,12 +5364,12 @@ function loadLiveGW2Data(isBg, preloadedAccount) {
       const list = pool.filter(f =>
         !f.caught &&
         (!state.filters.hideDawnDusk || !isDawnDuskTime(f.time)) &&
-        (state.filters.map === 'ALL' || f.map === state.filters.map) &&
+        (state.filters.map === 'ALL' || getFishMapLabel(f) === state.filters.map) &&
         (state.filters.collection === 'ALL' || f.achName === state.filters.collection) &&
         (state.filters.spot === 'ALL' || f.hole === state.filters.spot) &&
         (state.filters.bait === 'ALL' || f.bait === state.filters.bait) &&
         (!state.filters.catchableNow || isFishCatchableNow(f, tc, cc)) &&
-        (!q || (f.name + ' ' + f.achName + ' ' + f.map + ' ' + f.hole + ' ' + f.bait).toLowerCase().includes(q))
+        (!q || (f.name + ' ' + f.achName + ' ' + getFishMapLabel(f) + ' ' + f.hole + ' ' + f.bait).toLowerCase().includes(q))
       );
       const totalUnfilteredMissing = pool.filter(f => !f.caught).length;
       document.getElementById('queueHeaderTitle').textContent = list.length !== totalUnfilteredMissing
@@ -5352,29 +5389,39 @@ function loadLiveGW2Data(isBg, preloadedAccount) {
             ])
           );
         } else {
-          const byMap = {}, mapCatchableCount = {};
+          const groupMode = normalizeFishGroupMode(state.filters.groupBy);
+          const groupCfg = FISH_GROUP_MODES[groupMode];
+          const byPrimary = {}, primaryCatchableCount = {};
           list.forEach(f => {
-            (byMap[f.map] = byMap[f.map] || []).push(f);
-            if (isFishCatchableNow(f, tc, cc)) mapCatchableCount[f.map] = (mapCatchableCount[f.map] || 0) + 1;
+            const pk = groupCfg.primary(f);
+            (byPrimary[pk] = byPrimary[pk] || []).push(f);
+            if (isFishCatchableNow(f, tc, cc)) primaryCatchableCount[pk] = (primaryCatchableCount[pk] || 0) + 1;
           });
-          const mKeys = Object.keys(byMap).sort((a, b) => {
-            if (state.filters.sortMaps === 'AVID_FEWEST') return ((minAvMap[a] ?? 999) - (minAvMap[b] ?? 999)) || a.localeCompare(b);
-            if (state.filters.sortMaps === 'CATCHABLE_DESC') return ((mapCatchableCount[b] || 0) - (mapCatchableCount[a] || 0)) || (byMap[a].length - byMap[b].length) || a.localeCompare(b);
-            return a.localeCompare(b);
-          });
+          const pKeys = Object.keys(byPrimary);
+          if (groupMode === 'map_spot') {
+            pKeys.sort((a, b) => {
+              if (state.filters.sortMaps === 'AVID_FEWEST') return ((minAvMap[a] ?? 999) - (minAvMap[b] ?? 999)) || a.localeCompare(b);
+              if (state.filters.sortMaps === 'CATCHABLE_DESC') return ((primaryCatchableCount[b] || 0) - (primaryCatchableCount[a] || 0)) || (byPrimary[a].length - byPrimary[b].length) || a.localeCompare(b);
+              return a.localeCompare(b);
+            });
+          } else {
+            pKeys.sort((a, b) => a.localeCompare(b));
+          }
 
-          const mapCards = mKeys.map(mp => {
-            const rows = byMap[mp];
-            const wp = MAP_WAYPOINTS[mp] || '';
-            const cMapNow = mapCatchableCount[mp] || 0;
-            const bySpot = {};
-            rows.forEach(r => { (bySpot[r.hole] = bySpot[r.hole] || []).push(r); });
-            const spotKeys = Object.keys(bySpot).sort();
+          const groupCards = pKeys.map(pk => {
+            const rows = byPrimary[pk];
+            const pNow = primaryCatchableCount[pk] || 0;
+            const bySecondary = {};
+            rows.forEach(r => {
+              const sk = groupCfg.secondary(r);
+              (bySecondary[sk] = bySecondary[sk] || []).push(r);
+            });
+            const sKeys = Object.keys(bySecondary).sort((a, b) => a.localeCompare(b));
 
-            const spotGroups = spotKeys.map(sp => {
-              const sRows = bySpot[sp];
-              const sKey = mp + '::' + sp;
-              const isCol = Boolean(state.collapsedSpots[sKey]);
+            const subGroups = sKeys.map(sk => {
+              const sRows = bySecondary[sk];
+              const collapseKey = groupMode === 'map_spot' ? (pk + '::' + sk) : (groupMode + '::' + pk + '::' + sk);
+              const isCol = Boolean(state.collapsedSpots[collapseKey]);
               const sNow = sRows.filter(f => isFishCatchableNow(f, tc, cc)).length;
 
               const trNodes = sRows.map(f => {
@@ -5401,16 +5448,14 @@ function loadLiveGW2Data(isBg, preloadedAccount) {
                         alt: '',
                         dataset: f.itemId ? { itemId: String(f.itemId) } : null
                       }),
-                      el('div', null, [
-                        el('div', null, nameLineChildren),
-                        el('div', { className: 'ach-subtitle', text: f.achName })
-                      ])
+                      el('div', null, [el('div', null, nameLineChildren)])
                     ])
                   ]),
+                  el('td', null, [el('span', { className: 'fq-collection-name', text: f.achName })]),
                   el('td', null, [el('span', { className: 'bait-pill', text: f.bait })]),
                   el('td', null, timeCellChildren),
-                  el('td', { style: { textAlign: 'right', whiteSpace: 'nowrap' } }, [
-                    el('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '0.45rem' } }, [
+                  el('td', { className: 'fq-actions-cell' }, [
+                    el('div', { className: 'fq-actions' }, [
                       el('a', { className: 'wiki-link', href: wikiUrl, target: '_blank', rel: 'noopener noreferrer', title: 'Open GW2 Wiki', text: 'Wiki \u2197' }),
                       el('label', { className: 'caught-check-label' }, [
                         el('input', { type: 'checkbox', className: 'fish-caught-cb', dataset: { uid: f.uid } }),
@@ -5421,41 +5466,72 @@ function loadLiveGW2Data(isBg, preloadedAccount) {
                 ]);
               });
 
+              const subTitleChildren = [
+                el('span', { className: 'chevron spot-chev', text: '\u25bc' }),
+                el('span', { text: sk })
+              ];
+              const subWp = groupCfg.secondaryType === 'map' ? (MAP_WAYPOINTS[sk] || '') : '';
+              if (subWp) {
+                subTitleChildren.push(el('button', { type: 'button', className: 'wp-btn map-wp-copy', dataset: { wp: subWp }, text: subWp }));
+              }
+
               return el('div', { className: 'spot-sub-group' + (isCol ? ' spot-collapsed' : '') }, [
-                el('div', { className: 'spot-sub-header', dataset: { spotKey: sKey } }, [
-                  el('span', { className: 'spot-sub-title' }, [
-                    el('span', { className: 'chevron spot-chev', text: '\u25bc' }),
-                    el('span', { text: sp })
-                  ]),
+                el('div', { className: 'spot-sub-header', dataset: { spotKey: collapseKey } }, [
+                  el('span', { className: 'spot-sub-title' }, subTitleChildren),
                   el('div', { className: 'badges-row' }, [
                     el('span', { className: 'badge badge-emerald', text: sNow + ' now' }),
                     el('span', { className: 'badge', text: sRows.length + ' fish' })
                   ])
                 ]),
                 el('div', { className: 'spot-table-wrap table-responsive' }, [
-                  el('table', null, [el('tbody', null, trNodes)])
+                  el('table', { className: 'fish-queue-table' }, [
+                    el('colgroup', null, [
+                      el('col', { className: 'fq-col-fish' }),
+                      el('col', { className: 'fq-col-collection' }),
+                      el('col', { className: 'fq-col-bait' }),
+                      el('col', { className: 'fq-col-time' }),
+                      el('col', { className: 'fq-col-actions' })
+                    ]),
+                    el('thead', null, [
+                      el('tr', null, [
+                        el('th', { scope: 'col', text: 'Fish' }),
+                        el('th', { scope: 'col', text: 'Collection' }),
+                        el('th', { scope: 'col', text: 'Bait' }),
+                        el('th', { scope: 'col', text: 'Time' }),
+                        el('th', { scope: 'col', className: 'fq-actions-head', text: 'Actions' })
+                      ])
+                    ]),
+                    el('tbody', null, trNodes)
+                  ])
                 ])
               ]);
             });
 
-            const headerTitleChildren = [el('span', { className: 'map-group-title', text: mp })];
-            if (wp) {
-              headerTitleChildren.push(el('button', { type: 'button', className: 'wp-btn map-wp-copy', dataset: { wp }, text: wp }));
+            const headerTitleChildren = [el('span', { className: 'map-group-title', text: pk })];
+            let primaryWp = '';
+            if (groupCfg.primaryType === 'map') {
+              primaryWp = MAP_WAYPOINTS[pk] || '';
+            } else if (groupCfg.primaryType === 'collection') {
+              const groupMaps = Array.from(new Set(rows.map(f => getFishMapLabel(f)).filter(mp => mp !== NO_FISH_REGION_LABEL)));
+              if (groupMaps.length === 1) primaryWp = MAP_WAYPOINTS[groupMaps[0]] || '';
+            }
+            if (primaryWp) {
+              headerTitleChildren.push(el('button', { type: 'button', className: 'wp-btn map-wp-copy', dataset: { wp: primaryWp }, text: primaryWp }));
             }
 
             return el('div', { className: 'map-group-card' }, [
               el('div', { className: 'map-group-header' }, [
                 el('div', { className: 'map-group-title-wrap' }, headerTitleChildren),
                 el('div', { className: 'badges-row' }, [
-                  el('span', { className: 'badge badge-emerald', text: cMapNow + ' catchable now' }),
+                  el('span', { className: 'badge badge-emerald', text: pNow + ' catchable now' }),
                   el('span', { className: 'badge badge-sky', text: rows.length + ' missing' })
                 ])
               ]),
-              ...spotGroups
+              ...subGroups
             ]);
           });
 
-          qc.replaceChildren(el('div', { className: 'grouped-queue-list' }, mapCards));
+          qc.replaceChildren(el('div', { className: 'grouped-queue-list' }, groupCards));
         }
       }
 
@@ -5732,6 +5808,11 @@ function wireCollapsiblePanel(sectionId, headerId, stopPropId) {
         const setChk = (id, v) => { const node = document.getElementById(id); if (node) node.checked = Boolean(v); };
         const smEl = document.getElementById('sortMapsSelect');
         if (smEl) smEl.value = state.filters.sortMaps || 'AVID_FEWEST';
+        const gbEl = document.getElementById('groupBySelect');
+        if (gbEl) {
+          state.filters.groupBy = normalizeFishGroupMode(state.filters.groupBy);
+          gbEl.value = state.filters.groupBy;
+        }
         setChk('catchableNowToggle', state.filters.catchableNow);
         setChk('toggleHideDawnDusk', state.filters.hideDawnDusk);
         setChk('hideAvidToggle', !state.filters.includeAvid);
@@ -5879,6 +5960,7 @@ function wireCollapsiblePanel(sectionId, headerId, stopPropId) {
 
 document.getElementById('searchInput')?.addEventListener('input', e => { state.filters.search = e.target.value; renderAll(); });
         document.getElementById('sortMapsSelect')?.addEventListener('change', e => { state.filters.sortMaps = e.target.value; saveFilterPrefs(); renderAll(); });
+        document.getElementById('groupBySelect')?.addEventListener('change', e => { state.filters.groupBy = e.target.value; saveFilterPrefs(); renderAll(); });
         document.getElementById('mapFilter')?.addEventListener('change', e => { state.filters.map = e.target.value; renderAll(); });
         document.getElementById('collectionFilter')?.addEventListener('change', e => { state.filters.collection = e.target.value; renderAll(); });
         document.getElementById('spotFilter')?.addEventListener('change', e => { state.filters.spot = e.target.value; renderAll(); });
