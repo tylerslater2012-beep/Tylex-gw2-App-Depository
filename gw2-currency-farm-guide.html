@@ -39,47 +39,17 @@
       min-height: 100vh;
     }
 
-    /* Depository Cross-App Bar */
+    /* Live Reset Timer Bar */
     .depository-bar {
       background: #080a0e;
       border-bottom: 1px solid var(--border);
       padding: 0.45rem 1.5rem;
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
       flex-wrap: wrap;
       gap: 0.75rem;
       font-size: 0.78rem;
-    }
-
-    .depository-links {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-    }
-
-    .dep-tag {
-      color: var(--gold);
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-    }
-
-    .dep-link {
-      color: var(--text-muted);
-      text-decoration: none;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      padding: 0.22rem 0.65rem;
-      border-radius: 4px;
-      transition: 0.15s;
-      cursor: pointer;
-    }
-
-    .dep-link:hover, .dep-link.current {
-      border-color: var(--gold);
-      color: var(--gold-light);
     }
 
     .reset-timers {
@@ -1000,13 +970,8 @@
 </head>
 <body>
 
-<!-- Cross-App Depository Navigation & Live Reset Timers -->
+<!-- Live Reset Timers -->
 <div class="depository-bar">
-  <div class="depository-links">
-    <span class="dep-tag">Tylex' Moist GW2 App Depository:</span>
-    <button type="button" class="dep-link" data-toast="Navigating to Depository Home">🏠 Home</button>
-    <button type="button" class="dep-link current" data-toast="Viewing Apps Directory">🧭 Apps</button>
-  </div>
   <div class="reset-timers">
     <span>Daily Reset (00:00 UTC): <strong id="dailyResetTimer">--:--:--</strong></span>
     <span>Weekly Reset (Mon 07:30 UTC): <strong id="weeklyResetTimer">--d --h</strong></span>
@@ -4103,12 +4068,6 @@
       if (copyEl) {
         e.stopPropagation();
         copyText(copyEl.dataset.copy);
-        return;
-      }
-
-      const toastEl = e.target.closest("[data-toast]");
-      if (toastEl) {
-        showToast(toastEl.dataset.toast);
         return;
       }
 

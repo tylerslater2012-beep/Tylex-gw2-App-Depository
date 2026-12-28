@@ -173,6 +173,7 @@
     .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: rgba(239, 68, 68, 0.38); }
     .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.24); }
     .btn-sm { padding: 0.3rem 0.62rem; font-size: 0.76rem; }
+    .mobile-ai-help-btn { display: none; }
 
     /* Compact Status Strip & Collapsible API Key Drawer (Auto-Hidden When Injected) */
     .status-action-bar {
@@ -431,10 +432,17 @@
     .tp-chip-price { color: var(--gold-bright); font-weight: 800; font-family: ui-monospace, monospace; }
 
     .tactical-map-panel { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1rem 1.15rem; margin-bottom: 1.15rem; box-shadow: var(--shadow-panel); }
+    .route-availability-notice { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.55rem 0.7rem; margin-bottom: 0.75rem; font-size: 0.78rem; line-height: 1.45; color: var(--text-muted); }
+    .route-availability-notice.has-unavailable { background: var(--gold-bg); border-color: var(--gold-border); color: var(--text-main); }
     .map-selector-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.9rem; }
-    .map-pill-btn { padding: 0.38rem 0.78rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-muted); cursor: pointer; }
+    .map-pill-btn { display: inline-flex; align-items: center; gap: 0.42rem; padding: 0.38rem 0.78rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-muted); cursor: pointer; }
     .map-pill-btn.active { background: var(--gold-bg); border-color: var(--gold); color: var(--gold-bright); }
+    .map-pill-btn.is-unavailable { border-style: dashed; }
+    .route-phase-badge { display: inline-flex; align-items: center; padding: 0.08rem 0.38rem; border-radius: 999px; border: 1px solid var(--border-subtle); font-size: 0.63rem; font-weight: 800; white-space: nowrap; }
+    .route-phase-badge.is-active { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald); }
+    .route-phase-badge.is-waiting { background: var(--gold-bg); border-color: var(--gold-border); color: var(--gold-bright); }
     .tactical-workspace { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(290px, 1fr); gap: 1rem; align-items: stretch; }
+    .map-stage-wrap { position: relative; min-width: 0; }
     .map-canvas-shell { position: relative; background: #070a0f; border: 1px solid var(--border-highlight); border-radius: var(--radius-md); overflow: hidden; aspect-ratio: 800 / 440; user-select: none; cursor: grab; touch-action: none; }
     .map-canvas-shell.dragging { cursor: grabbing; }
     .map-tile-stage { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; }
@@ -465,6 +473,23 @@
     .gph-sub { font-size: 0.67rem; color: var(--text-muted); }
     .route-steps-list { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.6rem 0.75rem 0.6rem 1.45rem; font-size: 0.79rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.25rem; }
     .route-card-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding-top: 0.55rem; border-top: 1px solid var(--border-subtle); }
+    .route-ready-panel { margin-top: 0; }
+    .route-ready-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(230px, 0.65fr); gap: 0.8rem; align-items: stretch; }
+    .route-ready-controls { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: flex-end; }
+    .route-ready-field { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.72rem; color: var(--text-muted); }
+    .route-ready-check { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 34px; font-size: 0.8rem; color: var(--text-main); }
+    .route-ready-check input { width: 16px; height: 16px; accent-color: var(--gold); }
+    .route-ready-result { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.65rem 0.8rem; display: flex; flex-direction: column; justify-content: center; gap: 0.2rem; background: var(--bg-input); }
+    .route-ready-result.ready { background: var(--emerald-bg); border-color: var(--emerald-border); }
+    .route-ready-result.short { background: var(--gold-bg); border-color: var(--gold-border); }
+    .route-ready-big { font-size: 1.02rem; font-weight: 800; color: var(--text-main); }
+    .route-ready-note { font-size: 0.73rem; line-height: 1.45; color: var(--text-muted); }
+    .route-ready-source { font-size: 0.71rem; line-height: 1.45; color: var(--text-dim); }
+    .route-ready-details summary { cursor: pointer; color: var(--sky); font-size: 0.76rem; font-weight: 700; }
+    .route-ready-details p { margin-top: 0.4rem; font-size: 0.75rem; line-height: 1.5; color: var(--text-muted); }
+    .karma-table-wrap.measured-table-wrap { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+    .karma-table-wrap.measured-table-wrap table { min-width: 760px; }
+    .karma-table-wrap.measured-table-wrap th:first-child, .karma-table-wrap.measured-table-wrap td:first-child:not([colspan]) { position: sticky; left: 0; background: var(--bg-theme-tint); z-index: 1; }
 
     .diag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.65rem; }
     .diag-tile { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.65rem 0.8rem; }
@@ -683,6 +708,13 @@
     @media (max-width: 920px) {
       .tactical-workspace { grid-template-columns: 1fr; }
       .routes-grid { grid-template-columns: 1fr; }
+      .mobile-ai-help-btn { display: inline-flex; }
+      .tylex-ai-fab { display: none !important; }
+      .map-stage-wrap { display: flex; flex-direction: column; gap: 0.55rem; }
+      .map-hud-top { position: static; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0.3rem; }
+      .map-hud-badge { white-space: normal; line-height: 1.4; }
+      .route-ready-grid { grid-template-columns: 1fr; }
+      .route-ready-panel { margin-top: 0; }
     }
   </style>
 </head>
@@ -724,9 +756,10 @@
         <span class="badge">Ready &mdash; Connect GW2 API Key (auto-syncs via Depository when embedded)</span>
       </div>
       <div class="badges-row">
-        <span class="badge" id="appVersionBadge">v5.11.0 &bull; Audited</span>
+        <span class="badge" id="appVersionBadge">v5.12.0 &bull; Audited</span>
         <button type="button" id="btnManualRefresh" class="btn btn-ghost btn-sm" disabled>Refresh Now</button>
         <button type="button" id="btnResetLocalChecks" class="btn btn-ghost btn-sm">Reset Local Checkoffs</button>
+        <button type="button" id="btnMobileAiHelp" class="btn btn-sky btn-sm mobile-ai-help-btn">AI Help</button>
         <button type="button" id="btnToggleApiPanel" class="btn btn-gold btn-sm">API Key Controls</button>
       </div>
     </div>
@@ -989,25 +1022,30 @@
             <button type="button" id="btnOpenFutureInteractableMap" class="btn btn-sky btn-sm">Open in Interactable Map</button>
           </div>
         </div>
+        <div class="route-availability-notice" id="routeAvailabilityNotice" role="status" aria-live="polite">Checking current Tyria and Cantha day/night windows...</div>
         <div class="map-selector-pills" id="interactiveMapSelectorPills"></div>
         <div class="tactical-workspace">
-          <div class="map-canvas-shell" id="mapCanvasShell">
+          <div class="map-stage-wrap">
             <div class="map-hud-top">
               <span class="map-hud-badge" id="mapHudTitle">Domain of Kourna &mdash; Daytime Route</span>
               <span class="map-hud-badge" id="mapHudSub" style="color:var(--gold-bright);">Scorpion &bull; Day &bull; 875 FP &bull; 27 documented spawn points</span>
             </div>
-            <div class="map-tile-stage" id="mapTileStage"><div class="map-tile-plane" id="mapTilePlane"><canvas id="mapSnippetCanvas" class="map-snippet-canvas" width="800" height="440"></canvas></div></div>
-            <svg id="tacticalMapSvg" class="map-svg-overlay" width="100%" height="100%" viewBox="0 0 800 440" preserveAspectRatio="none"></svg>
-            <div class="map-zoom-controls">
-              <button type="button" id="btnMapZoomIn" class="map-zoom-btn">+</button>
-              <button type="button" id="btnMapZoomOut" class="map-zoom-btn">&minus;</button>
-              <button type="button" id="btnMapZoomReset" class="map-zoom-btn" style="width:auto;padding:0 0.45rem;font-size:0.72rem;">Reset</button>
+            <div class="map-canvas-shell" id="mapCanvasShell">
+              <div class="map-tile-stage" id="mapTileStage"><div class="map-tile-plane" id="mapTilePlane"><canvas id="mapSnippetCanvas" class="map-snippet-canvas" width="800" height="440"></canvas></div></div>
+              <svg id="tacticalMapSvg" class="map-svg-overlay" width="100%" height="100%" viewBox="0 0 800 440" preserveAspectRatio="none"></svg>
+              <div class="map-zoom-controls">
+                <button type="button" id="btnMapZoomIn" class="map-zoom-btn">+</button>
+                <button type="button" id="btnMapZoomOut" class="map-zoom-btn">&minus;</button>
+                <button type="button" id="btnMapZoomReset" class="map-zoom-btn" style="width:auto;padding:0 0.45rem;font-size:0.72rem;">Reset</button>
+              </div>
             </div>
           </div>
           <div class="node-inspector-card" id="nodeInspectorCard"></div>
         </div>
         <div id="routeDataSourceNote" style="font-size:0.73rem;line-height:1.5;color:var(--text-muted);margin-top:0.65rem;"></div>
       </div>
+
+      <div class="panel-section route-ready-panel" id="routeReadyCheckPanel" aria-labelledby="routeReadyCheckTitle"></div>
 
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;margin-bottom:0.8rem;">
         <div>
@@ -1189,7 +1227,7 @@
     'use strict';
 
     /* Comparison & Sanitizer-Safe Helpers (zero raw less-than characters in inline script) */
-    const APP_VERSION = 'v5.11.0';
+    const APP_VERSION = 'v5.12.0';
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const LT = String.fromCharCode(60);
     const GT = String.fromCharCode(62);
@@ -2022,6 +2060,10 @@
     }
 
     const OWNER_ADMIN_ACCOUNT = 'tylex.3457';
+    const ROUTE_READY_PREF = loadJsonPref('gw2_fishing_route_ready_v1', {});
+    const ROUTE_READY_MASTERY_PREF = Number.isInteger(ROUTE_READY_PREF?.masteryTier) && ROUTE_READY_PREF.masteryTier >= 0 && isLte(ROUTE_READY_PREF.masteryTier, 5)
+      ? ROUTE_READY_PREF.masteryTier
+      : null;
 
     const state = {
       apiKey: '', apiInjected: false, isDemo: false, accountVerifiedLive: false, catalogSource: 'none', activeTab: 'completion', account: null,
@@ -2036,6 +2078,7 @@
       avidIncludeGlobal: false,
       tpPrices: {}, tpLiveSynced: false, tpHealthWarn: '',
       selectedRouteId: 'domain-of-kourna-daytime-scorpion', selectedNodeId: 'domain-of-kourna-daytime-scorpion_h1', routesSort: 'GPH_DESC', liveMapOverlay: true, aiBridgeConnected: false, lastAiInsight: null,
+      routeReadyMasteryTier: ROUTE_READY_MASTERY_PREF, routeReadyFood: ROUTE_READY_PREF?.food === true,
       sessionCatches: 0,
       sessionAmbergris: Number(SafeStore.getItem('gw2_fishing_session_ambergris_v1') || 0),
       ambergrisGoalTarget: Number(SafeStore.getItem('gw2_fishing_ambergris_goal_v1') || 100),
@@ -2733,8 +2776,109 @@
       return { phase, nextPhase, secsLeft, timeStr: hPad + ':' + mPad, progressPct: Math.min(100, Math.max(0, (elapsedSec / durationSec) * 100)) };
     }
 
+    function formatRoutePhaseCountdown(secs) {
+      const total = Math.max(1, Math.ceil(Number(secs) || 0));
+      if (isLt(total, 60)) return total + 's';
+      const mins = Math.ceil(total / 60);
+      if (isLt(mins, 60)) return mins + 'm';
+      const h = Math.floor(mins / 60), m = mins % 60;
+      return h + 'h' + (m ? ' ' + m + 'm' : '');
+    }
+
+    function getRouteAvailability(route, tc, cc) {
+      const cycle = route.cycleType === 'cantha' ? (cc || getCycleInfo(true)) : (tc || getCycleInfo(false));
+      const phase = cycle.phase;
+      const transition = phase === 'Dawn' || phase === 'Dusk';
+      const window = route.timeWindow;
+      const active = window === 'Day'
+        ? (phase === 'Day' || transition)
+        : (window === 'Night' ? (phase === 'Night' || transition) : true);
+      const cycleName = route.cycleType === 'cantha' ? 'Cantha' : 'Tyria';
+      const countdown = formatRoutePhaseCountdown(cycle.secsLeft);
+      const required = window === 'Night' ? 'Night' : (window === 'Day' ? 'Day' : 'any time');
+      const detailText = active
+        ? (transition
+          ? 'Active now: the ' + cycleName + ' Dawn/Dusk window opens both Day and Night pools.'
+          : 'Active now: ' + cycleName + ' is in its ' + phase + ' window.')
+        : 'Not available now: this is a ' + required + '-only route, and ' + cycleName + ' is in its ' + phase + ' window. ' + cycleName + ' ' + cycle.nextPhase + ' opens in ' + countdown + '.';
+      return {
+        active: active,
+        phase: phase,
+        cycleName: cycleName,
+        transition: transition,
+        countdown: countdown,
+        nextPhase: cycle.nextPhase,
+        badgeText: active
+          ? (transition ? 'Active now \u2014 Dawn/Dusk' : 'Active now')
+          : 'Not available \u2014 ' + required + ' only \u2022 opens in ' + countdown,
+        shortText: active ? (transition ? 'Dawn/Dusk' : 'Active') : 'Opens ' + countdown,
+        detailText: detailText,
+        ariaText: route.zoneLabel + ' (' + window + '). ' + detailText
+      };
+    }
+
+    function summarizeRouteAvailability(tc, cc) {
+      const all = PROFITABLE_ROUTES_DATA.map(route => ({ route: route, availability: getRouteAvailability(route, tc, cc) }));
+      const inactive = all.filter(entry => !entry.availability.active);
+      if (!inactive.length) {
+        const transition = tc.phase === 'Dawn' || tc.phase === 'Dusk' || cc.phase === 'Dawn' || cc.phase === 'Dusk';
+        return {
+          unavailable: false,
+          text: 'All ' + all.length + ' published routes are available now' + (transition ? ' during the current Dawn/Dusk window.' : '.')
+        };
+      }
+      const parts = [['Tyria', 'tyria', tc], ['Cantha', 'cantha', cc]].map(([label, type, cycle]) => {
+        const group = inactive.filter(entry => (entry.route.cycleType === 'cantha' ? 'cantha' : 'tyria') === type);
+        if (!group.length) return '';
+        const windowLabel = group[0].route.timeWindow.toLowerCase();
+        const verb = group.length === 1 ? 'opens' : 'open';
+        return label + ' is ' + cycle.phase + ', so ' + group.length + ' ' + windowLabel + '-only route' + (group.length === 1 ? '' : 's') + ' ' + verb + ' at ' + cycle.nextPhase + ' in ' + formatRoutePhaseCountdown(cycle.secsLeft) + '.';
+      }).filter(Boolean);
+      return {
+        unavailable: true,
+        text: inactive.length + ' of ' + all.length + ' routes are not available now. ' + parts.join(' ')
+      };
+    }
+
+    function updateRouteAvailabilityUI(tc, cc) {
+      const tyriaCycle = tc || getCycleInfo(false);
+      const canthaCycle = cc || getCycleInfo(true);
+      const summary = summarizeRouteAvailability(tyriaCycle, canthaCycle);
+      const notice = document.getElementById('routeAvailabilityNotice');
+      if (notice) {
+        if (notice.textContent !== summary.text) notice.textContent = summary.text;
+        notice.classList.toggle('has-unavailable', summary.unavailable);
+      }
+      const availabilityById = new Map(PROFITABLE_ROUTES_DATA.map(route => [route.id, getRouteAvailability(route, tyriaCycle, canthaCycle)]));
+      document.querySelectorAll('[data-route-status-for]').forEach(status => {
+        const availability = availabilityById.get(status.dataset.routeStatusFor);
+        if (!availability) return;
+        const text = availability.shortText;
+        if (status.textContent !== text) status.textContent = text;
+        status.className = 'route-phase-badge ' + (availability.active ? 'is-active' : 'is-waiting');
+        status.title = availability.detailText;
+        const pill = status.closest('.map-pill-btn');
+        if (pill) {
+          pill.classList.toggle('is-unavailable', !availability.active);
+          pill.title = availability.ariaText;
+          pill.setAttribute('aria-label', availability.ariaText);
+        }
+      });
+      document.querySelectorAll('[data-route-card]').forEach(card => {
+        const availability = availabilityById.get(card.dataset.routeCard);
+        if (!availability) return;
+        const badge = card.querySelector('[data-route-status-card]');
+        if (!badge) return;
+        if (badge.textContent !== availability.badgeText) badge.textContent = availability.badgeText;
+        badge.className = 'badge route-status-badge ' + (availability.active ? 'badge-emerald' : 'badge-gold');
+        badge.title = availability.detailText;
+      });
+    }
+
     function updateClocksUI() {
-      [['tyria', getCycleInfo(false)], ['cantha', getCycleInfo(true)]].forEach(([p, inf]) => {
+      const tyriaCycle = getCycleInfo(false);
+      const canthaCycle = getCycleInfo(true);
+      [['tyria', tyriaCycle], ['cantha', canthaCycle]].forEach(([p, inf]) => {
         const l = document.getElementById(p + 'PhaseLabel');
         const tm = document.getElementById(p + 'ClockTime');
         const nx = document.getElementById(p + 'NextTransition');
@@ -2759,6 +2903,7 @@
           br.style.background = inf.phase === 'Day' ? 'var(--gold)' : (inf.phase === 'Night' ? 'var(--night)' : 'var(--dawn)');
         }
       });
+      if (state.activeTab === 'routes') updateRouteAvailabilityUI(tyriaCycle, canthaCycle);
     }
 
     function isDawnDuskTime(t) { const s = String(t || '').toLowerCase(); return s.includes('dawn') || s.includes('dusk'); }
@@ -4044,16 +4189,28 @@
       const svg = document.getElementById('tacticalMapSvg');
       const tilePlane = document.getElementById('mapTilePlane');
       const ins = document.getElementById('nodeInspectorCard');
+      const tyriaCycle = getCycleInfo(false), canthaCycle = getCycleInfo(true);
 
       if (pills) {
-        pills.replaceChildren(...PROFITABLE_ROUTES_DATA.map(r =>
-          el('button', {
+        pills.replaceChildren(...PROFITABLE_ROUTES_DATA.map(r => {
+          const availability = getRouteAvailability(r, tyriaCycle, canthaCycle);
+          return el('button', {
             type: 'button',
-            className: 'map-pill-btn' + (r.id === route.id ? ' active' : ''),
+            className: 'map-pill-btn' + (r.id === route.id ? ' active' : '') + (availability.active ? '' : ' is-unavailable'),
             dataset: { routeId: r.id },
-            text: r.zoneLabel + ' (' + r.timeWindow + ')'
-          })
-        ));
+            title: availability.ariaText,
+            'aria-label': availability.ariaText
+          }, [
+            el('span', { className: 'map-pill-label', text: r.zoneLabel + ' (' + r.timeWindow + ')' }),
+            el('span', {
+              className: 'route-phase-badge ' + (availability.active ? 'is-active' : 'is-waiting'),
+              dataset: { routeStatusFor: r.id },
+              title: availability.detailText,
+              text: availability.shortText
+            })
+          ]);
+        }));
+        updateRouteAvailabilityUI(tyriaCycle, canthaCycle);
       }
       const cfg = route.mapConfig;
       const act = cfg.nodes.find(n => n.id === state.selectedNodeId) || cfg.nodes[0];
@@ -4208,7 +4365,8 @@
       renderInteractiveTacticalMap();
       const grid = document.getElementById('profitableRoutesGrid');
       if (!grid) return;
-      const enr = PROFITABLE_ROUTES_DATA.map(r => ({ route: r, metrics: computeRouteGph(r) }));
+      const tyriaCycle = getCycleInfo(false), canthaCycle = getCycleInfo(true);
+      const enr = PROFITABLE_ROUTES_DATA.map(r => ({ route: r, metrics: computeRouteGph(r), availability: getRouteAvailability(r, tyriaCycle, canthaCycle) }));
       enr.sort((a, b) => {
         if (state.routesSort === 'PEAK_FIRST' && a.metrics.isPeakNow !== b.metrics.isPeakNow) return a.metrics.isPeakNow ? -1 : 1;
         if (state.routesSort === 'SYNERGY_DESC' && a.metrics.synergy.totalMissing !== b.metrics.synergy.totalMissing) return b.metrics.synergy.totalMissing - a.metrics.synergy.totalMissing;
@@ -4217,7 +4375,7 @@
       });
 
       const cards = enr.map((e, i) => {
-        const r = e.route, m = e.metrics, syn = m.synergy;
+        const r = e.route, m = e.metrics, syn = m.synergy, availability = e.availability;
         const synBadge = syn.totalMissing > 0
           ? el('span', { className: 'badge badge-emerald', text: syn.stdMissing + ' Std \u2022 ' + syn.avidMissing + ' Avid Needed' })
           : el('span', { className: 'badge', text: 'Map Complete / Pure Gold' });
@@ -4238,7 +4396,10 @@
             ? el('span', { style: { color: 'var(--emerald)', fontWeight: '700' }, text: 'Peak Active' })
             : 'Off-Peak'
         ];
-        return el('div', { className: 'route-card' + (r.id === state.selectedRouteId ? ' selected-route' : '') + (m.isPeakNow ? ' peak-active' : '') }, [
+        return el('div', {
+          className: 'route-card' + (r.id === state.selectedRouteId ? ' selected-route' : '') + (m.isPeakNow ? ' peak-active' : ''),
+          dataset: { routeCard: r.id }
+        }, [
           el('div', { className: 'route-card-header' }, [
             el('div', null, [
               el('span', { className: 'route-rank-badge', text: '#' + (i + 1) }),
@@ -4251,6 +4412,12 @@
             ])
           ]),
           el('div', { className: 'badges-row' }, [
+            el('span', {
+              className: 'badge route-status-badge ' + (availability.active ? 'badge-emerald' : 'badge-gold'),
+              dataset: { routeStatusCard: r.id },
+              title: availability.detailText,
+              text: availability.badgeText
+            }),
             synBadge,
             el('span', { className: 'badge badge-gold', text: 'Bait: ' + r.bait })
           ]),
@@ -4269,6 +4436,7 @@
       const curRoute = PROFITABLE_ROUTES_DATA.find(r => r.id === state.selectedRouteId) || PROFITABLE_ROUTES_DATA[0];
       const curNode = curRoute?.mapConfig?.nodes?.find(n => n.id === state.selectedNodeId) || curRoute?.mapConfig?.nodes?.[0] || null;
       syncRouteToDepositoryAndMap(curRoute, curNode, false);
+      renderRouteReadyCheck();
       renderMeasuredPanel();
     }
 
@@ -4443,8 +4611,180 @@
         el('button', { type: 'button', className: 'btn btn-sm', dataset: { measuredAction: 'clear' }, text: armed ? 'Click again to confirm (5s)' : 'Clear Measured Data' })
       ]));
       if (measuredUi.msg) children.push(el('p', { style: { fontSize: '0.8rem', color: measuredUi.msgBad ? 'var(--rose, #f87171)' : 'var(--emerald)' }, text: measuredUi.msg }));
-      children.push(el('div', { className: 'karma-table-wrap' }, [table]));
+      children.push(el('div', {
+        className: 'karma-table-wrap measured-table-wrap',
+        role: 'region',
+        'aria-label': 'Measured route rates by route; scroll horizontally to view all columns',
+        tabindex: '0'
+      }, [table]));
       host.replaceChildren(...children);
+    }
+
+    const FISHING_POWER_SOURCE_DATE = '28 Dec 2026';
+    const FISHING_POWER_RULES = { rod: 25, bestLure: 100, fishingPartyMax: 300, food: 150, masteryPerTier: 20, fullTank: 100 };
+    const FISHING_BAIT_POWER = { 'Fish Egg': 100, 'Leech': 100, 'Mackerel': 150, 'Ramshorn Snail': 100, 'Sardine': 100, 'Scorpion': 100 };
+
+    function getApiFishingMasteryTier() {
+      if (!state.account || !Object.keys(state.accountMasteriesMap || {}).length) return null;
+      const entry = state.accountMasteriesMap[42];
+      if (!entry) return 0;
+      const level = Number(entry.level || 0);
+      if (!Number.isFinite(level)) return null;
+      return Math.max(0, Math.min(5, level + 1));
+    }
+
+    function saveRouteReadyPref() {
+      SafeStore.setItem('gw2_fishing_route_ready_v1', JSON.stringify({
+        masteryTier: state.routeReadyMasteryTier,
+        food: Boolean(state.routeReadyFood)
+      }));
+    }
+
+    function getRouteReadyCoverage(route, tier, food) {
+      const baitFp = FISHING_BAIT_POWER[route.bait];
+      if (!Number.isFinite(baitFp)) return null;
+      const fixed = FISHING_POWER_RULES.rod + baitFp + FISHING_POWER_RULES.bestLure + FISHING_POWER_RULES.fishingPartyMax;
+      const required = route.fishingPower - fixed;
+      const mastery = tier === null ? null : tier * FISHING_POWER_RULES.masteryPerTier;
+      const fullTank = tier !== null && tier >= 3 && food ? FISHING_POWER_RULES.fullTank : 0;
+      const foodFp = food ? FISHING_POWER_RULES.food : 0;
+      const covered = mastery === null ? null : mastery + fullTank + foodFp;
+      return {
+        baitFp: baitFp,
+        fixed: fixed,
+        required: required,
+        mastery: mastery,
+        fullTank: fullTank,
+        foodFp: foodFp,
+        covered: covered,
+        gap: covered === null ? null : required - covered,
+        ready: covered !== null && covered >= required
+      };
+    }
+
+    function renderRouteReadyCheck() {
+      const host = document.getElementById('routeReadyCheckPanel');
+      const route = PROFITABLE_ROUTES_DATA.find(r => r.id === state.selectedRouteId) || PROFITABLE_ROUTES_DATA[0];
+      if (!host || !route) return;
+      const apiTier = getApiFishingMasteryTier();
+      const manualTier = state.routeReadyMasteryTier;
+      const effectiveTier = manualTier !== null ? manualTier : apiTier;
+      const foodActive = Boolean(state.routeReadyFood);
+      const coverage = getRouteReadyCoverage(route, effectiveTier, foodActive);
+      const sourceLabel = manualTier !== null ? 'Manual' : (apiTier !== null ? 'GW2 API' : (state.account ? 'API mastery unavailable' : 'Not connected'));
+
+      const masterySelect = el('select', {
+        id: 'routeReadyMastery',
+        className: 'styled-select',
+        'aria-label': 'Fishing mastery tier'
+      }, [
+        el('option', {
+          value: '',
+          text: apiTier === null ? 'Select Fishing mastery tier' : 'Use GW2 API tier (' + apiTier + ' / 5)'
+        }),
+        ...Array.from({ length: 6 }, (_, tier) => el('option', {
+          value: String(tier),
+          text: tier + ' / 5 \u2014 +' + (tier * FISHING_POWER_RULES.masteryPerTier) + ' FP'
+        }))
+      ]);
+      masterySelect.value = effectiveTier === null ? '' : String(effectiveTier);
+      const foodCheckbox = el('input', { type: 'checkbox', id: 'routeReadyFood', checked: foodActive });
+
+      let resultClass = '';
+      let resultTitle = 'Select a mastery tier';
+      let resultNote = 'Choose your Fishing mastery tier to calculate the mastery and food contribution.';
+      if (!coverage) {
+        resultTitle = 'Cannot calculate';
+        resultNote = 'No sourced Fishing Power value is available for bait "' + route.bait + '".';
+      } else if (effectiveTier === null) {
+        resultNote = 'No mastery tier is selected and no GW2 API mastery data is available.';
+      } else if (coverage.ready) {
+        resultClass = 'ready';
+        resultTitle = 'Mastery + food ready \u2014 ' + coverage.covered + ' / ' + coverage.required + ' FP';
+        resultNote = 'The mastery and food portion of this ' + route.fishingPower + ' FP route target is covered. The remaining setup is assumed below.';
+      } else {
+        resultClass = 'short';
+        resultTitle = 'Short ' + Math.max(0, coverage.gap) + ' FP';
+        resultNote = 'Mastery and food cover ' + coverage.covered + ' / ' + coverage.required + ' FP for this route.';
+      }
+
+      const masteryBreakdown = coverage && effectiveTier !== null
+        ? (effectiveTier + ' / 5 = +' + coverage.mastery + ' FP')
+        : 'not selected';
+      const fullTankBreakdown = coverage
+        ? (foodActive && effectiveTier !== null && effectiveTier >= 3 ? '+100 FP (active)' : (foodActive ? '0 FP (requires mastery tier 3)' : '0 FP (no food buff selected)'))
+        : '--';
+      const foodBreakdown = coverage ? (foodActive ? '+150 FP' : '0 FP') : '--';
+      const setupBreakdown = coverage
+        ? ('rod +25, ' + route.bait + ' bait +' + coverage.baitFp + ', best lure +100, max Fishing Party +300 = ' + coverage.fixed + ' FP')
+        : ('no sourced bait value for ' + route.bait);
+
+      host.replaceChildren(
+        el('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.55rem' } }, [
+          el('h3', { id: 'routeReadyCheckTitle', className: 'panel-title', style: { fontSize: '0.95rem' }, text: 'Fishing Power Ready Check' }),
+          el('span', { className: 'badge badge-gold', text: 'Route target: ' + route.fishingPower + ' FP' })
+        ]),
+        el('p', { style: { fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.4rem' }, text: 'Checks the mastery and food contribution to the selected route\u2019s Fishing Power target. It credits a fixed rod, lure, bait, and maximum Fishing Party bonus, but does not verify those in your account.' }),
+        el('div', { className: 'route-ready-grid', style: { marginTop: '0.75rem' } }, [
+          el('div', null, [
+            el('div', { className: 'route-ready-controls' }, [
+              el('label', { className: 'route-ready-field', for: 'routeReadyMastery' }, [
+                el('span', { text: 'Fishing mastery tier' }),
+                masterySelect
+              ]),
+              el('div', { className: 'route-ready-field' }, [
+                el('span', { text: 'Fishing food buff' }),
+                el('label', { className: 'route-ready-check', for: 'routeReadyFood' }, [
+                  foodCheckbox,
+                  el('span', { text: 'Active (+150 FP)' })
+                ])
+              ])
+            ]),
+            el('div', { className: 'badges-row', style: { marginTop: '0.55rem' } }, [
+              el('span', {
+                className: 'badge ' + (manualTier !== null ? 'badge-gold' : (apiTier !== null ? 'badge-emerald' : '')),
+                text: 'Mastery source: ' + sourceLabel
+              }),
+              el('span', { className: 'badge', text: 'Bait: ' + route.bait })
+            ]),
+            el('details', { className: 'route-ready-details', style: { marginTop: '0.6rem' } }, [
+              el('summary', { text: 'How this check is calculated' }),
+              el('p', { text: coverage ? ('Route target: ' + route.fishingPower + ' FP. This check credits ' + setupBreakdown + ', leaving ' + coverage.required + ' FP for mastery and food.') : ('Route target: ' + route.fishingPower + ' FP. No sourced bait value is available for ' + route.bait + '.') }),
+              el('p', { text: 'Fishing mastery: ' + masteryBreakdown + '. Fishing on a Full Tank: ' + fullTankBreakdown + '. Fishing food: ' + foodBreakdown + '.' }),
+              el('p', { text: 'Only the mastery and food contribution is checked here. The calculation credits the fixed rod, bait, lure, and maximum Fishing Party stacks listed above; it does not verify them in your account.' })
+            ])
+          ]),
+          el('div', { className: 'route-ready-result ' + resultClass }, [
+            el('div', { className: 'route-ready-big', text: resultTitle }),
+            el('div', { className: 'route-ready-note', text: resultNote })
+          ])
+        ]),
+        el('div', {
+          className: 'route-ready-source',
+          style: { marginTop: '0.7rem' },
+          text: 'Source: Guild Wars 2 Wiki \u2014 Fishing Power and Fishing mastery, accessed ' + FISHING_POWER_SOURCE_DATE + '. Route targets from Fast Farming, audited ' + ROUTE_DATA_AUDIT_DATE + '.'
+        })
+      );
+    }
+
+    function initRouteReadyCheck() {
+      const host = document.getElementById('routeReadyCheckPanel');
+      if (!host) return;
+      host.addEventListener('change', ev => {
+        const target = ev.target;
+        if (!target || (target.id !== 'routeReadyMastery' && target.id !== 'routeReadyFood')) return;
+        if (target.id === 'routeReadyMastery') {
+          const raw = String(target.value || '');
+          const parsed = Number(raw);
+          state.routeReadyMasteryTier = raw === '' || !Number.isFinite(parsed) ? null : Math.max(0, Math.min(5, Math.round(parsed)));
+        } else {
+          state.routeReadyFood = Boolean(target.checked);
+        }
+        saveRouteReadyPref();
+        renderRouteReadyCheck();
+        const restored = document.getElementById(target.id);
+        if (restored) restored.focus();
+      });
     }
 
     function initMeasuredRates() {
@@ -5805,6 +6145,7 @@ function wireCollapsiblePanel(sectionId, headerId, stopPropId) {
     function boot() {
       try {
         initMeasuredRates();
+        initRouteReadyCheck();
         const setChk = (id, v) => { const node = document.getElementById(id); if (node) node.checked = Boolean(v); };
         const smEl = document.getElementById('sortMapsSelect');
         if (smEl) smEl.value = state.filters.sortMaps || 'AVID_FEWEST';
@@ -5830,6 +6171,11 @@ function wireCollapsiblePanel(sectionId, headerId, stopPropId) {
 
         document.getElementById('btnToggleApiPanel')?.addEventListener('click', () => {
           document.getElementById('apiControlPanel')?.classList.toggle('hidden');
+        });
+        document.getElementById('btnMobileAiHelp')?.addEventListener('click', () => {
+          const fab = document.querySelector('.tylex-ai-fab');
+          if (fab) fab.click();
+          else showToast('AI Help is still loading. Try again in a moment.');
         });
         document.getElementById('tabBtnCompletion')?.addEventListener('click', () => switchPrimaryTab('completion'));
         document.getElementById('tabBtnRoutes')?.addEventListener('click', () => switchPrimaryTab('routes'));
