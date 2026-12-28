@@ -339,11 +339,10 @@
             draftDate: "",
             draftTime: "",
             draftAmount: "",
-            draftNote: "",
-            embedOpen: true
+            draftNote: ""
           };
         } catch (e) {
-          return { payments: [], draftDate: "", draftTime: "", draftAmount: "", draftNote: "", embedOpen: true };
+          return { payments: [], draftDate: "", draftTime: "", draftAmount: "", draftNote: "" };
         }
       })(),
       apiItemsDefaultCollapsed: false,

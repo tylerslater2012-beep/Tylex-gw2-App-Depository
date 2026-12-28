@@ -997,12 +997,6 @@
         exportSupportReportExcelSpreadsheet();
         return;
       }
-      if (act === "toggle-kofi-embed") {
-        if (!state.siteSupport) state.siteSupport = { payments: [], embedOpen: true };
-        state.siteSupport.embedOpen = state.siteSupport.embedOpen === false ? true : false;
-        renderMainStage();
-        return;
-      }
       if (act === "sync-support-webhook") {
         if (!isOwner() || !state.adminMode) return;
         syncAutomatedPaymentsFromRelay(true);

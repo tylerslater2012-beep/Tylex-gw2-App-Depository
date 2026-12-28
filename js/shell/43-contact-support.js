@@ -6,14 +6,9 @@
    Do not wrap this file in a function of its own.
    Moved from the old single-file index.html, lines 19303-19969.
    ============================================================================ */
-    var KOFI_PAGE_ID = "Q1P52BM7EO";
     var KOFI_SUPPORT_URL = "https://ko-fi.com/tylex";
-    var KOFI_EMBED_URL = "https://ko-fi.com/tylex/?hidefeed=true&widget=true&embed=true";
     function buildKoFiTipUrl() {
       return KOFI_SUPPORT_URL;
-    }
-    function buildKoFiEmbedUrl() {
-      return KOFI_EMBED_URL;
     }
 
     function persistContactRequests() {
@@ -524,18 +519,10 @@
         "<button type='button' class='btn' data-action='go-home'>&larr; Home</button>" +
         "</div></div>" +
         "<div class='todo-add-panel' style='align-items:stretch'>" +
-        "<div class='sub' style='max-width:680px;line-height:1.5'>If you enjoy using the Depository and want to leave a non-obligation tip, you can pay directly below via the embedded Ko-fi panel without leaving the site.</div>" +
+        "<div class='sub' style='max-width:680px;line-height:1.5'>If you enjoy using the Depository and want to leave a non-obligation tip, you can support the site on Ko-fi. The secure Ko-fi page opens in a new tab.</div>" +
         "<div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px'>" +
-        "<button type='button' class='btn' data-action='toggle-kofi-embed' style='background:#72a4f2;color:#08101e;border-color:#93c5fd;font-weight:800;display:inline-flex;align-items:center;gap:7px'>" +
-        "<span>&#9749;</span><span>Non obligation tipsite sup</span>" +
-        "<span style='font-size:0.72rem;opacity:0.85'>" + (sup.embedOpen !== false ? "(Hide Panel)" : "(Pay In-Site)") + "</span></button>" +
-        "<a class='btn' style='text-decoration:none;display:inline-flex;align-items:center' href='" + escapeHtml(buildKoFiTipUrl()) + "' target='_blank' rel='noopener noreferrer'>Open on Ko-fi &nearr;</a>" +
+        "<a class='btn' style='text-decoration:none;display:inline-flex;align-items:center;gap:7px;background:#72a4f2;color:#08101e;border-color:#93c5fd;font-weight:800' href='" + escapeHtml(buildKoFiTipUrl()) + "' target='_blank' rel='noopener noreferrer'><span>&#9749;</span><span>Support on Ko-fi</span><span>&nearr;</span></a>" +
         "</div>" +
-        (sup.embedOpen !== false
-          ? ("<div style='margin-top:10px;width:100%;max-width:560px;background:#f9f9f9;border:1px solid var(--border-strong);border-radius:10px;overflow:hidden'>" +
-             "<iframe id='kofiframe' src='" + escapeHtml(buildKoFiEmbedUrl()) + "' title='Ko-fi Support Tylex' style='border:none;width:100%;height:712px;display:block;background:#f9f9f9' loading='lazy' referrerpolicy='no-referrer'></iframe>" +
-             "</div>")
-          : "") +
         "</div>";
 
       if (!showAdminLog) {
