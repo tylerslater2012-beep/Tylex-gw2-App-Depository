@@ -139,9 +139,38 @@
 
       var existingFrame = document.getElementById("activeAppIframe");
       if (existingFrame && existingFrame.getAttribute("data-app-id") === app.id && existingFrame.getAttribute("data-unlocked") === "1") {
-        injectApiKeyIntoActiveIframe();
+        if (resolveAppEmbedUrl(app)) {
+          postEmbedConfigToFrame(app, existingFrame);
+        } else {
+          injectApiKeyIntoActiveIframe();
+        }
         dispatchPendingDeepLink();
         dispatchPendingAtlasWaypointFocus();
+        return;
+      }
+
+      var embedUrl = resolveAppEmbedUrl(app);
+      if (embedUrl) {
+        stage.innerHTML = "\x3csection class='app-page-shell'>\x3cdiv id='appIframeHost'></x3cdiv>\x3c/section>";
+        var embedHost = document.getElementById("appIframeHost");
+        if (!embedHost) return;
+        var embedFrame = document.createElement("iframe");
+        embedFrame.className = "app-iframe";
+        embedFrame.id = "activeAppIframe";
+        embedFrame.setAttribute("data-app-id", app.id);
+        embedFrame.setAttribute("data-unlocked", "1");
+        embedFrame.setAttribute("data-trusted", app.trusted ? "1" : "0");
+        embedFrame.setAttribute("data-embed-origin", embedOriginOf(embedUrl));
+        embedFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox");
+        embedFrame.setAttribute("referrerpolicy", "no-referrer");
+        embedFrame.setAttribute("allow", "clipboard-write");
+        embedFrame.src = embedUrl;
+        embedFrame.addEventListener("load", function () {
+          postEmbedConfigToFrame(app, embedFrame);
+          setTimeout(function () { postEmbedConfigToFrame(app, embedFrame); }, 250);
+          setTimeout(function () { postEmbedConfigToFrame(app, embedFrame); }, 900);
+        });
+        embedHost.appendChild(embedFrame);
         return;
       }
 
@@ -194,6 +223,52 @@
           "<div class='sub'>" + escapeHtml(errMsg) + "</div>" +
           "<div style='display:flex;gap:8px;margin-top:6px'><button type='button' class='btn btn-gold' data-action='go-home'>Return to Depository Home</button></div>" +
           "</div></section>";
+      }
+    }
+
+    /* Embedded app support: a registry entry may carry an https embedUrl instead of a
+       bundled HTML payload. The frame is mounted with src (never srcdoc) and receives a
+       small config message on load. No API key, token or PIN is ever posted to it. */
+    function resolveAppEmbedUrl(app) {
+      var raw = app && app.embedUrl ? String(app.embedUrl).trim() : "";
+      if (!raw) return "";
+      try {
+        var u = new URL(raw);
+        if (u.protocol !== "https:") return "";
+        if (u.username || u.password) return "";
+        return u.href;
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function embedOriginOf(url) {
+      try {
+        return new URL(String(url || "")).origin;
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function postEmbedConfigToFrame(app, frame) {
+      var embedUrl = resolveAppEmbedUrl(app);
+      if (!embedUrl || !frame || !frame.contentWindow) return false;
+      var targetOrigin = embedOriginOf(embedUrl);
+      if (!targetOrigin || targetOrigin === "null") return false;
+      var acct = currentAccountLower();
+      var payload = {
+        type: "TYLEX_EMBED_CONFIG",
+        appId: app.id,
+        mode: app.accessMode === "pin" ? "pin" : "public",
+        shellOrigin: (window.location && window.location.origin) ? String(window.location.origin) : "",
+        account: acct || null,
+        unlocked: isAppUnlocked(app)
+      };
+      try {
+        frame.contentWindow.postMessage(payload, targetOrigin);
+        return true;
+      } catch (e) {
+        return false;
       }
     }
 
