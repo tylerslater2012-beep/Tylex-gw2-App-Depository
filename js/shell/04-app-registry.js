@@ -115,66 +115,6 @@
         pinSalt: "",
         pinVersion: 0,
         pinHint: ""
-      },
-      {
-        id: "zz-embed-test",
-        name: "Embed Test (temporary)",
-        version: "Test",
-        fileVersion: "v0.0.1",
-        category: "Test",
-        accessMode: "public",
-        description: "Temporary Phase 1 embed handshake test. Remove after testing.",
-        trusted: false,
-        embedUrl: "https://script.google.com/macros/s/AKfycbzotwyFiZJ7hcEv6ipuyAV7QGeNaZsbZlrYCC9iLSXadBf3encLUPb5GooTk9indsfl/exec",
-        pinHash: "",
-        pinSalt: "",
-        pinVersion: 0,
-        pinHint: ""
-      },
-      {
-        id: "zz-embed-pin-test",
-        name: "Embed PIN Test (temporary)",
-        version: "Test",
-        fileVersion: "v0.0.1",
-        category: "Test",
-        accessMode: "pin",
-        description: "Temporary Phase 1 PIN embed test. Remove after testing.",
-        trusted: false,
-        embedUrl: "https://script.google.com/macros/s/AKfycbzotwyFiZJ7hcEv6ipuyAV7QGeNaZsbZlrYCC9iLSXadBf3encLUPb5GooTk9indsfl/exec",
-        pinHash: "ee12a99aad1dfccf153576d9436535fe9e6df4a1b9605eb3b8d708fcd63489a1",
-        pinSalt: "phase1test",
-        pinVersion: 1,
-        pinHint: "Phase 1 test PIN"
-      },
-      {
-        id: "zz-embed-http-test",
-        name: "Embed HTTP Test (temporary)",
-        version: "Test",
-        fileVersion: "v0.0.1",
-        category: "Test",
-        accessMode: "public",
-        description: "Temporary Phase 1 non-HTTPS embed test. Remove after testing.",
-        trusted: false,
-        embedUrl: "http://example.com/",
-        pinHash: "",
-        pinSalt: "",
-        pinVersion: 0,
-        pinHint: ""
-      },
-      {
-        id: "zz-embed-cred-test",
-        name: "Embed Credential URL Test (temporary)",
-        version: "Test",
-        fileVersion: "v0.0.1",
-        category: "Test",
-        accessMode: "public",
-        description: "Temporary Phase 1 credentialed URL embed test. Remove after testing.",
-        trusted: false,
-        embedUrl: "https://user:pass@example.com/",
-        pinHash: "",
-        pinSalt: "",
-        pinVersion: 0,
-        pinHint: ""
       }
     ];
 
