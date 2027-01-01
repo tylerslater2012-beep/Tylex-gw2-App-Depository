@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GW2 Squad Command — Live ArcDPS & Elite Insights Analyzer</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #11151f;
+      --card: #161b28;
+      --border: #232a3d;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --cyan: #06b6d4;
+      --purple: #c084fc;
+      --indigo: #6366f1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    button, label, select { cursor: pointer; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: #1e293b; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(17, 21, 31, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .header-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      display: flex; align-items: center; justify-content: center;
+      color: #fbbf24;
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: 0.02em; color: #fff; }
+    .brand p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: #1e293b; color: var(--muted); border: 1px solid #334155;
+    }
+    .badge.live { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b; }
+    .badge.live .dot { background: #10b981; }
+
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill-check {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--bg); border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      user-select: none;
+    }
+    .seg { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+    .seg button { border: none; background: transparent; padding: 5px 10px; border-radius: 7px; color: var(--muted); }
+    .seg button.active-wvw { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .seg button.active-pve { background: rgba(6, 182, 212, 0.2); color: #67e8f9; }
+    .btn-snapshot { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-snapshot:hover { background: rgba(16, 185, 129, 0.3); }
+    .btn-sample { background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.45); color: #c7d2fe; }
+    .btn-sample:hover { background: rgba(99, 102, 241, 0.32); }
+    .btn-wipe { background: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.35); color: #fda4af; }
+    .btn-wipe:hover { background: rgba(244, 63, 94, 0.24); }
+
+    /* Layout */
+    main { max-width: 1560px; width: 100%; margin: 0 auto; padding: 18px 20px 36px; display: flex; flex-direction: column; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .grid-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    .col-8 { grid-column: span 8; }
+    .col-4 { grid-column: span 4; }
+    @media (max-width: 1100px) {
+      .col-7, .col-5, .col-8, .col-4 { grid-column: span 12; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+    }
+    .card-cyan { border-color: rgba(6, 182, 212, 0.45); }
+    .card-gold { border-color: rgba(245, 158, 11, 0.35); background: linear-gradient(135deg, #161b28, #11151f); }
+    .pipe-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .pipe-row { display: flex; gap: 6px; margin-top: 10px; }
+    .pipe-row input { flex: 1; min-width: 0; }
+    .btn-emerald { background: #059669; border-color: #10b981; color: #fff; text-align: center; display: inline-block; padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; width: 100%; }
+    .btn-cyan { background: #0891b2; border-color: #06b6d4; color: #fff; white-space: nowrap; }
+    .btn-rose { background: #e11d48; border-color: #f43f5e; color: #fff; white-space: nowrap; }
+    .btn-amber { background: #d97706; border-color: #f59e0b; color: #fff; white-space: nowrap; }
+
+    /* Diagnostics */
+    .diag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-top: 12px; }
+    .diag-item { border-radius: 10px; padding: 12px; border: 1px solid var(--border); background: rgba(9, 11, 16, 0.65); }
+    .diag-crit { border-color: rgba(244, 63, 94, 0.5); background: rgba(136, 19, 55, 0.18); }
+    .diag-warn { border-color: rgba(245, 158, 11, 0.45); background: rgba(120, 53, 15, 0.16); }
+    .diag-ok { border-color: rgba(16, 185, 129, 0.45); background: rgba(6, 78, 59, 0.22); grid-column: 1 / -1; }
+
+    /* KPIs */
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; max-height: 440px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid rgba(35, 42, 61, 0.7); font-size: 12px; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; background: var(--card); position: sticky; top: 0; }
+    .cell-pill { display: inline-block; width: 100%; text-align: center; padding: 3px 6px; border-radius: 6px; font-weight: 600; }
+    .opt { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .mid { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .low { background: rgba(244, 63, 94, 0.22); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); }
+    .neu { background: rgba(51, 65, 85, 0.5); color: #cbd5e1; border: 1px solid #334155; }
+
+    /* Fight feed */
+    .feed-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+    .feed-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .feed-item.excluded { opacity: 0.45; }
+
+    /* Snapshot Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(0, 0, 0, 0.82);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 880px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+    }
+    .snap-preview-img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+      background: #090b10;
+    }
+
+    /* Toast */
+    #toastContainer { position: fixed; bottom: 16px; right: 16px; z-index: 99; display: flex; flex-direction: column; gap: 8px; max-width: 340px; pointer-events: none; }
+    .toast {
+      background: #0f172a; border: 1px solid #334155; color: #f1f5f9;
+      padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body data-mode="public">
+  <div id="toastContainer"></div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L4.5 9.5L8 13L12 9L16 13L19.5 9.5L12 2ZM12 11.5L6.5 17L12 22.5L17.5 17L12 11.5Z"/>
+          </svg>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h1>GW2 SQUAD COMMAND</h1>
+            <span id="watcherStatusBadge" class="badge"><span class="dot"></span>Ready</span>
+          </div>
+          <p>Real-Time ArcDPS &amp; Elite Insights Squad Telemetry &amp; Gap Diagnostics</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <label class="pill-check">
+          <input id="currentFightOnlyToggle" type="checkbox" style="accent-color:#f59e0b;" />
+          <span>Show Current Fight Only</span>
+        </label>
+
+        <div class="seg">
+          <button type="button" id="presetWvWBtn" class="active-wvw">WvW Squad</button>
+          <button type="button" id="presetPveBtn">PvE Raid / Strike</button>
+        </div>
+
+        <button type="button" id="snapshotBtn" class="btn-snapshot" title="Generate shareable PNG & Discord summary of the current fight">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          Snapshot Current Fight
+        </button>
+
+        <button type="button" id="loadSampleBtn" class="btn-sample">Load Sample WvW Session</button>
+        <button type="button" id="wipeLogsBtn" class="btn-wipe">Wipe Logs</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 3 Live Pipelines -->
+    <section class="grid-3">
+      <div class="card">
+        <div class="pipe-head" style="color:#34d399;">
+          <span>Pipeline 1: Elite Insights JSON</span>
+          <span class="mono" style="color:var(--muted);">Persistent</span>
+        </div>
+        <div style="color:var(--muted);font-size:12px;">Upload parsed Elite Insights <code style="color:#6ee7b7;">.json</code> files directly. Saved automatically across reloads.</div>
+        <div class="pipe-row">
+          <label for="manualJsonInput" class="btn-emerald">Upload .JSON Log(s)</label>
+          <input id="manualJsonInput" type="file" accept=".json" multiple class="hidden" />
+        </div>
+      </div>
+
+      <div class="card card-cyan">
+        <div class="pipe-head" style="color:#22d3ee;">
+          <span>Pipeline 2: Persistent dps.report Auto-Sync</span>
+          <span class="mono" style="color:#67e8f9;">Saved Until Wiped</span>
+        </div>
+        <div style="color:var(--muted);font-size:12px;">Your <code style="color:#67e8f9;">dps.report</code> User Token &amp; sync state stay saved even after reloading Google Sites.</div>
+        <div class="pipe-row">
+          <input id="dpsReportTokenInput" type="password" class="mono" placeholder="Paste dps.report userToken..." />
+          <button type="button" id="dpsTokenSyncBtn" class="btn-cyan">Start &amp; Save Sync</button>
+          <button type="button" id="clearTokenBtn" title="Remove saved dps.report token" style="padding:7px 9px;color:#fda4af;">✕</button>
+        </div>
+        <div class="pipe-row hidden" id="gw2KeyRow">
+          <input id="gw2ApiKeyInput" type="password" class="mono" placeholder="GW2 API key (public mode)..." autocomplete="off" spellcheck="false" />
+          <button type="button" id="gw2KeyCheckBtn" class="btn-cyan">Check Key</button>
+          <button type="button" id="gw2KeyClearBtn" title="Forget the API key entered on this page" style="padding:7px 9px;color:#fda4af;">✕</button>
+        </div>
+        <div id="gw2KeyStatus" class="hidden" style="font-size:11px;color:var(--muted);margin-top:6px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="pipe-head" style="color:#fbbf24;">
+          <span>Pipeline 3: Instant dps.report URL Import</span>
+          <span class="mono" style="color:var(--muted);">Multi-Link</span>
+        </div>
+        <div style="color:var(--muted);font-size:12px;">Paste one or multiple <code style="color:#fcd34d;">https://dps.report/...</code> links to fetch, save, and collate immediately.</div>
+        <div class="pipe-row">
+          <input id="dpsReportUrlInput" type="text" class="mono" placeholder="https://dps.report/abcd-20261119..." />
+          <button type="button" id="fetchUrlsBtn" class="btn-amber">Fetch Logs</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Commander Diagnostic Summary -->
+    <section class="card card-gold">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h2 id="diagHeading" style="margin:0;font-size:15px;color:#fff;">Commander Diagnostic Summary — What Your Squad Needs &amp; Is Lacking</h2>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">Evaluates subgroup boon coverage, strip/cleanse output, and survival bottlenecks across selected fights.</p>
+        </div>
+        <button type="button" id="toggleThreshBtn">Tune Target Thresholds</button>
+      </div>
+
+      <div id="thresholdEditor" class="hidden" style="margin-top:12px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:10px;">
+        <div style="font-size:11px;font-weight:700;color:#fbbf24;text-transform:uppercase;margin-bottom:8px;">Target Subgroup Boon Thresholds</div>
+        <div class="grid-6">
+          <div><label style="display:block;color:var(--muted);font-size:11px;margin-bottom:4px;">Stability (%)</label><input id="threshStab" type="number" value="65" class="thresh-input mono" style="width:100%;" /></div>
+          <div><label style="display:block;color:var(--muted);font-size:11px;margin-bottom:4px;">Quickness (%)</label><input id="threshQuick" type="number" value="80" class="thresh-input mono" style="width:100%;" /></div>
+          <div><label style="display:block;color:var(--muted);font-size:11px;margin-bottom:4px;">Alacrity (%)</label><input id="threshAlac" type="number" value="75" class="thresh-input mono" style="width:100%;" /></div>
+          <div><label style="display:block;color:var(--muted);font-size:11px;margin-bottom:4px;">Might (Stacks)</label><input id="threshMight" type="number" value="18" class="thresh-input mono" style="width:100%;" /></div>
+          <div><label style="display:block;color:var(--muted);font-size:11px;margin-bottom:4px;">Resolution (%)</label><input id="threshReso" type="number" value="60" class="thresh-input mono" style="width:100%;" /></div>
+          <div><label style="display:block;color:var(--muted);font-size:11px;margin-bottom:4px;">Protection (%)</label><input id="threshProt" type="number" value="70" class="thresh-input mono" style="width:100%;" /></div>
+        </div>
+      </div>
+
+      <div id="diagnosticInsightsGrid" class="diag-grid"></div>
+    </section>
+
+    <!-- Top Session KPIs -->
+    <section class="grid-6">
+      <div class="card"><div id="kpiFightsLabel" class="kpi-label">Collated Fights</div><div id="kpiFights" class="kpi-val mono">0</div><div id="kpiDuration" class="kpi-sub mono">0m 00s combat</div></div>
+      <div class="card"><div class="kpi-label">Squad Avg DPS</div><div id="kpiSquadDps" class="kpi-val mono" style="color:#fbbf24;">0</div><div id="kpiTopDps" class="kpi-sub mono">Top: —</div></div>
+      <div class="card"><div class="kpi-label">Squad Stability Avg</div><div id="kpiStability" class="kpi-val mono" style="color:#34d399;">0%</div><div id="kpiWeakestStab" class="kpi-sub mono">Lowest Sub: —</div></div>
+      <div class="card"><div class="kpi-label">Total Boon Strips</div><div id="kpiStrips" class="kpi-val mono" style="color:#c084fc;">0</div><div id="kpiStripsRate" class="kpi-sub mono">0.0 / min</div></div>
+      <div class="card"><div class="kpi-label">Total Condi Cleanses</div><div id="kpiCleanses" class="kpi-val mono" style="color:#22d3ee;">0</div><div id="kpiCleansesRate" class="kpi-sub mono">0.0 / min</div></div>
+      <div class="card"><div class="kpi-label">Downs / Full Deaths</div><div id="kpiDownsDeaths" class="kpi-val mono" style="color:#fb7185;">0 / 0</div><div id="kpiBarrier" class="kpi-sub mono">Barrier: 0</div></div>
+    </section>
+
+    <!-- Subgroup Heatmap & Native SVG Engagement Timeline -->
+    <section class="grid-12">
+      <div class="card col-7">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;font-size:13px;text-transform:uppercase;letter-spacing:0.04em;">Subgroup Boon Uptime Heatmap</h3>
+            <p style="margin:2px 0 0;font-size:11px;color:var(--muted);">Red cells indicate subgroup support bottlenecks below target thresholds.</p>
+          </div>
+          <div style="font-size:11px;display:flex;gap:10px;">
+            <span style="color:#6ee7b7;">● Optimal</span>
+            <span style="color:#fcd34d;">● Borderline</span>
+            <span style="color:#fda4af;">● Deficit</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sub</th><th style="text-align:center;">Size</th><th style="text-align:center;">Stability</th><th style="text-align:center;">Quickness</th>
+                <th style="text-align:center;">Alacrity</th><th style="text-align:center;">Might</th><th style="text-align:center;">Protection</th>
+                <th style="text-align:center;">Resolution</th><th style="text-align:center;">Resistance</th><th style="text-align:right;">Downs</th>
+              </tr>
+            </thead>
+            <tbody id="subgroupHeatmapBody" class="mono"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card col-5" style="display:flex;flex-direction:column;">
+        <div style="margin-bottom:10px;">
+          <h3 style="margin:0;font-size:13px;text-transform:uppercase;letter-spacing:0.04em;">Session Engagement Timeline</h3>
+          <p style="margin:2px 0 0;font-size:11px;color:var(--muted);">Stability % (green) vs. Squad Downs (red bars) across engagements.</p>
+        </div>
+        <div id="svgChartContainer" style="flex:1;min-height:210px;display:flex;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;"></div>
+      </div>
+    </section>
+
+    <!-- Roster Breakdown & Ingested Fight Log Feed -->
+    <section class="grid-12">
+      <div class="card col-8">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;font-size:13px;text-transform:uppercase;letter-spacing:0.04em;">Collated Squad Roster Breakdown</h3>
+            <p style="margin:2px 0 0;font-size:11px;color:var(--muted);">Click any column header to sort players across selected logs.</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <select id="subgroupFilter"><option value="all">All Subgroups</option></select>
+            <input id="playerSearchInput" type="text" placeholder="Filter player or spec..." />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="rosterTableHead">
+              <tr>
+                <th data-sort="group">Sub ↕</th>
+                <th data-sort="name">Player / Spec ↕</th>
+                <th data-sort="dps" style="text-align:right;">Avg DPS ↕</th>
+                <th data-sort="strips" style="text-align:right;">Strips ↕</th>
+                <th data-sort="cleanses" style="text-align:right;">Cleanses ↕</th>
+                <th data-sort="stab" style="text-align:right;">Stab % ↕</th>
+                <th data-sort="barrier" style="text-align:right;">Barrier ↕</th>
+                <th data-sort="downs" style="text-align:right;">Down / Dead ↕</th>
+              </tr>
+            </thead>
+            <tbody id="rosterTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card col-4" style="display:flex;flex-direction:column;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div>
+            <h3 style="margin:0;font-size:13px;text-transform:uppercase;letter-spacing:0.04em;">Ingested Fight Log Feed</h3>
+            <p style="margin:2px 0 0;font-size:11px;color:var(--muted);">Check or uncheck fights to compile into stats.</p>
+          </div>
+          <span id="fightCountPill" class="badge mono">0 logs</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <button type="button" id="checkAllFightsBtn" style="padding:4px 9px;font-size:11px;">Check All</button>
+          <button type="button" id="uncheckAllFightsBtn" style="padding:4px 9px;font-size:11px;">Uncheck All</button>
+        </div>
+        <div id="fightFeedList" class="feed-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shareable Current Fight Snapshot Modal -->
+  <div id="snapshotModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#fff;">Current Fight Shareable Snapshot</h3>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">Includes top MVPs per category, subgroup boon heatmap, and Commander callouts.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="downloadSnapPngBtn" class="btn-snapshot">Download PNG Image</button>
+          <button type="button" id="copyDiscordSnapBtn" class="btn-sample">Copy Discord Summary</button>
+          <button type="button" id="closeSnapshotModalBtn">Close</button>
+        </div>
+      </div>
+
+      <img id="snapshotPreviewImg" class="snap-preview-img" alt="Current Fight Snapshot Preview" />
+
+      <div style="margin-top:12px;">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">Discord Markdown Summary (Ready to Paste)</div>
+        <textarea id="discordSummaryText" class="mono" rows="8" readonly style="width:100%;resize:vertical;font-size:11px;line-height:1.4;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+/* Depository transport shim.
+   This page runs in two places: inside Apps Script, where google.script.run is
+   native, and on the site as a same-origin module, where it is not. Here the
+   same interface is rebuilt over fetch against this page's own deployment, so
+   every existing call site keeps working untouched. Native hosting is left
+   exactly as it is. */
+(function () {
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbxvSwXSB4zkZmjI7RKLRl5WuJszlZuFqBl0Axh4FTkf_cjhWHux0vhuilEnbnANQmY/exec";
+  var TIMEOUT_MS = 10000;
+
+  try {
+    if (window.google && window.google.script && window.google.script.run) return;
+  } catch (e) {
+    return;
+  }
+
+  function reportFailure(onFailure, message) {
+    if (typeof onFailure !== "function") return;
+    try {
+      onFailure(new Error(message));
+    } catch (e) {
+      /* a throwing handler must not break the page */
+    }
+  }
+
+  function invoke(action, args, onSuccess, onFailure) {
+    var controller = new AbortController();
+    var timer = setTimeout(function () {
+      controller.abort();
+    }, TIMEOUT_MS);
+    fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: action, args: args }),
+      signal: controller.signal,
+      redirect: "follow"
+    })
+      .then(function (res) {
+        if (!res || !res.ok) {
+          throw new Error("The server returned " + (res ? res.status : "no response") + ".");
+        }
+        return res.json();
+      })
+      .then(function (data) {
+        clearTimeout(timer);
+        if (!data || typeof data !== "object") {
+          throw new Error("The server sent an unreadable reply.");
+        }
+        if (data.ok !== true) {
+          throw new Error(data.error ? String(data.error) : "The server rejected that request.");
+        }
+        if (typeof onSuccess === "function") onSuccess(data.result);
+      })
+      .catch(function (err) {
+        clearTimeout(timer);
+        reportFailure(
+          onFailure,
+          err && err.name === "AbortError"
+            ? "The server did not answer in time."
+            : String((err && err.message) || err || "The request failed.")
+        );
+      });
+  }
+
+  function chain(onSuccess, onFailure) {
+    var api = {
+      withSuccessHandler: function (fn) {
+        return chain(typeof fn === "function" ? fn : onSuccess, onFailure);
+      },
+      withFailureHandler: function (fn) {
+        return chain(onSuccess, typeof fn === "function" ? fn : onFailure);
+      },
+      withUserObject: function () {
+        return api;
+      }
+    };
+    return new Proxy(api, {
+      get: function (target, prop) {
+        if (Object.prototype.hasOwnProperty.call(target, prop)) return target[prop];
+        if (typeof prop !== "string" || prop === "then" || prop === "toJSON") return undefined;
+        return function () {
+          invoke(prop, Array.prototype.slice.call(arguments), onSuccess, onFailure);
+        };
+      }
+    });
+  }
+
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+  window.google.script.run = chain(null, null);
+})();
+</script>
+<script>
+    (function () {
+      const GW2_BUFF_IDS = {
+        740: 'might', 725: 'fury', 1187: 'quickness', 30328: 'alacrity',
+        1122: 'stability', 717: 'protection', 873: 'resolution', 26980: 'resistance',
+        718: 'regeneration', 719: 'swiftness', 726: 'vigor', 743: 'aegis'
+      };
+
+      const PROF_COLORS = {
+        Guardian: '#72C1D9', Dragonhunter: '#72C1D9', Firebrand: '#72C1D9', Willbender: '#72C1D9',
+        Warrior: '#FFD166', Berserker: '#FFD166', Spellbreaker: '#FFD166', Bladesworn: '#FFD166',
+        Engineer: '#D09C59', Scrapper: '#D09C59', Holosmith: '#D09C59', Mechanist: '#D09C59',
+        Ranger: '#8CDC82', Druid: '#8CDC82', Soulbeast: '#8CDC82', Untamed: '#8CDC82',
+        Thief: '#C08F95', Daredevil: '#C08F95', Deadeye: '#C08F95', Specter: '#C08F95',
+        Elementalist: '#F68A87', Tempest: '#F68A87', Weaver: '#F68A87', Catalyst: '#F68A87',
+        Mesmer: '#B679D5', Chronomancer: '#B679D5', Mirage: '#B679D5', Virtuoso: '#B679D5',
+        Necromancer: '#52A76F', Reaper: '#52A76F', Scourge: '#52A76F', Harbinger: '#52A76F',
+        Revenant: '#D16E5A', Herald: '#D16E5A', Renegade: '#D16E5A', Vindicator: '#D16E5A'
+      };
+
+      let ingestedFights = [];
+      let processedIdentifiers = new Set();
+      let dpsTokenPollTimer = null;
+      let currentPreset = 'wvw';
+      let rosterSort = { key: 'group', asc: true };
+      let collatedData = { players: [], subgroups: [], totals: {} };
+      let lastSnapshotDataUrl = '';
+      let initialized = false;
+
+      function hasGas() {
+        try {
+          return typeof google !== 'undefined' && google && google.script && google.script.run;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function saveLocalMirror() {
+        try {
+          localStorage.setItem('gw2_sc_fights', JSON.stringify(ingestedFights));
+          localStorage.setItem('gw2_sc_token', document.getElementById('dpsReportTokenInput').value.trim());
+          localStorage.setItem('gw2_sc_active', dpsTokenPollTimer ? 'true' : 'false');
+          localStorage.setItem('gw2_sc_cur_only', document.getElementById('currentFightOnlyToggle').checked ? 'true' : 'false');
+        } catch (e) {}
+      }
+
+      function loadLocalMirror() {
+        try {
+          return {
+            fights: JSON.parse(localStorage.getItem('gw2_sc_fights') || '[]') || [],
+            token: localStorage.getItem('gw2_sc_token') || '',
+            active: localStorage.getItem('gw2_sc_active') === 'true',
+            currentOnly: localStorage.getItem('gw2_sc_cur_only') === 'true'
+          };
+        } catch (e) {
+          return { fights: [], token: '', active: false, currentOnly: false };
+        }
+      }
+
+      function showToast(message) {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => { el.remove(); }, 4500);
+      }
+
+      function updateWatcherBadge(text, live) {
+        const badge = document.getElementById('watcherStatusBadge');
+        if (!badge) return;
+        badge.className = live ? 'badge live' : 'badge';
+        badge.innerHTML = '<span class="dot"></span>' + text;
+      }
+
+      function setModePreset(mode) {
+        currentPreset = mode;
+        const wvwBtn = document.getElementById('presetWvWBtn');
+        const pveBtn = document.getElementById('presetPveBtn');
+        if (mode === 'wvw') {
+          wvwBtn.className = 'active-wvw';
+          pveBtn.className = '';
+          document.getElementById('threshStab').value = 65;
+          document.getElementById('threshQuick').value = 80;
+          document.getElementById('threshAlac').value = 75;
+          document.getElementById('threshMight').value = 18;
+          document.getElementById('threshReso').value = 60;
+          document.getElementById('threshProt').value = 70;
+        } else {
+          pveBtn.className = 'active-pve';
+          wvwBtn.className = '';
+          document.getElementById('threshStab').value = 15;
+          document.getElementById('threshQuick').value = 92;
+          document.getElementById('threshAlac').value = 92;
+          document.getElementById('threshMight').value = 23;
+          document.getElementById('threshReso').value = 20;
+          document.getElementById('threshProt').value = 80;
+        }
+        recalculateAndRender();
+      }
+
+      function setPipeline2UiRunning(isRunning) {
+        const btn = document.getElementById('dpsTokenSyncBtn');
+        if (isRunning) {
+          btn.textContent = 'Stop Sync';
+          btn.className = 'btn-rose';
+          updateWatcherBadge('Pipeline 2 Persistent • Live', true);
+        } else {
+          btn.textContent = 'Start & Save Sync';
+          btn.className = 'btn-cyan';
+        }
+      }
+
+      function startBackgroundPollLoop() {
+        if (dpsTokenPollTimer) clearInterval(dpsTokenPollTimer);
+        dpsTokenPollTimer = setInterval(pollDpsReportClientAndServer, 15000);
+      }
+
+      async function pollDpsReportClientAndServer() {
+        const token = document.getElementById('dpsReportTokenInput').value.trim();
+        if (!token) return;
+
+        if (hasGas()) {
+          google.script.run
+            .withSuccessHandler(res => {
+              if (res && res.added > 0) {
+                if (Array.isArray(res.newlyParsed) && res.newlyParsed.length) {
+                  res.newlyParsed.forEach(f => {
+                    if (!processedIdentifiers.has(f.id)) {
+                      processedIdentifiers.add(f.id);
+                      ingestedFights.unshift(f);
+                    }
+                  });
+                  saveLocalMirror();
+                  recalculateAndRender();
+                  showToast('Auto-synced ' + res.added + ' new fight(s) from dps.report!');
+                } else {
+                  google.script.run.withSuccessHandler(state => {
+                    if (state && Array.isArray(state.fights)) {
+                      ingestedFights = state.fights;
+                      processedIdentifiers = new Set(state.fights.map(f => f.id));
+                      saveLocalMirror();
+                      recalculateAndRender();
+                      showToast('Auto-synced ' + res.added + ' new fight(s) from dps.report!');
+                    }
+                  }).getDashboardState();
+                }
+              }
+            })
+            .withFailureHandler(() => pollDpsReportDirectBrowser(token))
+            .syncFromDpsReportNow({ account: gw2ApiKeyAccount, gw2Key: gw2ApiKeyMemory });
+        } else {
+          await pollDpsReportDirectBrowser(token);
+        }
+      }
+
+      async function pollDpsReportDirectBrowser(token) {
+        try {
+          const res = await fetch('https://dps.report/getUploads?userToken=' + encodeURIComponent(token) + '&page=1');
+          if (!res.ok) return;
+          const data = await res.json();
+          const uploads = Array.isArray(data.uploads) ? data.uploads.slice(0, 10).reverse() : [];
+          let added = 0;
+          for (const up of uploads) {
+            if (up.permalink && !processedIdentifiers.has(up.permalink)) {
+              if (await fetchSinglePermalink(up.permalink)) added++;
+            }
+          }
+          if (added > 0) {
+            saveLocalMirror();
+            recalculateAndRender();
+            showToast('Auto-synced ' + added + ' new fight(s) from dps.report!');
+          }
+        } catch (e) {}
+      }
+
+      function toggleDpsReportTokenSync() {
+        const token = document.getElementById('dpsReportTokenInput').value.trim();
+
+        if (dpsTokenPollTimer) {
+          clearInterval(dpsTokenPollTimer);
+          dpsTokenPollTimer = null;
+          setPipeline2UiRunning(false);
+          updateWatcherBadge('Pipeline 2 Paused', false);
+          saveLocalMirror();
+          if (hasGas()) {
+            if (gw2KeyIsPublicMode()) {
+              // Public mode keeps the token in the key store, so pausing stays local: no ownership proof, no save slot.
+              showToast('Paused Pipeline 2 (token remains saved).');
+            } else {
+              google.script.run
+                .withSuccessHandler(() => showToast('Paused Pipeline 2 (token remains saved).'))
+                .withFailureHandler(err => showToast('Pause error: ' + err.message))
+                .savePipeline2Config(token, false, { account: gw2ApiKeyAccount, gw2Key: gw2ApiKeyMemory });
+            }
+          }
+          return;
+        }
+
+        if (!token) {
+          showToast('Please paste your dps.report userToken first.');
+          return;
+        }
+
+        if (!hasGas()) {
+          showToast('Warning: Embed the /exec Web App URL in Google Sites so your token persists on reload.');
+          setPipeline2UiRunning(true);
+          startBackgroundPollLoop();
+          pollDpsReportDirectBrowser(token);
+          return;
+        }
+
+        const btn = document.getElementById('dpsTokenSyncBtn');
+        btn.textContent = 'Saving...';
+        btn.disabled = true;
+
+        google.script.run
+          .withSuccessHandler(() => {
+            btn.disabled = false;
+            setPipeline2UiRunning(true);
+            startBackgroundPollLoop();
+            saveLocalMirror();
+            showToast('Token saved permanently to Google! Syncing logs...');
+            pollDpsReportClientAndServer();
+          })
+          .withFailureHandler(err => {
+            btn.disabled = false;
+            btn.textContent = 'Start & Save Sync';
+            showToast('Save failed: ' + err.message + (gw2KeyIsPublicMode() ? '' : ' (Check Web App "Who has access: Anyone")'));
+          })
+          .savePipeline2Config(token, true, { account: gw2ApiKeyAccount, gw2Key: gw2ApiKeyMemory });
+      }
+
+      function clearSavedPipeline2Token() {
+        if (dpsTokenPollTimer) {
+          clearInterval(dpsTokenPollTimer);
+          dpsTokenPollTimer = null;
+        }
+        document.getElementById('dpsReportTokenInput').value = '';
+        setPipeline2UiRunning(false);
+        updateWatcherBadge('Token Removed', false);
+        saveLocalMirror();
+        if (hasGas()) {
+          google.script.run
+            .withSuccessHandler(() => showToast('Saved dps.report token removed.'))
+            .withFailureHandler(err => showToast('Remove failed: ' + err.message))
+            .savePipeline2Config('', false, { account: gw2ApiKeyAccount, gw2Key: gw2ApiKeyMemory });
+        }
+      }
+
+      let gw2ApiKeyMemory = '';
+      let gw2ApiKeyAccount = '';
+
+      function gw2KeyIsPublicMode() {
+        return document.body.getAttribute('data-mode') === 'public';
+      }
+
+      function setGw2KeyStatus(text, isError) {
+        const status = document.getElementById('gw2KeyStatus');
+        if (!status) return;
+        status.textContent = text || '';
+        status.style.color = isError ? '#fda4af' : 'var(--muted)';
+        status.classList.toggle('hidden', !text);
+      }
+
+      function forgetGw2ApiKey(silent) {
+        gw2ApiKeyMemory = '';
+        gw2ApiKeyAccount = '';
+        const input = document.getElementById('gw2ApiKeyInput');
+        if (input) input.value = '';
+        setGw2KeyStatus('', false);
+        if (!silent) showToast('API key forgotten.');
+      }
+
+      async function checkGw2ApiKey() {
+        const input = document.getElementById('gw2ApiKeyInput');
+        const btn = document.getElementById('gw2KeyCheckBtn');
+        if (!input || !btn) return;
+        const key = input.value.replace(/\s+/g, '');
+        if (key.length < 8) {
+          setGw2KeyStatus('Paste your GW2 API key first.', true);
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Checking...';
+        setGw2KeyStatus('Checking with the Guild Wars 2 API...', false);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        try {
+          const res = await fetch('https://api.guildwars2.com/v2/account', {
+            headers: { Authorization: 'Bearer ' + key },
+            signal: controller.signal
+          });
+          if (res.status === 401 || res.status === 403) {
+            forgetGw2ApiKey(true);
+            setGw2KeyStatus('That key was rejected by the Guild Wars 2 API. Check that it has the account scope.', true);
+            return;
+          }
+          if (!res.ok) {
+            setGw2KeyStatus('The Guild Wars 2 API returned ' + res.status + '.', true);
+            return;
+          }
+          const account = await res.json();
+          gw2ApiKeyMemory = key;
+          gw2ApiKeyAccount = (account && account.name) ? String(account.name) : '';
+          input.value = '';
+          setGw2KeyStatus(
+            gw2ApiKeyAccount
+              ? 'Key verified for ' + gw2ApiKeyAccount + ' (held for this page only).'
+              : 'Key verified (held for this page only).',
+            false
+          );
+          showToast('GW2 API key verified.');
+        } catch (err) {
+          setGw2KeyStatus(
+            err && err.name === 'AbortError'
+              ? 'The Guild Wars 2 API did not answer in time.'
+              : 'Could not reach the Guild Wars 2 API.',
+            true
+          );
+        } finally {
+          clearTimeout(timer);
+          btn.disabled = false;
+          btn.textContent = 'Check Key';
+        }
+      }
+
+      function restoreStateOnLoad() {
+        const local = loadLocalMirror();
+        document.getElementById('currentFightOnlyToggle').checked = local.currentOnly;
+
+        if (local.fights.length) {
+          ingestedFights = local.fights;
+          processedIdentifiers = new Set(local.fights.map(f => f.id));
+        }
+        if (local.token) {
+          document.getElementById('dpsReportTokenInput').value = local.token;
+        }
+        recalculateAndRender();
+
+        if (!hasGas()) {
+          updateWatcherBadge('Embed Warning: Use /exec URL', false);
+          return;
+        }
+
+        google.script.run
+          .withSuccessHandler(state => {
+            if (state && Array.isArray(state.fights) && state.fights.length > 0) {
+              ingestedFights = state.fights;
+              processedIdentifiers = new Set(state.fights.map(f => f.id));
+            }
+            if (state && state.config) {
+              document.getElementById('dpsReportTokenInput').value = state.config.token || '';
+              if (state.config.active && state.config.token) {
+                setPipeline2UiRunning(true);
+                startBackgroundPollLoop();
+                pollDpsReportClientAndServer();
+              } else {
+                setPipeline2UiRunning(false);
+                updateWatcherBadge(
+                  state.config.token ? 'Token Saved (Paused)' : (ingestedFights.length ? ingestedFights.length + ' Fights Saved' : 'Idle — Awaiting Logs'),
+                  false
+                );
+              }
+            }
+            saveLocalMirror();
+            recalculateAndRender();
+          })
+          .withFailureHandler(err => {
+            updateWatcherBadge('Sheet Connection Error', false);
+            showToast('Could not load saved config: ' + err.message);
+          })
+          .getDashboardState();
+      }
+
+      function parseEliteInsightsJson(raw, sourceId, customLabel) {
+        if (!raw || !Array.isArray(raw.players)) {
+          throw new Error('Invalid Elite Insights JSON schema.');
+        }
+        const durationSec = Math.max((raw.durationMS || 1000) / 1000, 1);
+        const fightName = customLabel || raw.fightName || 'Unknown Engagement';
+        const timeStart = raw.timeStartStd || raw.timeStart || new Date().toLocaleTimeString();
+
+        const players = raw.players.filter(p => !p.notInSquad).map(p => {
+          let dps = 0;
+          if (Array.isArray(p.dpsAll) && p.dpsAll[0]) dps = p.dpsAll[0].dps || 0;
+          else if (Array.isArray(p.dpsTargets) && p.dpsTargets[0] && p.dpsTargets[0][0]) dps = p.dpsTargets[0][0].dps || 0;
+
+          const sup = (Array.isArray(p.support) && p.support[0]) ? p.support[0] : {};
+          const def = (Array.isArray(p.defenses) && p.defenses[0]) ? p.defenses[0] : {};
+          const buffs = {
+            might: 0, fury: 0, quickness: 0, alacrity: 0, stability: 0,
+            protection: 0, resolution: 0, resistance: 0, regeneration: 0, swiftness: 0, vigor: 0, aegis: 0
+          };
+
+          if (Array.isArray(p.buffUptimes)) {
+            for (const b of p.buffUptimes) {
+              const buffKey = GW2_BUFF_IDS[b.id];
+              if (buffKey && Array.isArray(b.buffData) && b.buffData[0]) {
+                buffs[buffKey] = b.buffData[0].uptime || 0;
+              }
+            }
+          }
+
+          return {
+            name: p.name || 'Unknown',
+            account: p.account || p.name || 'Unknown.0000',
+            profession: p.profession || 'Guardian',
+            group: p.group || 1,
+            dps: dps,
+            condiCleanse: (sup.condiCleanse || 0) + (sup.condiCleanseSelf || 0),
+            boonStrips: sup.boonStrips || 0,
+            resurrects: sup.resurrects || 0,
+            damageTaken: def.damageTaken || 0,
+            damageBarrier: def.damageBarrier || 0,
+            downCount: def.downCount || 0,
+            deadCount: def.deadCount || 0,
+            buffs: buffs
+          };
+        });
+
+        return { id: sourceId, fightName: fightName, timeStart: timeStart, timestamp: new Date().toISOString(), durationSec: durationSec, included: true, players: players };
+      }
+
+      function ingestParsedFight(fightObj) {
+        if (processedIdentifiers.has(fightObj.id)) return false;
+        processedIdentifiers.add(fightObj.id);
+        ingestedFights.unshift(fightObj);
+        saveLocalMirror();
+        if (hasGas()) google.script.run.saveNormalizedFight(fightObj);
+        return true;
+      }
+
+      async function handleManualFileUpload(event) {
+        const files = Array.from(event.target.files || []);
+        if (!files.length) return;
+        let added = 0;
+        for (const file of files) {
+          try {
+            const text = await file.text();
+            const raw = JSON.parse(text);
+            const parsed = parseEliteInsightsJson(raw, 'upload_' + file.name + '_' + file.lastModified, file.name.replace(/\.json$/i, ''));
+            if (ingestParsedFight(parsed)) added++;
+          } catch (err) {
+            showToast('Failed to parse ' + file.name + ': ' + err.message);
+          }
+        }
+        if (added > 0) {
+          recalculateAndRender();
+          showToast('Saved & collated ' + added + ' log file(s).');
+        }
+        event.target.value = '';
+      }
+
+      async function fetchSinglePermalink(permalink) {
+        const cleanLink = permalink.startsWith('http') ? permalink : 'https://dps.report/' + permalink;
+        if (processedIdentifiers.has(cleanLink)) return false;
+        try {
+          const res = await fetch('https://dps.report/getJson?permalink=' + encodeURIComponent(cleanLink));
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const raw = await res.json();
+          const parsed = parseEliteInsightsJson(raw, cleanLink);
+          return ingestParsedFight(parsed);
+        } catch (err) {
+          showToast('Could not fetch ' + cleanLink + ': ' + err.message);
+          return false;
+        }
+      }
+
+      async function importDpsReportUrls() {
+        const rawInput = document.getElementById('dpsReportUrlInput').value.trim();
+        if (!rawInput) {
+          showToast('Paste one or more dps.report links first.');
+          return;
+        }
+        const tokens = rawInput.split(/[\s,]+/).filter(Boolean);
+        let added = 0;
+        for (const link of tokens) {
+          if (await fetchSinglePermalink(link)) added++;
+        }
+        if (added > 0) {
+          recalculateAndRender();
+          document.getElementById('dpsReportUrlInput').value = '';
+          showToast('Fetched & saved ' + added + ' dps.report log(s)!');
+        }
+      }
+
+      function toggleFightIncluded(index) {
+        const fight = ingestedFights[index];
+        if (!fight) return;
+        fight.included = fight.included === false ? true : false;
+        saveLocalMirror();
+        recalculateAndRender();
+        if (hasGas()) google.script.run.updateFightIncluded(fight.id, fight.included);
+      }
+
+      function bulkSetIncluded(state) {
+        ingestedFights.forEach(f => { f.included = state; });
+        saveLocalMirror();
+        recalculateAndRender();
+        if (hasGas()) {
+          ingestedFights.forEach(f => google.script.run.updateFightIncluded(f.id, state));
+        }
+      }
+
+      function removeFight(index) {
+        const removed = ingestedFights.splice(index, 1)[0];
+        if (removed) {
+          processedIdentifiers.delete(removed.id);
+          saveLocalMirror();
+          if (hasGas()) google.script.run.deleteFightFromSheet(removed.id);
+        }
+        recalculateAndRender();
+        showToast('Removed fight.');
+      }
+
+      function clearSession() {
+        ingestedFights = [];
+        processedIdentifiers.clear();
+        saveLocalMirror();
+        if (hasGas()) google.script.run.clearAllFightsFromSheet();
+        recalculateAndRender();
+        showToast('All saved logs wiped.');
+      }
+
+      function computeFightMetrics(fightList) {
+        const playerMap = new Map();
+        const subgroupMap = new Map();
+        let totalDurationSec = 0, totalSquadDamage = 0, totalStrips = 0, totalCleanses = 0, totalBarrier = 0, totalDowns = 0, totalDeaths = 0;
+
+        for (const fight of fightList) {
+          const dur = fight.durationSec;
+          totalDurationSec += dur;
+          const fightSubGroups = new Map();
+
+          for (const p of fight.players) {
+            const pKey = p.account + '_' + p.profession;
+            if (!playerMap.has(pKey)) {
+              playerMap.set(pKey, {
+                name: p.name, account: p.account, profession: p.profession, group: p.group,
+                durationSec: 0, totalDamage: 0, strips: 0, cleanses: 0, barrier: 0, downs: 0, deaths: 0,
+                weightedBuffs: { might: 0, fury: 0, quickness: 0, alacrity: 0, stability: 0, protection: 0, resolution: 0, resistance: 0 }
+              });
+            }
+            const agg = playerMap.get(pKey);
+            agg.group = p.group;
+            agg.durationSec += dur;
+            agg.totalDamage += p.dps * dur;
+            agg.strips += p.boonStrips;
+            agg.cleanses += p.condiCleanse;
+            agg.barrier += p.damageBarrier;
+            agg.downs += p.downCount;
+            agg.deaths += p.deadCount;
+            for (const bKey of Object.keys(agg.weightedBuffs)) {
+              agg.weightedBuffs[bKey] += (p.buffs[bKey] || 0) * dur;
+            }
+
+            totalSquadDamage += p.dps * dur;
+            totalStrips += p.boonStrips;
+            totalCleanses += p.condiCleanse;
+            totalBarrier += p.damageBarrier;
+            totalDowns += p.downCount;
+            totalDeaths += p.deadCount;
+
+            if (!fightSubGroups.has(p.group)) fightSubGroups.set(p.group, []);
+            fightSubGroups.get(p.group).push(p);
+          }
+
+          for (const [subId, members] of fightSubGroups.entries()) {
+            if (!subgroupMap.has(subId)) {
+              subgroupMap.set(subId, {
+                group: subId, memberAccounts: new Set(), durationSec: 0, downs: 0, deaths: 0, strips: 0, cleanses: 0,
+                weightedBuffs: { might: 0, fury: 0, quickness: 0, alacrity: 0, stability: 0, protection: 0, resolution: 0, resistance: 0 }
+              });
+            }
+            const subAgg = subgroupMap.get(subId);
+            subAgg.durationSec += dur;
+            for (const m of members) {
+              subAgg.memberAccounts.add(m.account);
+              subAgg.downs += m.downCount;
+              subAgg.deaths += m.deadCount;
+              subAgg.strips += m.boonStrips;
+              subAgg.cleanses += m.condiCleanse;
+            }
+            for (const bKey of Object.keys(subAgg.weightedBuffs)) {
+              const avgFightSubBuff = members.reduce((acc, m) => acc + (m.buffs[bKey] || 0), 0) / Math.max(members.length, 1);
+              subAgg.weightedBuffs[bKey] += avgFightSubBuff * dur;
+            }
+          }
+        }
+
+        const playersList = Array.from(playerMap.values()).map(p => {
+          const d = Math.max(p.durationSec, 1);
+          const buffs = {};
+          for (const bKey of Object.keys(p.weightedBuffs)) buffs[bKey] = p.weightedBuffs[bKey] / d;
+          return Object.assign({}, p, { dps: Math.round(p.totalDamage / d), buffs: buffs });
+        });
+
+        const subgroupsList = Array.from(subgroupMap.values()).sort((a, b) => a.group - b.group).map(s => {
+          const d = Math.max(s.durationSec, 1);
+          const buffs = {};
+          for (const bKey of Object.keys(s.weightedBuffs)) buffs[bKey] = s.weightedBuffs[bKey] / d;
+          return { group: s.group, size: s.memberAccounts.size, downs: s.downs, deaths: s.deaths, strips: s.strips, cleanses: s.cleanses, buffs: buffs };
+        });
+
+        const avgSquadStab = subgroupsList.length
+          ? subgroupsList.reduce((acc, s) => acc + s.buffs.stability, 0) / subgroupsList.length
+          : 0;
+
+        return {
+          players: playersList,
+          subgroups: subgroupsList,
+          totals: {
+            fights: fightList.length,
+            durationSec: totalDurationSec,
+            squadAvgDps: totalDurationSec > 0 ? Math.round(totalSquadDamage / totalDurationSec) : 0,
+            avgSquadStab: avgSquadStab,
+            totalStrips: totalStrips,
+            totalCleanses: totalCleanses,
+            totalBarrier: totalBarrier,
+            totalDowns: totalDowns,
+            totalDeaths: totalDeaths
+          }
+        };
+      }
+
+      function getTopPerformers(players) {
+        if (!players || !players.length) return [];
+        const topDps = [...players].sort((a, b) => b.dps - a.dps)[0];
+        const topStrips = [...players].sort((a, b) => b.strips - a.strips)[0];
+        const topCleanses = [...players].sort((a, b) => b.cleanses - a.cleanses)[0];
+        const topBarrier = [...players].sort((a, b) => b.barrier - a.barrier)[0];
+        const topStab = [...players].sort((a, b) => (b.buffs.stability || 0) - (a.buffs.stability || 0))[0];
+
+        return [
+          {
+            category: 'TOP DPS',
+            name: topDps ? topDps.name : '—',
+            spec: topDps ? topDps.profession : '',
+            value: topDps ? topDps.dps.toLocaleString() + ' DPS' : '0',
+            color: '#fbbf24'
+          },
+          {
+            category: 'TOP BOON STRIPS',
+            name: topStrips && topStrips.strips > 0 ? topStrips.name : '—',
+            spec: topStrips && topStrips.strips > 0 ? topStrips.profession : '',
+            value: topStrips ? topStrips.strips + ' strips' : '0',
+            color: '#c084fc'
+          },
+          {
+            category: 'TOP CLEANSES',
+            name: topCleanses && topCleanses.cleanses > 0 ? topCleanses.name : '—',
+            spec: topCleanses && topCleanses.cleanses > 0 ? topCleanses.profession : '',
+            value: topCleanses ? topCleanses.cleanses + ' cleanses' : '0',
+            color: '#22d3ee'
+          },
+          {
+            category: 'TOP BARRIER / MITIGATION',
+            name: topBarrier && topBarrier.barrier > 0 ? topBarrier.name : (topStab ? topStab.name : '—'),
+            spec: topBarrier && topBarrier.barrier > 0 ? topBarrier.profession : (topStab ? topStab.profession : ''),
+            value: topBarrier && topBarrier.barrier > 0 ? (topBarrier.barrier / 1000).toFixed(1) + 'k barrier' : (topStab ? topStab.buffs.stability.toFixed(0) + '% stab' : '0'),
+            color: '#34d399'
+          }
+        ];
+      }
+
+      function evaluateIssues(metrics) {
+        const { subgroups, players, totals } = metrics;
+        const thresh = getThresholds();
+        const issues = [];
+
+        for (const sub of subgroups) {
+          if (sub.buffs.stability < thresh.stability) {
+            issues.push({
+              severity: sub.buffs.stability < thresh.stability * 0.65 ? 'critical' : 'warn',
+              tag: 'SUBGROUP ' + sub.group + ' • STABILITY DEFICIT',
+              title: 'Subgroup ' + sub.group + ' Stability at ' + sub.buffs.stability.toFixed(1) + '% (Target: ' + thresh.stability + '%)',
+              action: 'Add a Firebrand ("Stand Your Ground!") or Chronomancer (Mantra of Concentration) to Sub ' + sub.group + ' or tighten tag stacking.'
+            });
+          }
+          if (sub.buffs.quickness < thresh.quickness || sub.buffs.alacrity < thresh.alacrity) {
+            const lowBoons = [];
+            if (sub.buffs.quickness < thresh.quickness) lowBoons.push('Quickness ' + sub.buffs.quickness.toFixed(0) + '%');
+            if (sub.buffs.alacrity < thresh.alacrity) lowBoons.push('Alacrity ' + sub.buffs.alacrity.toFixed(0) + '%');
+            issues.push({
+              severity: 'warn',
+              tag: 'SUBGROUP ' + sub.group + ' • TEMPO GAP',
+              title: 'Subgroup ' + sub.group + ' lagging in ' + lowBoons.join(' & '),
+              action: 'Verify Scrapper/Firebrand Quickness or Chrono/Tempest/Druid Alacrity coverage in Sub ' + sub.group + '.'
+            });
+          }
+          if (sub.buffs.might < thresh.might || sub.buffs.protection < thresh.protection) {
+            issues.push({
+              severity: 'warn',
+              tag: 'SUBGROUP ' + sub.group + ' • OFFENSIVE / MITIGATION GAP',
+              title: 'Subgroup ' + sub.group + ' averaging ' + sub.buffs.might.toFixed(1) + ' Might & ' + sub.buffs.protection.toFixed(0) + '% Protection',
+              action: 'Blast fire/light fields on regroup or assign a Herald/Tempest/Druid to Sub ' + sub.group + '.'
+            });
+          }
+        }
+
+        const durationMin = Math.max(totals.durationSec / 60, 0.1);
+        const stripsPerMin = totals.totalStrips / durationMin;
+        const cleansesPerMin = totals.totalCleanses / durationMin;
+
+        if (currentPreset === 'wvw' && stripsPerMin < Math.max(players.length * 1.4, 15)) {
+          issues.push({
+            severity: 'critical',
+            tag: 'SQUAD UTILITY • LOW BOON STRIPS',
+            title: 'Enemy Boons Uncontested (' + stripsPerMin.toFixed(1) + ' strips/min across ' + players.length + ' players)',
+            action: 'Add Spellbreaker (Winds of Disenchantment), Chronomancer (Null Field), or Scourge.'
+          });
+        }
+
+        if (currentPreset === 'wvw' && cleansesPerMin < Math.max(players.length * 2.5, 25)) {
+          issues.push({
+            severity: 'warn',
+            tag: 'SQUAD SURVIVAL • CONDITION PRESSURE',
+            title: 'Low Condition Cleanse Output (' + cleansesPerMin.toFixed(1) + ' cleanses/min)',
+            action: 'Check Scrapper (Purge Gyro), Tempest (water overloads/shouts), or Firebrand cleanse rotations.'
+          });
+        }
+
+        if (totals.totalDowns > 0 && subgroups.length) {
+          const worstSub = [...subgroups].sort((a, b) => b.downs - a.downs)[0];
+          const share = (worstSub.downs / totals.totalDowns) * 100;
+          if (share >= 40 && worstSub.downs >= 3) {
+            issues.push({
+              severity: 'critical',
+              tag: 'SURVIVAL BOTTLENECK • SUBGROUP ' + worstSub.group,
+              title: 'Subgroup ' + worstSub.group + ' suffered ' + share.toFixed(0) + '% of all squad downs (' + worstSub.downs + ' downs)',
+              action: 'Sub ' + worstSub.group + ' is lagging behind commander movement or lacks dedicated healing/barrier.'
+            });
+          }
+        }
+
+        issues.sort((a, b) => (a.severity === 'critical' ? -1 : 1) - (b.severity === 'critical' ? -1 : 1));
+        return issues;
+      }
+
+      function recalculateAndRender() {
+        const isCurrentOnly = document.getElementById('currentFightOnlyToggle').checked;
+        const activeFights = isCurrentOnly
+          ? ingestedFights.slice(0, 1)
+          : ingestedFights.filter(f => f.included !== false);
+
+        document.getElementById('kpiFightsLabel').textContent = isCurrentOnly ? 'Current Fight' : 'Compiled Fights';
+        document.getElementById('diagHeading').textContent = isCurrentOnly
+          ? 'Current Fight Diagnostic Summary — Immediate Squad Needs'
+          : 'Commander Diagnostic Summary — What Your Squad Needs & Is Lacking';
+
+        collatedData = computeFightMetrics(activeFights);
+
+        renderKpis();
+        renderDiagnostics(activeFights.length);
+        renderSubgroupHeatmap();
+        updateSubgroupFilterDropdown();
+        renderRosterTable();
+        renderFightFeed(isCurrentOnly);
+        renderSvgTrendChart(activeFights);
+      }
+
+      function getThresholds() {
+        return {
+          stability: Number(document.getElementById('threshStab').value) || 65,
+          quickness: Number(document.getElementById('threshQuick').value) || 80,
+          alacrity:  Number(document.getElementById('threshAlac').value) || 75,
+          might:     Number(document.getElementById('threshMight').value) || 18,
+          resolution:Number(document.getElementById('threshReso').value) || 60,
+          protection:Number(document.getElementById('threshProt').value) || 70
+        };
+      }
+
+      function renderDiagnostics(activeCount) {
+        const container = document.getElementById('diagnosticInsightsGrid');
+        const { subgroups } = collatedData;
+
+        if (!activeCount) {
+          container.innerHTML =
+            '<div class="diag-item" style="grid-column:1/-1;text-align:center;padding:18px;">' +
+            '<div style="font-weight:700;color:#fff;">No active fights selected</div>' +
+            '<div style="font-size:12px;color:var(--muted);margin-top:4px;">Check a fight in the Log Feed, paste your Pipeline 2 token, or click <strong>Load Sample WvW Session</strong>.</div>' +
+            '</div>';
+          return;
+        }
+
+        const issues = evaluateIssues(collatedData);
+
+        if (issues.length === 0) {
+          container.innerHTML =
+            '<div class="diag-item diag-ok">' +
+            '<div style="font-weight:700;color:#6ee7b7;">All Subgroup Boons &amp; Support Ratios Meet Target Thresholds!</div>' +
+            '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">Stability, Quickness, Alacrity, Strips, and Cleanses are healthy across all ' + subgroups.length + ' subgroups.</div>' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = issues.slice(0, 6).map(item => {
+          const isCrit = item.severity === 'critical';
+          return '<div class="diag-item ' + (isCrit ? 'diag-crit' : 'diag-warn') + '">' +
+            '<div style="font-size:10px;font-weight:800;color:' + (isCrit ? '#fda4af' : '#fcd34d') + ';">' + item.tag + '</div>' +
+            '<div style="font-size:12px;font-weight:700;color:#fff;margin-top:3px;">' + item.title + '</div>' +
+            '<div style="font-size:11px;color:#cbd5e1;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">' +
+            '<strong style="color:#fcd34d;">Fix:</strong> ' + item.action + '</div></div>';
+        }).join('');
+      }
+
+      function renderKpis() {
+        const { totals, players, subgroups } = collatedData;
+        const mins = Math.floor(totals.durationSec / 60);
+        const secs = Math.floor(totals.durationSec % 60);
+
+        document.getElementById('kpiFights').textContent = totals.fights;
+        document.getElementById('kpiDuration').textContent = mins + 'm ' + String(secs).padStart(2, '0') + 's combat';
+        document.getElementById('kpiSquadDps').textContent = totals.squadAvgDps.toLocaleString();
+        const topPlayer = [...players].sort((a, b) => b.dps - a.dps)[0];
+        document.getElementById('kpiTopDps').textContent = topPlayer ? 'Top: ' + topPlayer.name + ' (' + topPlayer.dps.toLocaleString() + ')' : 'Top: —';
+
+        const stabEl = document.getElementById('kpiStability');
+        stabEl.textContent = totals.avgSquadStab.toFixed(1) + '%';
+        stabEl.style.color = totals.avgSquadStab >= getThresholds().stability ? '#34d399' : '#fb7185';
+
+        const lowestSub = [...subgroups].sort((a, b) => a.buffs.stability - b.buffs.stability)[0];
+        document.getElementById('kpiWeakestStab').textContent = lowestSub ? 'Lowest: Sub ' + lowestSub.group + ' (' + lowestSub.buffs.stability.toFixed(0) + '%)' : 'Lowest Sub: —';
+
+        const durMin = Math.max(totals.durationSec / 60, 0.01);
+        document.getElementById('kpiStrips').textContent = totals.totalStrips.toLocaleString();
+        document.getElementById('kpiStripsRate').textContent = totals.fights ? (totals.totalStrips / durMin).toFixed(1) + ' / min' : '0.0 / min';
+
+        document.getElementById('kpiCleanses').textContent = totals.totalCleanses.toLocaleString();
+        document.getElementById('kpiCleansesRate').textContent = totals.fights ? (totals.totalCleanses / durMin).toFixed(1) + ' / min' : '0.0 / min';
+
+        document.getElementById('kpiDownsDeaths').textContent = totals.totalDowns + ' / ' + totals.totalDeaths;
+        document.getElementById('kpiBarrier').textContent = 'Barrier: ' + (totals.totalBarrier / 1000).toFixed(1) + 'k';
+      }
+
+      function cellCls(val, target) {
+        if (val >= target) return 'cell-pill opt';
+        if (val >= target * 0.78) return 'cell-pill mid';
+        return 'cell-pill low';
+      }
+
+      function renderSubgroupHeatmap() {
+        const tbody = document.getElementById('subgroupHeatmapBody');
+        const { subgroups } = collatedData;
+        const thresh = getThresholds();
+
+        if (!subgroups.length) {
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--muted);">Awaiting selected fight logs...</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = subgroups.map(sub => {
+          const b = sub.buffs;
+          return '<tr>' +
+            '<td style="font-weight:700;color:#fff;">Sub ' + sub.group + '</td>' +
+            '<td style="text-align:center;color:var(--muted);">' + sub.size + '</td>' +
+            '<td><span class="' + cellCls(b.stability, thresh.stability) + '">' + b.stability.toFixed(0) + '%</span></td>' +
+            '<td><span class="' + cellCls(b.quickness, thresh.quickness) + '">' + b.quickness.toFixed(0) + '%</span></td>' +
+            '<td><span class="' + cellCls(b.alacrity, thresh.alacrity) + '">' + b.alacrity.toFixed(0) + '%</span></td>' +
+            '<td><span class="' + cellCls(b.might, thresh.might) + '">' + b.might.toFixed(1) + '</span></td>' +
+            '<td><span class="' + cellCls(b.protection, thresh.protection) + '">' + b.protection.toFixed(0) + '%</span></td>' +
+            '<td><span class="' + cellCls(b.resolution, thresh.resolution) + '">' + b.resolution.toFixed(0) + '%</span></td>' +
+            '<td><span class="cell-pill neu">' + b.resistance.toFixed(0) + '%</span></td>' +
+            '<td style="text-align:right;font-weight:700;color:' + (sub.downs >= 4 ? '#fb7185' : '#cbd5e1') + ';">' + sub.downs + '</td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      function updateSubgroupFilterDropdown() {
+        const select = document.getElementById('subgroupFilter');
+        const currentVal = select.value;
+        const options = ['<option value="all">All Subgroups</option>'];
+        for (const s of collatedData.subgroups) options.push('<option value="' + s.group + '">Subgroup ' + s.group + '</option>');
+        select.innerHTML = options.join('');
+        if ([...select.options].some(o => o.value === currentVal)) select.value = currentVal;
+      }
+
+      function renderRosterTable() {
+        const tbody = document.getElementById('rosterTableBody');
+        const subFilter = document.getElementById('subgroupFilter').value;
+        const query = document.getElementById('playerSearchInput').value.toLowerCase().trim();
+
+        let list = [...collatedData.players];
+        if (subFilter !== 'all') list = list.filter(p => String(p.group) === subFilter);
+        if (query) list = list.filter(p => p.name.toLowerCase().includes(query) || p.profession.toLowerCase().includes(query));
+
+        list.sort((a, b) => {
+          let vA, vB;
+          switch (rosterSort.key) {
+            case 'group': vA = a.group; vB = b.group; break;
+            case 'name': vA = a.name.toLowerCase(); vB = b.name.toLowerCase(); break;
+            case 'dps': vA = a.dps; vB = b.dps; break;
+            case 'strips': vA = a.strips; vB = b.strips; break;
+            case 'cleanses': vA = a.cleanses; vB = b.cleanses; break;
+            case 'stab': vA = a.buffs.stability; vB = b.buffs.stability; break;
+            case 'barrier': vA = a.barrier; vB = b.barrier; break;
+            case 'downs': vA = a.downs * 100 + a.deaths; vB = b.downs * 100 + b.deaths; break;
+            default: vA = a.group; vB = b.group;
+          }
+          return vA < vB ? (rosterSort.asc ? -1 : 1) : vA > vB ? (rosterSort.asc ? 1 : -1) : 0;
+        });
+
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);">No squad members match current filters.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map(p => {
+          const profColor = PROF_COLORS[p.profession] || '#94a3b8';
+          return '<tr>' +
+            '<td class="mono" style="color:var(--muted);">Sub ' + p.group + '</td>' +
+            '<td><div style="font-weight:700;color:#fff;">' + p.name + '</div><div style="font-size:11px;color:' + profColor + ';">' + p.profession + '</div></td>' +
+            '<td class="mono" style="text-align:right;color:#fcd34d;font-weight:600;">' + p.dps.toLocaleString() + '</td>' +
+            '<td class="mono" style="text-align:right;color:' + (p.strips > 0 ? '#d8b4fe' : '#64748b') + ';">' + p.strips + '</td>' +
+            '<td class="mono" style="text-align:right;color:' + (p.cleanses > 0 ? '#67e8f9' : '#64748b') + ';">' + p.cleanses + '</td>' +
+            '<td class="mono" style="text-align:right;">' + p.buffs.stability.toFixed(0) + '%</td>' +
+            '<td class="mono" style="text-align:right;color:#cbd5e1;">' + (p.barrier / 1000).toFixed(1) + 'k</td>' +
+            '<td class="mono" style="text-align:right;"><span style="color:' + (p.downs > 0 ? '#fbbf24' : '#64748b') + ';">' + p.downs + '</span> / <span style="color:' + (p.deaths > 0 ? '#fb7185' : '#64748b') + ';">' + p.deaths + '</span></td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      function renderFightFeed(isCurrentOnly) {
+        const container = document.getElementById('fightFeedList');
+        const visibleFights = isCurrentOnly ? ingestedFights.slice(0, 1) : ingestedFights;
+        const checkedCount = ingestedFights.filter(f => f.included !== false).length;
+        document.getElementById('fightCountPill').textContent = isCurrentOnly
+          ? '1 of ' + ingestedFights.length + ' shown'
+          : checkedCount + '/' + ingestedFights.length + ' active';
+
+        if (!visibleFights.length) {
+          container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:12px;">Ingested fights stay saved here until wiped.</div>';
+          return;
+        }
+
+        container.innerHTML = visibleFights.map((f, idx) => {
+          const isChecked = f.included !== false;
+          const fightStab = f.players.length ? f.players.reduce((acc, p) => acc + (p.buffs.stability || 0), 0) / f.players.length : 0;
+          const fightStrips = f.players.reduce((acc, p) => acc + p.boonStrips, 0);
+          const fightDowns = f.players.reduce((acc, p) => acc + p.downCount, 0);
+
+          return '<div data-fight-idx="' + idx + '" class="feed-item ' + (isChecked ? '' : 'excluded') + '">' +
+            '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+            '<input type="checkbox" data-action="toggle-fight" ' + (isChecked ? 'checked' : '') + ' ' + (isCurrentOnly ? 'disabled' : '') + ' style="accent-color:#f59e0b;width:15px;height:15px;" />' +
+            '<div style="min-width:0;">' +
+            '<div style="display:flex;align-items:center;gap:6px;">' +
+            '<span class="mono" style="font-size:10px;padding:1px 5px;border-radius:4px;background:#1e293b;color:#fcd34d;">#' + (ingestedFights.length - idx) + '</span>' +
+            '<span style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + f.fightName + '</span>' +
+            '</div>' +
+            '<div class="mono" style="font-size:11px;color:var(--muted);margin-top:3px;">' +
+            Math.round(f.durationSec) + 's • Stab <strong style="color:#34d399;">' + fightStab.toFixed(0) + '%</strong> • Strips <strong style="color:#c084fc;">' + fightStrips + '</strong> • Downs <strong style="color:#fb7185;">' + fightDowns + '</strong>' +
+            '</div></div></div>' +
+            '<button type="button" data-action="remove-fight" style="padding:4px 8px;color:#94a3b8;">✕</button>' +
+            '</div>';
+        }).join('');
+      }
+
+      function renderSvgTrendChart(activeFights) {
+        const box = document.getElementById('svgChartContainer');
+        if (!activeFights.length) {
+          box.innerHTML = '<span style="color:var(--muted);font-size:12px;">Timeline chart populates once logs are loaded.</span>';
+          return;
+        }
+        const chrono = [...activeFights].reverse();
+        const w = 440, h = 180, pad = 26;
+        const maxDowns = Math.max(5, ...chrono.map(f => f.players.reduce((a, p) => a + p.downCount, 0)));
+        const stepX = chrono.length > 1 ? (w - pad * 2) / (chrono.length - 1) : 0;
+
+        let bars = '', points = '', labels = '';
+        chrono.forEach((f, i) => {
+          const x = chrono.length === 1 ? w / 2 : pad + i * stepX;
+          const stab = f.players.length ? f.players.reduce((a, p) => a + (p.buffs.stability || 0), 0) / f.players.length : 0;
+          const downs = f.players.reduce((a, p) => a + p.downCount, 0);
+          const yStab = h - pad - (Math.min(stab, 100) / 100) * (h - pad * 2);
+          const barH = (downs / maxDowns) * (h - pad * 2);
+
+          bars += '<rect x="' + (x - 8) + '" y="' + (h - pad - barH) + '" width="16" height="' + barH + '" rx="3" fill="rgba(244,63,94,0.45)" />';
+          points += x + ',' + yStab + ' ';
+          labels += '<text x="' + x + '" y="' + (h - 8) + '" fill="#94a3b8" font-size="10" text-anchor="middle">F' + (i + 1) + '</text>';
+        });
+
+        box.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:100%;max-height:200px;">' +
+          '<line x1="' + pad + '" y1="' + (h - pad) + '" x2="' + (w - pad) + '" y2="' + (h - pad) + '" stroke="#232a3d" />' +
+          bars +
+          (chrono.length > 1 ? '<polyline fill="none" stroke="#10b981" stroke-width="2.5" points="' + points.trim() + '" />' : '') +
+          labels +
+          '</svg>';
+      }
+
+      // =========================================================================
+      // CURRENT FIGHT SNAPSHOT GENERATOR (WITH TOP PLAYERS / MVPs + PNG + DISCORD)
+      // =========================================================================
+      function openCurrentFightSnapshot() {
+        if (!ingestedFights.length) {
+          showToast('No fight loaded yet. Load a sample session or import a log first.');
+          return;
+        }
+
+        const currentFight = ingestedFights[0];
+        const m = computeFightMetrics([currentFight]);
+        const issues = evaluateIssues(m);
+        const mvps = getTopPerformers(m.players);
+        const thresh = getThresholds();
+
+        const durMins = Math.floor(m.totals.durationSec / 60);
+        const durSecs = Math.round(m.totals.durationSec % 60);
+
+        // 1. Build Discord Markdown Summary with Fight MVPs
+        const lines = [
+          `**GW2 SQUAD COMMAND — CURRENT FIGHT SNAPSHOT**`,
+          `**Fight:** ${currentFight.fightName} (${durMins}m ${String(durSecs).padStart(2, '0')}s)`,
+          `**Squad DPS:** ${m.totals.squadAvgDps.toLocaleString()} | **Avg Stability:** ${m.totals.avgSquadStab.toFixed(1)}% | **Strips:** ${m.totals.totalStrips} | **Cleanses:** ${m.totals.totalCleanses} | **Downs/Deaths:** ${m.totals.totalDowns}/${m.totals.totalDeaths}`,
+          ``,
+          `🏆 **Fight MVPs (Top Performers):**`
+        ];
+        mvps.forEach(mvp => {
+          const specLabel = mvp.spec ? ` (${mvp.spec})` : '';
+          lines.push(`• **${mvp.category}:** ${mvp.name}${specLabel} — **${mvp.value}**`);
+        });
+        lines.push(``, `📊 **Subgroup Audit:**`);
+        m.subgroups.forEach(s => {
+          lines.push(`• **Sub ${s.group}** (${s.size}p): Stab **${s.buffs.stability.toFixed(0)}%** | Quick **${s.buffs.quickness.toFixed(0)}%** | Alac **${s.buffs.alacrity.toFixed(0)}%** | Might **${s.buffs.might.toFixed(1)}** | Downs: ${s.downs}`);
+        });
+        lines.push(``);
+        if (issues.length === 0) {
+          lines.push(`✅ **Status:** All subgroup boons & support ratios meet target thresholds.`);
+        } else {
+          lines.push(`⚠️ **Commander Action Items:**`);
+          issues.slice(0, 4).forEach(iss => lines.push(`- ${iss.title} → *${iss.action}*`));
+        }
+        if (currentFight.id && currentFight.id.startsWith('http')) {
+          lines.push(`\n🔗 **Log:** ${currentFight.id}`);
+        }
+        document.getElementById('discordSummaryText').value = lines.join('\n');
+
+        // 2. Render Crisp High-DPI PNG Card with Fight MVPs
+        const canvas = document.createElement('canvas');
+        const scale = 2;
+        const W = 920;
+        const mvpSectionH = 112;
+        const subRowsH = Math.max(m.subgroups.length, 1) * 34 + 44;
+        const issueRowsH = (issues.length ? Math.min(issues.length, 3) * 44 : 44) + 36;
+        const H = 225 + mvpSectionH + subRowsH + issueRowsH;
+
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        // Background & Frame
+        ctx.fillStyle = '#090b10';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#232a3d';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, W - 2, H - 2);
+
+        // Top Header Banner
+        ctx.fillStyle = '#11151f';
+        ctx.fillRect(2, 2, W - 4, 68);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '800 18px system-ui, sans-serif';
+        ctx.fillText('GW2 SQUAD COMMAND • CURRENT FIGHT SNAPSHOT', 24, 32);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '600 13px system-ui, sans-serif';
+        ctx.fillText(currentFight.fightName + '  (' + durMins + 'm ' + String(durSecs).padStart(2, '0') + 's)', 24, 54);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(new Date().toLocaleString(), W - 24, 32);
+        ctx.fillText(currentPreset.toUpperCase() + ' PRESET', W - 24, 54);
+        ctx.textAlign = 'left';
+
+        // 5 KPI Cards
+        const kpis = [
+          { label: 'SQUAD AVG DPS', val: m.totals.squadAvgDps.toLocaleString(), color: '#fbbf24' },
+          { label: 'AVG STABILITY', val: m.totals.avgSquadStab.toFixed(1) + '%', color: m.totals.avgSquadStab >= thresh.stability ? '#34d399' : '#fb7185' },
+          { label: 'BOON STRIPS', val: String(m.totals.totalStrips), color: '#c084fc' },
+          { label: 'CONDI CLEANSES', val: String(m.totals.totalCleanses), color: '#22d3ee' },
+          { label: 'DOWNS / DEATHS', val: m.totals.totalDowns + ' / ' + m.totals.totalDeaths, color: '#fb7185' }
+        ];
+        const cardW = (W - 48 - 40) / 5;
+        kpis.forEach((k, i) => {
+          const x = 24 + i * (cardW + 10);
+          const y = 86;
+          ctx.fillStyle = '#161b28';
+          ctx.fillRect(x, y, cardW, 68);
+          ctx.strokeStyle = '#232a3d';
+          ctx.strokeRect(x, y, cardW, 68);
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '700 10px system-ui, sans-serif';
+          ctx.fillText(k.label, x + 12, y + 22);
+
+          ctx.fillStyle = k.color;
+          ctx.font = '800 20px monospace';
+          ctx.fillText(k.val, x + 12, y + 50);
+        });
+
+        // Fight MVPs / Top Performers Row (4 Cards)
+        let curY = 176;
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '800 12px system-ui, sans-serif';
+        ctx.fillText('FIGHT MVPs • TOP PERFORMERS', 24, curY);
+        curY += 12;
+
+        const mvpW = (W - 48 - 30) / 4;
+        mvps.forEach((mvp, idx) => {
+          const x = 24 + idx * (mvpW + 10);
+          const y = curY;
+          ctx.fillStyle = '#131826';
+          ctx.fillRect(x, y, mvpW, 78);
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+          ctx.strokeRect(x, y, mvpW, 78);
+
+          ctx.fillStyle = mvp.color;
+          ctx.font = '800 10px system-ui, sans-serif';
+          ctx.fillText(mvp.category, x + 12, y + 20);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 13px system-ui, sans-serif';
+          const shortName = mvp.name.length > 21 ? mvp.name.slice(0, 19) + '…' : mvp.name;
+          ctx.fillText(shortName, x + 12, y + 40);
+
+          const profColor = PROF_COLORS[mvp.spec] || '#94a3b8';
+          ctx.fillStyle = profColor;
+          ctx.font = '600 11px system-ui, sans-serif';
+          ctx.fillText(mvp.spec || '—', x + 12, y + 55);
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '700 12px monospace';
+          ctx.fillText(mvp.value, x + 12, y + 71);
+        });
+
+        curY += 100;
+
+        // Subgroup Boon Heatmap Table
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.fillText('SUBGROUP BOON UPTIME AUDIT', 24, curY);
+        curY += 12;
+
+        ctx.fillStyle = '#161b28';
+        ctx.fillRect(24, curY, W - 48, subRowsH);
+        ctx.strokeStyle = '#232a3d';
+        ctx.strokeRect(24, curY, W - 48, subRowsH);
+
+        const cols = ['SUB', 'SIZE', 'STABILITY', 'QUICKNESS', 'ALACRITY', 'MIGHT', 'PROTECTION', 'RESOLUTION', 'DOWNS'];
+        const colX = [38, 105, 175, 275, 375, 470, 565, 675, 795];
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 10px system-ui, sans-serif';
+        cols.forEach((c, idx) => ctx.fillText(c, colX[idx], curY + 24));
+
+        curY += 38;
+        m.subgroups.forEach(s => {
+          ctx.strokeStyle = 'rgba(35,42,61,0.7)';
+          ctx.beginPath();
+          ctx.moveTo(24, curY - 4);
+          ctx.lineTo(W - 24, curY - 4);
+          ctx.stroke();
+
+          const drawMetric = (val, target, suffix, x) => {
+            ctx.fillStyle = val >= target ? '#34d399' : (val >= target * 0.78 ? '#fbbf24' : '#fb7185');
+            ctx.font = '700 12px monospace';
+            ctx.fillText(val.toFixed(suffix === '' ? 1 : 0) + suffix, x, curY + 18);
+          };
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 12px monospace';
+          ctx.fillText('Sub ' + s.group, colX[0], curY + 18);
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText(String(s.size), colX[1], curY + 18);
+
+          drawMetric(s.buffs.stability, thresh.stability, '%', colX[2]);
+          drawMetric(s.buffs.quickness, thresh.quickness, '%', colX[3]);
+          drawMetric(s.buffs.alacrity, thresh.alacrity, '%', colX[4]);
+          drawMetric(s.buffs.might, thresh.might, '', colX[5]);
+          drawMetric(s.buffs.protection, thresh.protection, '%', colX[6]);
+          drawMetric(s.buffs.resolution, thresh.resolution, '%', colX[7]);
+
+          ctx.fillStyle = s.downs >= 3 ? '#fb7185' : '#e2e8f0';
+          ctx.fillText(String(s.downs), colX[8], curY + 18);
+
+          curY += 34;
+        });
+
+        // Diagnostic Callouts Section
+        curY += 20;
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.fillText('COMMANDER GAP DIAGNOSTICS', 24, curY);
+        curY += 12;
+
+        if (issues.length === 0) {
+          ctx.fillStyle = 'rgba(16,185,129,0.15)';
+          ctx.fillRect(24, curY, W - 48, 42);
+          ctx.strokeStyle = 'rgba(16,185,129,0.4)';
+          ctx.strokeRect(24, curY, W - 48, 42);
+          ctx.fillStyle = '#6ee7b7';
+          ctx.font = '700 12px system-ui, sans-serif';
+          ctx.fillText('All subgroup boons and support ratios meet target thresholds!', 38, curY + 25);
+        } else {
+          issues.slice(0, 3).forEach(iss => {
+            const isCrit = iss.severity === 'critical';
+            ctx.fillStyle = isCrit ? 'rgba(244,63,94,0.14)' : 'rgba(245,158,11,0.12)';
+            ctx.fillRect(24, curY, W - 48, 38);
+            ctx.strokeStyle = isCrit ? 'rgba(244,63,94,0.45)' : 'rgba(245,158,11,0.4)';
+            ctx.strokeRect(24, curY, W - 48, 38);
+
+            ctx.fillStyle = isCrit ? '#fda4af' : '#fcd34d';
+            ctx.font = '700 11px system-ui, sans-serif';
+            ctx.fillText(iss.title, 36, curY + 16);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '11px system-ui, sans-serif';
+            const shortFix = iss.action.length > 115 ? iss.action.slice(0, 112) + '...' : iss.action;
+            ctx.fillText('Fix: ' + shortFix, 36, curY + 31);
+            curY += 44;
+          });
+        }
+
+        lastSnapshotDataUrl = canvas.toDataURL('image/png');
+        document.getElementById('snapshotPreviewImg').src = lastSnapshotDataUrl;
+        document.getElementById('snapshotModal').classList.remove('hidden');
+      }
+
+      function downloadSnapshotPng() {
+        if (!lastSnapshotDataUrl) return;
+        const a = document.createElement('a');
+        const safeName = (ingestedFights[0]?.fightName || 'gw2-fight').replace(/[^a-z0-9_-]/gi, '_').toLowerCase();
+        a.download = 'gw2-snapshot-' + safeName + '.png';
+        a.href = lastSnapshotDataUrl;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Downloaded PNG snapshot!');
+      }
+
+      function copyDiscordSummary() {
+        const ta = document.getElementById('discordSummaryText');
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied Discord summary to clipboard!');
+        } catch (e) {
+          showToast('Select the text box and press Ctrl+C to copy.');
+        }
+      }
+
+      function loadSampleSession() {
+        const sampleRoster = [
+          { name: 'Valen Tagleader', account: 'Valen.1042', profession: 'Firebrand', group: 1, baseDps: 4200, baseStrips: 2, baseCleanse: 28, barrier: 18000, stab: 88, quick: 92, alac: 84, might: 22, prot: 86, reso: 78, res: 45 },
+          { name: 'Kaelen Chrono', account: 'Kaelen.8821', profession: 'Chronomancer', group: 1, baseDps: 6800, baseStrips: 19, baseCleanse: 14, barrier: 22000, stab: 86, quick: 91, alac: 88, might: 22, prot: 84, reso: 75, res: 42 },
+          { name: 'Bram Ironwall', account: 'Bram.3319', profession: 'Spellbreaker', group: 1, baseDps: 14800, baseStrips: 24, baseCleanse: 6, barrier: 8000, stab: 85, quick: 90, alac: 85, might: 23, prot: 82, reso: 72, res: 40 },
+          { name: 'Lyra Dragonfang', account: 'Lyra.5510', profession: 'Dragonhunter', group: 1, baseDps: 19400, baseStrips: 3, baseCleanse: 8, barrier: 6000, stab: 84, quick: 89, alac: 83, might: 22, prot: 80, reso: 70, res: 38 },
+          { name: 'Soren Mistcaller', account: 'Soren.7741', profession: 'Herald', group: 1, baseDps: 17200, baseStrips: 11, baseCleanse: 9, barrier: 7500, stab: 85, quick: 90, alac: 84, might: 24, prot: 85, reso: 74, res: 41 },
+          { name: 'Vespera Sanctuary', account: 'Vespera.2091', profession: 'Firebrand', group: 2, baseDps: 3900, baseStrips: 1, baseCleanse: 31, barrier: 19500, stab: 79, quick: 85, alac: 78, might: 20, prot: 79, reso: 69, res: 35 },
+          { name: 'Talia Wildgrove', account: 'Talia.6412', profession: 'Druid', group: 2, baseDps: 4500, baseStrips: 4, baseCleanse: 38, barrier: 26000, stab: 77, quick: 84, alac: 81, might: 21, prot: 78, reso: 66, res: 32 },
+          { name: 'Morvath Shade', account: 'Morvath.9102', profession: 'Scourge', group: 2, baseDps: 16900, baseStrips: 22, baseCleanse: 19, barrier: 48000, stab: 75, quick: 83, alac: 79, might: 20, prot: 76, reso: 65, res: 30 },
+          { name: 'Garrick Reaper', account: 'Garrick.4418', profession: 'Reaper', group: 2, baseDps: 21300, baseStrips: 16, baseCleanse: 5, barrier: 11000, stab: 74, quick: 82, alac: 77, might: 20, prot: 75, reso: 64, res: 28 },
+          { name: 'Riven Blade', account: 'Riven.1290', profession: 'Vindicator', group: 2, baseDps: 18600, baseStrips: 6, baseCleanse: 11, barrier: 9000, stab: 76, quick: 83, alac: 78, might: 21, prot: 77, reso: 66, res: 31 },
+          { name: 'Dorian Gearwright', account: 'Dorian.5023', profession: 'Scrapper', group: 3, baseDps: 5100, baseStrips: 3, baseCleanse: 24, barrier: 16000, stab: 36, quick: 78, alac: 38, might: 14, prot: 54, reso: 41, res: 18 },
+          { name: 'Nyssa Tempest', account: 'Nyssa.8310', profession: 'Tempest', group: 3, baseDps: 6400, baseStrips: 2, baseCleanse: 29, barrier: 21000, stab: 34, quick: 75, alac: 42, might: 15, prot: 58, reso: 44, res: 20 },
+          { name: 'Zarek Weaver', account: 'Zarek.7712', profession: 'Weaver', group: 3, baseDps: 18100, baseStrips: 2, baseCleanse: 10, barrier: 7000, stab: 31, quick: 72, alac: 35, might: 13, prot: 51, reso: 39, res: 15 },
+          { name: 'Caelum Berserker', account: 'Caelum.6634', profession: 'Berserker', group: 3, baseDps: 17500, baseStrips: 8, baseCleanse: 4, barrier: 4000, stab: 33, quick: 74, alac: 36, might: 14, prot: 52, reso: 40, res: 16 },
+          { name: 'Elara Virtuoso', account: 'Elara.3901', profession: 'Virtuoso', group: 3, baseDps: 19900, baseStrips: 7, baseCleanse: 6, barrier: 5000, stab: 32, quick: 73, alac: 34, might: 13, prot: 50, reso: 38, res: 14 }
+        ];
+
+        const fightsMeta = [
+          { id: 'sample_fight_1', name: 'Stonemist Outer Push vs [MAG]', dur: 118, mult: 1.05 },
+          { id: 'sample_fight_2', name: 'Valley Keep Lord Choke', dur: 145, mult: 0.96 },
+          { id: 'sample_fight_3', name: 'Redbriar Open Field Wipe', dur: 84, mult: 1.14 },
+          { id: 'sample_fight_4', name: 'Speldan Clear & Regroup', dur: 132, mult: 0.92 }
+        ];
+
+        let added = 0;
+        for (const fm of fightsMeta) {
+          if (processedIdentifiers.has(fm.id)) continue;
+          const players = sampleRoster.map((p, idx) => {
+            const variance = 0.92 + ((idx * 7 + fm.dur) % 17) * 0.01;
+            const isSub3 = p.group === 3;
+            return {
+              name: p.name, account: p.account, profession: p.profession, group: p.group,
+              dps: Math.round(p.baseDps * fm.mult * variance),
+              condiCleanse: Math.round(p.baseCleanse * (fm.dur / 110) * variance),
+              boonStrips: Math.round(p.baseStrips * (fm.dur / 110) * variance),
+              resurrects: p.group <= 2 && idx % 5 === 0 ? 1 : 0,
+              damageTaken: Math.round(95000 * (fm.dur / 110)),
+              damageBarrier: Math.round(p.barrier * (fm.dur / 110)),
+              downCount: isSub3 ? (idx % 2 === 0 ? 1 : 0) : (idx === 3 && fm.dur > 130 ? 1 : 0),
+              deadCount: isSub3 && fm.dur > 140 && idx === 12 ? 1 : 0,
+              buffs: {
+                might: Math.min(25, +(p.might * variance).toFixed(1)), fury: 88,
+                quickness: Math.min(100, +(p.quick * variance).toFixed(1)),
+                alacrity: Math.min(100, +(p.alac * variance).toFixed(1)),
+                stability: Math.min(100, +(p.stab * variance).toFixed(1)),
+                protection: Math.min(100, +(p.prot * variance).toFixed(1)),
+                resolution: Math.min(100, +(p.reso * variance).toFixed(1)),
+                resistance: Math.min(100, +(p.res * variance).toFixed(1)),
+                regeneration: 85, swiftness: 94, vigor: 72, aegis: 34
+              }
+            };
+          });
+          ingestParsedFight({ id: fm.id, fightName: fm.name, timeStart: new Date().toLocaleTimeString(), timestamp: new Date().toISOString(), durationSec: fm.dur, included: true, players: players });
+          added++;
+        }
+
+        recalculateAndRender();
+        showToast(added > 0 ? 'Loaded & saved 4 WvW engagements!' : 'Sample session already loaded.');
+      }
+
+      function init() {
+        if (initialized) return;
+        initialized = true;
+
+        try {
+          document.getElementById('presetWvWBtn').addEventListener('click', () => setModePreset('wvw'));
+          document.getElementById('presetPveBtn').addEventListener('click', () => setModePreset('pve'));
+          document.getElementById('snapshotBtn').addEventListener('click', openCurrentFightSnapshot);
+          document.getElementById('downloadSnapPngBtn').addEventListener('click', downloadSnapshotPng);
+          document.getElementById('copyDiscordSnapBtn').addEventListener('click', copyDiscordSummary);
+          document.getElementById('closeSnapshotModalBtn').addEventListener('click', () => {
+            document.getElementById('snapshotModal').classList.add('hidden');
+          });
+          document.getElementById('snapshotModal').addEventListener('click', (e) => {
+            if (e.target.id === 'snapshotModal') {
+              document.getElementById('snapshotModal').classList.add('hidden');
+            }
+          });
+
+          document.getElementById('loadSampleBtn').addEventListener('click', loadSampleSession);
+          document.getElementById('wipeLogsBtn').addEventListener('click', clearSession);
+          document.getElementById('dpsTokenSyncBtn').addEventListener('click', toggleDpsReportTokenSync);
+          document.getElementById('clearTokenBtn').addEventListener('click', clearSavedPipeline2Token);
+
+          if (gw2KeyIsPublicMode()) {
+            const gw2KeyRow = document.getElementById('gw2KeyRow');
+            if (gw2KeyRow) gw2KeyRow.classList.remove('hidden');
+            document.getElementById('gw2KeyCheckBtn').addEventListener('click', checkGw2ApiKey);
+            document.getElementById('gw2KeyClearBtn').addEventListener('click', () => forgetGw2ApiKey(false));
+            document.getElementById('gw2ApiKeyInput').addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                checkGw2ApiKey();
+              }
+            });
+          }
+
+          document.getElementById('fetchUrlsBtn').addEventListener('click', importDpsReportUrls);
+          document.getElementById('manualJsonInput').addEventListener('change', handleManualFileUpload);
+          document.getElementById('checkAllFightsBtn').addEventListener('click', () => bulkSetIncluded(true));
+          document.getElementById('uncheckAllFightsBtn').addEventListener('click', () => bulkSetIncluded(false));
+
+          document.getElementById('currentFightOnlyToggle').addEventListener('change', () => {
+            saveLocalMirror();
+            recalculateAndRender();
+          });
+
+          document.getElementById('toggleThreshBtn').addEventListener('click', () => {
+            document.getElementById('thresholdEditor').classList.toggle('hidden');
+          });
+
+          document.querySelectorAll('.thresh-input').forEach(inp => {
+            inp.addEventListener('change', recalculateAndRender);
+          });
+
+          document.getElementById('subgroupFilter').addEventListener('change', renderRosterTable);
+          document.getElementById('playerSearchInput').addEventListener('input', renderRosterTable);
+
+          document.getElementById('rosterTableHead').addEventListener('click', (e) => {
+            const th = e.target.closest('th[data-sort]');
+            if (!th) return;
+            const key = th.getAttribute('data-sort');
+            if (rosterSort.key === key) rosterSort.asc = !rosterSort.asc;
+            else { rosterSort.key = key; rosterSort.asc = key === 'group' || key === 'name'; }
+            renderRosterTable();
+          });
+
+          document.getElementById('fightFeedList').addEventListener('click', (e) => {
+            const row = e.target.closest('[data-fight-idx]');
+            if (!row) return;
+            const idx = Number(row.getAttribute('data-fight-idx'));
+            if (e.target.closest('[data-action="remove-fight"]')) {
+              removeFight(idx);
+            }
+          });
+
+          document.getElementById('fightFeedList').addEventListener('change', (e) => {
+            if (e.target.matches('[data-action="toggle-fight"]')) {
+              const row = e.target.closest('[data-fight-idx]');
+              if (row) toggleFightIncluded(Number(row.getAttribute('data-fight-idx')));
+            }
+          });
+
+          restoreStateOnLoad();
+        } catch (err) {
+          updateWatcherBadge('Init Error: ' + err.message, false);
+        }
+      }
+
+          let depositorInjectionInFlight = "";
+    /* Depository key injection. The shell posts the visitor's GW2 API key into
+       this same-origin frame, so accept it only from our own parent, on our own
+       origin, for the two documented message types, in the exact key shape the
+       shell itself checks. The key then takes the same verification path a
+       pasted key takes, so the status line and account lookup behave the same. */
+    window.addEventListener("message", function (ev) {
+      try {
+        if (!ev || !ev.data) return;
+        if (ev.source !== window.parent) return;
+        /* The shell loads modules with iframe srcdoc, where location.origin and
+           location.protocol report "null"/"about:" while window.origin keeps the
+           inherited site origin. Resolve the real origin first so the same check
+           holds both standalone and inside the shell. */
+        var ownOrigin = (typeof window.origin === "string" && window.origin && window.origin !== "null")
+          ? window.origin
+          : String(location.origin);
+        if (!/^https?:\/\//i.test(ownOrigin)) return;
+        if (String(ev.origin) !== ownOrigin) return;
+        var type = String(ev.data.type || "");
+        if (type !== "TYLEX_GW2_TOKEN" && type !== "TYLEX_GW2_STATE_SYNC") return;
+        var token = String(ev.data.token || "").replace(/\s+/g, "");
+        if (!/^[A-F0-9-]{72}$/i.test(token)) return;
+        if (token === gw2ApiKeyMemory) return;
+        if (token === depositorInjectionInFlight) return;
+        var input = document.getElementById("gw2ApiKeyInput");
+        if (!input) return;
+        depositorInjectionInFlight = token;
+        input.value = token;
+        var settling = checkGw2ApiKey();
+        var settle = function () {
+          if (depositorInjectionInFlight === token) depositorInjectionInFlight = "";
+        };
+        if (settling && typeof settling.then === "function") settling.then(settle, settle);
+        else settle();
+      } catch (e) {
+        /* an injected message must never break the page */
+      }
+    });
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
