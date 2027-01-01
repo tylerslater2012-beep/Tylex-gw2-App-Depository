@@ -656,7 +656,9 @@
 
       async function pollDpsReportClientAndServer() {
         const token = document.getElementById('dpsReportTokenInput').value.trim();
-        if (!token) return;
+        /* Public mode resumes a token kept in the key store, which never returns
+           to the page, so a server sync is allowed with no local copy. */
+        if (!token && !(gw2KeyIsPublicMode() && gw2ApiKeyAccount && gw2ApiKeyMemory)) return;
 
         if (hasGas()) {
           google.script.run
@@ -685,7 +687,7 @@
                 }
               }
             })
-            .withFailureHandler(() => pollDpsReportDirectBrowser(token))
+            .withFailureHandler(() => { if (token) pollDpsReportDirectBrowser(token); })
             .syncFromDpsReportNow({ account: gw2ApiKeyAccount, gw2Key: gw2ApiKeyMemory });
         } else {
           await pollDpsReportDirectBrowser(token);
@@ -849,6 +851,7 @@
             false
           );
           showToast('GW2 API key verified.');
+          maybeResumePipeline2Sync();
         } catch (err) {
           setGw2KeyStatus(
             err && err.name === 'AbortError'
@@ -861,6 +864,31 @@
           btn.disabled = false;
           btn.textContent = 'Check Key';
         }
+      }
+
+      /* After a reload the token stays in the key store and never returns to the
+         page, so the saved sync is restarted once a verified GW2 API key makes a
+         server-side sync possible again. Pausing clears the local flag, so a
+         pipeline the visitor paused stays paused. */
+      function maybeResumePipeline2Sync() {
+        try {
+          if (!gw2KeyIsPublicMode()) return;
+          if (dpsTokenPollTimer) return;
+          if (document.getElementById('dpsReportTokenInput').value.trim()) return;
+          if (localStorage.getItem('gw2_sc_active') !== 'true') return;
+          if (!gw2ApiKeyAccount || !gw2ApiKeyMemory) return;
+          google.script.run
+            .withSuccessHandler(cfg => {
+              if (dpsTokenPollTimer) return;
+              if (!cfg || cfg.present !== true) return;
+              setPipeline2UiRunning(true);
+              startBackgroundPollLoop();
+              pollDpsReportClientAndServer();
+              showToast('Resumed dps.report sync from your saved token.');
+            })
+            .withFailureHandler(() => {})
+            .getPipeline2Config({ account: gw2ApiKeyAccount, gw2Key: gw2ApiKeyMemory });
+        } catch (e) {}
       }
 
       function restoreStateOnLoad() {
