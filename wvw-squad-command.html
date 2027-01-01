@@ -827,8 +827,9 @@
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 8000);
         try {
-          const res = await fetch('https://api.guildwars2.com/v2/account', {
-            headers: { Authorization: 'Bearer ' + key },
+          /* The GW2 API refuses the Authorization header across origins, so the key
+             travels as the access_token query parameter the API documents. */
+          const res = await fetch('https://api.guildwars2.com/v2/account?access_token=' + encodeURIComponent(key), {
             signal: controller.signal
           });
           if (res.status === 401 || res.status === 403) {
