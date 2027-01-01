@@ -115,6 +115,21 @@
         pinSalt: "",
         pinVersion: 0,
         pinHint: ""
+      },
+      {
+        id: "wvw-squad-command-public",
+        name: "GW2 Squad Command — Live ArcDPS Fight Logs",
+        version: "WvW Fight Log Module",
+        fileVersion: "v1.0.0",
+        category: "WvW & Fight Logs",
+        accessMode: "public",
+        fileHint: "wvw-squad-command.html",
+        description: "Live ArcDPS and Elite Insights fight log analyser for WvW squads: upload dps.report logs, review squad and player performance, track boon uptime, and keep fight history synced through your own dps.report token.",
+        trusted: true,
+        pinHash: "",
+        pinSalt: "",
+        pinVersion: 0,
+        pinHint: ""
       }
     ];
 
