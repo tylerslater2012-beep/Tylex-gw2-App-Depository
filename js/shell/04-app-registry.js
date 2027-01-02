@@ -120,7 +120,7 @@
         id: "wvw-squad-command-public",
         name: "GW2 Squad Command — Live ArcDPS Fight Logs",
         version: "WvW Fight Log Module",
-        fileVersion: "v1.0.1",
+        fileVersion: "v1.0.2",
         category: "WvW & Fight Logs",
         accessMode: "public",
         fileHint: "wvw-squad-command.html",

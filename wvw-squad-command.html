@@ -437,18 +437,26 @@
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
         <div>
           <h3 id="pipeline2HelpTitle" style="margin:0;font-size:16px;color:#fff;">Pipeline 2 Setup — dps.report Auto-Sync</h3>
-          <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">What the sync bot does and what dps.report needs from you.</p>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">How PlenBot uploads your logs and how Pipeline 2 syncs them.</p>
         </div>
         <button type="button" id="closePipeline2HelpBtn">Close</button>
       </div>
 
       <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">What the bot is</div>
       <ul style="margin:0 0 14px;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--muted);">
-        <li>It is the auto-sync built into this page, working with the Tylex Google backend that stores your token and reads each report. There is no separate app to download or install.</li>
-        <li>You get it by opening this page: the Pipeline 2 card is its controls. Save your dps.report token once with <strong style="color:#fff;">Start &amp; Save Sync</strong> and it starts watching for your uploads.</li>
+        <li><strong style="color:#fff;">PlenBot Log Uploader</strong> is the Windows app that watches your arcdps log folder and uploads each new log to dps.report. It is the bot this guide installs.</li>
+        <li>Pipeline 2 is the sync built into this page. PlenBot handles the upload; Pipeline 2 reads dps.report with your token and adds new fights to the Log Feed.</li>
       </ul>
 
-      <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">What the bot does</div>
+      <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">Install and set up PlenBot</div>
+      <ol style="margin:0 0 14px;padding-left:20px;font-size:12.5px;line-height:1.55;color:var(--muted);">
+        <li><a href="https://github.com/Plenyx/PlenBotLogUploader/releases/download/Release-102/PlenBotLogUploader.exe" target="_blank" rel="noopener noreferrer" style="color:#67e8f9;text-decoration:underline;">Download PlenBotLogUploader.exe</a> from the official GitHub release, put it in its own folder, and run it.</li>
+        <li>Point PlenBot at your arcdps log folder, then turn on automatic uploads to dps.report.</li>
+        <li>Open PlenBot's dps.report settings, enable the user token, and paste the same token you use in Pipeline 2.</li>
+        <li>Leave PlenBot running while you play. New logs upload to dps.report, and this page adds them to the Log Feed within 15 seconds while sync is active.</li>
+      </ol>
+
+      <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">What Pipeline 2 does</div>
       <ul style="margin:0 0 14px;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--muted);">
         <li>While this page is open and the card reads <strong style="color:#fff;">Stop Sync</strong>, it checks dps.report every 15 seconds and adds any new fight to the Log Feed.</li>
         <li>It asks the Google backend first, then reads dps.report straight from this tab if that call fails, so the sync keeps working either way.</li>
@@ -457,7 +465,7 @@
 
       <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">Get your user token</div>
       <ul style="margin:0 0 14px;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--muted);">
-        <li>dps.report has no logins. It issues a userToken on your first visit and keeps it in your browser cookies, and your uploader holds the same token in its settings.</li>
+        <li>dps.report has no logins. It issues a userToken on your first visit and keeps it in your browser cookies, and PlenBot holds the same token in its dps.report settings.</li>
         <li>Treat it like a password: anyone holding it can open every log uploaded with it.</li>
         <li>Use the token your uploads already sit on. A newly generated token starts empty and cannot see your past reports.</li>
       </ul>
@@ -465,7 +473,7 @@
       <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">dps.report settings that matter</div>
       <ul style="margin:0 0 14px;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--muted);">
         <li>Uploads only reach this sync when they were made with the same token. Another browser, another PC or a different uploader profile means a different token, and those logs stay invisible here.</li>
-        <li>The bot reads each report through its Elite Insights JSON, the same data the dps.report report page uses.</li>
+        <li>Pipeline 2 reads each report through its Elite Insights JSON, the same data the dps.report report page uses.</li>
         <li>Your imported WvW fights arrive named <strong style="color:#fff;">Detailed WvW - &lt;map&gt;</strong>, dps.report's detailed WvW output.</li>
       </ul>
 
