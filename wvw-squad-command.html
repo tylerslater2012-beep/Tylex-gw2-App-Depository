@@ -1764,6 +1764,7 @@
         const lines = [
           `**GW2 SQUAD COMMAND — CURRENT FIGHT SNAPSHOT**`,
           `**Fight:** ${currentFight.fightName} (${durMins}m ${String(durSecs).padStart(2, '0')}s)`,
+          `**Fight time:** ${formatFightDateTime(currentFight)}`,
           `**Squad DPS:** ${m.totals.squadAvgDps.toLocaleString()} | **Avg Stability:** ${m.totals.avgSquadStab.toFixed(1)}% | **Strips:** ${m.totals.totalStrips} | **Cleanses:** ${m.totals.totalCleanses} | **Downs/Deaths:** ${m.totals.totalDowns}/${m.totals.totalDeaths}`,
           ``,
           `🏆 **Fight MVPs (Top Performers):**`
@@ -1823,7 +1824,7 @@
         ctx.fillStyle = '#94a3b8';
         ctx.font = '12px monospace';
         ctx.textAlign = 'right';
-        ctx.fillText(new Date().toLocaleString(), W - 24, 32);
+        ctx.fillText('FIGHT TIME • ' + formatFightDateTime(currentFight), W - 24, 32);
         ctx.fillText(currentPreset.toUpperCase() + ' PRESET', W - 24, 54);
         ctx.textAlign = 'left';
 
