@@ -447,9 +447,15 @@
         <button type="button" id="closePipeline2HelpBtn">Close</button>
       </div>
 
+      <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">What the bot is</div>
+      <ul style="margin:0 0 14px;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--muted);">
+        <li>It is the auto-sync built into this page, working with the Tylex Google backend that stores your token and reads each report. There is no separate app to download or install.</li>
+        <li>You get it by opening this page: the Pipeline 2 card is its controls. Save your dps.report token once with <strong style="color:#fff;">Start &amp; Save Sync</strong> and it starts watching for your uploads.</li>
+      </ul>
+
       <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">What the bot does</div>
       <ul style="margin:0 0 14px;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--muted);">
-        <li>While this card reads <strong style="color:#fff;">Stop Sync</strong>, the page checks dps.report every 15 seconds and adds any new fight to the Log Feed.</li>
+        <li>While this page is open and the card reads <strong style="color:#fff;">Stop Sync</strong>, it checks dps.report every 15 seconds and adds any new fight to the Log Feed.</li>
         <li>It asks the Google backend first, then reads dps.report straight from this tab if that call fails, so the sync keeps working either way.</li>
         <li>The token is saved on the backend, so it survives a reload. <strong style="color:#fff;">Stop Sync</strong> pauses the checks and keeps the token; the ✕ beside the field deletes it.</li>
       </ul>
