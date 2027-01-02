@@ -113,6 +113,12 @@
     main { max-width: 1560px; width: 100%; margin: 0 auto; padding: 18px 20px 36px; display: flex; flex-direction: column; gap: 18px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
     .grid-6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .mvp-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .mvp-cat { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .mvp-name { font-size: 14px; font-weight: 700; color: #fff; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mvp-spec { font-size: 11px; color: var(--muted); }
+    .mvp-val { font-size: 12px; margin-top: 6px; }
     .grid-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
     .col-7 { grid-column: span 7; }
     .col-5 { grid-column: span 5; }
@@ -331,6 +337,17 @@
       <div class="card"><div class="kpi-label">Total Boon Strips</div><div id="kpiStrips" class="kpi-val mono" style="color:#c084fc;">0</div><div id="kpiStripsRate" class="kpi-sub mono">0.0 / min</div></div>
       <div class="card"><div class="kpi-label">Total Condi Cleanses</div><div id="kpiCleanses" class="kpi-val mono" style="color:#22d3ee;">0</div><div id="kpiCleansesRate" class="kpi-sub mono">0.0 / min</div></div>
       <div class="card"><div class="kpi-label">Downs / Full Deaths</div><div id="kpiDownsDeaths" class="kpi-val mono" style="color:#fb7185;">0 / 0</div><div id="kpiBarrier" class="kpi-sub mono">Barrier: 0</div></div>
+    </section>
+
+    <!-- Fight MVPs -->
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0;font-size:13px;text-transform:uppercase;letter-spacing:0.04em;">Fight MVPs • Top Performers</h3>
+          <p style="margin:2px 0 0;font-size:11px;color:var(--muted);">Top DPS, boon strips, cleanses and barrier across the fights in view.</p>
+        </div>
+      </div>
+      <div id="mvpRow" class="grid-4"></div>
     </section>
 
     <!-- Subgroup Heatmap & Native SVG Engagement Timeline -->
@@ -1288,6 +1305,53 @@
         ];
       }
 
+      function renderMvps() {
+        const grid = document.getElementById('mvpRow');
+        if (!grid) return;
+        grid.textContent = '';
+
+        if (!collatedData.players.length) {
+          const empty = document.createElement('div');
+          empty.className = 'mvp-card';
+          empty.style.gridColumn = '1 / -1';
+          empty.style.fontSize = '12px';
+          empty.style.color = 'var(--muted)';
+          empty.textContent = 'No fight loaded yet. Import a log or load a sample session to see MVPs.';
+          grid.appendChild(empty);
+          return;
+        }
+
+        getTopPerformers(collatedData.players).forEach(mvp => {
+          const card = document.createElement('div');
+          card.className = 'mvp-card';
+
+          const category = document.createElement('div');
+          category.className = 'mvp-cat mono';
+          category.style.color = mvp.color;
+          category.textContent = mvp.category;
+
+          const name = document.createElement('div');
+          name.className = 'mvp-name';
+          name.textContent = mvp.name;
+          name.title = mvp.name;
+
+          const spec = document.createElement('div');
+          spec.className = 'mvp-spec';
+          spec.textContent = mvp.spec || '—';
+
+          const value = document.createElement('div');
+          value.className = 'mvp-val mono';
+          value.style.color = mvp.color;
+          value.textContent = mvp.value;
+
+          card.appendChild(category);
+          card.appendChild(name);
+          card.appendChild(spec);
+          card.appendChild(value);
+          grid.appendChild(card);
+        });
+      }
+
       function evaluateIssues(metrics) {
         const { subgroups, players, totals } = metrics;
         const thresh = getThresholds();
@@ -1376,6 +1440,7 @@
         collatedData = computeFightMetrics(activeFights);
 
         renderKpis();
+        renderMvps();
         renderDiagnostics(activeFights.length);
         renderSubgroupHeatmap();
         updateSubgroupFilterDropdown();
