@@ -470,8 +470,8 @@
 
       <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">GW2 API key</div>
       <ul style="margin:0 0 14px;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--muted);">
-        <li>This public build also asks for your GW2 API key. It stays in this tab's memory and is never saved.</li>
-        <li>It proves the saved token belongs to your account, and after a reload the saved sync resumes once the key is checked again.</li>
+        <li>This public build takes your GW2 API key from the main Tylex depository automatically. You only paste one here if the depository has no key saved for you.</li>
+        <li>It proves the saved token belongs to your account, and after a reload the key is picked up and checked again so the saved sync resumes on its own.</li>
       </ul>
 
       <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">If nothing arrives</div>
@@ -886,11 +886,52 @@
         if (!silent) showToast('API key forgotten.');
       }
 
-      async function checkGw2ApiKey() {
+      /* The depository keeps the visitor's GW2 API key for the whole site, so read
+         it from the same-origin key store instead of asking for a paste. The wiped
+         flag is the visitor's explicit "forget it" on the main site and wins. An
+         unreadable store (sandboxed frame) simply falls back to the manual field. */
+      function readDepositoryGw2Key() {
+        try {
+          if (localStorage.getItem('tylex_gw2_key_wiped_v1') === '1') return '';
+          const saved = (localStorage.getItem('tylex_gw2_api_key') || localStorage.getItem('gw2_api_key') || '').trim();
+          return /^[A-F0-9-]{72}$/i.test(saved) ? saved : '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function syncGw2KeyFromDepository() {
+        const key = readDepositoryGw2Key();
+        if (!key || key === gw2ApiKeyMemory) return false;
+        const input = document.getElementById('gw2ApiKeyInput');
+        if (!input) return false;
+        if (input.value.trim() && input.value.trim() !== key) return false;
+        input.value = key;
+        checkGw2ApiKey(true);
+        return true;
+      }
+
+      function handleDepositoryKeyStorage(ev) {
+        try {
+          if (!ev) return;
+          if (ev.key === 'tylex_gw2_key_wiped_v1') {
+            if (ev.newValue === '1') forgetGw2ApiKey(true);
+            return;
+          }
+          if (ev.key !== 'tylex_gw2_api_key' && ev.key !== 'gw2_api_key') return;
+          syncGw2KeyFromDepository();
+        } catch (e) {
+          /* a key store change must never break the page */
+        }
+      }
+
+      async function checkGw2ApiKey(fromDepository) {
         const input = document.getElementById('gw2ApiKeyInput');
         const btn = document.getElementById('gw2KeyCheckBtn');
         if (!input || !btn) return;
+        if (btn.disabled) return;
         const key = input.value.replace(/\s+/g, '');
+        const syncedFromDepository = fromDepository === true;
         if (key.length < 8) {
           setGw2KeyStatus('Paste your GW2 API key first.', true);
           return;
@@ -908,7 +949,7 @@
           });
           if (res.status === 401 || res.status === 403) {
             forgetGw2ApiKey(true);
-            setGw2KeyStatus('That key was rejected by the Guild Wars 2 API. Check that it has the account scope.', true);
+            setGw2KeyStatus('That key was rejected by the Guild Wars 2 API. Check that it has the account scope.' + (syncedFromDepository ? ' Update the key saved on the Tylex depository, or paste a new key here.' : ''), true);
             return;
           }
           if (!res.ok) {
@@ -918,14 +959,15 @@
           const account = await res.json();
           gw2ApiKeyMemory = key;
           gw2ApiKeyAccount = (account && account.name) ? String(account.name) : '';
-          input.value = '';
+          /* Do not wipe a newer key that arrived while this check was running. */
+          if (input.value.replace(/\s+/g, '') === key) input.value = '';
           setGw2KeyStatus(
-            gw2ApiKeyAccount
-              ? 'Key verified for ' + gw2ApiKeyAccount + ' (held for this page only).'
-              : 'Key verified (held for this page only).',
+            (gw2ApiKeyAccount ? 'Key verified for ' + gw2ApiKeyAccount : 'Key verified') +
+              (syncedFromDepository ? ' — synced from the Tylex depository' : '') +
+              ' (held for this page only).',
             false
           );
-          showToast('GW2 API key verified.');
+          showToast(syncedFromDepository ? 'GW2 API key synced from the Tylex depository.' : 'GW2 API key verified.');
           maybeResumePipeline2Sync();
         } catch (err) {
           setGw2KeyStatus(
@@ -2043,6 +2085,8 @@
                 checkGw2ApiKey();
               }
             });
+            window.addEventListener('storage', handleDepositoryKeyStorage);
+            syncGw2KeyFromDepository();
           }
 
           document.getElementById('fetchUrlsBtn').addEventListener('click', importDpsReportUrls);
