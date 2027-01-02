@@ -1661,6 +1661,19 @@
         }).join('');
       }
 
+      function formatFightDateTime(fight) {
+        let parsed = fight && fight.timeStart ? new Date(fight.timeStart) : null;
+        if (!parsed || isNaN(parsed.getTime())) {
+          parsed = fight && fight.timestamp ? new Date(fight.timestamp) : null;
+        }
+        if (!parsed || isNaN(parsed.getTime())) return 'Date/time unavailable';
+        return parsed.toLocaleString('en-AU', {
+          day: '2-digit', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit',
+          hour12: false, timeZoneName: 'short'
+        });
+      }
+
       function renderFightFeed(isCurrentOnly) {
         const container = document.getElementById('fightFeedList');
         const visibleFights = isCurrentOnly ? ingestedFights.slice(0, 1) : ingestedFights;
@@ -1688,6 +1701,7 @@
             '<span class="mono" style="font-size:10px;padding:1px 5px;border-radius:4px;background:#1e293b;color:#fcd34d;">#' + (ingestedFights.length - idx) + '</span>' +
             '<span style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + f.fightName + '</span>' +
             '</div>' +
+            '<div class="mono" style="font-size:10.5px;color:#94a3b8;margin-top:3px;">' + formatFightDateTime(f) + '</div>' +
             '<div class="mono" style="font-size:11px;color:var(--muted);margin-top:3px;">' +
             Math.round(f.durationSec) + 's • Stab <strong style="color:#34d399;">' + fightStab.toFixed(0) + '%</strong> • Strips <strong style="color:#c084fc;">' + fightStrips + '</strong> • Downs <strong style="color:#fb7185;">' + fightDowns + '</strong>' +
             '</div></div></div>' +
