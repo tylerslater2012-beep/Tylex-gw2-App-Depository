@@ -976,16 +976,21 @@
         }
       }
 
-      /* After a reload the token stays in the key store and never returns to the
-         page, so the saved sync is restarted once a verified GW2 API key makes a
-         server-side sync possible again. Pausing clears the local flag, so a
-         pipeline the visitor paused stays paused. */
+      /* After a reload the saved token may come back from the local mirror,
+         while the key store keeps the copy the server uses. Once a verified
+         GW2 API key makes a server-side sync possible, restart the saved
+         pipeline. Pausing clears the local flag, so a pipeline the visitor
+         paused stays paused. */
       function maybeResumePipeline2Sync() {
         try {
           if (!gw2KeyIsPublicMode()) return;
           if (dpsTokenPollTimer) return;
-          if (document.getElementById('dpsReportTokenInput').value.trim()) return;
-          if (localStorage.getItem('gw2_sc_active') !== 'true') return;
+          const local = loadLocalMirror();
+          const shownToken = document.getElementById('dpsReportTokenInput').value.trim();
+          /* A restored token matches the mirror; a different value means the
+             visitor is editing a new token and the saved sync should wait. */
+          if (shownToken && shownToken !== local.token) return;
+          if (!local.active) return;
           if (!gw2ApiKeyAccount || !gw2ApiKeyMemory) return;
           google.script.run
             .withSuccessHandler(cfg => {
@@ -1025,7 +1030,10 @@
               ingestedFights = state.fights;
               processedIdentifiers = new Set(state.fights.map(f => f.id));
             }
-            if (state && state.config) {
+            /* Public mode gets a tokenless config from the backend by design:
+               the dps.report token never leaves the key store. Keep the local
+               mirror's token and active flag instead of overwriting them. */
+            if (state && state.config && !gw2KeyIsPublicMode()) {
               document.getElementById('dpsReportTokenInput').value = state.config.token || '';
               if (state.config.active && state.config.token) {
                 setPipeline2UiRunning(true);
@@ -1039,7 +1047,7 @@
                 );
               }
             }
-            saveLocalMirror();
+            if (!gw2KeyIsPublicMode()) saveLocalMirror();
             recalculateAndRender();
           })
           .withFailureHandler(err => {
