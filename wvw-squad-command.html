@@ -277,7 +277,10 @@
           <span class="mono" style="color:#67e8f9;">Saved Until Wiped</span>
         </div>
         <div style="color:var(--muted);font-size:12px;">Your <code style="color:#67e8f9;">dps.report</code> User Token &amp; sync state stay saved even after reloading Google Sites.</div>
-        <button type="button" id="pipeline2HelpBtn" style="margin-top:8px;font-size:11px;padding:6px 10px;">How to set up</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <button type="button" id="pipeline2HelpBtn" style="font-size:11px;padding:6px 10px;">How to set up</button>
+          <button type="button" id="manualSyncLogsBtn" title="Check dps.report for new logs now" style="font-size:11px;padding:6px 10px;">Sync Logs</button>
+        </div>
         <div class="pipe-row">
           <input id="dpsReportTokenInput" type="password" class="mono" placeholder="Paste dps.report userToken..." />
           <button type="button" id="dpsTokenSyncBtn" class="btn-cyan">Start &amp; Save Sync</button>
@@ -727,16 +730,21 @@
         dpsTokenPollTimer = setInterval(pollDpsReportClientAndServer, 15000);
       }
 
-      async function pollDpsReportClientAndServer() {
+      async function pollDpsReportClientAndServer(onComplete) {
         const token = document.getElementById('dpsReportTokenInput').value.trim();
         /* Public mode resumes a token kept in the key store, which never returns
            to the page, so a server sync is allowed with no local copy. */
-        if (!token && !(gw2KeyIsPublicMode() && gw2ApiKeyAccount && gw2ApiKeyMemory)) return;
+        if (!token && !(gw2KeyIsPublicMode() && gw2ApiKeyAccount && gw2ApiKeyMemory)) {
+          if (onComplete) onComplete(0, new Error('No dps.report token or linked GW2 API key.'));
+          return;
+        }
 
         if (hasGas()) {
           google.script.run
             .withSuccessHandler(res => {
+              let added = 0;
               if (res && res.added > 0) {
+                added = res.added;
                 if (Array.isArray(res.newlyParsed) && res.newlyParsed.length) {
                   res.newlyParsed.forEach(f => {
                     if (!processedIdentifiers.has(f.id)) {
@@ -746,7 +754,8 @@
                   });
                   saveLocalMirror();
                   recalculateAndRender();
-                  showToast('Auto-synced ' + res.added + ' new fight(s) from dps.report!');
+                  showToast('Synced ' + res.added + ' new fight(s) from dps.report!');
+                  if (onComplete) onComplete(added);
                 } else {
                   google.script.run.withSuccessHandler(state => {
                     if (state && Array.isArray(state.fights)) {
@@ -754,23 +763,34 @@
                       processedIdentifiers = new Set(state.fights.map(f => f.id));
                       saveLocalMirror();
                       recalculateAndRender();
-                      showToast('Auto-synced ' + res.added + ' new fight(s) from dps.report!');
+                      showToast('Synced ' + res.added + ' new fight(s) from dps.report!');
                     }
+                    if (onComplete) onComplete(added);
+                  }).withFailureHandler(err => {
+                    if (onComplete) onComplete(added, err);
                   }).getDashboardState();
                 }
+              } else if (onComplete) {
+                onComplete(0);
               }
             })
-            .withFailureHandler(() => { if (token) pollDpsReportDirectBrowser(token); })
+            .withFailureHandler(err => {
+              if (token) pollDpsReportDirectBrowser(token, onComplete);
+              else if (onComplete) onComplete(0, err);
+            })
             .syncFromDpsReportNow({ account: gw2ApiKeyAccount, gw2Key: gw2ApiKeyMemory });
         } else {
-          await pollDpsReportDirectBrowser(token);
+          await pollDpsReportDirectBrowser(token, onComplete);
         }
       }
 
-      async function pollDpsReportDirectBrowser(token) {
+      async function pollDpsReportDirectBrowser(token, onComplete) {
         try {
           const res = await fetch('https://dps.report/getUploads?userToken=' + encodeURIComponent(token) + '&page=1');
-          if (!res.ok) return;
+          if (!res.ok) {
+            if (onComplete) onComplete(0, new Error('dps.report returned HTTP ' + res.status));
+            return;
+          }
           const data = await res.json();
           const uploads = Array.isArray(data.uploads) ? data.uploads.slice(0, 10).reverse() : [];
           let added = 0;
@@ -782,9 +802,40 @@
           if (added > 0) {
             saveLocalMirror();
             recalculateAndRender();
-            showToast('Auto-synced ' + added + ' new fight(s) from dps.report!');
+            showToast('Synced ' + added + ' new fight(s) from dps.report!');
           }
-        } catch (e) {}
+          if (onComplete) onComplete(added);
+        } catch (e) {
+          if (onComplete) onComplete(0, e);
+        }
+      }
+
+      function manualSyncLogs() {
+        const btn = document.getElementById('manualSyncLogsBtn');
+        if (!btn || btn.disabled) return;
+        const token = document.getElementById('dpsReportTokenInput').value.trim();
+        if (!token && !(gw2KeyIsPublicMode() && gw2ApiKeyAccount && gw2ApiKeyMemory)) {
+          showToast('Paste your dps.report userToken or link your GW2 API key first.');
+          return;
+        }
+
+        const originalText = btn.textContent;
+        let finished = false;
+        const finish = (added, err) => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(watchdog);
+          btn.disabled = false;
+          btn.textContent = originalText;
+          if (err) showToast('Sync failed: ' + (err.message || err));
+          else if (!added) showToast('No new logs found.');
+        };
+        const watchdog = setTimeout(() => finish(0, new Error('Sync request timed out.')), 30000);
+
+        btn.disabled = true;
+        btn.textContent = 'Syncing...';
+        showToast('Checking dps.report for new logs...');
+        pollDpsReportClientAndServer(finish).catch(err => finish(0, err));
       }
 
       function toggleDpsReportTokenSync() {
@@ -2090,6 +2141,7 @@
           document.getElementById('dpsTokenSyncBtn').addEventListener('click', toggleDpsReportTokenSync);
           document.getElementById('clearTokenBtn').addEventListener('click', clearSavedPipeline2Token);
           document.getElementById('pipeline2HelpBtn').addEventListener('click', openPipeline2Help);
+          document.getElementById('manualSyncLogsBtn').addEventListener('click', manualSyncLogs);
           document.getElementById('closePipeline2HelpBtn').addEventListener('click', closePipeline2Help);
           document.getElementById('pipeline2HelpModal').addEventListener('click', (e) => {
             if (e.target.id === 'pipeline2HelpModal') closePipeline2Help();
