@@ -271,6 +271,7 @@
           <span class="mono" style="color:#67e8f9;">Saved Until Wiped</span>
         </div>
         <div style="color:var(--muted);font-size:12px;">Your <code style="color:#67e8f9;">dps.report</code> User Token &amp; sync state stay saved even after reloading Google Sites.</div>
+        <button type="button" id="pipeline2HelpBtn" style="margin-top:8px;font-size:11px;padding:6px 10px;">How to set up</button>
         <div class="pipe-row">
           <input id="dpsReportTokenInput" type="password" class="mono" placeholder="Paste dps.report userToken..." />
           <button type="button" id="dpsTokenSyncBtn" class="btn-cyan">Start &amp; Save Sync</button>
@@ -417,6 +418,52 @@
       </div>
     </section>
   </main>
+
+  <!-- Pipeline 2 Setup Help Modal -->
+  <div id="pipeline2HelpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pipeline2HelpTitle">
+    <div class="modal-card" style="max-width:720px;max-height:80vh;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
+        <div>
+          <h3 id="pipeline2HelpTitle" style="margin:0;font-size:16px;color:#fff;">Pipeline 2 Setup — dps.report Auto-Sync</h3>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">What the sync bot does and what dps.report needs from you.</p>
+        </div>
+        <button type="button" id="closePipeline2HelpBtn">Close</button>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">What the bot does</div>
+      <ul style="margin:0 0 14px;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--muted);">
+        <li>While this card reads <strong style="color:#fff;">Stop Sync</strong>, the page checks dps.report every 15 seconds and adds any new fight to the Log Feed.</li>
+        <li>It asks the Google backend first, then reads dps.report straight from this tab if that call fails, so the sync keeps working either way.</li>
+        <li>The token is saved on the backend, so it survives a reload. <strong style="color:#fff;">Stop Sync</strong> pauses the checks and keeps the token; the ✕ beside the field deletes it.</li>
+      </ul>
+
+      <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">Get your user token</div>
+      <ul style="margin:0 0 14px;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--muted);">
+        <li>dps.report has no logins. It issues a userToken on your first visit and keeps it in your browser cookies, and your uploader holds the same token in its settings.</li>
+        <li>Treat it like a password: anyone holding it can open every log uploaded with it.</li>
+        <li>Use the token your uploads already sit on. A newly generated token starts empty and cannot see your past reports.</li>
+      </ul>
+
+      <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">dps.report settings that matter</div>
+      <ul style="margin:0 0 14px;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--muted);">
+        <li>Uploads only reach this sync when they were made with the same token. Another browser, another PC or a different uploader profile means a different token, and those logs stay invisible here.</li>
+        <li>The bot reads each report through its Elite Insights JSON, the same data the dps.report report page uses.</li>
+        <li>Your imported WvW fights arrive named <strong style="color:#fff;">Detailed WvW - &lt;map&gt;</strong>, dps.report's detailed WvW output.</li>
+      </ul>
+
+      <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">GW2 API key</div>
+      <ul style="margin:0 0 14px;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--muted);">
+        <li>This public build also asks for your GW2 API key. It stays in this tab's memory and is never saved.</li>
+        <li>It proves the saved token belongs to your account, and after a reload the saved sync resumes once the key is checked again.</li>
+      </ul>
+
+      <div style="font-size:11px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">If nothing arrives</div>
+      <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--muted);">
+        <li>Button reads <strong style="color:#fff;">Stop Sync</strong>? A click pauses the sync, it does not save a new token. Clear with ✕, paste the token, then Start &amp; Save Sync.</li>
+        <li>No new fight after a battle? Check the log uploaded to dps.report under the same token and that it shows on your dps.report uploads list.</li>
+      </ul>
+    </div>
+  </div>
 
   <!-- Shareable Current Fight Snapshot Modal -->
   <div id="snapshotModal" class="modal-backdrop hidden">
@@ -786,6 +833,16 @@
             .withFailureHandler(err => showToast('Remove failed: ' + err.message))
             .savePipeline2Config('', false, { account: gw2ApiKeyAccount, gw2Key: gw2ApiKeyMemory });
         }
+      }
+
+      function openPipeline2Help() {
+        const modal = document.getElementById('pipeline2HelpModal');
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      function closePipeline2Help() {
+        const modal = document.getElementById('pipeline2HelpModal');
+        if (modal) modal.classList.add('hidden');
       }
 
       let gw2ApiKeyMemory = '';
@@ -1901,6 +1958,14 @@
           document.getElementById('wipeLogsBtn').addEventListener('click', clearSession);
           document.getElementById('dpsTokenSyncBtn').addEventListener('click', toggleDpsReportTokenSync);
           document.getElementById('clearTokenBtn').addEventListener('click', clearSavedPipeline2Token);
+          document.getElementById('pipeline2HelpBtn').addEventListener('click', openPipeline2Help);
+          document.getElementById('closePipeline2HelpBtn').addEventListener('click', closePipeline2Help);
+          document.getElementById('pipeline2HelpModal').addEventListener('click', (e) => {
+            if (e.target.id === 'pipeline2HelpModal') closePipeline2Help();
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closePipeline2Help();
+          });
 
           if (gw2KeyIsPublicMode()) {
             const gw2KeyRow = document.getElementById('gw2KeyRow');
